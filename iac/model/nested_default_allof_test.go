@@ -87,6 +87,15 @@ func TestNestedServerDefaultThroughAllOfWrapperRules(t *testing.T) {
 			[]string{"        syntax:\n          $ref: '#/components/schemas/GadgetSyntax'\n          default: GADGET_SYNTAX_PLAIN\n", "        syntax:\n          allOf:\n            - $ref: '#/components/schemas/GadgetSyntax'\n          default: GADGET_SYNTAX_PLAIN\n"},
 			"",
 		},
+		"default only inside the allOf target": {
+			[]string{
+				"        syntax:\n          $ref: '#/components/schemas/GadgetSyntax'\n          default: GADGET_SYNTAX_PLAIN\n",
+				"        syntax:\n          allOf:\n            - $ref: '#/components/schemas/GadgetSyntax'\n",
+				"      enum: [GADGET_SYNTAX_UNSPECIFIED, GADGET_SYNTAX_PLAIN, GADGET_SYNTAX_REGEX]",
+				"      default: GADGET_SYNTAX_PLAIN\n      enum: [GADGET_SYNTAX_UNSPECIFIED, GADGET_SYNTAX_PLAIN, GADGET_SYNTAX_REGEX]",
+			},
+			"NESTED_FIELD_DEFAULT_UNSUPPORTED",
+		},
 		"required field": {
 			[]string{"required: [text]", "required: [text, syntax]"},
 			"NESTED_FIELD_DEFAULT_UNSUPPORTED",

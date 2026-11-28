@@ -1075,6 +1075,8 @@ func nestedDefaultIssues(p Policy, location string, proxy *base.SchemaProxy, via
 			// wrapper of the field, and a default in a message that the request reaches through
 			// a wrapper. A required field is never omitted, so its default says nothing.
 			switch {
+			case defaultOnlyInTarget(child):
+				report = append(report, issue.Issue{Code: "NESTED_FIELD_DEFAULT_UNSUPPORTED", Location: location + "." + name, Message: "A nested request field declares a server default only inside the schema that its allOf wrapper names.", Remediation: "Put the default on the field itself, next to the $ref, or remove it."})
 			case slices.Contains(required, name):
 				report = append(report, issue.Issue{Code: "NESTED_FIELD_DEFAULT_UNSUPPORTED", Location: location + "." + name, Message: "A required nested request field declares a server default.", Remediation: "Make the field optional, or remove its default."})
 			case viaAllOf && untrackedDefault(location+"."+name, name, object, child):
@@ -1101,6 +1103,18 @@ func nestedDefault(proxy *base.SchemaProxy) bool {
 	}
 	object, _, _ := validationObject(schema)
 	return schema.Default != nil || object.Default != nil
+}
+
+// defaultOnlyInTarget reports whether the default of a nested field is on the schema that its allOf wrapper
+// names and not on the field. The model reads the default of the field itself, so it would model no
+// default for such a field.
+func defaultOnlyInTarget(proxy *base.SchemaProxy) bool {
+	schema, err := schemaOf(proxy)
+	if err != nil {
+		return false
+	}
+	object, _, _ := validationObject(schema)
+	return schema.Default == nil && object.Default != nil
 }
 
 // untrackedDefault reports whether an optional nested scalar has a default but cannot tell the
