@@ -127,7 +127,7 @@ func TestEachPolicyFieldRelaxesOneRule(t *testing.T) {
 
 // A released API can share a nested component between the request and the response, so the
 // request component holds a read-only field. Existing mode does not send it: the field is
-// computed. A new resource needs its own request component.
+// computed. A new resource does the same.
 func TestExistingResourceComputesANestedReadOnlyRequestField(t *testing.T) {
 	p := legacyPolicy()
 	p.Skip = nil
@@ -135,8 +135,8 @@ func TestExistingResourceComputesANestedReadOnlyRequestField(t *testing.T) {
 		t.Fatalf("codes = %v, want none", got)
 	}
 	p.Existing = false
-	if got := legacyCodes(t, p); !slices.Contains(got, "FIELD_LIFECYCLE_UNSUPPORTED") {
-		t.Fatalf("new resource codes = %v, want FIELD_LIFECYCLE_UNSUPPORTED", got)
+	if got := legacyCodes(t, p); slices.Contains(got, "FIELD_LIFECYCLE_UNSUPPORTED") {
+		t.Fatalf("new resource codes = %v, want no FIELD_LIFECYCLE_UNSUPPORTED", got)
 	}
 	doc, err := Load(legacyDoc(t))
 	if err != nil {

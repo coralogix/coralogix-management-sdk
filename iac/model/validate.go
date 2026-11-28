@@ -1071,13 +1071,14 @@ func nestedDefaultIssues(p Policy, location string, proxy *base.SchemaProxy, via
 		if !p.Existing && nestedDefault(child) {
 			// A new resource plans an omitted nested field with a server default as unknown,
 			// and the response returns the default: merge requires the same default there. The
-			// resource model does not read through allOf, so a default there is unsupported. A
-			// required field is never omitted, so its default says nothing.
+			// model reads the default of the field itself: a default next to a $ref or an allOf
+			// wrapper of the field, and a default in a message that the request reaches through
+			// a wrapper. A required field is never omitted, so its default says nothing.
 			switch {
-			case viaAllOf || allOfDefault(child):
-				report = append(report, issue.Issue{Code: "NESTED_FIELD_DEFAULT_UNSUPPORTED", Location: location + "." + name, Message: "A nested request field declares a server default through allOf.", Remediation: "Use a $ref with a sibling default, or remove the default."})
 			case slices.Contains(required, name):
 				report = append(report, issue.Issue{Code: "NESTED_FIELD_DEFAULT_UNSUPPORTED", Location: location + "." + name, Message: "A required nested request field declares a server default.", Remediation: "Make the field optional, or remove its default."})
+			case viaAllOf && untrackedDefault(location+"."+name, name, object, child):
+				report = append(report, issue.Issue{Code: "NESTED_FIELD_DEFAULT_UNSUPPORTED", Location: location + "." + name, Message: "A nested request field below an allOf wrapper declares a server default but does not track presence.", Remediation: "Add x-coralogix-presence: true to the field, or remove the default."})
 			}
 		}
 		report = append(report, nestedDefaultIssues(p, location+"."+name, child, viaAllOf, seen)...)
@@ -1102,14 +1103,10 @@ func nestedDefault(proxy *base.SchemaProxy) bool {
 	return schema.Default != nil || object.Default != nil
 }
 
-// allOfDefault reports whether the field is an allOf wrapper of one $ref.
-func allOfDefault(proxy *base.SchemaProxy) bool {
-	schema, err := schemaOf(proxy)
-	if err != nil {
-		return false
-	}
-	_, ref, _ := validationObject(schema)
-	return ref != nil
+// untrackedDefault reports whether an optional nested scalar has a default but cannot tell the
+// zero value from an omitted value, because it does not track presence.
+func untrackedDefault(location, name string, parent *base.Schema, child *base.SchemaProxy) bool {
+	return len(fieldPresenceIssue(location, name, parent, child, schemaDefault(child))) != 0
 }
 
 // unsupportedSchemaIssues reports the keywords below proxy that the generator
@@ -1246,12 +1243,8 @@ func nestedReadOnlyIssues(p Policy, location string, proxy *base.SchemaProxy, se
 			if p.fixedRequest(referencedComponent(component), name) {
 				continue
 			}
-			if p.Existing {
-				// A released API can share the component with the response. The request does
-				// not send the field, so it is computed.
-				continue
-			}
-			report = append(report, issue.Issue{Code: "FIELD_LIFECYCLE_UNSUPPORTED", Location: childLocation, Message: "A nested request field is readOnly and cannot be removed by the current resource renderer.", Remediation: "Use separate request and response schemas so server-only fields are absent from request objects."})
+			// A request component that the response shares holds the server-set field too. The
+			// request does not send it, so the field is computed.
 			continue
 		}
 		report = append(report, nestedReadOnlyIssues(p, childLocation, child, seen)...)
