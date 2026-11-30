@@ -20,8 +20,9 @@ import (
 	"testing"
 )
 
-// keyThing is a resource whose Create body has an idempotency key. KEY is replaced by the property
-// of the body, and WRAPPED by the Create body that holds it.
+// keyThing is a resource whose Create body has the properties CREATE, and whose Update body has the
+// properties UPDATE. FIELDS is the resource part of both bodies: the property `name`, or the wrapper
+// `thing` that holds it.
 const keyThing = `openapi: 3.1.0
 info: {title: t, version: 1.0.0}
 paths:
@@ -34,9 +35,10 @@ paths:
           application/json:
             schema:
               type: object
+              REQUIRED
               properties:
-                thing: {$ref: '#/components/schemas/ThingProperties'}
-                KEY
+                FIELDS
+                CREATE
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Thing'}}}}}
   /v1/things/{id}:
     parameters: [{name: id, in: path, required: true, schema: {type: string}}]
@@ -52,8 +54,8 @@ paths:
             schema:
               type: object
               properties:
-                thing: {$ref: '#/components/schemas/ThingProperties'}
-                UPDATEKEY
+                FIELDS
+                UPDATE
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Thing'}}}}}
     delete:
       operationId: Svc_DeleteThing
@@ -65,6 +67,7 @@ components:
       required: [name]
       properties:
         name: {type: string, minLength: 1}
+    Mode: {type: string, enum: [MODE_UNSPECIFIED, MODE_A]}
     Thing:
       type: object
       required: [id, name]
@@ -73,60 +76,115 @@ components:
         name: {type: string, minLength: 1}
 `
 
-func requestIDResource(t *testing.T, key, updateKey string) *Resource {
+// keyShape says where the resource sits in the request bodies.
+type keyShape struct {
+	name   string
+	fields string
+	policy Policy
+}
+
+var keyShapes = []keyShape{
+	{"flat", "name: {type: string, minLength: 1}", Policy{Existing: true}},
+	{"wrapped", "thing: {$ref: '#/components/schemas/ThingProperties'}", Policy{Existing: true, RequestWrapper: "thing"}},
+	// The policy names a wrapper that the bodies do not have: the fields are flat.
+	{"missing wrapper", "name: {type: string, minLength: 1}", Policy{Existing: true, RequestWrapper: "thing"}},
+}
+
+// buildKeyThing builds keyThing in a shape, with the Create properties, the Update properties, and the
+// required line of the Create body.
+func buildKeyThing(t *testing.T, shape keyShape, create, update, required string) (*Resource, error) {
 	t.Helper()
-	spec := strings.Replace(keyThing, "KEY", key, 1)
-	spec = strings.Replace(spec, "UPDATEKEY", updateKey, 1)
+	spec := strings.NewReplacer("FIELDS", shape.fields, "CREATE", create, "UPDATE", update, "REQUIRED", required).Replace(keyThing)
 	doc, err := Load([]byte(spec))
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, Policy{Existing: true, RequestWrapper: "thing"})
-	if err != nil {
-		t.Fatalf("Build: %v", err)
-	}
-	return r
+	return BuildWithPolicy(doc, "Thing", OperationIDs{}, shape.policy)
 }
 
-// An optional string property requestId that only the Create body has is the idempotency key. It is
-// beside the request wrapper, so it is no field of the resource, and the built resource names it.
-func TestCreateRequestIDBesideTheWrapper(t *testing.T) {
-	r := requestIDResource(t, "requestId: {type: string, pattern: '^[0-9a-f-]{36}$', minLength: 36, maxLength: 36}", "")
-	if r.CreateRequestID != "requestId" {
-		t.Fatalf("CreateRequestID = %q, want requestId", r.CreateRequestID)
-	}
-	for _, f := range r.Fields {
-		if f.Name == "requestId" {
-			t.Fatalf("the idempotency key is a resource field: %v", r.Fields)
+// An optional plain string named requestId that only the Create body has is the idempotency key, in
+// every shape. It is no field of the resource, and the built resource names it.
+func TestCreateRequestIDIsFound(t *testing.T) {
+	for _, shape := range keyShapes {
+		for _, name := range []string{"requestId", "request_id"} {
+			t.Run(shape.name+"/"+name, func(t *testing.T) {
+				r, err := buildKeyThing(t, shape, name+": {type: string, minLength: 36, maxLength: 36}", "", "")
+				if err != nil {
+					t.Fatalf("Build: %v", err)
+				}
+				if r.CreateRequestID != name {
+					t.Fatalf("CreateRequestID = %q, want %q", r.CreateRequestID, name)
+				}
+				for _, f := range r.Fields {
+					if f.Name == name {
+						t.Fatalf("the idempotency key is a resource field: %v", r.Fields)
+					}
+				}
+			})
 		}
 	}
 }
 
-// The snake case name is the key too.
-func TestCreateRequestIDSnakeCase(t *testing.T) {
-	r := requestIDResource(t, "request_id: {type: string}", "")
-	if r.CreateRequestID != "request_id" {
-		t.Fatalf("CreateRequestID = %q, want request_id", r.CreateRequestID)
+// A property that does not fit is no key. The field checks and RequestOnlyFields see it again, as
+// they did before: with a flat body Build refuses it, because the resource response does not have it.
+// With a wrapper the property sits beside the wrapper, which Build does not read, so Build passes.
+func TestCreateRequestIDOnlyByTheRules(t *testing.T) {
+	cases := []struct {
+		name, create, update, required string
+	}{
+		{"another name", "idempotencyKey: {type: string}", "", ""},
+		{"an integer", "requestId: {type: integer}", "", ""},
+		{"a referenced enum", "requestId: {$ref: '#/components/schemas/Mode'}", "", ""},
+		{"an inline enum", "requestId: {type: string, enum: [A, B]}", "", ""},
+		{"a string in allOf", "requestId: {allOf: [{type: string}]}", "", ""},
+		{"a required key", "requestId: {type: string}", "", "required: [name, requestId]"},
+		{"a key that Update has too", "requestId: {type: string}", "requestId: {type: string}", ""},
+	}
+	for _, shape := range keyShapes {
+		for _, c := range cases {
+			t.Run(shape.name+"/"+c.name, func(t *testing.T) {
+				r, err := buildKeyThing(t, shape, c.create, c.update, c.required)
+				if shape.name == "flat" || shape.name == "missing wrapper" {
+					if err == nil || !strings.Contains(err.Error(), "FIELD_LIFECYCLE_UNSUPPORTED") && !strings.Contains(err.Error(), "unsupported field location") {
+						t.Fatalf("Build = %v, want a refusal of the field that the response lacks", err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatalf("Build: %v", err)
+				}
+				if r.CreateRequestID != "" {
+					t.Fatalf("CreateRequestID = %q, want none", r.CreateRequestID)
+				}
+			})
+		}
 	}
 }
 
-// Without a request wrapper the key sits among the fields of the Create body. It is still no field of
-// the resource: the field checks and RequestOnlyFields leave it out.
-func TestCreateRequestIDWithoutAWrapper(t *testing.T) {
-	spec := strings.NewReplacer("KEY", "requestId: {type: string}", "UPDATEKEY", "",
-		"thing: {$ref: '#/components/schemas/ThingProperties'}", "name: {type: string, minLength: 1}").Replace(keyThing)
+// A readOnly requestId is a field that the server sets. It is no key.
+func TestCreateRequestIDIsNeverReadOnly(t *testing.T) {
+	for _, shape := range keyShapes {
+		t.Run(shape.name, func(t *testing.T) {
+			r, err := buildKeyThing(t, shape, "requestId: {type: string, readOnly: true}", "", "")
+			if err != nil {
+				t.Fatalf("Build: %v", err)
+			}
+			if r.CreateRequestID != "" {
+				t.Fatalf("CreateRequestID = %q, want none for a readOnly property", r.CreateRequestID)
+			}
+		})
+	}
+}
+
+// RequestOnlyFields and the field checks leave the key out: a flat body with a key has no
+// request-only field and no issue on it.
+func TestCreateRequestIDIsNoRequestOnlyField(t *testing.T) {
+	spec := strings.NewReplacer("FIELDS", keyShapes[0].fields, "CREATE", "requestId: {type: string}", "UPDATE", "", "REQUIRED", "").Replace(keyThing)
 	doc, err := Load([]byte(spec))
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := Policy{Existing: true}
-	r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, p)
-	if err != nil {
-		t.Fatalf("Build: %v", err)
-	}
-	if r.CreateRequestID != "requestId" {
-		t.Fatalf("CreateRequestID = %q, want requestId", r.CreateRequestID)
-	}
+	p := keyShapes[0].policy
 	if fields, err := RequestOnlyFields(doc, "Thing", OperationIDs{}, p); err != nil || slices.Contains(fields, "requestId") {
 		t.Fatalf("RequestOnlyFields = %v, %v: the idempotency key is no request-only field", fields, err)
 	}
@@ -137,51 +195,15 @@ func TestCreateRequestIDWithoutAWrapper(t *testing.T) {
 	}
 }
 
-// A property that does not fit is no idempotency key. Another name, another type, a required
-// property, or a property that Update has too is a field of the resource, and Build refuses it
-// because the resource response does not have it.
-func TestCreateRequestIDOnlyByTheRules(t *testing.T) {
-	for name, key := range map[string]string{
-		"another name":     "idempotencyKey: {type: string}",
-		"an integer":       "requestId: {type: integer}",
-		"an enum":          "requestId: {type: string, enum: [A, B]}",
-		"required in body": "requestId: {type: string}\n              required: [requestId]",
-	} {
-		spec := strings.Replace(strings.Replace(keyThing, "KEY", key, 1), "UPDATEKEY", "", 1)
-		doc, err := Load([]byte(spec))
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, Policy{Existing: true, RequestWrapper: "thing"})
-		if err == nil && r.CreateRequestID != "" {
-			t.Fatalf("%s: CreateRequestID = %q, want none", name, r.CreateRequestID)
-		}
-	}
-	// Update has the property too: it is a field of both requests, not a key of Create.
-	spec := strings.Replace(strings.Replace(keyThing, "KEY", "requestId: {type: string}", 1), "UPDATEKEY", "requestId: {type: string}", 1)
+// A requestId that the resource response has is a field of the resource, as before.
+func TestCreateRequestIDThatTheResponseHasIsAField(t *testing.T) {
+	spec := strings.NewReplacer("FIELDS", keyShapes[0].fields, "CREATE", "requestId: {type: string}", "UPDATE", "", "REQUIRED", "").Replace(keyThing)
+	spec = strings.Replace(spec, "        id: {type: string, readOnly: true}\n", "        id: {type: string, readOnly: true}\n        requestId: {type: string}\n", 1)
 	doc, err := Load([]byte(spec))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, Policy{Existing: true, RequestWrapper: "thing"}); err == nil && r.CreateRequestID != "" {
-		t.Fatalf("CreateRequestID = %q although Update has the property", r.CreateRequestID)
-	}
-}
-
-// A policy can name a request wrapper that the Create body does not have: the fields are then flat. The
-// key is still found among them.
-func TestCreateRequestIDWithAWrapperThatTheBodyLacks(t *testing.T) {
-	spec := strings.NewReplacer("KEY", "requestId: {type: string}", "UPDATEKEY", "",
-		"thing: {$ref: '#/components/schemas/ThingProperties'}", "name: {type: string, minLength: 1}").Replace(keyThing)
-	doc, err := Load([]byte(spec))
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, Policy{Existing: true, RequestWrapper: "thing"})
-	if err != nil {
-		t.Fatalf("Build: %v", err)
-	}
-	if r.CreateRequestID != "requestId" {
-		t.Fatalf("CreateRequestID = %q, want requestId", r.CreateRequestID)
+	if r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, keyShapes[0].policy); err == nil && r.CreateRequestID != "" {
+		t.Fatalf("CreateRequestID = %q although the response has the property", r.CreateRequestID)
 	}
 }

@@ -24,23 +24,29 @@ import (
 var requestIDNames = []string{"requestId", "request_id"}
 
 // createRequestID returns the name of the idempotency key of the Create body, or "" when it has
-// none. The key is an optional string property named requestId (or request_id) that only the
-// Create body has: neither Update, nor the resource response, nor a property inside the request
-// wrapper. It is not a field of the resource. A caller sends a new value with each Create call.
+// none. The key is an optional plain string named requestId (or request_id) at the top level of the
+// Create body: beside the request wrapper, or among the fields of a body that has no wrapper. The
+// Update body and the resource response do not have it at their top level, and it is not readOnly.
+// It is not a field of the resource. A caller sends a new value with each Create call.
 //
-// The property sits at the top level of the Create body: beside the request wrapper, or among the
-// fields of a body that has no wrapper.
+// Only the top level counts. The key never lives inside the resource, so a requestId inside a wrapper
+// is a field of the resource, and Build refuses it when the response does not have it. A create-only
+// optional string with this name and another meaning is the key too: name it differently.
 func (p Policy) createRequestID(create, update foundOp, get *base.Schema) string {
 	body := bodySchemaOrNil(p.bodyOf(create.op))
 	if body == nil {
 		return ""
+	}
+	var updateBody *base.Schema
+	if update.op != nil {
+		updateBody = bodySchemaOrNil(p.bodyOf(update.op))
 	}
 	for _, name := range requestIDNames {
 		property := propertyOf(body, name)
 		if property == nil || slices.Contains(body.Required, name) || !isPlainString(property) {
 			continue
 		}
-		if propertyOf(get, name) != nil || p.hasProperty(create, name, true) || p.hasProperty(update, name, false) {
+		if propertyOf(get, name) != nil || propertyOf(updateBody, name) != nil {
 			continue
 		}
 		return name
@@ -48,25 +54,12 @@ func (p Policy) createRequestID(create, update foundOp, get *base.Schema) string
 	return ""
 }
 
-// hasProperty reports whether the schema that the request wrapper of op holds has a property name.
-// With top set it ignores a body that has no wrapper, because the whole body is then the top level.
-// Without top, it also looks at the top level of the body.
-func (p Policy) hasProperty(op foundOp, name string, top bool) bool {
-	if op.op == nil {
-		return false
-	}
-	raw := bodySchemaOrNil(p.bodyOf(op.op))
-	// A policy can name a wrapper that this body does not have. The body is then the top level.
-	if p.RequestWrapper != "" && propertyOf(raw, p.RequestWrapper) != nil {
-		if propertyOf(bodySchemaOrNil(p.requestBody(op.op)), name) != nil {
-			return true
-		}
-	}
-	return !top && propertyOf(raw, name) != nil
-}
-
-// isPlainString reports whether the schema is a string with no enum.
+// isPlainString reports whether the schema is a writable string with no enum. A property that wraps
+// the string in allOf is no plain string.
 func isPlainString(proxy *base.SchemaProxy) bool {
 	s, err := schemaOf(proxy)
-	return err == nil && slices.Equal(s.Type, []string{"string"}) && len(s.Enum) == 0
+	if err != nil || (s.ReadOnly != nil && *s.ReadOnly) {
+		return false
+	}
+	return slices.Equal(s.Type, []string{"string"}) && len(s.Enum) == 0
 }
