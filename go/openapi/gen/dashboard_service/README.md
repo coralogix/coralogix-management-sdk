@@ -375,6 +375,8 @@ Class | Method | HTTP request | Description
  - [SectionOptions](docs/SectionOptions.md)
  - [SectionPredefinedColor](docs/SectionPredefinedColor.md)
  - [SelectionType](docs/SelectionType.md)
+ - [SeriesColor](docs/SeriesColor.md)
+ - [SeriesColorOverride](docs/SeriesColorOverride.md)
  - [SingleStringValue](docs/SingleStringValue.md)
  - [SortByQueryValue](docs/SortByQueryValue.md)
  - [SortByType](docs/SortByType.md)

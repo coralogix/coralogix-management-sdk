@@ -6487,6 +6487,7 @@ paths:
                   x-coralogix-presence: true
               required:
                 - globalIndicatorSettings
+                - caseLifecycle
               title: Create case settings request
               type: object
         required: true
@@ -23512,6 +23513,23 @@ components:
           allOf:
             - $ref: '#/components/schemas/TimeOfDay'
           description: Start time of the alert activity
+        timeZone:
+          description: >-
+            Time zone of the schedule, as an IANA Time Zone Database name such
+            as `Europe/Berlin`. The days of the week, start time and end time
+            are wall-clock time in this zone, and daylight saving time is
+            applied automatically. The name must be spelled as in the IANA
+            database; fixed UTC offsets such as `+02:00` or `UTC+2` are
+            rejected. Omitted means UTC, which is how schedules without a time
+            zone behave.
+          examples:
+            - Europe/Berlin
+          maxLength: 64
+          minLength: 1
+          pattern: ^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+)*$
+          type: string
+          x-coralogix-presence: true
+          x-stability: preview
       description: >-
         Defines when an alert should be active based on days of the week and
         time windows
@@ -25616,9 +25634,11 @@ components:
           x-coralogix-presence: true
         useRowsAsPermutations:
           description: >-
-            Whether each result row is treated as a separate permutation.
-            Defaults to true for threshold alerts as permutation count is easier
-            to estimate.
+            Deprecated: the service derives this value from the DataPrime query.
+            Whether each result row is treated as a separate permutation. When
+            omitted, it is true when the query has group-by keys (for example
+            `groupby`) and false otherwise. A sent value that disagrees with the
+            query is rejected.
           examples:
             - true
           type: boolean
@@ -26989,6 +27009,20 @@ components:
           allOf:
             - $ref: '#/components/schemas/widgets.BarValueDisplay'
           description: Specifies where to display the bar value
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           examples:
@@ -28729,6 +28763,12 @@ components:
       description: Marker indicating that the case was resolved using an API key.
     CaseSettings:
       title: Case settings team configuration
+      required:
+        - id
+        - globalIndicatorSettings
+        - caseLifecycle
+        - createTime
+        - updateTime
       type: object
       properties:
         caseLifecycle:
@@ -32348,6 +32388,18 @@ components:
           description: >-
             A list of annotations that can be used within the dashboard's
             visualizations
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides shared by widgets on the dashboard. Keys
+            are case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            widget-specific preset for the same key takes precedence.
         description:
           description: A brief description or summary of the dashboard's purpose or content
           examples:
@@ -39583,6 +39635,20 @@ components:
     HorizontalBarChart:
       type: object
       properties:
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 255
@@ -39992,6 +40058,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 128
@@ -40134,6 +40214,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 128
@@ -43111,6 +43205,20 @@ components:
         - query
       type: object
       properties:
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme for this query, one of the predefined values
           maxLength: 255
@@ -49846,6 +49954,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: A list of category fields for grouping the query results
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme for this query, one of the predefined values
           maxLength: 128
@@ -52797,6 +52919,82 @@ components:
       type: object
       additionalProperties: false
       description: Sensitive data placeholder.
+    SeriesColor:
+      title: Series color
+      enum:
+        - SERIES_COLOR_UNSPECIFIED
+        - SERIES_COLOR_RED_300
+        - SERIES_COLOR_RED_400
+        - SERIES_COLOR_RED_500
+        - SERIES_COLOR_RED_600
+        - SERIES_COLOR_RED_700
+        - SERIES_COLOR_RED_800
+        - SERIES_COLOR_ORANGE_300
+        - SERIES_COLOR_ORANGE_400
+        - SERIES_COLOR_ORANGE_500
+        - SERIES_COLOR_ORANGE_600
+        - SERIES_COLOR_ORANGE_700
+        - SERIES_COLOR_ORANGE_800
+        - SERIES_COLOR_YELLOW_300
+        - SERIES_COLOR_YELLOW_400
+        - SERIES_COLOR_YELLOW_500
+        - SERIES_COLOR_YELLOW_600
+        - SERIES_COLOR_YELLOW_700
+        - SERIES_COLOR_YELLOW_800
+        - SERIES_COLOR_GREEN_300
+        - SERIES_COLOR_GREEN_400
+        - SERIES_COLOR_GREEN_500
+        - SERIES_COLOR_GREEN_600
+        - SERIES_COLOR_GREEN_700
+        - SERIES_COLOR_GREEN_800
+        - SERIES_COLOR_CYAN_300
+        - SERIES_COLOR_CYAN_400
+        - SERIES_COLOR_CYAN_500
+        - SERIES_COLOR_CYAN_600
+        - SERIES_COLOR_CYAN_700
+        - SERIES_COLOR_CYAN_800
+        - SERIES_COLOR_BLUE_300
+        - SERIES_COLOR_BLUE_400
+        - SERIES_COLOR_BLUE_500
+        - SERIES_COLOR_BLUE_600
+        - SERIES_COLOR_BLUE_700
+        - SERIES_COLOR_BLUE_800
+        - SERIES_COLOR_PURPLE_300
+        - SERIES_COLOR_PURPLE_400
+        - SERIES_COLOR_PURPLE_500
+        - SERIES_COLOR_PURPLE_600
+        - SERIES_COLOR_PURPLE_700
+        - SERIES_COLOR_PURPLE_800
+        - SERIES_COLOR_MAGENTA_300
+        - SERIES_COLOR_MAGENTA_400
+        - SERIES_COLOR_MAGENTA_500
+        - SERIES_COLOR_MAGENTA_600
+        - SERIES_COLOR_MAGENTA_700
+        - SERIES_COLOR_MAGENTA_800
+      type: string
+      description: >-
+        A visualization color that can be assigned to a chart series: a hue and
+        a shade, from 300 (lightest) to 800 (darkest). SERIES_COLOR_UNSPECIFIED
+        means no color is set.
+    SeriesColorOverride:
+      title: Series color override
+      type: object
+      properties:
+        preset:
+          allOf:
+            - $ref: '#/components/schemas/SeriesColor'
+          description: >-
+            A color from the visualization palette. SERIES_COLOR_UNSPECIFIED
+            counts as no color set.
+          examples:
+            - SERIES_COLOR_RED_600
+          x-coralogix-iac:
+            examples:
+              - SERIES_COLOR_RED_600
+              - SERIES_COLOR_BLUE_500
+      description: >-
+        The color assigned to one chart series. An override with no color set is
+        ignored.
     ServiceNow:
       title: ServiceNow resolver
       type: object
@@ -55531,6 +55729,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme for this query, one of the predefined values
           maxLength: 128
@@ -55645,6 +55857,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme for this query, one of the predefined values
           maxLength: 128
@@ -57723,6 +57949,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 128
@@ -57854,6 +58094,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 128
@@ -58417,6 +58671,20 @@ components:
           items:
             $ref: '#/components/schemas/ObservationField'
           description: The category fields.
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 128
@@ -61124,6 +61392,20 @@ components:
     widgets.PieChart:
       type: object
       properties:
+        colorOverrides:
+          maxProperties: 1000
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/SeriesColorOverride'
+          description: >-
+            Per-series color overrides for this widget or query. Keys are
+            case-sensitive. With the Semantic scheme, use the value of the
+            group-by field used to color the series, when available. Otherwise,
+            use the series name before any name template is applied. An entry
+            with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A
+            matching preset here takes precedence over the dashboard-level
+            preset. If neither level sets a matching preset, the widget uses its
+            automatic coloring.
         colorScheme:
           description: Applied color scheme, one of the predefined values
           maxLength: 255

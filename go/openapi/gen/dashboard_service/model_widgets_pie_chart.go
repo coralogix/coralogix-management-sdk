@@ -22,6 +22,8 @@ var _ MappedNullable = &WidgetsPieChart{}
 
 // WidgetsPieChart Pie chart.
 type WidgetsPieChart struct {
+	// Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.
+	ColorOverrides map[string]SeriesColorOverride `json:"colorOverrides,omitempty"`
 	// Applied color scheme, one of the predefined values
 	ColorScheme *string `json:"colorScheme,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Custom unit (requires the unit field to be set to custom to take effect)
@@ -75,6 +77,38 @@ func NewWidgetsPieChart() *WidgetsPieChart {
 func NewWidgetsPieChartWithDefaults() *WidgetsPieChart {
 	this := WidgetsPieChart{}
 	return &this
+}
+
+// GetColorOverrides returns the ColorOverrides field value if set, zero value otherwise.
+func (o *WidgetsPieChart) GetColorOverrides() map[string]SeriesColorOverride {
+	if o == nil || IsNil(o.ColorOverrides) {
+		var ret map[string]SeriesColorOverride
+		return ret
+	}
+	return o.ColorOverrides
+}
+
+// GetColorOverridesOk returns a tuple with the ColorOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WidgetsPieChart) GetColorOverridesOk() (map[string]SeriesColorOverride, bool) {
+	if o == nil || IsNil(o.ColorOverrides) {
+		return map[string]SeriesColorOverride{}, false
+	}
+	return o.ColorOverrides, true
+}
+
+// HasColorOverrides returns a boolean if a field has been set.
+func (o *WidgetsPieChart) HasColorOverrides() bool {
+	if o != nil && !IsNil(o.ColorOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetColorOverrides gets a reference to the given map[string]SeriesColorOverride and assigns it to the ColorOverrides field.
+func (o *WidgetsPieChart) SetColorOverrides(v map[string]SeriesColorOverride) {
+	o.ColorOverrides = v
 }
 
 // GetColorScheme returns the ColorScheme field value if set, zero value otherwise.
@@ -599,6 +633,9 @@ func (o WidgetsPieChart) MarshalJSON() ([]byte, error) {
 
 func (o WidgetsPieChart) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.ColorOverrides) {
+		toSerialize["colorOverrides"] = o.ColorOverrides
+	}
 	if !IsNil(o.ColorScheme) {
 		toSerialize["colorScheme"] = o.ColorScheme
 	}
@@ -670,6 +707,7 @@ func (o *WidgetsPieChart) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "colorOverrides")
 		delete(additionalProperties, "colorScheme")
 		delete(additionalProperties, "customUnit")
 		delete(additionalProperties, "dataModeType")
