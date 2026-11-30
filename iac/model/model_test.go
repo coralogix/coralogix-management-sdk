@@ -641,7 +641,8 @@ func TestValidationWalksAllOfRef(t *testing.T) {
 		t.Fatalf("codes %v do not contain NESTED_FIELD_DEFAULT_UNSUPPORTED", codes)
 	}
 
-	// The default can sit on the wrapper of a field, next to allOf, not on the ref.
+	// The default can sit on the wrapper of a field, next to allOf, not on the ref. The model
+	// reads it there, so a new resource supports it.
 	doc = loadComponent(t, `
     Mode:
       type: string
@@ -655,8 +656,8 @@ func TestValidationWalksAllOfRef(t *testing.T) {
           default: MODE_FAST
 `)
 	proxy = doc.Components.Schemas.GetOrZero("Spec")
-	if codes := reportCodes(nestedDefaultIssues(Policy{}, "request.spec", proxy, false, map[*base.Schema]bool{})); !slices.Contains(codes, "NESTED_FIELD_DEFAULT_UNSUPPORTED") {
-		t.Fatalf("codes %v do not contain NESTED_FIELD_DEFAULT_UNSUPPORTED for a default on the wrapper", codes)
+	if codes := reportCodes(nestedDefaultIssues(Policy{}, "request.spec", proxy, false, map[*base.Schema]bool{})); slices.Contains(codes, "NESTED_FIELD_DEFAULT_UNSUPPORTED") {
+		t.Fatalf("codes %v contain NESTED_FIELD_DEFAULT_UNSUPPORTED for a default on the wrapper", codes)
 	}
 
 	doc = loadComponent(t, `
