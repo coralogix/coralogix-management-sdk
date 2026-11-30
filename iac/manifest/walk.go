@@ -94,6 +94,16 @@ func wireKind(t *model.Type) model.Kind {
 	return t.Kind
 }
 
+// elemPrefix is the path of an element of a collection. A wrapper object that the API holds
+// around each element is part of the path, as for a field.
+func elemPrefix(path string, elem Elem, e *model.Type) string {
+	prefix := path + string(elem)
+	if wrapper := e.WrapperPath(); wrapper != "" {
+		prefix += "." + wrapper
+	}
+	return prefix
+}
+
 // below adds the fields below a value. The path follows the API JSON, not the shape in the target.
 func (w *walker) below(path string, t *model.Type) {
 	switch wireKind(t) {
@@ -101,11 +111,11 @@ func (w *walker) below(path string, t *model.Type) {
 		w.fields(path, path, t)
 	case model.List, model.Set:
 		if t.Elem != nil {
-			w.fields(path+string(ElemItem), path, t.Elem)
+			w.fields(elemPrefix(path, ElemItem, t.Elem), path, t.Elem)
 		}
 	case model.Map:
 		if t.Elem != nil {
-			w.fields(path+string(ElemValue), path, t.Elem)
+			w.fields(elemPrefix(path, ElemValue, t.Elem), path, t.Elem)
 		}
 	}
 }

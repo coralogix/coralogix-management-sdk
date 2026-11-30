@@ -385,3 +385,100 @@ func TestValidateFilterValueOfAnIntegerThatTheAPISendsAsAString(t *testing.T) {
 		}
 	}
 }
+
+// A wrapper object around each element of a collection is part of the path of the fields in it.
+func TestWalkPutsElementWrappersInThePath(t *testing.T) {
+	item := &model.Type{
+		Kind:     model.Object,
+		Wrappers: []model.Wrapper{{Field: "value"}},
+		Fields:   []*model.Field{{Name: "enabled", Type: &model.Type{Kind: model.Bool}}},
+	}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{
+		{Name: "items", Type: &model.Type{Kind: model.List, Elem: item}},
+		{Name: "byName", Type: &model.Type{Kind: model.Map, Elem: item}},
+	}}
+	var got []string
+	for _, n := range walkResource(r) {
+		got = append(got, n.path)
+	}
+	want := []string{"items", "items[].value.enabled", "byName", "byName{}.value.enabled"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("paths = %v, want %v", got, want)
+	}
+}
+
+// A list of values that the API wraps one by one cannot be shown yet: the path to each value goes
+// through the wrapper.
+func TestValidateRefusesAListOfWrappedValues(t *testing.T) {
+	elem := &model.Type{Kind: model.String, Wrappers: []model.Wrapper{{Field: "value"}}}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "tags", Type: &model.Type{Kind: model.List, Elem: elem}}}}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Thing",
+		Target:        Target{Type: TargetResource, Name: "thing"},
+		Fields:        []Field{{Path: "tags", Target: "tags", Collection: CollectionList}},
+	}
+	wantCode(t, Validate(m, r), CodeFactKind)
+	m.Fields = []Field{{Path: "tags", Omit: OmitSkipped}}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatal(report.Error())
+	}
+}
+
+// The default of a list, set, or map is checked element by element, in the shape of the target.
+func TestValidateChecksTheElementsOfACollectionDefault(t *testing.T) {
+	integer := &model.Type{Kind: model.Integer}
+	object := &model.Type{Kind: model.Object}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{
+		{Name: "counts", Type: &model.Type{Kind: model.List, Elem: integer}},
+		{Name: "byName", Type: &model.Type{Kind: model.Map, Elem: integer}},
+		{Name: "objects", Type: &model.Type{Kind: model.Set, Elem: object}},
+	}}
+	cases := []struct {
+		name    string
+		field   Field
+		allowed bool
+	}{
+		{"whole integers", Field{Path: "counts", Collection: CollectionList, Default: []byte(`[1, 2]`)}, true},
+		{"empty list", Field{Path: "counts", Collection: CollectionList, Default: []byte(`[]`)}, true},
+		{"null", Field{Path: "counts", Collection: CollectionList, Default: []byte(`null`)}, true},
+		{"text in a list", Field{Path: "counts", Collection: CollectionList, Default: []byte(`["not a number", 1.5]`)}, false},
+		{"fraction in a list", Field{Path: "counts", Collection: CollectionList, Default: []byte(`[1, 1.5]`)}, false},
+		{"null element", Field{Path: "counts", Collection: CollectionList, Default: []byte(`[null]`)}, false},
+		{"object for a list", Field{Path: "counts", Collection: CollectionList, Default: []byte(`{}`)}, false},
+		{"quoted whole numbers", Field{Path: "counts", Collection: CollectionList, Number: NumberInt, Quoted: true, Default: []byte(`["1", "2"]`)}, true},
+		{"unquoted in a quoted list", Field{Path: "counts", Collection: CollectionList, Number: NumberInt, Quoted: true, Default: []byte(`[1]`)}, false},
+		{"map values", Field{Path: "byName", Default: []byte(`{"a": 1}`)}, true},
+		{"map value of another kind", Field{Path: "byName", Default: []byte(`{"a": "x"}`)}, false},
+		{"set of objects", Field{Path: "objects", Collection: CollectionSet, Default: []byte(`[{}]`)}, true},
+		{"set element that is no object", Field{Path: "objects", Collection: CollectionSet, Default: []byte(`[1]`)}, false},
+	}
+	for _, c := range cases {
+		f := c.field
+		f.Target = f.Path
+		if f.Path == "counts" || f.Path == "byName" {
+			f.Number = NumberInt
+		}
+		if c.field.Number == "" && f.Path != "objects" {
+			f.Quoted = false
+		}
+		m := &Manifest{
+			FormatVersion: FormatVersion,
+			Component:     "Thing",
+			Target:        Target{Type: TargetResource, Name: "thing"},
+			Fields: []Field{
+				{Path: "counts", Target: "counts", Collection: CollectionList, Number: NumberInt},
+				{Path: "byName", Target: "by_name", Number: NumberInt},
+				{Path: "objects", Target: "objects", Collection: CollectionSet},
+			},
+		}
+		*entry(m, f.Path) = f
+		report := Validate(m, r)
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s: %s", c.name, report.Error())
+		}
+		if !c.allowed {
+			wantCode(t, report, CodeDefaultKindIncorrect)
+		}
+	}
+}

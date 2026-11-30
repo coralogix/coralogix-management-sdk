@@ -17,6 +17,7 @@ package manifest
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -140,6 +141,10 @@ func checkAgainstType(f Field, n node) issue.Report {
 		add(CodeFactKind, "Format version 1 cannot describe a map that the target shows as a "+string(t.Kind)+".", "Omit or refuse the field, or add the shape to the format first.")
 		return report
 	}
+	if t.Elem != nil && len(t.Elem.Wrappers) > 0 && isScalar(t.Elem.Kind) {
+		add(CodeFactKind, "Format version 1 cannot describe a list or map of wrapped values: the path to each value goes through the wrapper.", "Omit or refuse the field, or add the shape to the format first.")
+		return report
+	}
 	v := valueType(t)
 
 	switch t.Kind {
@@ -258,43 +263,75 @@ func checkScalarValue(path, code, what string, raw json.RawMessage, t *model.Typ
 	return issue.Report{problem(code, path, fmt.Sprintf("%s does not fit a %s field.", what, t.Kind), "Use a value of the type of the field.")}
 }
 
-// checkDefault checks that the default has the shape of the field.
+// checkDefault checks that the default has the shape of the field, and of each element of a
+// list, set, or map.
 func checkDefault(f Field, t *model.Type) issue.Report {
+	return checkDefaultValue(f, t, f.Default, true)
+}
+
+// checkDefaultValue checks one JSON value against a type. Only the whole default can be null.
+func checkDefaultValue(f Field, t *model.Type, raw json.RawMessage, top bool) issue.Report {
 	bad := func(msg string) issue.Report {
 		return issue.Report{problem(CodeDefaultKindIncorrect, f.Path, msg, "Write the default in the shape of the target field.")}
 	}
-	text := strings.TrimSpace(string(f.Default))
-	switch t.Kind {
-	case model.List, model.Set:
-		if !strings.HasPrefix(text, "[") && text != "null" {
-			return bad("The default of a list or set is a JSON array or null.")
-		}
-	case model.Map, model.Object, model.OneOf:
-		if !strings.HasPrefix(text, "{") && text != "null" {
-			return bad("The default of a map or object is a JSON object or null.")
-		}
-	default:
-		if text == "null" {
+	text := strings.TrimSpace(string(raw))
+	if text == "null" {
+		if top {
 			return nil
 		}
-		if f.Quoted && (t.Kind == model.Number || t.Kind == model.Integer) {
-			return checkQuotedNumberDefault(f, t, bad)
+		return bad("An element of a default is not null.")
+	}
+	switch t.Kind {
+	case model.List, model.Set:
+		var items []json.RawMessage
+		if json.Unmarshal(raw, &items) != nil {
+			return bad("The default of a list or set is a JSON array or null.")
 		}
-		if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", f.Default, t); len(r) > 0 {
-			return r
+		return checkDefaultElements(f, t, items)
+	case model.Map:
+		var values map[string]json.RawMessage
+		if json.Unmarshal(raw, &values) != nil {
+			return bad("The default of a map is a JSON object or null.")
 		}
-		if _, ok := decodeScalar(f.Default); !ok {
-			return bad("The default of a scalar is a scalar.")
+		items := make([]json.RawMessage, 0, len(values))
+		for _, name := range slices.Sorted(maps.Keys(values)) {
+			items = append(items, values[name])
 		}
+		return checkDefaultElements(f, t, items)
+	case model.Object, model.OneOf:
+		if !strings.HasPrefix(text, "{") {
+			return bad("The default of an object is a JSON object or null.")
+		}
+		return nil
+	}
+	if f.Quoted && (t.Kind == model.Number || t.Kind == model.Integer) {
+		return checkQuotedNumberDefault(raw, t, bad)
+	}
+	if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", raw, t); len(r) > 0 {
+		return r
+	}
+	if _, ok := decodeScalar(raw); !ok {
+		return bad("The default of a scalar is a scalar.")
 	}
 	return nil
 }
 
+func checkDefaultElements(f Field, t *model.Type, items []json.RawMessage) issue.Report {
+	if t.Elem == nil {
+		return nil
+	}
+	var report issue.Report
+	for _, item := range items {
+		report = append(report, checkDefaultValue(f, t.Elem, item, false)...)
+	}
+	return report
+}
+
 // checkQuotedNumberDefault checks the default of a number that the target writes as a quoted
 // decimal. The default has the shape of the target, so it is a JSON string that holds a number.
-func checkQuotedNumberDefault(f Field, t *model.Type, bad func(string) issue.Report) issue.Report {
+func checkQuotedNumberDefault(raw json.RawMessage, t *model.Type, bad func(string) issue.Report) issue.Report {
 	var text string
-	if err := json.Unmarshal(f.Default, &text); err != nil {
+	if err := json.Unmarshal(raw, &text); err != nil {
 		return bad("The default of a quoted number is a JSON string that holds a decimal, such as \"50\".")
 	}
 	if _, ok := decimal(text); !ok {
