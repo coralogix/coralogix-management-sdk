@@ -593,3 +593,51 @@ func TestValidateRefusesADefaultOnAnArm(t *testing.T) {
 		t.Errorf("report has %d problems, want one for each of the four arms:\n%s", got, report.Error())
 	}
 }
+
+// Two target paths cannot both hold a value when one is below a single value, or below a
+// container of another shape.
+func TestValidateRefusesTargetPathsThatCannotNest(t *testing.T) {
+	cases := []struct {
+		name    string
+		edit    func(*Manifest)
+		allowed bool
+	}{
+		{"golden", func(*Manifest) {}, true},
+		{"below a string", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules[].entity_type.child" }, false},
+		{"below an enum", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules[].allocation_type.child" }, false},
+		{"below a set as an object", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules.enabled" }, false},
+		{"below a set as a map", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules{}.enabled" }, false},
+		{"another item of the set", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules[].extra.enabled" }, true},
+		{"a secret reference below a string", func(m *Manifest) {
+			entry(m, "rules[].entityType").Secret = &Secret{StandIn: StandInSecretRef, Target: "rules[].entity_type.ref"}
+		}, false},
+	}
+	for _, c := range cases {
+		m := readGolden(t, goldens[0])
+		c.edit(m)
+		report := Validate(m, loadResource(t))
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s: %s", c.name, report.Error())
+		}
+		if !c.allowed {
+			wantCode(t, report, CodeTargetPathConflict)
+		}
+	}
+	// An object holds a field below it.
+	object := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "enabled", Type: &model.Type{Kind: model.Bool}}}}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "limits", Type: object}}}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Thing",
+		Target:        Target{Type: TargetResource, Name: "thing"},
+		Fields: []Field{
+			{Path: "limits", Target: "limits"},
+			{Path: "limits.enabled", Target: "limits.enabled"},
+		},
+	}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatal(report.Error())
+	}
+	entry(m, "limits.enabled").Target = "limits[].enabled"
+	wantCode(t, Validate(m, r), CodeTargetPathConflict)
+}

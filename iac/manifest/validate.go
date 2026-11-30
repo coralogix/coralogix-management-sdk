@@ -76,6 +76,7 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 		}
 		report = append(report, checkAgainstType(f, n)...)
 	}
+	report = append(report, targetConflicts(m, byPath)...)
 	for _, n := range nodes {
 		if _, ok := entries[n.path]; ok || coveringEntry(n, byPath, entries) != "" {
 			continue
@@ -375,4 +376,89 @@ func checkFilterValue(f Field, t *model.Type) issue.Report {
 			"Write the value as the API JSON holds it.")}
 	}
 	return nil
+}
+
+// targetShape is what the target holds at a target path: a single value, an object, a list or
+// set of items, or a map of values.
+type targetShape int
+
+const (
+	shapeValue targetShape = iota
+	shapeObject
+	shapeItems
+	shapeValues
+)
+
+// shapeOf returns the shape that a shown field has in the target.
+func shapeOf(t *model.Type) targetShape {
+	elemIsObject := t.Elem != nil && (t.Elem.Kind == model.Object || t.Elem.Kind == model.OneOf)
+	switch {
+	case t.Kind == model.Object || t.Kind == model.OneOf:
+		return shapeObject
+	case (t.Kind == model.List || t.Kind == model.Set) && elemIsObject:
+		return shapeItems
+	case t.Kind == model.Map && elemIsObject:
+		return shapeValues
+	}
+	return shapeValue
+}
+
+// elem is the step that a path takes below a target of this shape.
+func (s targetShape) elem() Elem {
+	switch s {
+	case shapeItems:
+		return ElemItem
+	case shapeValues:
+		return ElemValue
+	}
+	return ElemNone
+}
+
+type shownTarget struct {
+	field    string
+	segments []Segment
+	shape    targetShape
+}
+
+// targetConflicts reports two target paths that cannot both hold a value: one is below a single
+// value, or below a container of another shape, for example "name.child" next to a string "name",
+// or "rules.x" next to a list "rules". The reference path of a secret is a single value too.
+func targetConflicts(m *Manifest, byPath map[string]node) issue.Report {
+	var shown []shownTarget
+	for _, f := range m.Fields {
+		n, ok := byPath[f.Path]
+		if !f.shown() || !ok || n.typ == nil {
+			continue
+		}
+		add := func(target string, shape targetShape) {
+			if segments, err := ParsePath(target); err == nil {
+				shown = append(shown, shownTarget{field: f.Path, segments: segments, shape: shape})
+			}
+		}
+		add(f.Target, shapeOf(n.typ))
+		if f.Secret != nil && f.Secret.Target != "" {
+			add(f.Secret.Target, shapeValue)
+		}
+	}
+	var report issue.Report
+	for _, outer := range shown {
+		last := len(outer.segments) - 1
+		for _, inner := range shown {
+			if len(inner.segments) <= len(outer.segments) {
+				continue // only a deeper path can sit below the outer one
+			}
+			below := slices.Equal(inner.segments[:last], outer.segments[:last]) && inner.segments[last].Name == outer.segments[last].Name
+			if below && (outer.shape == shapeValue || inner.segments[last].Elem != outer.shape.elem()) {
+				report = append(report, problem(CodeTargetPathConflict, inner.field,
+					fmt.Sprintf("The target path %q cannot sit below the target path %q of %q: that target holds %s.",
+						FormatPath(inner.segments), FormatPath(outer.segments), outer.field, outer.shape),
+					"Give the field a target path that does not go through another field, or show the other field with a matching shape."))
+			}
+		}
+	}
+	return report
+}
+
+func (s targetShape) String() string {
+	return [...]string{"a single value", "an object", "a list or set of items", "a map of values"}[s]
 }

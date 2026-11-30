@@ -59,6 +59,7 @@ const (
 	CodeDefaultKindIncorrect = "MANIFEST_DEFAULT_KIND"
 	CodeDefaultUnsupported   = "MANIFEST_DEFAULT_UNSUPPORTED"
 	CodeDefaultOnArm         = "MANIFEST_DEFAULT_ON_ARM"
+	CodeTargetPathConflict   = "MANIFEST_TARGET_PATH_CONFLICT"
 )
 
 var refuseCode = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
