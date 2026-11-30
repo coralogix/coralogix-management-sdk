@@ -29,6 +29,28 @@ The CI step "Keep tool code out of the iac module" checks this for the first too
 | `sdkcheck` | Lists the SDK names that the generated code uses, and checks that the pinned SDK has them. |
 | `issue` | One problem with a code, and a sorted report of problems. |
 
+## Why the manifest format is in `iac`
+
+A manifest is not a fact about the API. It is a fact about a target. But a generator writes it and another tool reads it, so the two sides must agree on one shape. These are the reasons that the format lives here:
+
+- Every generator writes the same format. A reader does not need one parser for each tool.
+- The reader checks a manifest against the same model that the generator used (`manifest.Validate`). A field of the API that the manifest does not cover is an error, not a silent gap.
+- The format knows no tool. It says `target`, never the name of a tool. The facts in a file (a path, a spelling, a shape) belong to the generator that writes it.
+
+```go
+m := &manifest.Manifest{
+	FormatVersion: manifest.FormatVersion,
+	Component:     "Thing",
+	Target:        manifest.Target{Type: manifest.TargetResource, Name: "thing"},
+	Fields:        []manifest.Field{{Path: "id", Omit: manifest.OmitIdentity}, ...},
+}
+if report := manifest.Validate(m, resource); len(report) > 0 { ... } // resource comes from model.Build
+data, _ := manifest.Write(m)                                         // sorted, stable bytes
+m, err := manifest.Read(data)                                        // strict: unknown keys and a higher version fail
+```
+
+The package comment of `manifest` (`go doc ./manifest`) has the path syntax and every key.
+
 ## How a tool uses it
 
 The tool's generator calls `iac`. `iac` never calls the tool.
