@@ -482,3 +482,71 @@ func TestValidateChecksTheElementsOfACollectionDefault(t *testing.T) {
 		}
 	}
 }
+
+// A collection of collections has no path in format version 1, so it cannot be shown.
+func TestValidateRefusesACollectionOfCollections(t *testing.T) {
+	object := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "enabled", Type: &model.Type{Kind: model.Bool}}}}
+	inner := &model.Type{Kind: model.List, Elem: object}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "items", Type: &model.Type{Kind: model.Map, Elem: inner}}}}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Thing",
+		Target:        Target{Type: TargetResource, Name: "thing"},
+		Fields:        []Field{{Path: "items", Target: "items"}},
+	}
+	wantCode(t, Validate(m, r), CodeFactKind)
+	m.Fields = []Field{{Path: "items", Omit: OmitSkipped}}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatalf("an omitted field covers what is below it: %s", report.Error())
+	}
+}
+
+// The format cannot check the properties of an object default, so it accepts only {}.
+func TestValidateAcceptsOnlyAnEmptyObjectDefault(t *testing.T) {
+	cases := []struct {
+		path    string
+		value   string
+		allowed bool
+	}{
+		{"rules", `[{"enabled": true}]`, false},
+		{"rules", `[{"enabled": "not a bool"}]`, false},
+		{"rules", `[{}]`, true},
+		{"rules", `[]`, true},
+		{"rules", `[1]`, false},
+	}
+	for _, c := range cases {
+		m := readGolden(t, goldens[0])
+		e := entry(m, c.path)
+		e.Absent, e.Default = "", []byte(c.value)
+		report := Validate(m, loadResource(t))
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s: %s", c.value, report.Error())
+		}
+		if !c.allowed {
+			if len(report) == 0 {
+				t.Errorf("%s: no problem reported", c.value)
+				continue
+			}
+			if got := report[0].Code; got != CodeDefaultUnsupported && got != CodeDefaultKindIncorrect {
+				t.Errorf("%s: code = %s", c.value, got)
+			}
+		}
+	}
+	// An object field has the same rule.
+	object := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "enabled", Type: &model.Type{Kind: model.Bool}}}}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "limits", Type: object}}}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Thing",
+		Target:        Target{Type: TargetResource, Name: "thing"},
+		Fields: []Field{
+			{Path: "limits", Target: "limits", Default: []byte(`{"enabled": true}`)},
+			{Path: "limits.enabled", Target: "limits.enabled"},
+		},
+	}
+	wantCode(t, Validate(m, r), CodeDefaultUnsupported)
+	entry(m, "limits").Default = []byte(`{}`)
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatal(report.Error())
+	}
+}

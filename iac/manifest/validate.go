@@ -97,6 +97,10 @@ func coveringEntry(n node, byPath map[string]node, entries map[string]Field) str
 	return ""
 }
 
+func isCollection(k model.Kind) bool {
+	return k == model.List || k == model.Set || k == model.Map
+}
+
 func isScalar(k model.Kind) bool {
 	switch k {
 	case model.String, model.Bool, model.Number, model.Integer, model.Enum:
@@ -139,6 +143,10 @@ func checkAgainstType(f Field, n node) issue.Report {
 	}
 	if wireKind(t) == model.Map && t.Kind != model.Map {
 		add(CodeFactKind, "Format version 1 cannot describe a map that the target shows as a "+string(t.Kind)+".", "Omit or refuse the field, or add the shape to the format first.")
+		return report
+	}
+	if t.Elem != nil && isCollection(wireKind(t.Elem)) {
+		add(CodeFactKind, "Format version 1 cannot describe a collection of collections: a path has one [] or {} step for each name.", "Omit or refuse the field, or add the shape to the format first.")
 		return report
 	}
 	if t.Elem != nil && len(t.Elem.Wrappers) > 0 && isScalar(t.Elem.Kind) {
@@ -299,8 +307,14 @@ func checkDefaultValue(f Field, t *model.Type, raw json.RawMessage, top bool) is
 		}
 		return checkDefaultElements(f, t, items)
 	case model.Object, model.OneOf:
-		if !strings.HasPrefix(text, "{") {
+		var properties map[string]json.RawMessage
+		if json.Unmarshal(raw, &properties) != nil {
 			return bad("The default of an object is a JSON object or null.")
+		}
+		if len(properties) > 0 {
+			return issue.Report{problem(CodeDefaultUnsupported, f.Path,
+				"Format version 1 cannot check the properties of an object default against the shape of the target.",
+				"Use an empty object ({}), or omit the default.")}
 		}
 		return nil
 	}

@@ -70,7 +70,8 @@
 //	              "zero" writes false, 0, "", [] or {} instead of nothing.
 //	default       the value that the target assumes for a missing value, in the shape of the target.
 //	              The renderer writes it even when the value equals it. A number with "quoted" has a
-//	              quoted default: "50".
+//	              quoted default: "50". An object default is {}: the format does not check the
+//	              properties of a default object.
 //	number        "float32" (the shortest decimal that reads back as the same float32),
 //	              "float64", or "int" (a whole number, never through a float64).
 //	quoted        true: the number is written as a quoted decimal, for example "50".
