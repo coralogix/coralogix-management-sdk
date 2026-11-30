@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
@@ -273,12 +274,28 @@ func checkDefault(f Field, t *model.Type) issue.Report {
 		if text == "null" {
 			return nil
 		}
+		if f.Quoted && (t.Kind == model.Number || t.Kind == model.Integer) {
+			return checkQuotedNumberDefault(f, bad)
+		}
 		if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", f.Default, t); len(r) > 0 {
 			return r
 		}
 		if _, ok := decodeScalar(f.Default); !ok {
 			return bad("The default of a scalar is a scalar.")
 		}
+	}
+	return nil
+}
+
+// checkQuotedNumberDefault checks the default of a number that the target writes as a quoted
+// decimal. The default has the shape of the target, so it is a JSON string that holds a number.
+func checkQuotedNumberDefault(f Field, bad func(string) issue.Report) issue.Report {
+	var text string
+	if err := json.Unmarshal(f.Default, &text); err != nil {
+		return bad("The default of a quoted number is a JSON string that holds a decimal, such as \"50\".")
+	}
+	if _, err := strconv.ParseFloat(text, 64); err != nil {
+		return bad(fmt.Sprintf("The default %q is not a decimal number.", text))
 	}
 	return nil
 }

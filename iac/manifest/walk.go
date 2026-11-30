@@ -46,8 +46,14 @@ type walker struct {
 // opaque: the paths below it are not known.
 func walkResource(r *model.Resource) []node {
 	w := &walker{skip: r.Policy.Skip, seen: map[string]bool{}}
+	arms := map[string]bool{}
+	for _, g := range r.Groups {
+		for _, a := range g.Arms {
+			arms[a] = true
+		}
+	}
 	for _, f := range r.Fields {
-		w.field("", "", f.Name, f.Type, false)
+		w.field("", "", f.Name, f.Type, arms[f.Name])
 	}
 	w.skippedFields(r.Name, "", "", r.Fields, nil)
 	return w.nodes

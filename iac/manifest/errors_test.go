@@ -198,3 +198,66 @@ func TestParsePath(t *testing.T) {
 		}
 	}
 }
+
+// The default of a number has the shape of the target: a quoted number has a quoted default.
+func TestValidateChecksTheDefaultOfAQuotedNumber(t *testing.T) {
+	r := loadResource(t)
+	cases := []struct {
+		golden  string
+		value   string
+		allowed bool
+	}{
+		{goldens[1], `"50"`, true},
+		{goldens[1], `"0.5"`, true},
+		{goldens[1], `50`, false},
+		{goldens[1], `"fifty"`, false},
+		{goldens[0], `50`, true},
+		{goldens[0], `"50"`, false},
+	}
+	for _, c := range cases {
+		m := readGolden(t, c.golden)
+		e := entry(m, "rules[].allocation")
+		e.Absent, e.Default = "", []byte(c.value)
+		report := Validate(m, r)
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s default %s: %s", c.golden, c.value, report.Error())
+		}
+		if !c.allowed {
+			wantCode(t, report, CodeDefaultKindIncorrect)
+		}
+	}
+}
+
+// A top-level oneOf arm has no zero value, as a nested arm has none.
+func TestValidateRefusesAbsentZeroOnATopLevelArm(t *testing.T) {
+	boolType := &model.Type{Kind: model.Bool}
+	r := &model.Resource{
+		Name:   "Choice",
+		Groups: []model.OneOfGroup{{Arms: []string{"left", "right"}}},
+		Fields: []*model.ResourceField{
+			{Name: "enabled", Type: boolType},
+			{Name: "left", Type: boolType},
+			{Name: "right", Type: boolType},
+		},
+	}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Choice",
+		Target:        Target{Type: TargetResource, Name: "choice"},
+		Fields: []Field{
+			{Path: "enabled", Target: "enabled", Absent: AbsentZero},
+			{Path: "left", Target: "left"},
+			{Path: "right", Target: "right"},
+		},
+	}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatalf("a plain field takes absent zero: %s", report.Error())
+	}
+	entry(m, "left").Absent = AbsentZero
+	entry(m, "right").Absent = AbsentZero
+	report := Validate(m, r)
+	wantCode(t, report, CodeAbsentZeroOnArm)
+	if got := len(report); got != 2 {
+		t.Errorf("report has %d problems, want one for each arm:\n%s", got, report.Error())
+	}
+}
