@@ -403,26 +403,24 @@ func shapeOf(t *model.Type) targetShape {
 	return shapeValue
 }
 
-// elem is the step that a path takes below a target of this shape.
-func (s targetShape) elem() Elem {
-	switch s {
-	case shapeItems:
-		return ElemItem
-	case shapeValues:
-		return ElemValue
-	}
-	return ElemNone
-}
-
 type shownTarget struct {
 	field    string
 	segments []Segment
 	shape    targetShape
 }
 
-// targetConflicts reports two target paths that cannot both hold a value: one is below a single
-// value, or below a container of another shape, for example "name.child" next to a string "name",
-// or "rules.x" next to a list "rules". The reference path of a secret is a single value too.
+// claim is what one target path says about the value at a place of the target.
+type claim struct {
+	field  string
+	target string
+	shape  targetShape
+}
+
+// targetConflicts reports two target paths that cannot both hold a value. Every segment of a
+// target path says what the value at its place is: "rules[].x" says that "rules" holds items,
+// "rules.x" says that it is an object, and a shown field of a single value says that the place has
+// nothing below it. Two paths that say different things about one place conflict, also when no
+// field has the place as its own target, for example "other[].a" next to "other{}.b".
 func targetConflicts(m *Manifest, byPath map[string]node) issue.Report {
 	var shown []shownTarget
 	for _, f := range m.Fields {
@@ -440,19 +438,32 @@ func targetConflicts(m *Manifest, byPath map[string]node) issue.Report {
 			add(f.Secret.Target, shapeValue)
 		}
 	}
+	slices.SortStableFunc(shown, func(a, b shownTarget) int { return strings.Compare(a.field, b.field) })
+
 	var report issue.Report
-	for _, outer := range shown {
-		last := len(outer.segments) - 1
-		for _, inner := range shown {
-			if len(inner.segments) <= len(outer.segments) {
-				continue // only a deeper path can sit below the outer one
+	first := map[string]claim{}
+	for _, s := range shown {
+		for i, seg := range s.segments {
+			place := FormatPath(s.segments[:i]) + "/" + seg.Name
+			shape := shapeObject
+			switch {
+			case i == len(s.segments)-1:
+				shape = s.shape
+			case seg.Elem == ElemItem:
+				shape = shapeItems
+			case seg.Elem == ElemValue:
+				shape = shapeValues
 			}
-			below := slices.Equal(inner.segments[:last], outer.segments[:last]) && inner.segments[last].Name == outer.segments[last].Name
-			if below && (outer.shape == shapeValue || inner.segments[last].Elem != outer.shape.elem()) {
-				report = append(report, problem(CodeTargetPathConflict, inner.field,
-					fmt.Sprintf("The target path %q cannot sit below the target path %q of %q: that target holds %s.",
-						FormatPath(inner.segments), FormatPath(outer.segments), outer.field, outer.shape),
-					"Give the field a target path that does not go through another field, or show the other field with a matching shape."))
+			prior, seen := first[place]
+			if !seen {
+				first[place] = claim{field: s.field, target: FormatPath(s.segments), shape: shape}
+				continue
+			}
+			if prior.shape != shape {
+				report = append(report, problem(CodeTargetPathConflict, s.field,
+					fmt.Sprintf("The target path %q needs %q to be %s, and the target path %q of %q needs it to be %s.",
+						FormatPath(s.segments), FormatPath(s.segments[:i+1]), shape, prior.target, prior.field, prior.shape),
+					"Give the fields target paths that agree on the shape of the shared place, or show the other field with a matching shape."))
 			}
 		}
 	}

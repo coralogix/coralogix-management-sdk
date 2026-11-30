@@ -607,6 +607,18 @@ func TestValidateRefusesTargetPathsThatCannotNest(t *testing.T) {
 		{"below an enum", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules[].allocation_type.child" }, false},
 		{"below a set as an object", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules.enabled" }, false},
 		{"below a set as a map", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules{}.enabled" }, false},
+		{"shared place that is an array and a map", func(m *Manifest) {
+			entry(m, "rules[].enabled").Target = "other[].enabled"
+			entry(m, "rules[].entityType").Target = "other{}.entity_type"
+		}, false},
+		{"shared place that is an object and an array", func(m *Manifest) {
+			entry(m, "rules[].enabled").Target = "other.enabled"
+			entry(m, "rules[].entityType").Target = "other[].entity_type"
+		}, false},
+		{"shared place that is an object twice", func(m *Manifest) {
+			entry(m, "rules[].enabled").Target = "other.enabled"
+			entry(m, "rules[].entityType").Target = "other.entity_type"
+		}, true},
 		{"another item of the set", func(m *Manifest) { entry(m, "rules[].enabled").Target = "rules[].extra.enabled" }, true},
 		{"a secret reference below a string", func(m *Manifest) {
 			entry(m, "rules[].entityType").Secret = &Secret{StandIn: StandInSecretRef, Target: "rules[].entity_type.ref"}
