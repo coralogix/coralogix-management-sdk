@@ -67,16 +67,19 @@
 //
 //	collection    "list" or "set": a list or set field is shown as this collection.
 //	absent        "omit" (the default) or "zero": how a missing or empty value is shown.
-//	              "zero" writes false, 0, "", [] or {} instead of nothing.
+//	              "zero" writes false, 0, "", [] or {} instead of nothing. On an enum it writes the
+//	              spelling of the zero value of the API enum, so enum must map that value.
 //	default       the value that the target assumes for a missing value, in the shape of the target.
 //	              Not on a oneOf arm.
 //	              The renderer writes it even when the value equals it. A number with "quoted" has a
 //	              quoted default: "50". An object default is {}: the format does not check the
-//	              properties of a default object.
+//	              properties of a default object. The default of an enum is one of its spellings.
+//	              A secret has no default and no "zero".
 //	number        "float32" (the shortest decimal that reads back as the same float32),
 //	              "float64", or "int" (a whole number, never through a float64).
 //	quoted        true: the number is written as a quoted decimal, for example "50".
 //	enum          the shown spelling of each API value. null: the value is shown as absent.
+//	              A spelling is never empty.
 //	enumRefused   the API values that the target cannot show, each with a reason.
 //	equality      "json" or "yaml": a string that holds a document is written in its canonical form.
 //	secret        the value is a credential. standIn says what is written in place of it.

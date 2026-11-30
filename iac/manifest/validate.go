@@ -177,6 +177,9 @@ func checkAgainstType(f Field, n node) issue.Report {
 	if f.Absent == AbsentZero && n.arm {
 		add(CodeAbsentZeroOnArm, "A oneOf arm has no zero value: a missing arm is a different choice.", "Remove absent.")
 	}
+	if f.Absent == AbsentZero && t.Kind == model.Enum {
+		report = append(report, checkEnumZero(f, t)...)
+	}
 	if f.Default != nil && n.arm && strings.TrimSpace(string(f.Default)) != "null" {
 		add(CodeDefaultOnArm, "A oneOf arm has no default: writing one selects the arm, and the arms exclude each other.", "Remove default.")
 	} else if f.Default != nil {
@@ -219,10 +222,7 @@ func checkEnum(f Field, v *model.Type) issue.Report {
 			"Map every API value to its spelling in the target. The renderer never derives a spelling.")}
 	}
 	var report issue.Report
-	values := slices.Clone(v.Values)
-	if v.EnumZero != "" {
-		values = append(values, v.EnumZero)
-	}
+	values := enumValues(v)
 	for _, value := range values {
 		_, mapped := f.Enum[value]
 		_, refused := f.EnumRefused[value]
@@ -239,6 +239,41 @@ func checkEnum(f Field, v *model.Type) issue.Report {
 		}
 	}
 	return report
+}
+
+// checkEnumZero checks that a missing enum is shown as a value of the target. The zero value of
+// the API enum is what a missing value means, so the entry must map it to a spelling.
+func checkEnumZero(f Field, v *model.Type) issue.Report {
+	if v.EnumZero == "" {
+		return issue.Report{problem(CodeEnumZeroUnmapped, f.Path, "The API enum has no zero value, so absent: zero shows nothing.", "Remove absent.")}
+	}
+	if spelling := f.Enum[v.EnumZero]; spelling == nil {
+		return issue.Report{problem(CodeEnumZeroUnmapped, f.Path,
+			fmt.Sprintf("absent: zero shows the zero value %q, and the entry maps it to no spelling.", v.EnumZero),
+			"Map the zero value to a spelling in enum, or remove absent.")}
+	}
+	return nil
+}
+
+// enumValues returns the API values of an enum: the listed ones and the zero value.
+func enumValues(v *model.Type) []string {
+	values := slices.Clone(v.Values)
+	if v.EnumZero != "" {
+		values = append(values, v.EnumZero)
+	}
+	return values
+}
+
+// enumSpellings returns the spellings that the target shows for the enum. A null spelling is no
+// value.
+func enumSpellings(f Field) []string {
+	var spellings []string
+	for _, spelling := range f.Enum {
+		if spelling != nil {
+			spellings = append(spellings, *spelling)
+		}
+	}
+	return spellings
 }
 
 func enumKeys(f Field) []string {
@@ -327,8 +362,14 @@ func checkDefaultValue(f Field, t *model.Type, raw json.RawMessage, top bool) is
 	if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", raw, t); len(r) > 0 {
 		return r
 	}
-	if _, ok := decodeScalar(raw); !ok {
+	value, ok := decodeScalar(raw)
+	if !ok {
 		return bad("The default of a scalar is a scalar.")
+	}
+	if text, isString := value.(string); isString && t.Kind == model.Enum && !slices.Contains(enumSpellings(f), text) {
+		return issue.Report{problem(CodeDefaultEnumUnknown, f.Path,
+			fmt.Sprintf("The default %q is not a spelling that enum produces, so the target would reject it.", text),
+			fmt.Sprintf("Use one of %v, or fix the enum map.", slices.Sorted(slices.Values(enumSpellings(f)))))}
 	}
 	return nil
 }
@@ -363,6 +404,19 @@ func checkQuotedNumberDefault(raw json.RawMessage, t *model.Type, bad func(strin
 // checkFilterValue checks that dropItemWhen is a value that the API JSON holds in the field. An
 // integer that the API sends as a string (a 64-bit number) is a string of digits there.
 func checkFilterValue(f Field, t *model.Type) issue.Report {
+	if t.Kind == model.Enum {
+		if r := checkScalarValue(f.Path, CodeFilterFieldInvalid, "dropItemWhen", f.DropItemWhen, t); len(r) > 0 {
+			return r
+		}
+		if text, ok := decodeScalar(f.DropItemWhen); ok {
+			if name, isString := text.(string); isString && !slices.Contains(enumValues(t), name) {
+				return issue.Report{problem(CodeFilterFieldInvalid, f.Path,
+					fmt.Sprintf("The API has no enum value %q, so the filter never matches.", name),
+					"Write an API value of the enum, as the API JSON holds it.")}
+			}
+		}
+		return nil
+	}
 	if t.Kind != model.Integer || !t.WireString {
 		return checkScalarValue(f.Path, CodeFilterFieldInvalid, "dropItemWhen", f.DropItemWhen, t)
 	}

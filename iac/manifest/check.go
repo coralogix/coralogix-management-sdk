@@ -59,6 +59,8 @@ const (
 	CodeDefaultKindIncorrect = "MANIFEST_DEFAULT_KIND"
 	CodeDefaultUnsupported   = "MANIFEST_DEFAULT_UNSUPPORTED"
 	CodeDefaultOnArm         = "MANIFEST_DEFAULT_ON_ARM"
+	CodeDefaultEnumUnknown   = "MANIFEST_DEFAULT_ENUM_UNKNOWN"
+	CodeEnumZeroUnmapped     = "MANIFEST_ENUM_ZERO_UNMAPPED"
 	CodeTargetPathConflict   = "MANIFEST_TARGET_PATH_CONFLICT"
 )
 
@@ -233,8 +235,19 @@ func checkFacts(f Field, targets map[string]string) issue.Report {
 			add(CodeFactInvalid, fmt.Sprintf("The enum value %q is both mapped and refused.", value), "Keep it in enum or in enumRefused.")
 		}
 	}
+	for value, spelling := range f.Enum {
+		if spelling != nil && *spelling == "" {
+			add(CodeFactInvalid, fmt.Sprintf("The enum value %q has an empty spelling.", value), "Write the spelling, or null when the target shows the value as absent.")
+		}
+	}
 	if s := f.Secret; s != nil {
 		report = append(report, checkSecret(f, s, targets)...)
+		if f.Default != nil && strings.TrimSpace(string(f.Default)) != "null" {
+			add(CodeSecretInvalid, "A secret has a default: the renderer would write the credential in clear text.", "Remove default. The stand-in says what is written.")
+		}
+		if f.Absent == AbsentZero {
+			add(CodeSecretInvalid, "A secret has absent: zero: the renderer would write an empty credential.", "Remove absent.")
+		}
 	}
 	return report
 }

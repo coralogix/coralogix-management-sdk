@@ -15,6 +15,7 @@
 package manifest
 
 import (
+	"maps"
 	"slices"
 	"testing"
 
@@ -126,7 +127,9 @@ func TestValidateCodes(t *testing.T) {
 			entry(m, "rules[].allocationType").Enum["ALLOCATION_TYPE_NEW"] = str("new")
 		}},
 		{"equality on a bool", CodeFactKind, func(m *Manifest) { entry(m, "rules[].enabled").Equality = EqualityJSON }},
-		{"secret on a bool", CodeFactKind, func(m *Manifest) { entry(m, "rules[].enabled").Secret = &Secret{StandIn: StandInVariable} }},
+		{"secret on a bool", CodeFactKind, func(m *Manifest) {
+			entry(m, "rules[].enabled").Absent, entry(m, "rules[].enabled").Secret = "", &Secret{StandIn: StandInVariable}
+		}},
 		{"default of another kind", CodeDefaultKindIncorrect, func(m *Manifest) { entry(m, "rules[].allocationType").Default = []byte(`true`) }},
 		{"list default on a scalar", CodeDefaultKindIncorrect, func(m *Manifest) {
 			entry(m, "rules[].enabled").Absent, entry(m, "rules[].enabled").Default = "", []byte(`[]`)
@@ -652,4 +655,123 @@ func TestValidateRefusesTargetPathsThatCannotNest(t *testing.T) {
 	}
 	entry(m, "limits.enabled").Target = "limits[].enabled"
 	wantCode(t, Validate(m, r), CodeTargetPathConflict)
+}
+
+// The renderer writes a default, and compares a filter value. Both must fit the enum: a default is
+// a spelling that the entry produces, and a filter value is an API value.
+func TestValidateChecksEnumDefaultsFiltersAndZero(t *testing.T) {
+	kind := &model.Type{Kind: model.Enum, Values: []string{"KIND_A", "KIND_B"}, EnumZero: "KIND_UNSPECIFIED"}
+	item := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "kind", Type: kind}}}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{
+		{Name: "kind", Type: kind},
+		{Name: "kinds", Type: &model.Type{Kind: model.List, Elem: kind}},
+		{Name: "byName", Type: &model.Type{Kind: model.Map, Elem: kind}},
+		{Name: "items", Type: &model.Type{Kind: model.List, Elem: item}},
+	}}
+	spellings := map[string]*string{"KIND_UNSPECIFIED": str("a"), "KIND_A": str("a"), "KIND_B": str("b")}
+	cases := []struct {
+		name  string
+		field Field
+		code  string // empty: allowed
+	}{
+		{"default is a spelling", Field{Path: "kind", Default: []byte(`"b"`)}, ""},
+		{"default is no spelling", Field{Path: "kind", Default: []byte(`"c"`)}, CodeDefaultEnumUnknown},
+		{"default is an API value", Field{Path: "kind", Default: []byte(`"KIND_A"`)}, CodeDefaultEnumUnknown},
+		{"default is null", Field{Path: "kind", Default: []byte(`null`)}, ""},
+		{"list default is spellings", Field{Path: "kinds", Collection: CollectionList, Default: []byte(`["a", "b"]`)}, ""},
+		{"list default has no spelling", Field{Path: "kinds", Collection: CollectionList, Default: []byte(`["a", "c"]`)}, CodeDefaultEnumUnknown},
+		{"map default has no spelling", Field{Path: "byName", Default: []byte(`{"x": "c"}`)}, CodeDefaultEnumUnknown},
+		{"null spelling is no default", Field{Path: "kind", Default: []byte(`"b"`)}, CodeDefaultEnumUnknown},
+		{"absent zero with a mapped zero", Field{Path: "kind", Absent: AbsentZero}, ""},
+		{"absent zero with a null zero", Field{Path: "kind", Absent: AbsentZero}, CodeEnumZeroUnmapped},
+	}
+	for _, c := range cases {
+		own := maps.Clone(spellings)
+		switch c.name {
+		case "null spelling is no default":
+			own["KIND_B"] = nil
+		case "absent zero with a null zero":
+			own["KIND_UNSPECIFIED"] = nil
+		}
+		f := c.field
+		f.Target, f.Enum = f.Path, own
+		m := &Manifest{
+			FormatVersion: FormatVersion, Component: "Thing", Target: Target{Type: TargetResource, Name: "thing"},
+			Fields: []Field{
+				{Path: "kinds", Target: "kinds", Collection: CollectionList, Enum: own},
+				{Path: "byName", Target: "by_name", Enum: own},
+				{Path: "items", Target: "items", Collection: CollectionList},
+				{Path: "items[].kind", Omit: OmitFilter, DropItemWhen: []byte(`"KIND_A"`)},
+				{Path: "kind", Target: "kind", Enum: own},
+			},
+		}
+		*entry(m, f.Path) = f
+		report := Validate(m, r)
+		if c.code == "" && len(report) != 0 {
+			t.Errorf("%s: %s", c.name, report.Error())
+		}
+		if c.code != "" {
+			wantCode(t, report, c.code)
+		}
+	}
+	noZero := &model.Type{Kind: model.Enum, Values: []string{"KIND_A"}}
+	rNoZero := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "kind", Type: noZero}}}
+	m := &Manifest{FormatVersion: FormatVersion, Component: "Thing", Target: Target{Type: TargetResource, Name: "thing"},
+		Fields: []Field{{Path: "kind", Target: "kind", Absent: AbsentZero, Enum: map[string]*string{"KIND_A": str("a")}}}}
+	wantCode(t, Validate(m, rNoZero), CodeEnumZeroUnmapped)
+
+	for _, c := range []struct {
+		name    string
+		value   string
+		allowed bool
+	}{
+		{"API value", `"KIND_B"`, true},
+		{"zero value", `"KIND_UNSPECIFIED"`, true},
+		{"spelling", `"b"`, false},
+		{"not a string", `1`, false},
+	} {
+		m := &Manifest{FormatVersion: FormatVersion, Component: "Thing", Target: Target{Type: TargetResource, Name: "thing"},
+			Fields: []Field{
+				{Path: "kind", Target: "kind", Enum: spellings},
+				{Path: "kinds", Target: "kinds", Collection: CollectionList, Enum: spellings},
+				{Path: "byName", Target: "by_name", Enum: spellings},
+				{Path: "items", Target: "items", Collection: CollectionList},
+				{Path: "items[].kind", Omit: OmitFilter, DropItemWhen: []byte(c.value)},
+			}}
+		report := Validate(m, r)
+		if c.allowed && len(report) != 0 {
+			t.Errorf("filter %s: %s", c.name, report.Error())
+		}
+		if !c.allowed {
+			wantCode(t, report, CodeFilterFieldInvalid)
+		}
+	}
+}
+
+// The renderer must not write a credential that the manifest holds, or an empty one.
+func TestCheckRefusesADefaultOrAbsentZeroOnASecret(t *testing.T) {
+	for _, edit := range []func(*Field){
+		func(f *Field) { f.Default = []byte(`"hunter2"`) },
+		func(f *Field) { f.Absent = AbsentZero },
+	} {
+		m := readGolden(t, goldens[0])
+		f := entry(m, "rules[].entityType")
+		f.Absent, f.Default = "", nil
+		f.Secret = &Secret{StandIn: StandInVariable}
+		edit(f)
+		wantCode(t, Check(m), CodeSecretInvalid)
+	}
+	m := readGolden(t, goldens[0])
+	f := entry(m, "rules[].entityType")
+	f.Secret = &Secret{StandIn: StandInVariable}
+	if report := Check(m); len(report) != 0 {
+		t.Errorf("a plain secret: %s", report.Error())
+	}
+}
+
+// A spelling that is empty is no value of the target. null says "shown as absent".
+func TestCheckRefusesAnEmptyEnumSpelling(t *testing.T) {
+	m := readGolden(t, goldens[0])
+	entry(m, "rules[].allocationType").Enum["ALLOCATION_TYPE_LOCKED_UNITS"] = str("")
+	wantCode(t, Check(m), CodeFactInvalid)
 }
