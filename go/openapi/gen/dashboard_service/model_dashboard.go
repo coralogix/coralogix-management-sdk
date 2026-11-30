@@ -29,6 +29,8 @@ type Dashboard struct {
 	Actions []DashboardAction `json:"actions,omitempty"`
 	// A list of annotations that can be used within the dashboard's visualizations
 	Annotations []Annotation `json:"annotations,omitempty"`
+	// Per-series color overrides shared by widgets on the dashboard. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A widget-specific preset for the same key takes precedence.
+	ColorOverrides map[string]SeriesColorOverride `json:"colorOverrides,omitempty"`
 	// A brief description or summary of the dashboard's purpose or content
 	Description *string `json:"description,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Auto refresh fifteen minutes.
@@ -179,6 +181,38 @@ func (o *Dashboard) HasAnnotations() bool {
 // SetAnnotations gets a reference to the given []Annotation and assigns it to the Annotations field.
 func (o *Dashboard) SetAnnotations(v []Annotation) {
 	o.Annotations = v
+}
+
+// GetColorOverrides returns the ColorOverrides field value if set, zero value otherwise.
+func (o *Dashboard) GetColorOverrides() map[string]SeriesColorOverride {
+	if o == nil || IsNil(o.ColorOverrides) {
+		var ret map[string]SeriesColorOverride
+		return ret
+	}
+	return o.ColorOverrides
+}
+
+// GetColorOverridesOk returns a tuple with the ColorOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Dashboard) GetColorOverridesOk() (map[string]SeriesColorOverride, bool) {
+	if o == nil || IsNil(o.ColorOverrides) {
+		return map[string]SeriesColorOverride{}, false
+	}
+	return o.ColorOverrides, true
+}
+
+// HasColorOverrides returns a boolean if a field has been set.
+func (o *Dashboard) HasColorOverrides() bool {
+	if o != nil && !IsNil(o.ColorOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetColorOverrides gets a reference to the given map[string]SeriesColorOverride and assigns it to the ColorOverrides field.
+func (o *Dashboard) SetColorOverrides(v map[string]SeriesColorOverride) {
+	o.ColorOverrides = v
 }
 
 // GetDescription returns the Description field value if set, zero value otherwise.
@@ -696,6 +730,9 @@ func (o Dashboard) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Annotations) {
 		toSerialize["annotations"] = o.Annotations
 	}
+	if !IsNil(o.ColorOverrides) {
+		toSerialize["colorOverrides"] = o.ColorOverrides
+	}
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
 	}
@@ -902,6 +939,7 @@ func (o *Dashboard) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "absoluteTimeFrame")
 		delete(additionalProperties, "actions")
 		delete(additionalProperties, "annotations")
+		delete(additionalProperties, "colorOverrides")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "fifteenMinutes")
 		delete(additionalProperties, "filters")

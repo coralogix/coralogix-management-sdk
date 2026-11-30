@@ -24,6 +24,8 @@ var _ MappedNullable = &BarChart{}
 type BarChart struct {
 	// Specifies where to display the bar value
 	BarValueDisplay *WidgetsBarValueDisplay `json:"barValueDisplay,omitempty"`
+	// Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.
+	ColorOverrides map[string]SeriesColorOverride `json:"colorOverrides,omitempty"`
 	// Applied color scheme, one of the predefined values
 	ColorScheme *string `json:"colorScheme,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// How the bar colors should be organized
@@ -115,6 +117,38 @@ func (o *BarChart) HasBarValueDisplay() bool {
 // SetBarValueDisplay gets a reference to the given WidgetsBarValueDisplay and assigns it to the BarValueDisplay field.
 func (o *BarChart) SetBarValueDisplay(v WidgetsBarValueDisplay) {
 	o.BarValueDisplay = &v
+}
+
+// GetColorOverrides returns the ColorOverrides field value if set, zero value otherwise.
+func (o *BarChart) GetColorOverrides() map[string]SeriesColorOverride {
+	if o == nil || IsNil(o.ColorOverrides) {
+		var ret map[string]SeriesColorOverride
+		return ret
+	}
+	return o.ColorOverrides
+}
+
+// GetColorOverridesOk returns a tuple with the ColorOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BarChart) GetColorOverridesOk() (map[string]SeriesColorOverride, bool) {
+	if o == nil || IsNil(o.ColorOverrides) {
+		return map[string]SeriesColorOverride{}, false
+	}
+	return o.ColorOverrides, true
+}
+
+// HasColorOverrides returns a boolean if a field has been set.
+func (o *BarChart) HasColorOverrides() bool {
+	if o != nil && !IsNil(o.ColorOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetColorOverrides gets a reference to the given map[string]SeriesColorOverride and assigns it to the ColorOverrides field.
+func (o *BarChart) SetColorOverrides(v map[string]SeriesColorOverride) {
+	o.ColorOverrides = v
 }
 
 // GetColorScheme returns the ColorScheme field value if set, zero value otherwise.
@@ -738,6 +772,9 @@ func (o BarChart) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BarValueDisplay) {
 		toSerialize["barValueDisplay"] = o.BarValueDisplay
 	}
+	if !IsNil(o.ColorOverrides) {
+		toSerialize["colorOverrides"] = o.ColorOverrides
+	}
 	if !IsNil(o.ColorScheme) {
 		toSerialize["colorScheme"] = o.ColorScheme
 	}
@@ -819,6 +856,7 @@ func (o *BarChart) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "barValueDisplay")
+		delete(additionalProperties, "colorOverrides")
 		delete(additionalProperties, "colorScheme")
 		delete(additionalProperties, "colorsBy")
 		delete(additionalProperties, "customUnit")

@@ -24,7 +24,7 @@ var _ MappedNullable = &CreateCaseSettingsRequest{}
 // CreateCaseSettingsRequest Request to create a new case settings team configuration.
 type CreateCaseSettingsRequest struct {
 	// Case lifecycle settings for the team
-	CaseLifecycle *CaseLifecycle `json:"caseLifecycle,omitempty"`
+	CaseLifecycle CaseLifecycle `json:"caseLifecycle"`
 	// Configuration settings
 	GlobalIndicatorSettings GlobalIndicatorSettings `json:"globalIndicatorSettings"`
 	// Optional display name for the case settings team configuration
@@ -39,8 +39,9 @@ type _CreateCaseSettingsRequest CreateCaseSettingsRequest
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCreateCaseSettingsRequest(globalIndicatorSettings GlobalIndicatorSettings) *CreateCaseSettingsRequest {
+func NewCreateCaseSettingsRequest(caseLifecycle CaseLifecycle, globalIndicatorSettings GlobalIndicatorSettings) *CreateCaseSettingsRequest {
 	this := CreateCaseSettingsRequest{}
+	this.CaseLifecycle = caseLifecycle
 	this.GlobalIndicatorSettings = globalIndicatorSettings
 	return &this
 }
@@ -53,36 +54,28 @@ func NewCreateCaseSettingsRequestWithDefaults() *CreateCaseSettingsRequest {
 	return &this
 }
 
-// GetCaseLifecycle returns the CaseLifecycle field value if set, zero value otherwise.
+// GetCaseLifecycle returns the CaseLifecycle field value
 func (o *CreateCaseSettingsRequest) GetCaseLifecycle() CaseLifecycle {
-	if o == nil || IsNil(o.CaseLifecycle) {
+	if o == nil {
 		var ret CaseLifecycle
 		return ret
 	}
-	return *o.CaseLifecycle
+
+	return o.CaseLifecycle
 }
 
-// GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value if set, nil otherwise
+// GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsRequest) GetCaseLifecycleOk() (*CaseLifecycle, bool) {
-	if o == nil || IsNil(o.CaseLifecycle) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CaseLifecycle, true
+	return &o.CaseLifecycle, true
 }
 
-// HasCaseLifecycle returns a boolean if a field has been set.
-func (o *CreateCaseSettingsRequest) HasCaseLifecycle() bool {
-	if o != nil && !IsNil(o.CaseLifecycle) {
-		return true
-	}
-
-	return false
-}
-
-// SetCaseLifecycle gets a reference to the given CaseLifecycle and assigns it to the CaseLifecycle field.
+// SetCaseLifecycle sets field value
 func (o *CreateCaseSettingsRequest) SetCaseLifecycle(v CaseLifecycle) {
-	o.CaseLifecycle = &v
+	o.CaseLifecycle = v
 }
 
 // GetGlobalIndicatorSettings returns the GlobalIndicatorSettings field value
@@ -151,9 +144,7 @@ func (o CreateCaseSettingsRequest) MarshalJSON() ([]byte, error) {
 
 func (o CreateCaseSettingsRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.CaseLifecycle) {
-		toSerialize["caseLifecycle"] = o.CaseLifecycle
-	}
+	toSerialize["caseLifecycle"] = o.CaseLifecycle
 	toSerialize["globalIndicatorSettings"] = o.GlobalIndicatorSettings
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
@@ -171,6 +162,7 @@ func (o *CreateCaseSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"caseLifecycle",
 		"globalIndicatorSettings",
 	}
 

@@ -1464,6 +1464,14 @@
             ],
             "description": "Specifies where to display the bar value"
           },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
             "examples": [
@@ -2596,6 +2604,14 @@
               "$ref": "#/components/schemas/Annotation"
             },
             "description": "A list of annotations that can be used within the dashboard's visualizations"
+          },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides shared by widgets on the dashboard. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A widget-specific preset for the same key takes precedence."
           },
           "description": {
             "description": "A brief description or summary of the dashboard's purpose or content",
@@ -5988,6 +6004,14 @@
       "HorizontalBarChart": {
         "type": "object",
         "properties": {
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
             "maxLength": 255,
@@ -6611,6 +6635,14 @@
             },
             "description": "The category fields."
           },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
             "maxLength": 128,
@@ -6801,6 +6833,14 @@
               "$ref": "#/components/schemas/ObservationField"
             },
             "description": "The category fields."
+          },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
           },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
@@ -7495,6 +7535,14 @@
         ],
         "type": "object",
         "properties": {
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme for this query, one of the predefined values",
             "maxLength": 255,
@@ -10496,6 +10544,14 @@
             },
             "description": "A list of category fields for grouping the query results"
           },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme for this query, one of the predefined values",
             "maxLength": 128,
@@ -11461,6 +11517,86 @@
         ],
         "type": "string",
         "description": "Selection type."
+      },
+      "SeriesColor": {
+        "title": "Series color",
+        "enum": [
+          "SERIES_COLOR_UNSPECIFIED",
+          "SERIES_COLOR_RED_300",
+          "SERIES_COLOR_RED_400",
+          "SERIES_COLOR_RED_500",
+          "SERIES_COLOR_RED_600",
+          "SERIES_COLOR_RED_700",
+          "SERIES_COLOR_RED_800",
+          "SERIES_COLOR_ORANGE_300",
+          "SERIES_COLOR_ORANGE_400",
+          "SERIES_COLOR_ORANGE_500",
+          "SERIES_COLOR_ORANGE_600",
+          "SERIES_COLOR_ORANGE_700",
+          "SERIES_COLOR_ORANGE_800",
+          "SERIES_COLOR_YELLOW_300",
+          "SERIES_COLOR_YELLOW_400",
+          "SERIES_COLOR_YELLOW_500",
+          "SERIES_COLOR_YELLOW_600",
+          "SERIES_COLOR_YELLOW_700",
+          "SERIES_COLOR_YELLOW_800",
+          "SERIES_COLOR_GREEN_300",
+          "SERIES_COLOR_GREEN_400",
+          "SERIES_COLOR_GREEN_500",
+          "SERIES_COLOR_GREEN_600",
+          "SERIES_COLOR_GREEN_700",
+          "SERIES_COLOR_GREEN_800",
+          "SERIES_COLOR_CYAN_300",
+          "SERIES_COLOR_CYAN_400",
+          "SERIES_COLOR_CYAN_500",
+          "SERIES_COLOR_CYAN_600",
+          "SERIES_COLOR_CYAN_700",
+          "SERIES_COLOR_CYAN_800",
+          "SERIES_COLOR_BLUE_300",
+          "SERIES_COLOR_BLUE_400",
+          "SERIES_COLOR_BLUE_500",
+          "SERIES_COLOR_BLUE_600",
+          "SERIES_COLOR_BLUE_700",
+          "SERIES_COLOR_BLUE_800",
+          "SERIES_COLOR_PURPLE_300",
+          "SERIES_COLOR_PURPLE_400",
+          "SERIES_COLOR_PURPLE_500",
+          "SERIES_COLOR_PURPLE_600",
+          "SERIES_COLOR_PURPLE_700",
+          "SERIES_COLOR_PURPLE_800",
+          "SERIES_COLOR_MAGENTA_300",
+          "SERIES_COLOR_MAGENTA_400",
+          "SERIES_COLOR_MAGENTA_500",
+          "SERIES_COLOR_MAGENTA_600",
+          "SERIES_COLOR_MAGENTA_700",
+          "SERIES_COLOR_MAGENTA_800"
+        ],
+        "type": "string",
+        "description": "A visualization color that can be assigned to a chart series: a hue and a shade, from 300 (lightest) to 800 (darkest). SERIES_COLOR_UNSPECIFIED means no color is set."
+      },
+      "SeriesColorOverride": {
+        "title": "Series color override",
+        "type": "object",
+        "properties": {
+          "preset": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SeriesColor"
+              }
+            ],
+            "description": "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+            "examples": [
+              "SERIES_COLOR_RED_600"
+            ],
+            "x-coralogix-iac": {
+              "examples": [
+                "SERIES_COLOR_RED_600",
+                "SERIES_COLOR_BLUE_500"
+              ]
+            }
+          }
+        },
+        "description": "The color assigned to one chart series. An override with no color set is ignored."
       },
       "SingleStringValue": {
         "type": "object",
@@ -12865,6 +13001,14 @@
             },
             "description": "The category fields."
           },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme for this query, one of the predefined values",
             "maxLength": 128,
@@ -13023,6 +13167,14 @@
               "$ref": "#/components/schemas/ObservationField"
             },
             "description": "The category fields."
+          },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
           },
           "colorScheme": {
             "description": "Applied color scheme for this query, one of the predefined values",
@@ -13882,6 +14034,14 @@
             },
             "description": "The category fields."
           },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
             "maxLength": 128,
@@ -14058,6 +14218,14 @@
               "$ref": "#/components/schemas/ObservationField"
             },
             "description": "The category fields."
+          },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
           },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
@@ -14646,6 +14814,14 @@
               "$ref": "#/components/schemas/ObservationField"
             },
             "description": "The category fields."
+          },
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
           },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
@@ -15720,6 +15896,14 @@
       "widgets.PieChart": {
         "type": "object",
         "properties": {
+          "colorOverrides": {
+            "maxProperties": 1000,
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SeriesColorOverride"
+            },
+            "description": "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring."
+          },
           "colorScheme": {
             "description": "Applied color scheme, one of the predefined values",
             "maxLength": 255,

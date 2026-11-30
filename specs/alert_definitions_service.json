@@ -1216,6 +1216,18 @@
               }
             ],
             "description": "Start time of the alert activity"
+          },
+          "timeZone": {
+            "description": "Time zone of the schedule, as an IANA Time Zone Database name such as `Europe/Berlin`. The days of the week, start time and end time are wall-clock time in this zone, and daylight saving time is applied automatically. The name must be spelled as in the IANA database; fixed UTC offsets such as `+02:00` or `UTC+2` are rejected. Omitted means UTC, which is how schedules without a time zone behave.",
+            "examples": [
+              "Europe/Berlin"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+\\-]*(/[A-Za-z0-9_+\\-]+)*$",
+            "type": "string",
+            "x-coralogix-presence": true,
+            "x-stability": "preview"
           }
         },
         "description": "Defines when an alert should be active based on days of the week and time windows"
@@ -2947,7 +2959,7 @@
             "x-coralogix-presence": true
           },
           "useRowsAsPermutations": {
-            "description": "Whether each result row is treated as a separate permutation. Defaults to true for threshold alerts as permutation count is easier to estimate.",
+            "description": "Deprecated: the service derives this value from the DataPrime query. Whether each result row is treated as a separate permutation. When omitted, it is true when the query has group-by keys (for example `groupby`) and false otherwise. A sent value that disagrees with the query is rejected.",
             "examples": [
               true
             ],

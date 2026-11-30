@@ -14,6 +14,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"time"
+	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -24,17 +25,17 @@ var _ MappedNullable = &CaseSettings{}
 // CaseSettings Team-level configuration entity for case management.
 type CaseSettings struct {
 	// Case lifecycle settings for the team
-	CaseLifecycle *CaseLifecycle `json:"caseLifecycle,omitempty"`
+	CaseLifecycle CaseLifecycle `json:"caseLifecycle"`
 	// Timestamp when the team configuration was created
-	CreateTime *time.Time `json:"createTime,omitempty"`
+	CreateTime time.Time `json:"createTime"`
 	// Settings for the team
-	GlobalIndicatorSettings *GlobalIndicatorSettings `json:"globalIndicatorSettings,omitempty"`
+	GlobalIndicatorSettings GlobalIndicatorSettings `json:"globalIndicatorSettings"`
 	// Unique identifier for the team configuration
-	Id *string `json:"id,omitempty" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
+	Id string `json:"id" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// Human-readable name for the team configuration
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Timestamp when the team configuration was last updated
-	UpdateTime *time.Time `json:"updateTime,omitempty"`
+	UpdateTime time.Time `json:"updateTime"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -45,8 +46,13 @@ type _CaseSettings CaseSettings
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCaseSettings() *CaseSettings {
+func NewCaseSettings(caseLifecycle CaseLifecycle, createTime time.Time, globalIndicatorSettings GlobalIndicatorSettings, id string, updateTime time.Time) *CaseSettings {
 	this := CaseSettings{}
+	this.CaseLifecycle = caseLifecycle
+	this.CreateTime = createTime
+	this.GlobalIndicatorSettings = globalIndicatorSettings
+	this.Id = id
+	this.UpdateTime = updateTime
 	return &this
 }
 
@@ -58,132 +64,100 @@ func NewCaseSettingsWithDefaults() *CaseSettings {
 	return &this
 }
 
-// GetCaseLifecycle returns the CaseLifecycle field value if set, zero value otherwise.
+// GetCaseLifecycle returns the CaseLifecycle field value
 func (o *CaseSettings) GetCaseLifecycle() CaseLifecycle {
-	if o == nil || IsNil(o.CaseLifecycle) {
+	if o == nil {
 		var ret CaseLifecycle
 		return ret
 	}
-	return *o.CaseLifecycle
+
+	return o.CaseLifecycle
 }
 
-// GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value if set, nil otherwise
+// GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value
 // and a boolean to check if the value has been set.
 func (o *CaseSettings) GetCaseLifecycleOk() (*CaseLifecycle, bool) {
-	if o == nil || IsNil(o.CaseLifecycle) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CaseLifecycle, true
+	return &o.CaseLifecycle, true
 }
 
-// HasCaseLifecycle returns a boolean if a field has been set.
-func (o *CaseSettings) HasCaseLifecycle() bool {
-	if o != nil && !IsNil(o.CaseLifecycle) {
-		return true
-	}
-
-	return false
-}
-
-// SetCaseLifecycle gets a reference to the given CaseLifecycle and assigns it to the CaseLifecycle field.
+// SetCaseLifecycle sets field value
 func (o *CaseSettings) SetCaseLifecycle(v CaseLifecycle) {
-	o.CaseLifecycle = &v
+	o.CaseLifecycle = v
 }
 
-// GetCreateTime returns the CreateTime field value if set, zero value otherwise.
+// GetCreateTime returns the CreateTime field value
 func (o *CaseSettings) GetCreateTime() time.Time {
-	if o == nil || IsNil(o.CreateTime) {
+	if o == nil {
 		var ret time.Time
 		return ret
 	}
-	return *o.CreateTime
+
+	return o.CreateTime
 }
 
-// GetCreateTimeOk returns a tuple with the CreateTime field value if set, nil otherwise
+// GetCreateTimeOk returns a tuple with the CreateTime field value
 // and a boolean to check if the value has been set.
 func (o *CaseSettings) GetCreateTimeOk() (*time.Time, bool) {
-	if o == nil || IsNil(o.CreateTime) {
+	if o == nil {
 		return nil, false
 	}
-	return o.CreateTime, true
+	return &o.CreateTime, true
 }
 
-// HasCreateTime returns a boolean if a field has been set.
-func (o *CaseSettings) HasCreateTime() bool {
-	if o != nil && !IsNil(o.CreateTime) {
-		return true
-	}
-
-	return false
-}
-
-// SetCreateTime gets a reference to the given time.Time and assigns it to the CreateTime field.
+// SetCreateTime sets field value
 func (o *CaseSettings) SetCreateTime(v time.Time) {
-	o.CreateTime = &v
+	o.CreateTime = v
 }
 
-// GetGlobalIndicatorSettings returns the GlobalIndicatorSettings field value if set, zero value otherwise.
+// GetGlobalIndicatorSettings returns the GlobalIndicatorSettings field value
 func (o *CaseSettings) GetGlobalIndicatorSettings() GlobalIndicatorSettings {
-	if o == nil || IsNil(o.GlobalIndicatorSettings) {
+	if o == nil {
 		var ret GlobalIndicatorSettings
 		return ret
 	}
-	return *o.GlobalIndicatorSettings
+
+	return o.GlobalIndicatorSettings
 }
 
-// GetGlobalIndicatorSettingsOk returns a tuple with the GlobalIndicatorSettings field value if set, nil otherwise
+// GetGlobalIndicatorSettingsOk returns a tuple with the GlobalIndicatorSettings field value
 // and a boolean to check if the value has been set.
 func (o *CaseSettings) GetGlobalIndicatorSettingsOk() (*GlobalIndicatorSettings, bool) {
-	if o == nil || IsNil(o.GlobalIndicatorSettings) {
+	if o == nil {
 		return nil, false
 	}
-	return o.GlobalIndicatorSettings, true
+	return &o.GlobalIndicatorSettings, true
 }
 
-// HasGlobalIndicatorSettings returns a boolean if a field has been set.
-func (o *CaseSettings) HasGlobalIndicatorSettings() bool {
-	if o != nil && !IsNil(o.GlobalIndicatorSettings) {
-		return true
-	}
-
-	return false
-}
-
-// SetGlobalIndicatorSettings gets a reference to the given GlobalIndicatorSettings and assigns it to the GlobalIndicatorSettings field.
+// SetGlobalIndicatorSettings sets field value
 func (o *CaseSettings) SetGlobalIndicatorSettings(v GlobalIndicatorSettings) {
-	o.GlobalIndicatorSettings = &v
+	o.GlobalIndicatorSettings = v
 }
 
-// GetId returns the Id field value if set, zero value otherwise.
+// GetId returns the Id field value
 func (o *CaseSettings) GetId() string {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Id
+
+	return o.Id
 }
 
-// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// GetIdOk returns a tuple with the Id field value
 // and a boolean to check if the value has been set.
 func (o *CaseSettings) GetIdOk() (*string, bool) {
-	if o == nil || IsNil(o.Id) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Id, true
+	return &o.Id, true
 }
 
-// HasId returns a boolean if a field has been set.
-func (o *CaseSettings) HasId() bool {
-	if o != nil && !IsNil(o.Id) {
-		return true
-	}
-
-	return false
-}
-
-// SetId gets a reference to the given string and assigns it to the Id field.
+// SetId sets field value
 func (o *CaseSettings) SetId(v string) {
-	o.Id = &v
+	o.Id = v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -218,36 +192,28 @@ func (o *CaseSettings) SetName(v string) {
 	o.Name = &v
 }
 
-// GetUpdateTime returns the UpdateTime field value if set, zero value otherwise.
+// GetUpdateTime returns the UpdateTime field value
 func (o *CaseSettings) GetUpdateTime() time.Time {
-	if o == nil || IsNil(o.UpdateTime) {
+	if o == nil {
 		var ret time.Time
 		return ret
 	}
-	return *o.UpdateTime
+
+	return o.UpdateTime
 }
 
-// GetUpdateTimeOk returns a tuple with the UpdateTime field value if set, nil otherwise
+// GetUpdateTimeOk returns a tuple with the UpdateTime field value
 // and a boolean to check if the value has been set.
 func (o *CaseSettings) GetUpdateTimeOk() (*time.Time, bool) {
-	if o == nil || IsNil(o.UpdateTime) {
+	if o == nil {
 		return nil, false
 	}
-	return o.UpdateTime, true
+	return &o.UpdateTime, true
 }
 
-// HasUpdateTime returns a boolean if a field has been set.
-func (o *CaseSettings) HasUpdateTime() bool {
-	if o != nil && !IsNil(o.UpdateTime) {
-		return true
-	}
-
-	return false
-}
-
-// SetUpdateTime gets a reference to the given time.Time and assigns it to the UpdateTime field.
+// SetUpdateTime sets field value
 func (o *CaseSettings) SetUpdateTime(v time.Time) {
-	o.UpdateTime = &v
+	o.UpdateTime = v
 }
 
 func (o CaseSettings) MarshalJSON() ([]byte, error) {
@@ -260,24 +226,14 @@ func (o CaseSettings) MarshalJSON() ([]byte, error) {
 
 func (o CaseSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.CaseLifecycle) {
-		toSerialize["caseLifecycle"] = o.CaseLifecycle
-	}
-	if !IsNil(o.CreateTime) {
-		toSerialize["createTime"] = o.CreateTime
-	}
-	if !IsNil(o.GlobalIndicatorSettings) {
-		toSerialize["globalIndicatorSettings"] = o.GlobalIndicatorSettings
-	}
-	if !IsNil(o.Id) {
-		toSerialize["id"] = o.Id
-	}
+	toSerialize["caseLifecycle"] = o.CaseLifecycle
+	toSerialize["createTime"] = o.CreateTime
+	toSerialize["globalIndicatorSettings"] = o.GlobalIndicatorSettings
+	toSerialize["id"] = o.Id
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
-	if !IsNil(o.UpdateTime) {
-		toSerialize["updateTime"] = o.UpdateTime
-	}
+	toSerialize["updateTime"] = o.UpdateTime
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -287,6 +243,31 @@ func (o CaseSettings) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *CaseSettings) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"caseLifecycle",
+		"createTime",
+		"globalIndicatorSettings",
+		"id",
+		"updateTime",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varCaseSettings := _CaseSettings{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

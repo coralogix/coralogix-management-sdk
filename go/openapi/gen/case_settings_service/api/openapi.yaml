@@ -44,7 +44,8 @@
                   }
                 },
                 "required": [
-                  "globalIndicatorSettings"
+                  "globalIndicatorSettings",
+                  "caseLifecycle"
                 ],
                 "title": "Create case settings request",
                 "type": "object"
@@ -707,6 +708,13 @@
       },
       "CaseSettings": {
         "title": "Case settings team configuration",
+        "required": [
+          "id",
+          "globalIndicatorSettings",
+          "caseLifecycle",
+          "createTime",
+          "updateTime"
+        ],
         "type": "object",
         "properties": {
           "caseLifecycle": {

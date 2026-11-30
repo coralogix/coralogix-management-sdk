@@ -28,6 +28,8 @@ type ActivitySchedule struct {
 	EndTime *TimeOfDay `json:"endTime,omitempty"`
 	// Start time of the alert activity
 	StartTime *TimeOfDay `json:"startTime,omitempty"`
+	// Time zone of the schedule, as an IANA Time Zone Database name such as `Europe/Berlin`. The days of the week, start time and end time are wall-clock time in this zone, and daylight saving time is applied automatically. The name must be spelled as in the IANA database; fixed UTC offsets such as `+02:00` or `UTC+2` are rejected. Omitted means UTC, which is how schedules without a time zone behave.
+	TimeZone *string `json:"timeZone,omitempty" validate:"regexp=^[A-Za-z][A-Za-z0-9_+\\\\-]*(\\/[A-Za-z0-9_+\\\\-]+)*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -147,6 +149,38 @@ func (o *ActivitySchedule) SetStartTime(v TimeOfDay) {
 	o.StartTime = &v
 }
 
+// GetTimeZone returns the TimeZone field value if set, zero value otherwise.
+func (o *ActivitySchedule) GetTimeZone() string {
+	if o == nil || IsNil(o.TimeZone) {
+		var ret string
+		return ret
+	}
+	return *o.TimeZone
+}
+
+// GetTimeZoneOk returns a tuple with the TimeZone field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ActivitySchedule) GetTimeZoneOk() (*string, bool) {
+	if o == nil || IsNil(o.TimeZone) {
+		return nil, false
+	}
+	return o.TimeZone, true
+}
+
+// HasTimeZone returns a boolean if a field has been set.
+func (o *ActivitySchedule) HasTimeZone() bool {
+	if o != nil && !IsNil(o.TimeZone) {
+		return true
+	}
+
+	return false
+}
+
+// SetTimeZone gets a reference to the given string and assigns it to the TimeZone field.
+func (o *ActivitySchedule) SetTimeZone(v string) {
+	o.TimeZone = &v
+}
+
 func (o ActivitySchedule) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -165,6 +199,9 @@ func (o ActivitySchedule) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.StartTime) {
 		toSerialize["startTime"] = o.StartTime
+	}
+	if !IsNil(o.TimeZone) {
+		toSerialize["timeZone"] = o.TimeZone
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -192,6 +229,7 @@ func (o *ActivitySchedule) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "dayOfWeek")
 		delete(additionalProperties, "endTime")
 		delete(additionalProperties, "startTime")
+		delete(additionalProperties, "timeZone")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}
