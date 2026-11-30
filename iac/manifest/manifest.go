@@ -174,7 +174,8 @@ type Field struct {
 	// Omit is the reason that the field is not shown. See the Omit constants.
 	Omit string `json:"omit,omitempty"`
 	// DropItemWhen is the API value (as JSON) that makes the target drop the item that holds the
-	// field. It goes with OmitFilter, and only there.
+	// field. It is written as the API JSON holds it: an integer that the
+	// API sends as a string is a string here. It goes with OmitFilter, and only there.
 	DropItemWhen json.RawMessage `json:"dropItemWhen,omitempty"`
 	// Refuse makes the entry a refused one.
 	Refuse *Refusal `json:"refuse,omitempty"`

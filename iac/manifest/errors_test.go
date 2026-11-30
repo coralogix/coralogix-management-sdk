@@ -347,3 +347,41 @@ func TestWalkFollowsTheWireKind(t *testing.T) {
 	m.Fields = append(m.Fields, Field{Path: "items[].enabled", Omit: OmitSkipped})
 	wantCode(t, Validate(m, r), CodePathUnknown)
 }
+
+// A filter compares the API JSON. A 64-bit integer is a string of digits there.
+func TestValidateFilterValueOfAnIntegerThatTheAPISendsAsAString(t *testing.T) {
+	wire := &model.Type{Kind: model.Integer, WireString: true}
+	plain := &model.Type{Kind: model.Integer}
+	for _, c := range []struct {
+		name    string
+		typ     *model.Type
+		value   string
+		allowed bool
+	}{
+		{"wire string with a string", wire, `"50"`, true},
+		{"wire string with a number", wire, `50`, false},
+		{"wire string with text", wire, `"fifty"`, false},
+		{"wire string with a fraction", wire, `"1.5"`, false},
+		{"plain integer with a number", plain, `50`, true},
+		{"plain integer with a string", plain, `"50"`, false},
+	} {
+		item := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "level", Type: c.typ}}}
+		r := &model.Resource{Name: "Counter", Fields: []*model.ResourceField{{Name: "levels", Type: &model.Type{Kind: model.List, Elem: item}}}}
+		m := &Manifest{
+			FormatVersion: FormatVersion,
+			Component:     "Counter",
+			Target:        Target{Type: TargetResource, Name: "counter"},
+			Fields: []Field{
+				{Path: "levels", Target: "levels", Collection: CollectionList},
+				{Path: "levels[].level", Omit: OmitFilter, DropItemWhen: []byte(c.value)},
+			},
+		}
+		report := Validate(m, r)
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s: %s", c.name, report.Error())
+		}
+		if !c.allowed {
+			wantCode(t, report, CodeFilterFieldInvalid)
+		}
+	}
+}

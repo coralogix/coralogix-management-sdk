@@ -121,7 +121,7 @@ func checkAgainstType(f Field, n node) issue.Report {
 		if n.typ != nil && !isScalar(n.typ.Kind) {
 			add(CodeFilterFieldInvalid, "A filter compares a scalar field, but this field is a "+string(n.typ.Kind)+".", "Filter on a bool, string, number, or enum field.")
 		} else if n.typ != nil {
-			report = append(report, checkScalarValue(f.Path, CodeFilterFieldInvalid, "dropItemWhen", f.DropItemWhen, n.typ)...)
+			report = append(report, checkFilterValue(f, n.typ)...)
 		}
 	}
 	if !f.shown() {
@@ -302,6 +302,24 @@ func checkQuotedNumberDefault(f Field, t *model.Type, bad func(string) issue.Rep
 	}
 	if t.Kind == model.Integer && !wholeNumber(text) {
 		return bad(fmt.Sprintf("The default %q is not a whole number, and the field is an integer.", text))
+	}
+	return nil
+}
+
+// checkFilterValue checks that dropItemWhen is a value that the API JSON holds in the field. An
+// integer that the API sends as a string (a 64-bit number) is a string of digits there.
+func checkFilterValue(f Field, t *model.Type) issue.Report {
+	if t.Kind != model.Integer || !t.WireString {
+		return checkScalarValue(f.Path, CodeFilterFieldInvalid, "dropItemWhen", f.DropItemWhen, t)
+	}
+	value, ok := decodeScalar(f.DropItemWhen)
+	if !ok {
+		return nil // Check reports a value that is not a scalar.
+	}
+	if text, isString := value.(string); !isString || !wholeNumber(text) {
+		return issue.Report{problem(CodeFilterFieldInvalid, f.Path,
+			"The API sends this integer as a string of digits, so dropItemWhen is a string such as \"50\".",
+			"Write the value as the API JSON holds it.")}
 	}
 	return nil
 }
