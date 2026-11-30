@@ -18,8 +18,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
 )
@@ -173,14 +175,11 @@ func checkFilter(f Field) issue.Report {
 	if !inItem(f.Path) {
 		add("A filter drops the item that holds the field, but the path has no list item or map value.", "Filter on a field inside an item, such as rules[].cxManaged.")
 	}
-	var value any
-	if f.DropItemWhen == nil || json.Unmarshal(f.DropItemWhen, &value) != nil {
+	if f.DropItemWhen == nil {
 		add("A filter needs dropItemWhen.", `Set dropItemWhen to the API value that drops the item, for example true.`)
 		return report
 	}
-	switch value.(type) {
-	case bool, string, float64:
-	default:
+	if _, ok := decodeScalar(f.DropItemWhen); !ok {
 		add("dropItemWhen is not a bool, a string, or a number.", "Compare the field with a scalar value.")
 	}
 	return report
@@ -261,16 +260,33 @@ func checkSecret(f Field, s *Secret, targets map[string]string) issue.Report {
 	return report
 }
 
-// decodeScalar reads a JSON scalar: a bool, a string, or a number.
+// decodeScalar reads a JSON scalar: a bool, a string, or a number. A number is a json.Number, so
+// a whole number keeps all its digits.
 func decodeScalar(raw json.RawMessage) (any, bool) {
 	var v any
 	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
 	if dec.Decode(&v) != nil {
 		return nil, false
 	}
 	switch v.(type) {
-	case bool, string, float64:
+	case bool, string, json.Number:
 		return v, true
 	}
 	return nil, false
+}
+
+// decimal parses the text of a number: digits, an optional sign, a fraction, and an exponent. It
+// is exact, so a 64-bit integer keeps all its digits.
+func decimal(text string) (*big.Rat, bool) {
+	if strings.TrimSpace(text) != text || strings.ContainsAny(text, "/xX_pP") {
+		return nil, false
+	}
+	return new(big.Rat).SetString(text)
+}
+
+// wholeNumber reports whether the text of a number has no fraction.
+func wholeNumber(text string) bool {
+	r, ok := decimal(text)
+	return ok && r.IsInt()
 }

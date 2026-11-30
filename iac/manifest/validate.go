@@ -18,7 +18,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
@@ -137,6 +136,10 @@ func checkAgainstType(f Field, n node) issue.Report {
 		add(CodeFactKind, "Format version 1 cannot describe a list that the target shows as a map or as strings.", "Omit or refuse the field, or add the shape to the format first.")
 		return report
 	}
+	if wireKind(t) == model.Map && t.Kind != model.Map {
+		add(CodeFactKind, "Format version 1 cannot describe a map that the target shows as a "+string(t.Kind)+".", "Omit or refuse the field, or add the shape to the format first.")
+		return report
+	}
 	v := valueType(t)
 
 	switch t.Kind {
@@ -246,8 +249,8 @@ func checkScalarValue(path, code, what string, raw json.RawMessage, t *model.Typ
 		fits = t.Kind == model.Bool
 	case string:
 		fits = t.Kind == model.String || t.Kind == model.Enum
-	case float64:
-		fits = t.Kind == model.Number || t.Kind == model.Integer
+	case json.Number:
+		fits = t.Kind == model.Number || (t.Kind == model.Integer && wholeNumber(value.(json.Number).String()))
 	}
 	if fits {
 		return nil
@@ -275,7 +278,7 @@ func checkDefault(f Field, t *model.Type) issue.Report {
 			return nil
 		}
 		if f.Quoted && (t.Kind == model.Number || t.Kind == model.Integer) {
-			return checkQuotedNumberDefault(f, bad)
+			return checkQuotedNumberDefault(f, t, bad)
 		}
 		if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", f.Default, t); len(r) > 0 {
 			return r
@@ -289,13 +292,16 @@ func checkDefault(f Field, t *model.Type) issue.Report {
 
 // checkQuotedNumberDefault checks the default of a number that the target writes as a quoted
 // decimal. The default has the shape of the target, so it is a JSON string that holds a number.
-func checkQuotedNumberDefault(f Field, bad func(string) issue.Report) issue.Report {
+func checkQuotedNumberDefault(f Field, t *model.Type, bad func(string) issue.Report) issue.Report {
 	var text string
 	if err := json.Unmarshal(f.Default, &text); err != nil {
 		return bad("The default of a quoted number is a JSON string that holds a decimal, such as \"50\".")
 	}
-	if _, err := strconv.ParseFloat(text, 64); err != nil {
+	if _, ok := decimal(text); !ok {
 		return bad(fmt.Sprintf("The default %q is not a decimal number.", text))
+	}
+	if t.Kind == model.Integer && !wholeNumber(text) {
+		return bad(fmt.Sprintf("The default %q is not a whole number, and the field is an integer.", text))
 	}
 	return nil
 }

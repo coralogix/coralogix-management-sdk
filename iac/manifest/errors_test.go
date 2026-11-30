@@ -18,6 +18,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/coralogix/coralogix-management-sdk/iac/issue"
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
 )
 
@@ -260,4 +261,89 @@ func TestValidateRefusesAbsentZeroOnATopLevelArm(t *testing.T) {
 	if got := len(report); got != 2 {
 		t.Errorf("report has %d problems, want one for each arm:\n%s", got, report.Error())
 	}
+}
+
+// An integer field takes a whole number as default and as filter value, with every digit.
+func TestValidateRequiresAWholeNumberForAnInteger(t *testing.T) {
+	integer := &model.Type{Kind: model.Integer}
+	item := &model.Type{Kind: model.Object, Fields: []*model.Field{{Name: "level", Type: integer}}}
+	r := &model.Resource{
+		Name: "Counter",
+		Fields: []*model.ResourceField{
+			{Name: "count", Type: integer},
+			{Name: "levels", Type: &model.Type{Kind: model.List, Elem: item}},
+		},
+	}
+	build := func(edit func(count, level *Field)) issue.Report {
+		m := &Manifest{
+			FormatVersion: FormatVersion,
+			Component:     "Counter",
+			Target:        Target{Type: TargetResource, Name: "counter"},
+			Fields: []Field{
+				{Path: "count", Target: "count", Number: NumberInt},
+				{Path: "levels", Target: "levels", Collection: CollectionList},
+				{Path: "levels[].level", Target: "levels[].level", Number: NumberInt},
+			},
+		}
+		edit(entry(m, "count"), entry(m, "levels[].level"))
+		return Validate(m, r)
+	}
+	cases := []struct {
+		name    string
+		edit    func(count, level *Field)
+		allowed bool
+	}{
+		{"whole default", func(c, _ *Field) { c.Default = []byte(`2`) }, true},
+		{"whole default with a zero fraction", func(c, _ *Field) { c.Default = []byte(`2.0`) }, true},
+		{"default above 2^53", func(c, _ *Field) { c.Default = []byte(`9007199254740993`) }, true},
+		{"fractional default", func(c, _ *Field) { c.Default = []byte(`1.5`) }, false},
+		{"quoted whole default", func(c, _ *Field) { c.Quoted, c.Default = true, []byte(`"50"`) }, true},
+		{"quoted fractional default", func(c, _ *Field) { c.Quoted, c.Default = true, []byte(`"1.5"`) }, false},
+		{"quoted default that is a fraction", func(c, _ *Field) { c.Quoted, c.Default = true, []byte(`"1/2"`) }, false},
+		{"whole filter value", func(_, l *Field) {
+			*l = Field{Path: l.Path, Omit: OmitFilter, DropItemWhen: []byte(`3`)}
+		}, true},
+		{"fractional filter value", func(_, l *Field) {
+			*l = Field{Path: l.Path, Omit: OmitFilter, DropItemWhen: []byte(`3.5`)}
+		}, false},
+	}
+	for _, c := range cases {
+		report := build(c.edit)
+		if c.allowed && len(report) != 0 {
+			t.Errorf("%s: %s", c.name, report.Error())
+		}
+		if !c.allowed && len(report) == 0 {
+			t.Errorf("%s: no problem reported", c.name)
+		}
+	}
+}
+
+// A map of objects that a collection: set line shows as a set is still a map in the API JSON.
+func TestWalkFollowsTheWireKind(t *testing.T) {
+	object := &model.Type{Kind: model.Object, WireKind: model.Object, Fields: []*model.Field{{Name: "enabled", Type: &model.Type{Kind: model.Bool}}}}
+	items := &model.Type{Kind: model.Set, WireKind: model.Map, Elem: object}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{{Name: "items", Type: items}}}
+	var got []string
+	for _, n := range walkResource(r) {
+		got = append(got, n.path)
+	}
+	if want := []string{"items", "items{}.enabled"}; !slices.Equal(got, want) {
+		t.Fatalf("paths = %v, want %v", got, want)
+	}
+	m := &Manifest{
+		FormatVersion: FormatVersion,
+		Component:     "Thing",
+		Target:        Target{Type: TargetResource, Name: "thing"},
+		Fields: []Field{
+			{Path: "items", Target: "items", Collection: CollectionSet},
+			{Path: "items{}.enabled", Target: "items[].enabled"},
+		},
+	}
+	wantCode(t, Validate(m, r), CodeFactKind)
+	m.Fields = []Field{{Path: "items", Omit: OmitSkipped}}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatalf("an omitted map covers its values: %s", report.Error())
+	}
+	m.Fields = append(m.Fields, Field{Path: "items[].enabled", Omit: OmitSkipped})
+	wantCode(t, Validate(m, r), CodePathUnknown)
 }

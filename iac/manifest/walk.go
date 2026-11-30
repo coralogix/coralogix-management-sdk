@@ -85,9 +85,18 @@ func (w *walker) field(prefix, parent, name string, t *model.Type, arm bool) {
 	}
 }
 
-// below adds the fields below a value.
+// wireKind is the collection kind that the API JSON has. The kind of the model can differ: a
+// collection: set line shows a map of objects as a set, and the API still holds a map.
+func wireKind(t *model.Type) model.Kind {
+	if t.WireKind != "" {
+		return t.WireKind
+	}
+	return t.Kind
+}
+
+// below adds the fields below a value. The path follows the API JSON, not the shape in the target.
 func (w *walker) below(path string, t *model.Type) {
-	switch t.Kind {
+	switch wireKind(t) {
 	case model.Object, model.OneOf:
 		w.fields(path, path, t)
 	case model.List, model.Set:
