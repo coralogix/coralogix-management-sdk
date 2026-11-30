@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "component": "RuleSet",
+  "target": {"type":"resource","name":"things_rule_set"},
+  "fields": [
+    {"path":"id","omit":"identity"},
+    {"path":"rules","target":"rules","collection":"set","absent":"zero"},
+    {"path":"rules[].allocation","target":"rules[].allocation","absent":"zero","number":"float32"},
+    {"path":"rules[].allocationType","target":"rules[].allocation_type","default":"percentage","enum":{"ALLOCATION_TYPE_LOCKED_UNITS":"locked_units","ALLOCATION_TYPE_PERCENTAGE":"percentage","ALLOCATION_TYPE_UNSPECIFIED":"percentage"}},
+    {"path":"rules[].cxManaged","omit":"filter","dropItemWhen":true},
+    {"path":"rules[].enabled","target":"rules[].enabled","absent":"zero"},
+    {"path":"rules[].entityType","target":"rules[].entity_type"}
+  ]
+}

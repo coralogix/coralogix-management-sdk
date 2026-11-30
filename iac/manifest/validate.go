@@ -1,0 +1,284 @@
+// Copyright 2026 Coralogix Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package manifest
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/coralogix/coralogix-management-sdk/iac/issue"
+	"github.com/coralogix/coralogix-management-sdk/iac/model"
+)
+
+// Validate checks a manifest against the model of its resource. The model must come from the
+// same OpenAPI that the target read, and from the policy that the target used.
+//
+// It reports:
+//   - a component that is not the resource;
+//   - a field of the resource with no entry, and an entry for a path that is no field;
+//   - an entry below an omitted or refused field, which already covers it;
+//   - a shape fact on a field of another kind, and a shape fact that the field needs and lacks;
+//   - an enum map that misses a value of the API, or names a value that the API does not have.
+//
+// The paths of a manifest depend on the policy of the model: an unwrap line puts the wrapper in
+// the path, and a skip line removes a field. Validate the manifest with the model that the
+// generator built, from the same policy that it used.
+//
+// It first reports what Check reports, and stops there when the manifest is malformed.
+func Validate(m *Manifest, r *model.Resource) issue.Report {
+	if report := Check(m); len(report) > 0 {
+		return report.Normalize()
+	}
+	var report issue.Report
+	if m.Component != r.Name {
+		report = append(report, problem(CodeComponentMismatch, "component",
+			fmt.Sprintf("The manifest is for %q. The resource is %q.", m.Component, r.Name),
+			"Validate a manifest against the model of its own component."))
+	}
+	nodes := walkResource(r)
+	byPath := make(map[string]node, len(nodes))
+	for _, n := range nodes {
+		byPath[n.path] = n
+	}
+	entries := make(map[string]Field, len(m.Fields))
+	for _, f := range m.Fields {
+		entries[f.Path] = f
+	}
+
+	for _, f := range m.Fields {
+		n, ok := byPath[f.Path]
+		if !ok {
+			report = append(report, problem(CodePathUnknown, f.Path,
+				"The resource has no field at this path.",
+				"Use the path of a field in the API JSON, as the model lists it. A field below an omitted or refused field has no entry."))
+			continue
+		}
+		if covering := coveringEntry(n, byPath, entries); covering != "" {
+			report = append(report, problem(CodeEntryCovered, f.Path,
+				fmt.Sprintf("The entry for %q already omits or refuses this field.", covering),
+				"Remove the entry. An omitted or refused field covers the fields below it."))
+			continue
+		}
+		report = append(report, checkAgainstType(f, n)...)
+	}
+	for _, n := range nodes {
+		if _, ok := entries[n.path]; ok || coveringEntry(n, byPath, entries) != "" {
+			continue
+		}
+		report = append(report, problem(CodeFieldMissing, n.path,
+			"The resource has this field, and the manifest has no entry for it.",
+			"Show the field with target, omit it with a reason, or refuse it."))
+	}
+	return report.Normalize()
+}
+
+// coveringEntry returns the path of the nearest ancestor that omits or refuses its fields.
+func coveringEntry(n node, byPath map[string]node, entries map[string]Field) string {
+	for parent := n.parent; parent != ""; parent = byPath[parent].parent {
+		if f, ok := entries[parent]; ok && !f.shown() {
+			return parent
+		}
+	}
+	return ""
+}
+
+func isScalar(k model.Kind) bool {
+	switch k {
+	case model.String, model.Bool, model.Number, model.Integer, model.Enum:
+		return true
+	}
+	return false
+}
+
+// valueType is the type that the scalar facts apply to: the element of a list, set, or map of
+// scalars, or the type itself.
+func valueType(t *model.Type) *model.Type {
+	if (t.Kind == model.List || t.Kind == model.Set || t.Kind == model.Map) && t.Elem != nil && isScalar(t.Elem.Kind) {
+		return t.Elem
+	}
+	return t
+}
+
+func checkAgainstType(f Field, n node) issue.Report {
+	var report issue.Report
+	add := func(code, msg, fix string) { report = append(report, problem(code, f.Path, msg, fix)) }
+
+	if f.Omit == OmitFilter {
+		if n.typ != nil && !isScalar(n.typ.Kind) {
+			add(CodeFilterFieldInvalid, "A filter compares a scalar field, but this field is a "+string(n.typ.Kind)+".", "Filter on a bool, string, number, or enum field.")
+		} else if n.typ != nil {
+			report = append(report, checkScalarValue(f.Path, CodeFilterFieldInvalid, "dropItemWhen", f.DropItemWhen, n.typ)...)
+		}
+	}
+	if !f.shown() {
+		return report
+	}
+	if n.skipped {
+		add(CodePathUnknown, "The policy skips this field, so it has no model to show.", "Omit the field, or remove the skip line.")
+		return report
+	}
+	t := n.typ
+	if t.Keyed != nil || t.Projected != nil {
+		add(CodeFactKind, "Format version 1 cannot describe a list that the target shows as a map or as strings.", "Omit or refuse the field, or add the shape to the format first.")
+		return report
+	}
+	v := valueType(t)
+
+	switch t.Kind {
+	case model.List, model.Set:
+		if f.Collection == "" {
+			add(CodeFactMissing, "A shown list or set needs collection.", `Set collection to "list" or "set".`)
+		}
+	default:
+		if f.Collection != "" {
+			add(CodeFactKind, "collection is set on a "+string(t.Kind)+".", "Remove collection. It applies to a list or set.")
+		}
+	}
+	report = append(report, checkNumber(f, v)...)
+	report = append(report, checkEnum(f, v)...)
+	if f.Equality != "" && v.Kind != model.String {
+		add(CodeFactKind, "equality is set on a "+string(v.Kind)+".", "Remove equality. It applies to a string that holds a document.")
+	}
+	if f.Secret != nil && v.Kind != model.String {
+		add(CodeFactKind, "secret is set on a "+string(v.Kind)+".", "Mark a string field, or a list or map of strings.")
+	}
+	if f.Absent == AbsentZero && n.arm {
+		add(CodeAbsentZeroOnArm, "A oneOf arm has no zero value: a missing arm is a different choice.", "Remove absent.")
+	}
+	if f.Default != nil {
+		report = append(report, checkDefault(f, t)...)
+	}
+	return report
+}
+
+func checkNumber(f Field, v *model.Type) issue.Report {
+	var want []string
+	switch v.Kind {
+	case model.Integer:
+		want = []string{NumberInt}
+	case model.Number:
+		want = []string{NumberFloat32, NumberFloat64}
+	default:
+		if f.Number != "" {
+			return issue.Report{problem(CodeFactKind, f.Path, "number is set on a "+string(v.Kind)+".", "Remove number. It applies to numbers.")}
+		}
+		return nil
+	}
+	if f.Number == "" {
+		return issue.Report{problem(CodeFactMissing, f.Path, "A shown number needs number.", fmt.Sprintf("Set number to one of %v.", want))}
+	}
+	if !slices.Contains(want, f.Number) {
+		return issue.Report{problem(CodeFactKind, f.Path, fmt.Sprintf("number %q does not fit a %s.", f.Number, v.Kind), fmt.Sprintf("Use one of %v.", want))}
+	}
+	return nil
+}
+
+func checkEnum(f Field, v *model.Type) issue.Report {
+	if v.Kind != model.Enum {
+		if f.Enum != nil || f.EnumRefused != nil {
+			return issue.Report{problem(CodeFactKind, f.Path, "enum is set on a "+string(v.Kind)+".", "Remove enum and enumRefused. They apply to an enum.")}
+		}
+		return nil
+	}
+	if f.Enum == nil && f.EnumRefused == nil {
+		return issue.Report{problem(CodeFactMissing, f.Path, "A shown enum needs enum.",
+			"Map every API value to its spelling in the target. The renderer never derives a spelling.")}
+	}
+	var report issue.Report
+	values := slices.Clone(v.Values)
+	if v.EnumZero != "" {
+		values = append(values, v.EnumZero)
+	}
+	for _, value := range values {
+		_, mapped := f.Enum[value]
+		_, refused := f.EnumRefused[value]
+		if !mapped && !refused {
+			report = append(report, problem(CodeEnumIncomplete, f.Path,
+				fmt.Sprintf("The API accepts the enum value %q, and the entry neither maps nor refuses it.", value),
+				"Add it to enum with its spelling (null for absent), or to enumRefused with a reason."))
+		}
+	}
+	for _, name := range enumKeys(f) {
+		if !slices.Contains(values, name) {
+			report = append(report, problem(CodeEnumValueUnknown, f.Path,
+				fmt.Sprintf("The API has no enum value %q.", name), "Remove it, or fix the spelling of the API value."))
+		}
+	}
+	return report
+}
+
+func enumKeys(f Field) []string {
+	keys := make([]string, 0, len(f.Enum)+len(f.EnumRefused))
+	for k := range f.Enum {
+		keys = append(keys, k)
+	}
+	for k := range f.EnumRefused {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+// checkScalarValue checks that a JSON value fits a scalar type.
+func checkScalarValue(path, code, what string, raw json.RawMessage, t *model.Type) issue.Report {
+	value, ok := decodeScalar(raw)
+	if !ok {
+		return nil // Check reports a value that is not a scalar.
+	}
+	var fits bool
+	switch value.(type) {
+	case bool:
+		fits = t.Kind == model.Bool
+	case string:
+		fits = t.Kind == model.String || t.Kind == model.Enum
+	case float64:
+		fits = t.Kind == model.Number || t.Kind == model.Integer
+	}
+	if fits {
+		return nil
+	}
+	return issue.Report{problem(code, path, fmt.Sprintf("%s does not fit a %s field.", what, t.Kind), "Use a value of the type of the field.")}
+}
+
+// checkDefault checks that the default has the shape of the field.
+func checkDefault(f Field, t *model.Type) issue.Report {
+	bad := func(msg string) issue.Report {
+		return issue.Report{problem(CodeDefaultKindIncorrect, f.Path, msg, "Write the default in the shape of the target field.")}
+	}
+	text := strings.TrimSpace(string(f.Default))
+	switch t.Kind {
+	case model.List, model.Set:
+		if !strings.HasPrefix(text, "[") && text != "null" {
+			return bad("The default of a list or set is a JSON array or null.")
+		}
+	case model.Map, model.Object, model.OneOf:
+		if !strings.HasPrefix(text, "{") && text != "null" {
+			return bad("The default of a map or object is a JSON object or null.")
+		}
+	default:
+		if text == "null" {
+			return nil
+		}
+		if r := checkScalarValue(f.Path, CodeDefaultKindIncorrect, "default", f.Default, t); len(r) > 0 {
+			return r
+		}
+		if _, ok := decodeScalar(f.Default); !ok {
+			return bad("The default of a scalar is a scalar.")
+		}
+	}
+	return nil
+}

@@ -1,0 +1,64 @@
+# A singleton rule set that the API always has: GET reads it, and a PATCH with an update mask
+# changes it. It has the field shapes of a quota rule set: a computed id, a set of rule objects,
+# an enum with an unspecified zero value, a float, and a read-only flag that the service sets.
+openapi: 3.1.0
+info: {title: rule sets, version: 1.0.0}
+paths:
+  /v1/rule-set:
+    get:
+      operationId: RuleSetService_GetRuleSet
+      tags: [Rule Set Service]
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/RuleSet'}], description: The rule set.}}}}
+    patch:
+      operationId: RuleSetService_UpdateRuleSet
+      tags: [Rule Set Service]
+      parameters:
+        - name: update_mask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 512, pattern: '^[A-Za-z_][A-Za-z0-9_.]*(,[A-Za-z_][A-Za-z0-9_.]*)*$', x-coralogix-presence: true}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rules:
+                  type: array
+                  minItems: 0
+                  x-coralogix-collection: set
+                  items: {$ref: '#/components/schemas/RuleUpdate'}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {allOf: [{$ref: '#/components/schemas/RuleSet'}], description: The updated rule set.}}}}
+components:
+  schemas:
+    RuleSet:
+      type: object
+      properties:
+        id: {type: string, readOnly: true, minLength: 0}
+        rules:
+          type: array
+          minItems: 0
+          x-coralogix-collection: set
+          items: {$ref: '#/components/schemas/Rule'}
+    Rule:
+      type: object
+      required: [entityType, allocation, enabled]
+      properties:
+        entityType: {type: string, minLength: 1}
+        allocation: {type: number, format: float, minimum: 0, x-coralogix-presence: true}
+        allocationType: {allOf: [{$ref: '#/components/schemas/AllocationType'}]}
+        enabled: {type: boolean, x-coralogix-presence: true}
+        cxManaged: {type: boolean, readOnly: true}
+    RuleUpdate:
+      type: object
+      required: [entityType, allocation, enabled]
+      properties:
+        entityType: {type: string, minLength: 1}
+        allocation: {type: number, format: float, minimum: 0, x-coralogix-presence: true}
+        allocationType: {allOf: [{$ref: '#/components/schemas/AllocationType'}]}
+        enabled: {type: boolean, x-coralogix-presence: true}
+    AllocationType:
+      type: string
+      enum: [ALLOCATION_TYPE_UNSPECIFIED, ALLOCATION_TYPE_PERCENTAGE, ALLOCATION_TYPE_LOCKED_UNITS]
