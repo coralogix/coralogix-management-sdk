@@ -1067,6 +1067,7 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 	if err != nil {
 		return err
 	}
+	r.CreateRequestID = r.Policy.createRequestID(ops[opCreate], ops[opUpdate], getSchema)
 	if createBody, err = r.Policy.foldCreateBody(r.Name, createBody); err != nil {
 		return err
 	}
@@ -1076,6 +1077,9 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 	names := propertyNames(getSchema)
 	for _, body := range []*base.Schema{createBody, updateBody} {
 		for _, n := range propertyNames(body) {
+			if n == r.CreateRequestID {
+				continue // the idempotency key is no resource field
+			}
 			p, err := r.requestProperty(body, n)
 			if err != nil {
 				return fmt.Errorf("%s: %w", r.Name, err)
@@ -1086,6 +1090,9 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 		}
 	}
 	for _, n := range names {
+		if n == r.CreateRequestID {
+			continue
+		}
 		if r.Policy.skips(r.Name, n) {
 			// The resource does not manage the field, so its lifecycle does not matter.
 			continue

@@ -339,7 +339,11 @@ func RequestOnlyFields(doc *v3.Document, name string, ids OperationIDs, p Policy
 		return nil, fmt.Errorf("%s: a request or resource schema cannot be read; ValidateWithPolicy reports why", name)
 	}
 	var fields []string
+	key := p.createRequestID(ops[opCreate], ops[opUpdate], get)
 	for _, field := range append(propertyNames(create), propertyNames(update)...) {
+		if field == key {
+			continue // the idempotency key is no field of the resource
+		}
 		if p.UpdateMaskInBody && isUpdateMaskName(field) {
 			// The body mask is no field: Build reads it as the mask, so a skip line cannot apply.
 			continue
@@ -369,7 +373,11 @@ func validateFieldContracts(p Policy, name string, ops map[verb]foundOp) issue.R
 			bodyOnlyID = idParam
 		}
 	}
+	key := p.createRequestID(ops[opCreate], ops[opUpdate], get)
 	for _, field := range names {
+		if field == key {
+			continue // the idempotency key is no field of the resource
+		}
 		if field == bodyOnlyID {
 			continue // Build reports the unsupported Update identity contract.
 		}

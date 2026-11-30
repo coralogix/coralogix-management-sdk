@@ -169,11 +169,17 @@ func Names(r *model.Resource, tag, module string, zeroConstants func(component s
 		return nil, err
 	}
 	// The SDK cxsdk package owns the API error helpers.
-	for _, ref := range []Ref{
+	errorRefs := []Ref{
 		{Path: "cxsdk", Kind: KindPackage, Name: "cxsdk"},
 		{Path: "cxsdk.errors", Kind: KindFunc, Name: "NewAPIError", Want: "func(resp *http.Response, err error) error"},
 		{Path: "cxsdk.errors", Kind: KindFunc, Name: "IsNotFound", Want: "func(err error) bool"},
-	} {
+	}
+	if r.CreateRequestID != "" {
+		// A Create with an idempotency key repeats the call when the error says that a repeat can
+		// help, which the HTTP status tells.
+		errorRefs = append(errorRefs, Ref{Path: "cxsdk.errors", Kind: KindFunc, Name: "Code", Want: "func(err error) int"})
+	}
+	for _, ref := range errorRefs {
 		ref.Pkg, ref.Rule = sdkClientSet(module), RuleClientSet
 		s.refs = append(s.refs, ref)
 	}
@@ -188,6 +194,10 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 		if err := s.fixedValue("create.body."+v.Name, s.bodies["create"], v); err != nil {
 			return err
 		}
+	}
+	if key := r.CreateRequestID; key != "" {
+		// The idempotency key is a string that Create sets in the body with a new value for each call.
+		s.add(Ref{Path: "create.body." + key, Kind: KindField, Owner: s.bodies["create"], Name: goFieldName(key), Want: "*string", Rule: RuleProperty})
 	}
 	if ids := r.Policy.DeleteIDs; ids != "" {
 		// A remove through a body sends the id in a string array, and the fixed values beside it.

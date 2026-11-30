@@ -85,6 +85,13 @@ type Resource struct {
 	// CreateValues are the properties beside the request wrapper that Create always sends, with their
 	// values, sorted by name (Policy.CreateValues). They are not resource fields.
 	CreateValues []QueryValue
+	// CreateRequestID is the name of the idempotency key of the Create body, "" when the body has
+	// none. It is an optional string property that only the Create body has, named requestId or
+	// request_id. It is not a resource field: a caller sends a new value with each Create call, and
+	// the API returns the alert that an earlier call with the same value made. The name decides: a
+	// create-only optional string with this name and another meaning is the key too, so name it
+	// differently.
+	CreateRequestID string
 	// Replace is true when Update is a full replace (PUT, E11): the body has
 	// every Update field, and the server clears a field that the body does
 	// not have. It has no update mask. False: PATCH with an update mask, or an Update by POST
