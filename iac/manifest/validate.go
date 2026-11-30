@@ -176,7 +176,9 @@ func checkAgainstType(f Field, n node) issue.Report {
 	if f.Absent == AbsentZero && n.arm {
 		add(CodeAbsentZeroOnArm, "A oneOf arm has no zero value: a missing arm is a different choice.", "Remove absent.")
 	}
-	if f.Default != nil {
+	if f.Default != nil && n.arm && strings.TrimSpace(string(f.Default)) != "null" {
+		add(CodeDefaultOnArm, "A oneOf arm has no default: writing one selects the arm, and the arms exclude each other.", "Remove default.")
+	} else if f.Default != nil {
 		report = append(report, checkDefault(f, t)...)
 	}
 	return report

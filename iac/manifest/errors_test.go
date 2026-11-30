@@ -550,3 +550,46 @@ func TestValidateAcceptsOnlyAnEmptyObjectDefault(t *testing.T) {
 		t.Fatal(report.Error())
 	}
 }
+
+// A default on a oneOf arm would select the arm, as absent "zero" would.
+func TestValidateRefusesADefaultOnAnArm(t *testing.T) {
+	boolType := &model.Type{Kind: model.Bool}
+	nested := &model.Type{Kind: model.OneOf, Fields: []*model.Field{{Name: "left", Type: boolType}, {Name: "right", Type: boolType}}}
+	r := &model.Resource{
+		Name:   "Choice",
+		Groups: []model.OneOfGroup{{Arms: []string{"top", "other"}}},
+		Fields: []*model.ResourceField{
+			{Name: "top", Type: boolType},
+			{Name: "other", Type: boolType},
+			{Name: "nested", Type: nested},
+		},
+	}
+	build := func(def string) *Manifest {
+		fields := []Field{
+			{Path: "top", Target: "top"},
+			{Path: "other", Target: "other"},
+			{Path: "nested", Target: "nested"},
+			{Path: "nested.left", Target: "nested.left"},
+			{Path: "nested.right", Target: "nested.right"},
+		}
+		if def != "" {
+			for i := range fields {
+				if fields[i].Path != "nested" {
+					fields[i].Default = []byte(def)
+				}
+			}
+		}
+		return &Manifest{FormatVersion: FormatVersion, Component: "Choice", Target: Target{Type: TargetResource, Name: "choice"}, Fields: fields}
+	}
+	if report := Validate(build(""), r); len(report) != 0 {
+		t.Fatal(report.Error())
+	}
+	if report := Validate(build("null"), r); len(report) != 0 {
+		t.Fatalf("a null default selects nothing: %s", report.Error())
+	}
+	report := Validate(build("false"), r)
+	wantCode(t, report, CodeDefaultOnArm)
+	if got := len(report); got != 4 {
+		t.Errorf("report has %d problems, want one for each of the four arms:\n%s", got, report.Error())
+	}
+}

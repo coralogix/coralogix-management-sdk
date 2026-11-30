@@ -69,6 +69,7 @@
 //	absent        "omit" (the default) or "zero": how a missing or empty value is shown.
 //	              "zero" writes false, 0, "", [] or {} instead of nothing.
 //	default       the value that the target assumes for a missing value, in the shape of the target.
+//	              Not on a oneOf arm.
 //	              The renderer writes it even when the value equals it. A number with "quoted" has a
 //	              quoted default: "50". An object default is {}: the format does not check the
 //	              properties of a default object.
