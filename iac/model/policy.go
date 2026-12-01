@@ -159,8 +159,9 @@ type Policy struct {
 	// DeleteOperation is the operationId of the operation that removes the resource
 	// when the API has no DELETE. It is a POST on the Get path plus one segment, for
 	// example /things/{id}/archive, with the id path parameter of Get, no request
-	// body, and a response that the generated code ignores. "" means a DELETE on
-	// the Get path.
+	// body, and a response that the generated code ignores. A singleton has no id: Get has no
+	// path parameter, the operation has none either, and it is a POST on the Get path plus one
+	// segment, for example /things/disable. "" means a DELETE on the Get path.
 	DeleteOperation string
 	// DeleteIDs is the string-array property of the Delete body that carries the id, when the remove
 	// operation has no path parameter and takes a batch of ids, for example "userIds". The body
