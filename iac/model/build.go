@@ -336,7 +336,7 @@ func (r *Resource) readOperations(ops map[verb]foundOp) error {
 		return r.readTargets(ops)
 	}
 	if len(pathParams(ops[opGet])) == 0 {
-		if err := checkSingleton(ops); err != nil {
+		if err := checkSingleton(ops, r.Policy); err != nil {
 			return err
 		}
 		r.Singleton = true
@@ -415,12 +415,18 @@ func (r *Resource) itemOperations(ops map[verb]foundOp) ([]verb, error) {
 	return []verb{opUpdate, opDelete}, nil
 }
 
-// checkSingleton checks a singleton (D18): Create, Get, Update, and Delete on
-// one path, with no path parameters.
-func checkSingleton(ops map[verb]foundOp) error {
+// checkSingleton checks a singleton (D18): Create, Get, Update, and Delete on one path, with no
+// path parameters. A Delete override is the exception: its operation is a POST on the Get path plus
+// one segment, such as /things/disable, and it has no path parameter either.
+func checkSingleton(ops map[verb]foundOp, p Policy) error {
 	path := ops[opGet].path
 	for _, v := range verbs {
-		if ops[v].path != path {
+		switch {
+		case v == opDelete && p.DeleteOperation != "":
+			if !deleteActionPath(path, ops[v].path) {
+				return fmt.Errorf("%s: path %s, want %s/<action> (the Get path plus one segment)", v, ops[v].path, path)
+			}
+		case ops[v].path != path:
 			return fmt.Errorf("%s: a singleton has one path; %s is not %s (as in get)", v, ops[v].path, path)
 		}
 		if n := len(pathParams(ops[v])); n != 0 {

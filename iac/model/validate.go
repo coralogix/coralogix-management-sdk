@@ -252,8 +252,9 @@ func deleteOverrideNotFoundIssue(p Policy) issue.Issue {
 }
 
 // deleteActionIssues checks the operation of a Delete override against Get: a POST on the Get
-// path plus one segment, with the id path parameter of Get and no request body. The generated
-// call sends only the id, so any other input would be lost.
+// path plus one segment, with the id path parameter of Get and no request body. A singleton has
+// no id: its Get has no path parameter, and the operation has none either. The generated call
+// sends only the id, or nothing for a singleton, so any other input would be lost.
 func deleteActionIssues(location string, candidate foundOp, found map[verb]foundOp) issue.Report {
 	get, ok := found[opGet]
 	if !ok {
@@ -261,15 +262,21 @@ func deleteActionIssues(location string, candidate foundOp, found map[verb]found
 	}
 	location += "." + candidate.op.OperationId
 	var report issue.Report
-	getID, getErr := idParam(get)
-	id, err := idParam(candidate)
-	switch {
-	case getErr != nil:
-		report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters", Message: fmt.Sprintf("Get has no single id path parameter (%s). A Delete override needs the resource id.", getErr), Remediation: "Use a Delete override only for a resource with an id in the Get path."})
-	case err != nil:
-		report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters", Message: fmt.Sprintf("The operation has %s. It needs only the id path parameter %q of Get.", err, getID), Remediation: "Give the operation exactly the id path parameter of Get."})
-	case id != getID:
-		report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters.path." + id, Message: fmt.Sprintf("The id path parameter is %q. Get uses %q.", id, getID), Remediation: "Give the operation exactly the id path parameter of Get."})
+	if len(pathParams(get)) == 0 {
+		if n := len(pathParams(candidate)); n != 0 {
+			report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters", Message: fmt.Sprintf("Get has no path parameter, so the resource is a singleton. The operation has %d path parameters, and it needs none.", n), Remediation: "Remove the path parameters from the operation."})
+		}
+	} else {
+		getID, getErr := idParam(get)
+		id, err := idParam(candidate)
+		switch {
+		case getErr != nil:
+			report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters", Message: fmt.Sprintf("Get has no single id path parameter (%s). A Delete override needs the resource id, or a singleton with no path parameter.", getErr), Remediation: "Use a Delete override only for a resource with an id in the Get path, or for a singleton."})
+		case err != nil:
+			report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters", Message: fmt.Sprintf("The operation has %s. It needs only the id path parameter %q of Get.", err, getID), Remediation: "Give the operation exactly the id path parameter of Get."})
+		case id != getID:
+			report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_ID_INCOMPATIBLE", Location: location + ".parameters.path." + id, Message: fmt.Sprintf("The id path parameter is %q. Get uses %q.", id, getID), Remediation: "Give the operation exactly the id path parameter of Get."})
+		}
 	}
 	if !deleteActionPath(get.path, candidate.path) {
 		report = append(report, issue.Issue{Code: "DELETE_OVERRIDE_PATH_INCOMPATIBLE", Location: location, Message: fmt.Sprintf("The path is %s. A Delete override needs the Get path plus one segment, for example %s/archive.", candidate.path, get.path), Remediation: "Name an operation on the Get path plus one segment."})
