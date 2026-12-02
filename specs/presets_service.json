@@ -707,7 +707,72 @@
             "description": "The config overrides."
           },
           "connectorType": {
-            "$ref": "#/components/schemas/notification_center.ConnectorType"
+            "$ref": "#/components/schemas/notification_center.ConnectorType",
+            "x-coralogix-iac": {
+              "valueRequires": [
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "SLACK"
+                },
+                {
+                  "requires": [
+                    {
+                      "equals": "preset_system_generic_https_alerts_empty",
+                      "field": "parentId"
+                    }
+                  ],
+                  "value": "GENERIC_HTTPS"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "PAGERDUTY"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "IBM_EVENT_NOTIFICATIONS"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "SERVICE_NOW"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "EMAIL"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "PAGERDUTY_INCIDENTS"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "MICROSOFT_TEAMS"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "EVENTBRIDGE"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "INCIDENT_IO"
+                },
+                {
+                  "untestable": "internal on-call channel, hidden (DEV)",
+                  "value": "PUSH"
+                },
+                {
+                  "untestable": "internal on-call channel, hidden (DEV)",
+                  "value": "SMS"
+                },
+                {
+                  "untestable": "internal on-call channel, hidden (DEV)",
+                  "value": "VOICE"
+                },
+                {
+                  "untestable": "no system parent preset is known for a test",
+                  "value": "ZENDESK"
+                }
+              ]
+            }
           },
           "createTime": {
             "description": "The create time. Set by the server; a value sent by the client is ignored.",
