@@ -216,7 +216,16 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 	}
 	if id := ServerSetBodyID(r); id != nil && r.Policy.RequestWrapper == "" {
 		// No Update field sends a server-set id, so Update sets this field of the body itself.
-		if err := s.field("update.body."+id.Name, s.bodies["update"], id.Name, id.Type, true); err != nil {
+		// An updateAs line gives the body its own name for the id. The path keeps the name of
+		// the resource field, so a tool finds the ref the same way with or without the line.
+		name := id.Name
+		if path := id.RequestPathOf(true); path != "" {
+			name = path
+		}
+		if strings.Contains(name, ".") {
+			return fmt.Errorf("update.body.%s: the server-set id is at %q, inside an object; Update sets only a top-level id", id.Name, name)
+		}
+		if err := s.field("update.body."+id.Name, s.bodies["update"], name, id.Type, true); err != nil {
 			return err
 		}
 	}
