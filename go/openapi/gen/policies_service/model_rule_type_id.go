@@ -39,21 +39,17 @@ var AllowedRuleTypeIdEnumValues = []RuleTypeId{
 	"RULE_TYPE_ID_INCLUDES",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewRuleTypeIdFromValue stays strict.
 func (v *RuleTypeId) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := RuleTypeId(value)
-	for _, existing := range AllowedRuleTypeIdEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid RuleTypeId", value)
+	*v = RuleTypeId(value)
+	return nil
 }
 
 // NewRuleTypeIdFromValue returns a pointer to a valid RuleTypeId

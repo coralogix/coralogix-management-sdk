@@ -45,21 +45,17 @@ var AllowedV3AutoRetireTimeframeEnumValues = []V3AutoRetireTimeframe{
 	"AUTO_RETIRE_TIMEFRAME_HOURS_24",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewV3AutoRetireTimeframeFromValue stays strict.
 func (v *V3AutoRetireTimeframe) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := V3AutoRetireTimeframe(value)
-	for _, existing := range AllowedV3AutoRetireTimeframeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid V3AutoRetireTimeframe", value)
+	*v = V3AutoRetireTimeframe(value)
+	return nil
 }
 
 // NewV3AutoRetireTimeframeFromValue returns a pointer to a valid V3AutoRetireTimeframe

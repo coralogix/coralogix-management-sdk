@@ -39,21 +39,17 @@ var AllowedKPIFilterEnumValues = []KPIFilter{
 	"KPI_FILTER_TIME_TO_UPDATE_BREACHED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewKPIFilterFromValue stays strict.
 func (v *KPIFilter) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := KPIFilter(value)
-	for _, existing := range AllowedKPIFilterEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid KPIFilter", value)
+	*v = KPIFilter(value)
+	return nil
 }
 
 // NewKPIFilterFromValue returns a pointer to a valid KPIFilter

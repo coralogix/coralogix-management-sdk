@@ -35,21 +35,17 @@ var AllowedBreachStatusEnumValues = []BreachStatus{
 	"BREACH_STATUS_MITIGATED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewBreachStatusFromValue stays strict.
 func (v *BreachStatus) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := BreachStatus(value)
-	for _, existing := range AllowedBreachStatusEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid BreachStatus", value)
+	*v = BreachStatus(value)
+	return nil
 }
 
 // NewBreachStatusFromValue returns a pointer to a valid BreachStatus

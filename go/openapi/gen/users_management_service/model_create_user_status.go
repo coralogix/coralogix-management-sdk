@@ -43,21 +43,17 @@ var AllowedCreateUserStatusEnumValues = []CreateUserStatus{
 	"CREATE_USER_STATUS_FAILED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewCreateUserStatusFromValue stays strict.
 func (v *CreateUserStatus) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := CreateUserStatus(value)
-	for _, existing := range AllowedCreateUserStatusEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid CreateUserStatus", value)
+	*v = CreateUserStatus(value)
+	return nil
 }
 
 // NewCreateUserStatusFromValue returns a pointer to a valid CreateUserStatus

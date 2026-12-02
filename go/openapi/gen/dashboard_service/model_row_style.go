@@ -41,21 +41,17 @@ var AllowedRowStyleEnumValues = []RowStyle{
 	"ROW_STYLE_LIST",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewRowStyleFromValue stays strict.
 func (v *RowStyle) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := RowStyle(value)
-	for _, existing := range AllowedRowStyleEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid RowStyle", value)
+	*v = RowStyle(value)
+	return nil
 }
 
 // NewRowStyleFromValue returns a pointer to a valid RowStyle

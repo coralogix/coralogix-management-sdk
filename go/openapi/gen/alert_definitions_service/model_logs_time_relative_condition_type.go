@@ -33,21 +33,17 @@ var AllowedLogsTimeRelativeConditionTypeEnumValues = []LogsTimeRelativeCondition
 	"LOGS_TIME_RELATIVE_CONDITION_TYPE_LESS_THAN",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewLogsTimeRelativeConditionTypeFromValue stays strict.
 func (v *LogsTimeRelativeConditionType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := LogsTimeRelativeConditionType(value)
-	for _, existing := range AllowedLogsTimeRelativeConditionTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid LogsTimeRelativeConditionType", value)
+	*v = LogsTimeRelativeConditionType(value)
+	return nil
 }
 
 // NewLogsTimeRelativeConditionTypeFromValue returns a pointer to a valid LogsTimeRelativeConditionType

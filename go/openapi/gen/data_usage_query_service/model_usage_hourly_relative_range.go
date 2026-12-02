@@ -41,21 +41,17 @@ var AllowedUsageHourlyRelativeRangeEnumValues = []UsageHourlyRelativeRange{
 	"HOURLY_RELATIVE_RANGE_LAST_14_DAYS",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewUsageHourlyRelativeRangeFromValue stays strict.
 func (v *UsageHourlyRelativeRange) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := UsageHourlyRelativeRange(value)
-	for _, existing := range AllowedUsageHourlyRelativeRangeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid UsageHourlyRelativeRange", value)
+	*v = UsageHourlyRelativeRange(value)
+	return nil
 }
 
 // NewUsageHourlyRelativeRangeFromValue returns a pointer to a valid UsageHourlyRelativeRange

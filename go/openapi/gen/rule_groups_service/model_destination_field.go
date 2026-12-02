@@ -41,21 +41,17 @@ var AllowedDestinationFieldEnumValues = []DestinationField{
 	"DESTINATION_FIELD_TEXT",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewDestinationFieldFromValue stays strict.
 func (v *DestinationField) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := DestinationField(value)
-	for _, existing := range AllowedDestinationFieldEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid DestinationField", value)
+	*v = DestinationField(value)
+	return nil
 }
 
 // NewDestinationFieldFromValue returns a pointer to a valid DestinationField

@@ -37,21 +37,17 @@ var AllowedV1SourceTypeEnumValues = []V1SourceType{
 	"SOURCE_TYPE_RUM",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewV1SourceTypeFromValue stays strict.
 func (v *V1SourceType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := V1SourceType(value)
-	for _, existing := range AllowedV1SourceTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid V1SourceType", value)
+	*v = V1SourceType(value)
+	return nil
 }
 
 // NewV1SourceTypeFromValue returns a pointer to a valid V1SourceType

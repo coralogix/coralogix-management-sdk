@@ -37,21 +37,17 @@ var AllowedKPITypeEnumValues = []KPIType{
 	"KPI_TYPE_TIME_TO_UPDATE",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewKPITypeFromValue stays strict.
 func (v *KPIType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := KPIType(value)
-	for _, existing := range AllowedKPITypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid KPIType", value)
+	*v = KPIType(value)
+	return nil
 }
 
 // NewKPITypeFromValue returns a pointer to a valid KPIType

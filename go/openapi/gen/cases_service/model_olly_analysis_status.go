@@ -37,21 +37,17 @@ var AllowedOllyAnalysisStatusEnumValues = []OllyAnalysisStatus{
 	"STATUS_FAILED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewOllyAnalysisStatusFromValue stays strict.
 func (v *OllyAnalysisStatus) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := OllyAnalysisStatus(value)
-	for _, existing := range AllowedOllyAnalysisStatusEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid OllyAnalysisStatus", value)
+	*v = OllyAnalysisStatus(value)
+	return nil
 }
 
 // NewOllyAnalysisStatusFromValue returns a pointer to a valid OllyAnalysisStatus

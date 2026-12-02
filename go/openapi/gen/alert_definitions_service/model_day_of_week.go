@@ -43,21 +43,17 @@ var AllowedDayOfWeekEnumValues = []DayOfWeek{
 	"DAY_OF_WEEK_SUNDAY",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewDayOfWeekFromValue stays strict.
 func (v *DayOfWeek) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := DayOfWeek(value)
-	for _, existing := range AllowedDayOfWeekEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid DayOfWeek", value)
+	*v = DayOfWeek(value)
+	return nil
 }
 
 // NewDayOfWeekFromValue returns a pointer to a valid DayOfWeek

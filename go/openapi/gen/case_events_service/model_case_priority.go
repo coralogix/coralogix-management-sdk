@@ -41,21 +41,17 @@ var AllowedCasePriorityEnumValues = []CasePriority{
 	"CASE_PRIORITY_P5",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewCasePriorityFromValue stays strict.
 func (v *CasePriority) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := CasePriority(value)
-	for _, existing := range AllowedCasePriorityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid CasePriority", value)
+	*v = CasePriority(value)
+	return nil
 }
 
 // NewCasePriorityFromValue returns a pointer to a valid CasePriority

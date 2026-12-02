@@ -35,21 +35,17 @@ var AllowedMetricsQueryEditorModeEnumValues = []MetricsQueryEditorMode{
 	"METRICS_QUERY_EDITOR_MODE_BUILDER",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewMetricsQueryEditorModeFromValue stays strict.
 func (v *MetricsQueryEditorMode) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := MetricsQueryEditorMode(value)
-	for _, existing := range AllowedMetricsQueryEditorModeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid MetricsQueryEditorMode", value)
+	*v = MetricsQueryEditorMode(value)
+	return nil
 }
 
 // NewMetricsQueryEditorModeFromValue returns a pointer to a valid MetricsQueryEditorMode

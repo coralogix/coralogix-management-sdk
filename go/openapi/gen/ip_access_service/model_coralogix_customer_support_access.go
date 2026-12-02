@@ -35,21 +35,17 @@ var AllowedCoralogixCustomerSupportAccessEnumValues = []CoralogixCustomerSupport
 	"CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewCoralogixCustomerSupportAccessFromValue stays strict.
 func (v *CoralogixCustomerSupportAccess) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := CoralogixCustomerSupportAccess(value)
-	for _, existing := range AllowedCoralogixCustomerSupportAccessEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid CoralogixCustomerSupportAccess", value)
+	*v = CoralogixCustomerSupportAccess(value)
+	return nil
 }
 
 // NewCoralogixCustomerSupportAccessFromValue returns a pointer to a valid CoralogixCustomerSupportAccess

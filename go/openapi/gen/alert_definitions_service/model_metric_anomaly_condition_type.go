@@ -33,21 +33,17 @@ var AllowedMetricAnomalyConditionTypeEnumValues = []MetricAnomalyConditionType{
 	"METRIC_ANOMALY_CONDITION_TYPE_LESS_THAN_USUAL",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewMetricAnomalyConditionTypeFromValue stays strict.
 func (v *MetricAnomalyConditionType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := MetricAnomalyConditionType(value)
-	for _, existing := range AllowedMetricAnomalyConditionTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid MetricAnomalyConditionType", value)
+	*v = MetricAnomalyConditionType(value)
+	return nil
 }
 
 // NewMetricAnomalyConditionTypeFromValue returns a pointer to a valid MetricAnomalyConditionType

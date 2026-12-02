@@ -47,21 +47,17 @@ var AllowedHeatmapColorPresetEnumValues = []HeatmapColorPreset{
 	"HEATMAP_COLOR_PRESET_THRESHOLD_REVERSED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewHeatmapColorPresetFromValue stays strict.
 func (v *HeatmapColorPreset) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := HeatmapColorPreset(value)
-	for _, existing := range AllowedHeatmapColorPresetEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid HeatmapColorPreset", value)
+	*v = HeatmapColorPreset(value)
+	return nil
 }
 
 // NewHeatmapColorPresetFromValue returns a pointer to a valid HeatmapColorPreset

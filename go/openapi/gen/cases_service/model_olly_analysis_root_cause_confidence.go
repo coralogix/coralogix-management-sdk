@@ -37,21 +37,17 @@ var AllowedOllyAnalysisRootCauseConfidenceEnumValues = []OllyAnalysisRootCauseCo
 	"OLLY_ANALYSIS_ROOT_CAUSE_CONFIDENCE_HIGH",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewOllyAnalysisRootCauseConfidenceFromValue stays strict.
 func (v *OllyAnalysisRootCauseConfidence) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := OllyAnalysisRootCauseConfidence(value)
-	for _, existing := range AllowedOllyAnalysisRootCauseConfidenceEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid OllyAnalysisRootCauseConfidence", value)
+	*v = OllyAnalysisRootCauseConfidence(value)
+	return nil
 }
 
 // NewOllyAnalysisRootCauseConfidenceFromValue returns a pointer to a valid OllyAnalysisRootCauseConfidence

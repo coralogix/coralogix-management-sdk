@@ -45,21 +45,17 @@ var AllowedAggTypeEnumValues = []AggType{
 	"AGG_TYPE_SAMPLES",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAggTypeFromValue stays strict.
 func (v *AggType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AggType(value)
-	for _, existing := range AllowedAggTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AggType", value)
+	*v = AggType(value)
+	return nil
 }
 
 // NewAggTypeFromValue returns a pointer to a valid AggType

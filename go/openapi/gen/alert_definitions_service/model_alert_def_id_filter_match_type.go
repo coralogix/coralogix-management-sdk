@@ -35,21 +35,17 @@ var AllowedAlertDefIdFilterMatchTypeEnumValues = []AlertDefIdFilterMatchType{
 	"ALERT_DEF_ID_FILTER_MATCH_TYPE_EXCLUDE",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAlertDefIdFilterMatchTypeFromValue stays strict.
 func (v *AlertDefIdFilterMatchType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AlertDefIdFilterMatchType(value)
-	for _, existing := range AllowedAlertDefIdFilterMatchTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AlertDefIdFilterMatchType", value)
+	*v = AlertDefIdFilterMatchType(value)
+	return nil
 }
 
 // NewAlertDefIdFilterMatchTypeFromValue returns a pointer to a valid AlertDefIdFilterMatchType

@@ -55,21 +55,17 @@ var AllowedWebhookTypeEnumValues = []WebhookType{
 	"MS_TEAMS_WORKFLOW",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewWebhookTypeFromValue stays strict.
 func (v *WebhookType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := WebhookType(value)
-	for _, existing := range AllowedWebhookTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid WebhookType", value)
+	*v = WebhookType(value)
+	return nil
 }
 
 // NewWebhookTypeFromValue returns a pointer to a valid WebhookType

@@ -35,21 +35,17 @@ var AllowedEventsV3OrderByDirectionEnumValues = []EventsV3OrderByDirection{
 	"ORDER_BY_DIRECTION_DESC",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewEventsV3OrderByDirectionFromValue stays strict.
 func (v *EventsV3OrderByDirection) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := EventsV3OrderByDirection(value)
-	for _, existing := range AllowedEventsV3OrderByDirectionEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid EventsV3OrderByDirection", value)
+	*v = EventsV3OrderByDirection(value)
+	return nil
 }
 
 // NewEventsV3OrderByDirectionFromValue returns a pointer to a valid EventsV3OrderByDirection
