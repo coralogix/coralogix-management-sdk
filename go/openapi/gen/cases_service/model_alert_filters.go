@@ -24,6 +24,8 @@ var _ MappedNullable = &AlertFilters{}
 type AlertFilters struct {
 	// List of alert IDs to filter on. Cases containing any of these alert IDs will be returned (OR logic).
 	AlertIds []string `json:"alertIds,omitempty"`
+	// List of alert definition types to filter on. Cases containing indicators of any of these alert types will be returned (OR logic). Alert types are not counted in the filter values response.
+	AlertTypes []AlertType `json:"alertTypes,omitempty"`
 	// List of alert version IDs to filter on. Cases containing indicators with any of these alert version IDs will be returned (OR logic).
 	AlertVersions []string `json:"alertVersions,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -81,6 +83,38 @@ func (o *AlertFilters) SetAlertIds(v []string) {
 	o.AlertIds = v
 }
 
+// GetAlertTypes returns the AlertTypes field value if set, zero value otherwise.
+func (o *AlertFilters) GetAlertTypes() []AlertType {
+	if o == nil || IsNil(o.AlertTypes) {
+		var ret []AlertType
+		return ret
+	}
+	return o.AlertTypes
+}
+
+// GetAlertTypesOk returns a tuple with the AlertTypes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertFilters) GetAlertTypesOk() ([]AlertType, bool) {
+	if o == nil || IsNil(o.AlertTypes) {
+		return nil, false
+	}
+	return o.AlertTypes, true
+}
+
+// HasAlertTypes returns a boolean if a field has been set.
+func (o *AlertFilters) HasAlertTypes() bool {
+	if o != nil && !IsNil(o.AlertTypes) {
+		return true
+	}
+
+	return false
+}
+
+// SetAlertTypes gets a reference to the given []AlertType and assigns it to the AlertTypes field.
+func (o *AlertFilters) SetAlertTypes(v []AlertType) {
+	o.AlertTypes = v
+}
+
 // GetAlertVersions returns the AlertVersions field value if set, zero value otherwise.
 func (o *AlertFilters) GetAlertVersions() []string {
 	if o == nil || IsNil(o.AlertVersions) {
@@ -126,6 +160,9 @@ func (o AlertFilters) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AlertIds) {
 		toSerialize["alertIds"] = o.AlertIds
 	}
+	if !IsNil(o.AlertTypes) {
+		toSerialize["alertTypes"] = o.AlertTypes
+	}
 	if !IsNil(o.AlertVersions) {
 		toSerialize["alertVersions"] = o.AlertVersions
 	}
@@ -153,6 +190,7 @@ func (o *AlertFilters) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "alertIds")
+		delete(additionalProperties, "alertTypes")
 		delete(additionalProperties, "alertVersions")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0

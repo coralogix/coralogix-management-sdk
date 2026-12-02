@@ -22,6 +22,8 @@ var _ MappedNullable = &ApmDatabaseEntity{}
 
 // ApmDatabaseEntity Application Performance Monitoring database identified as impacted by a case.
 type ApmDatabaseEntity struct {
+	// Environment of the impacted database
+	Environment *string `json:"environment,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Name of the impacted database
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Database system (e.g., postgresql, mysql)
@@ -47,6 +49,38 @@ func NewApmDatabaseEntity() *ApmDatabaseEntity {
 func NewApmDatabaseEntityWithDefaults() *ApmDatabaseEntity {
 	this := ApmDatabaseEntity{}
 	return &this
+}
+
+// GetEnvironment returns the Environment field value if set, zero value otherwise.
+func (o *ApmDatabaseEntity) GetEnvironment() string {
+	if o == nil || IsNil(o.Environment) {
+		var ret string
+		return ret
+	}
+	return *o.Environment
+}
+
+// GetEnvironmentOk returns a tuple with the Environment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApmDatabaseEntity) GetEnvironmentOk() (*string, bool) {
+	if o == nil || IsNil(o.Environment) {
+		return nil, false
+	}
+	return o.Environment, true
+}
+
+// HasEnvironment returns a boolean if a field has been set.
+func (o *ApmDatabaseEntity) HasEnvironment() bool {
+	if o != nil && !IsNil(o.Environment) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnvironment gets a reference to the given string and assigns it to the Environment field.
+func (o *ApmDatabaseEntity) SetEnvironment(v string) {
+	o.Environment = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -123,6 +157,9 @@ func (o ApmDatabaseEntity) MarshalJSON() ([]byte, error) {
 
 func (o ApmDatabaseEntity) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Environment) {
+		toSerialize["environment"] = o.Environment
+	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
@@ -152,6 +189,7 @@ func (o *ApmDatabaseEntity) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "environment")
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "system")
 		o.AdditionalProperties = additionalProperties

@@ -37,6 +37,10 @@ type CasesV1GetFilterValuesResponse struct {
 	LabelAggregations []FilterGroupAggregation `json:"labelAggregations"`
 	// Aggregated case counts grouped by priority.
 	PriorityAggregations []PriorityAggregation `json:"priorityAggregations"`
+	// Aggregated case counts grouped by parent/child linking.
+	RelationshipAggregations []CaseParentChildAggregation `json:"relationshipAggregations,omitempty"`
+	// Aggregated case counts grouped by resolution code.
+	ResolutionCodeAggregations []CaseResolutionCodeAggregation `json:"resolutionCodeAggregations,omitempty"`
 	// Aggregated case counts grouped by status.
 	StatusAggregations []StatusAggregation `json:"statusAggregations"`
 	AdditionalProperties map[string]interface{}
@@ -245,6 +249,70 @@ func (o *CasesV1GetFilterValuesResponse) SetPriorityAggregations(v []PriorityAgg
 	o.PriorityAggregations = v
 }
 
+// GetRelationshipAggregations returns the RelationshipAggregations field value if set, zero value otherwise.
+func (o *CasesV1GetFilterValuesResponse) GetRelationshipAggregations() []CaseParentChildAggregation {
+	if o == nil || IsNil(o.RelationshipAggregations) {
+		var ret []CaseParentChildAggregation
+		return ret
+	}
+	return o.RelationshipAggregations
+}
+
+// GetRelationshipAggregationsOk returns a tuple with the RelationshipAggregations field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CasesV1GetFilterValuesResponse) GetRelationshipAggregationsOk() ([]CaseParentChildAggregation, bool) {
+	if o == nil || IsNil(o.RelationshipAggregations) {
+		return nil, false
+	}
+	return o.RelationshipAggregations, true
+}
+
+// HasRelationshipAggregations returns a boolean if a field has been set.
+func (o *CasesV1GetFilterValuesResponse) HasRelationshipAggregations() bool {
+	if o != nil && !IsNil(o.RelationshipAggregations) {
+		return true
+	}
+
+	return false
+}
+
+// SetRelationshipAggregations gets a reference to the given []CaseParentChildAggregation and assigns it to the RelationshipAggregations field.
+func (o *CasesV1GetFilterValuesResponse) SetRelationshipAggregations(v []CaseParentChildAggregation) {
+	o.RelationshipAggregations = v
+}
+
+// GetResolutionCodeAggregations returns the ResolutionCodeAggregations field value if set, zero value otherwise.
+func (o *CasesV1GetFilterValuesResponse) GetResolutionCodeAggregations() []CaseResolutionCodeAggregation {
+	if o == nil || IsNil(o.ResolutionCodeAggregations) {
+		var ret []CaseResolutionCodeAggregation
+		return ret
+	}
+	return o.ResolutionCodeAggregations
+}
+
+// GetResolutionCodeAggregationsOk returns a tuple with the ResolutionCodeAggregations field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CasesV1GetFilterValuesResponse) GetResolutionCodeAggregationsOk() ([]CaseResolutionCodeAggregation, bool) {
+	if o == nil || IsNil(o.ResolutionCodeAggregations) {
+		return nil, false
+	}
+	return o.ResolutionCodeAggregations, true
+}
+
+// HasResolutionCodeAggregations returns a boolean if a field has been set.
+func (o *CasesV1GetFilterValuesResponse) HasResolutionCodeAggregations() bool {
+	if o != nil && !IsNil(o.ResolutionCodeAggregations) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCodeAggregations gets a reference to the given []CaseResolutionCodeAggregation and assigns it to the ResolutionCodeAggregations field.
+func (o *CasesV1GetFilterValuesResponse) SetResolutionCodeAggregations(v []CaseResolutionCodeAggregation) {
+	o.ResolutionCodeAggregations = v
+}
+
 // GetStatusAggregations returns the StatusAggregations field value
 func (o *CasesV1GetFilterValuesResponse) GetStatusAggregations() []StatusAggregation {
 	if o == nil {
@@ -288,6 +356,12 @@ func (o CasesV1GetFilterValuesResponse) ToMap() (map[string]interface{}, error) 
 	toSerialize["groupingAggregations"] = o.GroupingAggregations
 	toSerialize["labelAggregations"] = o.LabelAggregations
 	toSerialize["priorityAggregations"] = o.PriorityAggregations
+	if !IsNil(o.RelationshipAggregations) {
+		toSerialize["relationshipAggregations"] = o.RelationshipAggregations
+	}
+	if !IsNil(o.ResolutionCodeAggregations) {
+		toSerialize["resolutionCodeAggregations"] = o.ResolutionCodeAggregations
+	}
 	toSerialize["statusAggregations"] = o.StatusAggregations
 
 	for key, value := range o.AdditionalProperties {
@@ -346,6 +420,8 @@ func (o *CasesV1GetFilterValuesResponse) UnmarshalJSON(data []byte) (err error) 
 		delete(additionalProperties, "groupingAggregations")
 		delete(additionalProperties, "labelAggregations")
 		delete(additionalProperties, "priorityAggregations")
+		delete(additionalProperties, "relationshipAggregations")
+		delete(additionalProperties, "resolutionCodeAggregations")
 		delete(additionalProperties, "statusAggregations")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0

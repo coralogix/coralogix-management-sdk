@@ -38,6 +38,8 @@ type GenericIndicator struct {
 	LastResolvedAt *time.Time `json:"lastResolvedAt,omitempty"`
 	// Timestamp when the indicator last triggered.
 	LastTriggeredAt time.Time `json:"lastTriggeredAt"`
+	// Source metadata from the originating system. Distinct from labels, which are matched by routers.
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// Priority of the indicator at trigger time.
 	Priority IndicatorPriority `json:"priority"`
 	// Current lifecycle status of the indicator.
@@ -263,6 +265,38 @@ func (o *GenericIndicator) SetLastTriggeredAt(v time.Time) {
 	o.LastTriggeredAt = v
 }
 
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *GenericIndicator) GetMetadata() map[string]interface{} {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GenericIndicator) GetMetadataOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return map[string]interface{}{}, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *GenericIndicator) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]interface{} and assigns it to the Metadata field.
+func (o *GenericIndicator) SetMetadata(v map[string]interface{}) {
+	o.Metadata = v
+}
+
 // GetPriority returns the Priority field value
 func (o *GenericIndicator) GetPriority() IndicatorPriority {
 	if o == nil {
@@ -334,6 +368,9 @@ func (o GenericIndicator) ToMap() (map[string]interface{}, error) {
 		toSerialize["lastResolvedAt"] = o.LastResolvedAt
 	}
 	toSerialize["lastTriggeredAt"] = o.LastTriggeredAt
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
 	toSerialize["priority"] = o.Priority
 	toSerialize["status"] = o.Status
 
@@ -392,6 +429,7 @@ func (o *GenericIndicator) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "labels")
 		delete(additionalProperties, "lastResolvedAt")
 		delete(additionalProperties, "lastTriggeredAt")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "priority")
 		delete(additionalProperties, "status")
 		o.AdditionalProperties = additionalProperties

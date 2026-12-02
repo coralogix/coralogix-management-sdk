@@ -27,6 +27,8 @@ type RouterInfo struct {
 	RouterId string `json:"routerId" validate:"regexp=^[a-zA-Z0-9][a-zA-Z0-9_-]*$"`
 	// Display name of the router
 	RouterName string `json:"routerName" validate:"regexp=^[\\s\\S]*$"`
+	// Type of the router
+	RouterType *RouterType `json:"routerType,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -100,6 +102,38 @@ func (o *RouterInfo) SetRouterName(v string) {
 	o.RouterName = v
 }
 
+// GetRouterType returns the RouterType field value if set, zero value otherwise.
+func (o *RouterInfo) GetRouterType() RouterType {
+	if o == nil || IsNil(o.RouterType) {
+		var ret RouterType
+		return ret
+	}
+	return *o.RouterType
+}
+
+// GetRouterTypeOk returns a tuple with the RouterType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RouterInfo) GetRouterTypeOk() (*RouterType, bool) {
+	if o == nil || IsNil(o.RouterType) {
+		return nil, false
+	}
+	return o.RouterType, true
+}
+
+// HasRouterType returns a boolean if a field has been set.
+func (o *RouterInfo) HasRouterType() bool {
+	if o != nil && !IsNil(o.RouterType) {
+		return true
+	}
+
+	return false
+}
+
+// SetRouterType gets a reference to the given RouterType and assigns it to the RouterType field.
+func (o *RouterInfo) SetRouterType(v RouterType) {
+	o.RouterType = &v
+}
+
 func (o RouterInfo) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -112,6 +146,9 @@ func (o RouterInfo) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["routerId"] = o.RouterId
 	toSerialize["routerName"] = o.RouterName
+	if !IsNil(o.RouterType) {
+		toSerialize["routerType"] = o.RouterType
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -159,6 +196,7 @@ func (o *RouterInfo) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "routerId")
 		delete(additionalProperties, "routerName")
+		delete(additionalProperties, "routerType")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

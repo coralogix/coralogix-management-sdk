@@ -25,6 +25,10 @@ var _ MappedNullable = &V1ListEventsResponse{}
 type V1ListEventsResponse struct {
 	// Events for the case
 	Events []CaseEvent `json:"events"`
+	// Pagination cursor for retrieving the next page of events. Absent when the last page has been reached.
+	Pagination *CasesV1PaginationResponse `json:"pagination,omitempty"`
+	// True if one or more child cases were omitted because the caller does not have permission to view their events.
+	PbacTruncated *bool `json:"pbacTruncated,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -73,6 +77,70 @@ func (o *V1ListEventsResponse) SetEvents(v []CaseEvent) {
 	o.Events = v
 }
 
+// GetPagination returns the Pagination field value if set, zero value otherwise.
+func (o *V1ListEventsResponse) GetPagination() CasesV1PaginationResponse {
+	if o == nil || IsNil(o.Pagination) {
+		var ret CasesV1PaginationResponse
+		return ret
+	}
+	return *o.Pagination
+}
+
+// GetPaginationOk returns a tuple with the Pagination field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *V1ListEventsResponse) GetPaginationOk() (*CasesV1PaginationResponse, bool) {
+	if o == nil || IsNil(o.Pagination) {
+		return nil, false
+	}
+	return o.Pagination, true
+}
+
+// HasPagination returns a boolean if a field has been set.
+func (o *V1ListEventsResponse) HasPagination() bool {
+	if o != nil && !IsNil(o.Pagination) {
+		return true
+	}
+
+	return false
+}
+
+// SetPagination gets a reference to the given CasesV1PaginationResponse and assigns it to the Pagination field.
+func (o *V1ListEventsResponse) SetPagination(v CasesV1PaginationResponse) {
+	o.Pagination = &v
+}
+
+// GetPbacTruncated returns the PbacTruncated field value if set, zero value otherwise.
+func (o *V1ListEventsResponse) GetPbacTruncated() bool {
+	if o == nil || IsNil(o.PbacTruncated) {
+		var ret bool
+		return ret
+	}
+	return *o.PbacTruncated
+}
+
+// GetPbacTruncatedOk returns a tuple with the PbacTruncated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *V1ListEventsResponse) GetPbacTruncatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.PbacTruncated) {
+		return nil, false
+	}
+	return o.PbacTruncated, true
+}
+
+// HasPbacTruncated returns a boolean if a field has been set.
+func (o *V1ListEventsResponse) HasPbacTruncated() bool {
+	if o != nil && !IsNil(o.PbacTruncated) {
+		return true
+	}
+
+	return false
+}
+
+// SetPbacTruncated gets a reference to the given bool and assigns it to the PbacTruncated field.
+func (o *V1ListEventsResponse) SetPbacTruncated(v bool) {
+	o.PbacTruncated = &v
+}
+
 func (o V1ListEventsResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -84,6 +152,12 @@ func (o V1ListEventsResponse) MarshalJSON() ([]byte, error) {
 func (o V1ListEventsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["events"] = o.Events
+	if !IsNil(o.Pagination) {
+		toSerialize["pagination"] = o.Pagination
+	}
+	if !IsNil(o.PbacTruncated) {
+		toSerialize["pbacTruncated"] = o.PbacTruncated
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -129,6 +203,8 @@ func (o *V1ListEventsResponse) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "events")
+		delete(additionalProperties, "pagination")
+		delete(additionalProperties, "pbacTruncated")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

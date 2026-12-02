@@ -44,8 +44,12 @@ type CaseFilters struct {
 	IndicatorTypes []IndicatorType `json:"indicatorTypes,omitempty"`
 	// Label-based filters applied to cases
 	Labels []FilterGroup `json:"labels,omitempty"`
+	// Filters applied to cases based on their parent-child relationship. A case is returned if it matches ANY of these filters (OR logic). An empty list applies no filtering.
+	LinkingFilters []CaseLinkingFilter `json:"linkingFilters,omitempty"`
 	// List of case priorities to filter on
 	Priorities []CasePriority `json:"priorities,omitempty"`
+	// Filters applied to cases based on their resolution codes. A case is returned if it matches ANY of these resolution codes (OR logic). An empty list applies no filtering.
+	ResolutionCodes []ResolutionCodeFilter `json:"resolutionCodes,omitempty"`
 	// List of case statuses to filter on
 	Statuses []CaseStatus `json:"statuses,omitempty"`
 	// Test search query applied to case titles
@@ -425,6 +429,38 @@ func (o *CaseFilters) SetLabels(v []FilterGroup) {
 	o.Labels = v
 }
 
+// GetLinkingFilters returns the LinkingFilters field value if set, zero value otherwise.
+func (o *CaseFilters) GetLinkingFilters() []CaseLinkingFilter {
+	if o == nil || IsNil(o.LinkingFilters) {
+		var ret []CaseLinkingFilter
+		return ret
+	}
+	return o.LinkingFilters
+}
+
+// GetLinkingFiltersOk returns a tuple with the LinkingFilters field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseFilters) GetLinkingFiltersOk() ([]CaseLinkingFilter, bool) {
+	if o == nil || IsNil(o.LinkingFilters) {
+		return nil, false
+	}
+	return o.LinkingFilters, true
+}
+
+// HasLinkingFilters returns a boolean if a field has been set.
+func (o *CaseFilters) HasLinkingFilters() bool {
+	if o != nil && !IsNil(o.LinkingFilters) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinkingFilters gets a reference to the given []CaseLinkingFilter and assigns it to the LinkingFilters field.
+func (o *CaseFilters) SetLinkingFilters(v []CaseLinkingFilter) {
+	o.LinkingFilters = v
+}
+
 // GetPriorities returns the Priorities field value if set, zero value otherwise.
 func (o *CaseFilters) GetPriorities() []CasePriority {
 	if o == nil || IsNil(o.Priorities) {
@@ -455,6 +491,38 @@ func (o *CaseFilters) HasPriorities() bool {
 // SetPriorities gets a reference to the given []CasePriority and assigns it to the Priorities field.
 func (o *CaseFilters) SetPriorities(v []CasePriority) {
 	o.Priorities = v
+}
+
+// GetResolutionCodes returns the ResolutionCodes field value if set, zero value otherwise.
+func (o *CaseFilters) GetResolutionCodes() []ResolutionCodeFilter {
+	if o == nil || IsNil(o.ResolutionCodes) {
+		var ret []ResolutionCodeFilter
+		return ret
+	}
+	return o.ResolutionCodes
+}
+
+// GetResolutionCodesOk returns a tuple with the ResolutionCodes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseFilters) GetResolutionCodesOk() ([]ResolutionCodeFilter, bool) {
+	if o == nil || IsNil(o.ResolutionCodes) {
+		return nil, false
+	}
+	return o.ResolutionCodes, true
+}
+
+// HasResolutionCodes returns a boolean if a field has been set.
+func (o *CaseFilters) HasResolutionCodes() bool {
+	if o != nil && !IsNil(o.ResolutionCodes) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCodes gets a reference to the given []ResolutionCodeFilter and assigns it to the ResolutionCodes field.
+func (o *CaseFilters) SetResolutionCodes(v []ResolutionCodeFilter) {
+	o.ResolutionCodes = v
 }
 
 // GetStatuses returns the Statuses field value if set, zero value otherwise.
@@ -564,8 +632,14 @@ func (o CaseFilters) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Labels) {
 		toSerialize["labels"] = o.Labels
 	}
+	if !IsNil(o.LinkingFilters) {
+		toSerialize["linkingFilters"] = o.LinkingFilters
+	}
 	if !IsNil(o.Priorities) {
 		toSerialize["priorities"] = o.Priorities
+	}
+	if !IsNil(o.ResolutionCodes) {
+		toSerialize["resolutionCodes"] = o.ResolutionCodes
 	}
 	if !IsNil(o.Statuses) {
 		toSerialize["statuses"] = o.Statuses
@@ -607,7 +681,9 @@ func (o *CaseFilters) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "impactedEntities")
 		delete(additionalProperties, "indicatorTypes")
 		delete(additionalProperties, "labels")
+		delete(additionalProperties, "linkingFilters")
 		delete(additionalProperties, "priorities")
+		delete(additionalProperties, "resolutionCodes")
 		delete(additionalProperties, "statuses")
 		delete(additionalProperties, "textSearch")
 		o.AdditionalProperties = additionalProperties

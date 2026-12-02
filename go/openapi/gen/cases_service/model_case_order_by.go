@@ -26,6 +26,8 @@ type CaseOrderBy struct {
 	Direction *CaseOrderByDirection `json:"direction,omitempty"`
 	// Field by which primary sorting will be performed.
 	Field *CaseOrderByField `json:"field,omitempty"`
+	// Case sensitivity used when sorting by a text field. Case-sensitive orders by code point, so in ascending order uppercase letters sort before lowercase ones. Case-insensitive groups the same letter regardless of case.
+	TextSortMode *CaseOrderByTextSortMode `json:"textSortMode,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -113,6 +115,38 @@ func (o *CaseOrderBy) SetField(v CaseOrderByField) {
 	o.Field = &v
 }
 
+// GetTextSortMode returns the TextSortMode field value if set, zero value otherwise.
+func (o *CaseOrderBy) GetTextSortMode() CaseOrderByTextSortMode {
+	if o == nil || IsNil(o.TextSortMode) {
+		var ret CaseOrderByTextSortMode
+		return ret
+	}
+	return *o.TextSortMode
+}
+
+// GetTextSortModeOk returns a tuple with the TextSortMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseOrderBy) GetTextSortModeOk() (*CaseOrderByTextSortMode, bool) {
+	if o == nil || IsNil(o.TextSortMode) {
+		return nil, false
+	}
+	return o.TextSortMode, true
+}
+
+// HasTextSortMode returns a boolean if a field has been set.
+func (o *CaseOrderBy) HasTextSortMode() bool {
+	if o != nil && !IsNil(o.TextSortMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetTextSortMode gets a reference to the given CaseOrderByTextSortMode and assigns it to the TextSortMode field.
+func (o *CaseOrderBy) SetTextSortMode(v CaseOrderByTextSortMode) {
+	o.TextSortMode = &v
+}
+
 func (o CaseOrderBy) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -128,6 +162,9 @@ func (o CaseOrderBy) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Field) {
 		toSerialize["field"] = o.Field
+	}
+	if !IsNil(o.TextSortMode) {
+		toSerialize["textSortMode"] = o.TextSortMode
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -154,6 +191,7 @@ func (o *CaseOrderBy) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "direction")
 		delete(additionalProperties, "field")
+		delete(additionalProperties, "textSortMode")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

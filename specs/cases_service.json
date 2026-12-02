@@ -598,7 +598,298 @@
         ]
       }
     },
+    "/cases/cases/create/v1": {
+      "post": {
+        "description": "Create a case manually. The case is not linked to any indicator.\n\nRequires the following permissions:\n- `case:Create`",
+        "operationId": "CasesService_CreateCase",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Request to create a case manually.",
+                "properties": {
+                  "assignee": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/cases.v1.UserDetails"
+                      }
+                    ],
+                    "description": "User to assign the case to"
+                  },
+                  "description": {
+                    "description": "Case description",
+                    "examples": [
+                      "Elevated p99 latency reported by the payments team."
+                    ],
+                    "maxLength": 10000,
+                    "minLength": 1,
+                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "type": "string",
+                    "x-coralogix-presence": true
+                  },
+                  "labels": {
+                    "description": "Key-value labels attached to the case; used for filtering, category derivation and notification routing (routing.* labels).",
+                    "examples": [
+                      [
+                        {
+                          "key": "service",
+                          "value": "payments"
+                        }
+                      ]
+                    ],
+                    "items": {
+                      "$ref": "#/components/schemas/v1.KeyValue"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 0,
+                    "type": "array"
+                  },
+                  "priority": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/CasePriority"
+                      }
+                    ],
+                    "description": "Case priority. CASE_PRIORITY_UNSPECIFIED is rejected.",
+                    "examples": [
+                      "CASE_PRIORITY_P2"
+                    ]
+                  },
+                  "status": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/CaseStatus"
+                      }
+                    ],
+                    "description": "Initial status of the case. Only CASE_STATUS_ACTIVE and CASE_STATUS_ACKNOWLEDGED are accepted; when unset the case starts as active.",
+                    "examples": [
+                      "CASE_STATUS_ACTIVE"
+                    ]
+                  },
+                  "title": {
+                    "description": "Case title. Leading and trailing whitespace is trimmed before the length limits are applied.",
+                    "examples": [
+                      "Payments latency investigation"
+                    ],
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "priority"
+                ],
+                "title": "Create case request",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [
+                      {
+                        "key": "service",
+                        "value": "payments"
+                      }
+                    ],
+                    "priority": "CASE_PRIORITY_P2",
+                    "readableId": "CASE-7",
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Payments latency investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Create case",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Create"
+        ]
+      }
+    },
     "/cases/cases/v1": {
+      "get": {
+        "description": "Retrieve up to 100 cases by their IDs in a single request. Found cases are returned in `cases`, keyed by the ID as it was requested. Best-effort: IDs that do not exist or that the caller is not permitted to view are returned in `notFoundIds` instead of failing the request.\n\nRequires the following permissions:\n- `case:Read`",
+        "operationId": "CasesService_BulkGetCases",
+        "parameters": [
+          {
+            "description": "IDs of the cases to retrieve. Each entry accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readableId` field, e.g. `CASE-123`). Duplicates are ignored.",
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "description": "IDs of the cases to retrieve. Each entry accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readableId` field, e.g. `CASE-123`). Duplicates are ignored.",
+              "examples": [
+                [
+                  "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                  "CASE-123"
+                ]
+              ],
+              "items": {
+                "description": "IDs of the cases to retrieve. Each entry accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readableId` field, e.g. `CASE-123`). Duplicates are ignored.",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "cases": {
+                    "3f166e9f-3c88-4af2-b52e-138f339dab3e": {
+                      "category": "CASE_CATEGORY_AVAILABILITY",
+                      "createTime": "2025-09-22T10:30:00.000Z",
+                      "groupings": [],
+                      "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                      "impactedEntities": [],
+                      "labels": [],
+                      "priority": "CASE_PRIORITY_P2",
+                      "readableId": "CASE-7",
+                      "status": "CASE_STATUS_ACTIVE",
+                      "title": "Database outage investigation"
+                    },
+                    "CASE-123": {
+                      "category": "CASE_CATEGORY_SECURITY",
+                      "createTime": "2025-09-22T11:05:00.000Z",
+                      "groupings": [],
+                      "id": "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+                      "impactedEntities": [],
+                      "labels": [],
+                      "priority": "CASE_PRIORITY_P3",
+                      "readableId": "CASE-123",
+                      "status": "CASE_STATUS_ACKNOWLEDGED",
+                      "title": "Suspicious login activity"
+                    }
+                  },
+                  "notFoundIds": [
+                    "CASE-999"
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/BulkGetCasesResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get multiple cases by ID",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Read"
+        ]
+      },
       "post": {
         "description": "List cases using filters, pagination and custom ordering.\n\nRequires the following permissions:\n- `case:Read`",
         "operationId": "CasesService_ListCases",
@@ -623,6 +914,27 @@
                       }
                     ],
                     "description": "Sorting parameters to control the order of returned cases. Supports single-field sorting only. Example: sort by priority in descending order to show highest priority cases first."
+                  },
+                  "orderBys": {
+                    "description": "Ordered list of sorting parameters for multi-column sorting. The first entry is the primary sort, the second breaks ties in the first, and so on. When this list is non-empty it takes effect and `orderBy` is ignored; when it is empty, sorting falls back to the single-column `orderBy`. Each field may appear at most once; a request with a duplicate column is rejected with an `INVALID_ARGUMENT` error (HTTP 400). At most 7 entries are accepted, which is the number of sortable fields. Using `orderBys` is recommended over `orderBy`. Example: sort by priority descending, then by status ascending.",
+                    "examples": [
+                      [
+                        {
+                          "direction": "CASE_ORDER_BY_DIRECTION_DESCENDING",
+                          "field": "CASE_ORDER_BY_FIELD_PRIORITY"
+                        },
+                        {
+                          "direction": "CASE_ORDER_BY_DIRECTION_ASCENDING",
+                          "field": "CASE_ORDER_BY_FIELD_STATUS"
+                        }
+                      ]
+                    ],
+                    "items": {
+                      "$ref": "#/components/schemas/CaseOrderBy"
+                    },
+                    "maxItems": 7,
+                    "minItems": 0,
+                    "type": "array"
                   },
                   "pagination": {
                     "allOf": [
@@ -696,7 +1008,7 @@
         "operationId": "CasesService_GetCaseDeepLinks",
         "parameters": [
           {
-            "$ref": "#/components/parameters/case_id"
+            "$ref": "#/components/parameters/case_id_2"
           }
         ],
         "responses": {
@@ -747,6 +1059,729 @@
         ],
         "x-coralogixPermissions": [
           "case:Read"
+        ]
+      }
+    },
+    "/cases/cases/v1/{case_id}/effective-settings": {
+      "get": {
+        "description": "Retrieve the case lifecycle settings that apply to one case. The case overrides apply, so the values can differ from the company case settings. For a resolved or closed case, the resolution code enforcement is RESOLUTION_CODE_ENFORCEMENT_OPTIONAL, because no action on such a case needs a resolution code. The settings of an archived case are not available: the call returns FAILED_PRECONDITION, which is HTTP 400.\n\nRequires the following permissions:\n- `case:Read`",
+        "operationId": "CasesService_GetCaseEffectiveSettings",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id_2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "effectiveSettings": {
+                    "caseLifecycle": {
+                      "alertSuppressionStrategy": "ALERT_SUPPRESSION_STRATEGY_IGNORE",
+                      "autoClose": {
+                        "postResolutionPeriod": "604800s"
+                      },
+                      "autoResolve": {
+                        "enabled": true,
+                        "inactivePeriod": "86400s"
+                      },
+                      "kpi": {
+                        "thresholds": [
+                          {
+                            "enabled": true,
+                            "priority": "CASE_PRIORITY_P1",
+                            "threshold": "900s",
+                            "type": "KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+                          }
+                        ]
+                      },
+                      "resolutionCodes": {
+                        "customCodes": [],
+                        "defaultCodes": [
+                          {
+                            "enabled": true,
+                            "kind": "SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE",
+                            "order": 1
+                          }
+                        ],
+                        "enforcement": "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
+                      },
+                      "suppressionPeriod": "3600s"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GetCaseEffectiveSettingsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request. The case id is not valid, or the case is archived."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get case effective settings",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Read"
+        ]
+      }
+    },
+    "/cases/cases/v1/{case_id}/insights": {
+      "get": {
+        "description": "Retrieve the insights of a case. The state tells whether the insights are being generated, present and fresh, present but being regenerated, or not available for the case.\n\nRequires the following permissions:\n- `case:Read`",
+        "operationId": "CasesService_GetCaseInsights",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id_2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "state": {
+                    "presentAndFresh": {
+                      "insights": {
+                        "cards": {
+                          "caseHistory": {
+                            "alertsHistory": [
+                              {
+                                "alertId": "f56645c5-9cd4-4b9f-961f-4f852d8835a0",
+                                "casesOpened": [
+                                  {
+                                    "createdAt": "2025-09-20T08:15:00.000Z",
+                                    "id": "0e96222e-bb1e-4c52-8ef2-e96a38c6136b"
+                                  }
+                                ],
+                                "correlationId": "payments-high-latency",
+                                "hasMoreCasesOpened": false,
+                                "permutation": [
+                                  {
+                                    "key": "service",
+                                    "value": "payments"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "missingRouting": {
+                            "missingLabelKeys": [
+                              "team"
+                            ]
+                          }
+                        },
+                        "generatedAt": "2025-09-22T10:30:00.000Z"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GetCaseInsightsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get case insights",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Read"
+        ]
+      }
+    },
+    "/cases/cases/v1/{case_id}/insights/refresh": {
+      "post": {
+        "description": "Request the regeneration of the insights of a case and return the resulting insights state. If a generation is already pending, no new request is made and the current state is returned. Cases for which insights cannot be generated return notAvailable.\n\nRequires the following permissions:\n- `case:Update`",
+        "operationId": "CasesService_RefreshCaseInsights",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id_2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "state": {
+                    "generating": {}
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshCaseInsightsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service unavailable: the refresh could not be registered, retry later"
+          }
+        },
+        "summary": "Refresh case insights",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Update"
+        ]
+      }
+    },
+    "/cases/cases/v1/{case_id}/linked-cases": {
+      "get": {
+        "description": "Retrieve the parent and child cases linked to a given case. Linked cases that the caller does not have permission to view are silently omitted.\n\nRequires the following permissions:\n- `case:Read`",
+        "operationId": "CasesService_GetLinkedCases",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id_2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "linkedCases": {
+                    "children": {
+                      "cases": [
+                        {
+                          "caseIndicators": {
+                            "alertIndicators": []
+                          },
+                          "category": "CASE_CATEGORY_AVAILABILITY",
+                          "createTime": "2025-09-22T10:45:00.000Z",
+                          "groupings": [],
+                          "id": "0e96222e-bb1e-4c52-8ef2-e96a38c6136b",
+                          "impactedEntities": [],
+                          "labels": [],
+                          "muted": false,
+                          "priority": "CASE_PRIORITY_P2",
+                          "status": "CASE_STATUS_ACTIVE",
+                          "title": "Database replica saturation"
+                        },
+                        {
+                          "caseIndicators": {
+                            "alertIndicators": []
+                          },
+                          "category": "CASE_CATEGORY_AVAILABILITY",
+                          "createTime": "2025-09-22T10:50:00.000Z",
+                          "groupings": [],
+                          "id": "f1a2b3c4-d5e6-4a7b-8c9d-0e1f2a3b4c5d",
+                          "impactedEntities": [],
+                          "labels": [],
+                          "muted": false,
+                          "priority": "CASE_PRIORITY_P2",
+                          "status": "CASE_STATUS_ACTIVE",
+                          "title": "Database connection pool exhausted"
+                        }
+                      ]
+                    }
+                  },
+                  "pbacTruncated": false
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GetLinkedCasesResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get linked cases",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Read"
+        ]
+      },
+      "post": {
+        "description": "Establish a parent-child link between two cases. The caller specifies the relationship of the case identified by `case_id` relative to the target case.\n\nRequires the following permissions:\n- `case:Update`",
+        "operationId": "CasesService_LinkCase",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Request to link a case to another case.",
+                "properties": {
+                  "linkAs": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/LinkedCaseRelationship"
+                      }
+                    ],
+                    "description": "Relationship of the case identified by `case_id` relative to the target case.",
+                    "examples": [
+                      "LINKED_CASE_RELATIONSHIP_PARENT"
+                    ]
+                  },
+                  "muteChild": {
+                    "description": "When true, mute child notifications. If false, child notifications will be sent as usual.",
+                    "type": "boolean"
+                  },
+                  "targetCaseId": {
+                    "description": "UUID of the case to link to.",
+                    "examples": [
+                      "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                    ],
+                    "maxLength": 36,
+                    "minLength": 36,
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "targetCaseId",
+                  "linkAs",
+                  "muteChild"
+                ],
+                "title": "Link case request",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [],
+                    "muted": false,
+                    "priority": "CASE_PRIORITY_P2",
+                    "relationship": {
+                      "parent": {}
+                    },
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Database outage investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [],
+                    "muted": false,
+                    "priority": "CASE_PRIORITY_P2",
+                    "relationship": {
+                      "parent": {}
+                    },
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Database outage investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCaseResponse"
+                }
+              }
+            },
+            "description": "Case linked successfully"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Link a case to another case",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Update"
+        ]
+      }
+    },
+    "/cases/cases/v1/{case_id}/linked-cases/{linked_case_id}": {
+      "delete": {
+        "description": "Remove the parent-child link between two cases.\n\nRequires the following permissions:\n- `case:Update`",
+        "operationId": "CasesService_UnlinkCase",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/case_id"
+          },
+          {
+            "description": "UUID of the linked case to remove.",
+            "in": "path",
+            "name": "linked_case_id",
+            "required": true,
+            "schema": {
+              "description": "UUID of the linked case to remove.",
+              "examples": [
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+              ],
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [],
+                    "muted": false,
+                    "priority": "CASE_PRIORITY_P2",
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Database outage investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/UnlinkCaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Unlink a case from another case",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Update"
         ]
       }
     },
@@ -836,6 +1871,25 @@
               "schema": {
                 "description": "Partial set of fields to update on the case",
                 "properties": {
+                  "description": {
+                    "description": "New case description. Leading and trailing whitespace is trimmed before the length limits are applied. A description longer than 10000 characters is truncated to 10000 characters, ending with \"…\". Omitting this field leaves the description unchanged.",
+                    "examples": [
+                      "Elevated p99 latency reported by the payments team."
+                    ],
+                    "maxLength": 10000,
+                    "minLength": 1,
+                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "type": "string",
+                    "x-coralogix-presence": true
+                  },
+                  "resolutionCode": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolutionCode"
+                      }
+                    ],
+                    "description": "New resolution code for the case. Accepted in any case status; reactivating a resolved case clears it. Must reference an enabled code from the company's resolution-code settings. The enforcement setting does not apply: omitting this field leaves the case's resolution code unchanged."
+                  },
                   "resolutionReason": {
                     "description": "New case resolution reason. Leading and trailing whitespace is trimmed before the length limits are applied.",
                     "examples": [
@@ -944,6 +1998,25 @@
                     "maxItems": 1000,
                     "minItems": 1,
                     "type": "array"
+                  },
+                  "resolutionCode": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolutionCode"
+                      }
+                    ],
+                    "description": "Resolution code to apply to all closed cases. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — each case's existing resolution code is preserved (e.g. closing an already-resolved case keeps the code applied at resolve time); provide a code to change it."
+                  },
+                  "resolutionReason": {
+                    "description": "Resolution reason to apply to all closed cases. Leading and trailing whitespace is trimmed before the length limits are applied. Omitting this field never clears anything — each case's existing resolution reason is preserved (e.g. closing an already-resolved case keeps the reason given at resolve time); provide a reason to change it.",
+                    "examples": [
+                      "False alarm"
+                    ],
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "type": "string",
+                    "x-coralogix-presence": true
                   }
                 },
                 "required": [
@@ -1029,6 +2102,38 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Request to close a case.",
+                "properties": {
+                  "resolutionCode": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolutionCode"
+                      }
+                    ],
+                    "description": "Resolution code to apply to the case. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — the case's existing resolution code is preserved (e.g. closing an already-resolved case keeps the code applied at resolve time); provide a code to change it."
+                  },
+                  "resolutionReason": {
+                    "description": "Resolution reason to apply to the case. Leading and trailing whitespace is trimmed before the length limits are applied. Omitting this field never clears anything — the case's existing resolution reason is preserved (e.g. closing an already-resolved case keeps the reason given at resolve time); provide a reason to change it.",
+                    "examples": [
+                      "False alarm"
+                    ],
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "type": "string",
+                    "x-coralogix-presence": true
+                  }
+                },
+                "title": "Close case request",
+                "type": "object"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -1302,6 +2407,218 @@
         ],
         "x-coralogixPermissions": [
           "case:Read"
+        ]
+      }
+    },
+    "/cases/muted/v1/{id}": {
+      "put": {
+        "description": "Mute a case to suppress notifications from it.\n\nRequires the following permissions:\n- `case:Update`",
+        "operationId": "CasesService_MuteCase",
+        "parameters": [
+          {
+            "description": "ID of the case to mute. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "ID of the case to mute. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+              "examples": [
+                "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [],
+                    "muted": true,
+                    "priority": "CASE_PRIORITY_P2",
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Database outage investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/MuteCaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Mute a case",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Update"
+        ]
+      },
+      "delete": {
+        "description": "Remove the mute from a case to resume notifications.\n\nRequires the following permissions:\n- `case:Update`",
+        "operationId": "CasesService_UnmuteCase",
+        "parameters": [
+          {
+            "description": "ID of the case to unmute. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "ID of the case to unmute. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+              "examples": [
+                "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "case": {
+                    "category": "CASE_CATEGORY_AVAILABILITY",
+                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "groupings": [],
+                    "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                    "impactedEntities": [],
+                    "labels": [],
+                    "muted": false,
+                    "priority": "CASE_PRIORITY_P2",
+                    "status": "CASE_STATUS_ACTIVE",
+                    "title": "Database outage investigation"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/UnmuteCaseResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Case not found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Unmute a case",
+        "tags": [
+          "Cases service"
+        ],
+        "x-coralogixPermissions": [
+          "case:Update"
         ]
       }
     },
@@ -1668,6 +2985,14 @@
                     "pattern": "^[\\s\\S]*$",
                     "type": "string",
                     "x-coralogix-presence": true
+                  },
+                  "resolutionCode": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolutionCode"
+                      }
+                    ],
+                    "description": "Resolution code to apply to all resolved cases. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — each case's existing resolution code is preserved; provide a code to set or change it."
                   }
                 },
                 "required": [
@@ -1769,6 +3094,14 @@
                     "pattern": "^[\\s\\S]*$",
                     "type": "string",
                     "x-coralogix-presence": true
+                  },
+                  "resolutionCode": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolutionCode"
+                      }
+                    ],
+                    "description": "Resolution code to apply to the case. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — if the case already has a resolution code it is preserved; provide a code to set or change it."
                   }
                 },
                 "title": "Resolve case request",
@@ -1878,11 +3211,98 @@
         },
         "description": "Data describing the active suppression rules for an alert indicator."
       },
+      "AggregatedResolutionCode": {
+        "title": "Resolution code",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "systemCode"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "customCode"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "systemCode"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "customCode"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "customCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomCode"
+              }
+            ],
+            "description": "User defined resolution code."
+          },
+          "systemCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SystemResolutionCodeKind"
+              }
+            ],
+            "description": "A built-in system resolution code kind."
+          }
+        },
+        "description": "Reference to a resolution code: either one of the built-in system kinds or the UUID identifier of a custom code configured in settings. For optional request fields, an empty object is treated the same as omitting the field."
+      },
       "AlertDefinitionMuted": {
         "title": "Alert definition is muted",
         "type": "object",
         "additionalProperties": false,
         "description": "Object indicating the muted state of the alert definition for an alert indicator."
+      },
+      "AlertEntityLabel": {
+        "title": "Entity label",
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 4096,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key.",
+            "examples": [
+              "service"
+            ]
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label value, with any template rendered with the indicator's group values. A value longer than 4096 characters is truncated to 4096 characters, ending with \"…\".",
+            "examples": [
+              "payments"
+            ]
+          }
+        },
+        "description": "Single label of an alert definition, as a key and its rendered value. Keys are unique within an indicator."
       },
       "AlertFilters": {
         "title": "Alert filters",
@@ -1904,6 +3324,21 @@
               [
                 "f56645c5-9cd4-4b9f-961f-4f852d8835a0",
                 "a0a08c31-0ae4-4600-928e-cb6b7da50a99"
+              ]
+            ]
+          },
+          "alertTypes": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertType"
+            },
+            "description": "List of alert definition types to filter on. Cases containing indicators of any of these alert types will be returned (OR logic). Alert types are not counted in the filter values response.",
+            "examples": [
+              [
+                "ALERT_TYPE_LOGS_THRESHOLD",
+                "ALERT_TYPE_METRIC_THRESHOLD"
               ]
             ]
           },
@@ -1939,6 +3374,62 @@
         ],
         "type": "string",
         "description": "Indicates how this indicator relates to other alerts (composite, combination, or none)."
+      },
+      "AlertHistory": {
+        "title": "Alert history",
+        "required": [
+          "alertId",
+          "correlationId",
+          "permutation",
+          "casesOpened",
+          "hasMoreCasesOpened"
+        ],
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "The unique alert ID (stable across versions).",
+            "examples": [
+              "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
+            ]
+          },
+          "casesOpened": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenedCase"
+            },
+            "description": "Cases opened by this alert permutation, newest first, at most 100."
+          },
+          "correlationId": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Identifier correlating the alert occurrences that belong to the same permutation.",
+            "examples": [
+              "payments-high-latency"
+            ]
+          },
+          "hasMoreCasesOpened": {
+            "type": "boolean",
+            "description": "True when the list was capped and more opened cases exist."
+          },
+          "permutation": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/v1.KeyValue"
+            },
+            "description": "Label key-value pairs that identify the alert permutation."
+          }
+        },
+        "description": "Cases previously opened by one alert permutation."
       },
       "AlertIdAggregation": {
         "title": "Alert ID aggregation",
@@ -1991,6 +3482,17 @@
               "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
             ]
           },
+          "alertType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertType"
+              }
+            ],
+            "description": "Type of the alert definition that triggered the alert. ALERT_TYPE_UNSPECIFIED when the type is unknown.",
+            "examples": [
+              "ALERT_TYPE_LOGS_THRESHOLD"
+            ]
+          },
           "alertVersions": {
             "maxItems": 1000,
             "minItems": 0,
@@ -2025,6 +3527,35 @@
             "examples": [
               [
                 "source logs | filter $d.severity == 'ERROR'"
+              ]
+            ]
+          },
+          "details": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertIndicatorDetails"
+              }
+            ],
+            "description": "When present, trigger-time snapshot of the values that caused the alert to fire."
+          },
+          "entityLabels": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertEntityLabel"
+            },
+            "description": "Array of the alert definition's labels, with templated values rendered with this indicator's group values, captured when the alert triggered. Stays available after the alert definition is deleted. Empty or absent when the alert definition has no labels and for indicators created before labels were captured.",
+            "examples": [
+              [
+                {
+                  "key": "service",
+                  "value": "payments"
+                },
+                {
+                  "key": "team",
+                  "value": "checkout"
+                }
               ]
             ]
           },
@@ -2084,6 +3615,36 @@
             "examples": [
               "ALERT_PRIORITY_P2"
             ]
+          },
+          "query": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertQuery"
+              }
+            ],
+            "description": "When present, the query of the alert definition version that triggered the alert, captured when the alert triggered. Stays available after the alert definition is deleted. Absent when the alert type has no single query, such as flow alerts, when a logs alert has no query, and for indicators created before queries were captured."
+          },
+          "renderedDescription": {
+            "description": "When present, the alert definition description rendered with this indicator's labels at trigger time. Leading and trailing whitespace is trimmed. A rendered description longer than 10000 characters is truncated to 10000 characters, ending with \"…\". Absent when the alert definition has no description, when the rendered description is empty, or for indicators created before rendered descriptions were captured.",
+            "examples": [
+              "Error rate for service payments exceeded 5% in cluster prod"
+            ],
+            "maxLength": 10000,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "renderedTitle": {
+            "description": "When present, the alert definition name rendered with this indicator's labels at trigger time. Leading and trailing whitespace is trimmed. A rendered title longer than 512 characters is truncated to 512 characters, ending with \"…\". For indicators created before rendered titles were captured, this is the alert definition name without rendering.",
+            "examples": [
+              "High error rate on payments"
+            ],
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
           },
           "resolveTime": {
             "description": "When present, timestamp when the alert resolved.",
@@ -2250,6 +3811,146 @@
         },
         "description": "Deep links derived from a single alert indicator on a case."
       },
+      "AlertIndicatorDetails": {
+        "title": "Alert indicator details",
+        "type": "object",
+        "properties": {
+          "countOverThreshold": {
+            "description": "Number of matches over the configured threshold in the evaluation window, at trigger time. Absent when the alert type does not produce a match count.",
+            "examples": [
+              1500
+            ],
+            "format": "int64",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer",
+            "x-coralogix-presence": true
+          },
+          "valueOverThreshold": {
+            "description": "Measured value that crossed the configured threshold, at trigger time. Absent when the alert type does not produce a measured value.",
+            "examples": [
+              97.5
+            ],
+            "format": "double",
+            "type": "number",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Trigger-time snapshot of the values that caused the alert to fire. Captured when the alert triggered and never recalculated on later case updates."
+      },
+      "AlertMutedTrigger": {
+        "title": "Alert muted mute trigger",
+        "required": [
+          "alertId"
+        ],
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The unique ID (stable across versions) of the muted alert.",
+            "examples": [
+              "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
+            ]
+          }
+        },
+        "description": "The case was muted because its alert definition is muted."
+      },
+      "AlertQuery": {
+        "title": "Alert query",
+        "required": [
+          "text",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertQueryLanguage"
+              }
+            ],
+            "description": "Language the query is written in. ALERT_QUERY_LANGUAGE_UNSPECIFIED when the stored language is not recognized.",
+            "examples": [
+              "ALERT_QUERY_LANGUAGE_DATAPRIME"
+            ]
+          },
+          "text": {
+            "maxLength": 65535,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+            "type": "string",
+            "description": "Query text, in the language given by the language field.",
+            "examples": [
+              "source logs | filter $m.severity == ERROR"
+            ]
+          }
+        },
+        "description": "Query of an alert definition, captured when the alert triggered."
+      },
+      "AlertQueryLanguage": {
+        "title": "Alert query language",
+        "enum": [
+          "ALERT_QUERY_LANGUAGE_UNSPECIFIED",
+          "ALERT_QUERY_LANGUAGE_PROMQL",
+          "ALERT_QUERY_LANGUAGE_LUCENE",
+          "ALERT_QUERY_LANGUAGE_DATAPRIME"
+        ],
+        "type": "string",
+        "description": "Language an alert query is written in."
+      },
+      "AlertSecurityFindings": {
+        "title": "Alert security findings",
+        "required": [
+          "alertId",
+          "ips",
+          "hasMoreIps",
+          "hosts",
+          "hasMoreHosts"
+        ],
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "The unique alert ID (stable across versions).",
+            "examples": [
+              "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
+            ]
+          },
+          "hasMoreHosts": {
+            "type": "boolean",
+            "description": "True when the list was capped and more host entities exist."
+          },
+          "hasMoreIps": {
+            "type": "boolean",
+            "description": "True when the list was capped and more IP entities exist."
+          },
+          "hosts": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HostEntity"
+            },
+            "description": "Host entities found in the alert."
+          },
+          "ips": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IpEntity"
+            },
+            "description": "IP entities found in the alert."
+          }
+        },
+        "description": "Security entities extracted from one alert of the case."
+      },
       "AlertSuppression": {
         "title": "Alert suppression details",
         "type": "object",
@@ -2307,10 +4008,55 @@
         },
         "description": "Data describing the suppression status of an alert indicator, including active suppression rules and muted state."
       },
+      "AlertSuppressionStrategy": {
+        "enum": [
+          "ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED",
+          "ALERT_SUPPRESSION_STRATEGY_IGNORE",
+          "ALERT_SUPPRESSION_STRATEGY_CREATE_CASE",
+          "ALERT_SUPPRESSION_STRATEGY_IGNORE_AND_RESOLVE"
+        ],
+        "type": "string",
+        "description": "Alert suppression strategy."
+      },
+      "AlertType": {
+        "title": "Alert type",
+        "enum": [
+          "ALERT_TYPE_UNSPECIFIED",
+          "ALERT_TYPE_LOGS_IMMEDIATE",
+          "ALERT_TYPE_LOGS_THRESHOLD",
+          "ALERT_TYPE_LOGS_ANOMALY",
+          "ALERT_TYPE_LOGS_RATIO_THRESHOLD",
+          "ALERT_TYPE_LOGS_NEW_VALUE",
+          "ALERT_TYPE_LOGS_UNIQUE_COUNT",
+          "ALERT_TYPE_LOGS_TIME_RELATIVE_THRESHOLD",
+          "ALERT_TYPE_METRIC_THRESHOLD",
+          "ALERT_TYPE_METRIC_ANOMALY",
+          "ALERT_TYPE_TRACING_IMMEDIATE",
+          "ALERT_TYPE_TRACING_THRESHOLD",
+          "ALERT_TYPE_FLOW",
+          "ALERT_TYPE_SLO_THRESHOLD",
+          "ALERT_TYPE_ANALYTICS_RESULT_COUNT",
+          "ALERT_TYPE_ANALYTICS_THRESHOLD",
+          "ALERT_TYPE_ERROR_TRACKING_NEW_ISSUE"
+        ],
+        "type": "string",
+        "description": "Type of the alert definition that triggered an alert indicator.\n- ALERT_TYPE_ANALYTICS_RESULT_COUNT: preview\n- ALERT_TYPE_ANALYTICS_THRESHOLD: preview"
+      },
       "ApmDatabaseEntity": {
         "title": "APM database entity",
         "type": "object",
         "properties": {
+          "environment": {
+            "description": "Environment of the impacted database",
+            "examples": [
+              "production"
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
           "name": {
             "maxLength": 4096,
             "minLength": 1,
@@ -2358,6 +4104,17 @@
         "title": "APM service entity",
         "type": "object",
         "properties": {
+          "environment": {
+            "description": "Environment of the impacted APM service",
+            "examples": [
+              "production"
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
           "language": {
             "description": "Programming language of the APM service",
             "examples": [
@@ -2525,6 +4282,47 @@
         },
         "description": "Assignee filter option representing either a specific assignee or unassigned cases."
       },
+      "AutoCloseConfig": {
+        "title": "Auto Close config",
+        "required": [
+          "postResolutionPeriod"
+        ],
+        "type": "object",
+        "properties": {
+          "postResolutionPeriod": {
+            "description": "Period after which resolved cases are automatically closed.",
+            "examples": [
+              "3600s"
+            ],
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Configuration for automatically closing cases after a certain period past resolution."
+      },
+      "AutoResolveConfig": {
+        "title": "Auto resolve config",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable/disable automatic resolution"
+          },
+          "inactivePeriod": {
+            "description": "Period of inactivity after which cases are automatically resolved.",
+            "examples": [
+              "3600s"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Configuration for automatically resolving cases after a certain period of inactivity."
+      },
       "BreachStatus": {
         "title": "Breach status",
         "enum": [
@@ -2691,6 +4489,38 @@
         },
         "description": "Response containing the updated cases"
       },
+      "BulkGetCasesResponse": {
+        "title": "Bulk get cases response",
+        "type": "object",
+        "properties": {
+          "cases": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Case"
+            },
+            "description": "Requested cases that exist and are visible to the caller, keyed by the ID exactly as it was sent in `ids` (a case UUID or a readable identifier such as `CASE-123`). A case requested under both its UUID and its readable identifier appears under both keys."
+          },
+          "notFoundIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+              "type": "string",
+              "description": "Requested IDs, as sent, that were not returned because the case does not exist or the caller is not permitted to view it."
+            },
+            "description": "Requested IDs, as sent, that were not returned because the case does not exist or the caller is not permitted to view it.",
+            "examples": [
+              [
+                "CASE-999"
+              ]
+            ]
+          }
+        },
+        "description": "Response containing the requested cases that were found."
+      },
       "BulkResolveResponse": {
         "title": "Bulk resolve response",
         "required": [
@@ -2747,6 +4577,43 @@
           }
         },
         "description": "Response containing the updated cases"
+      },
+      "CapacityReached": {
+        "title": "Olly analysis capacity reached",
+        "type": "object",
+        "properties": {
+          "capacityKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisCapacityKind"
+              }
+            ],
+            "description": "The kind of capacity limit that was reached.",
+            "examples": [
+              "OLLY_ANALYSIS_CAPACITY_KIND_TENANT_MONTHLY"
+            ]
+          },
+          "message": {
+            "description": "Human-readable detail about the capacity limit.",
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "resetTime": {
+            "description": "When the capacity limit is expected to reset, if known.",
+            "examples": [
+              "2025-10-01T00:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Indicates the analysis could not run because a capacity limit was reached."
       },
       "Case": {
         "title": "Case",
@@ -2806,6 +4673,14 @@
               "CASE_CATEGORY_AVAILABILITY"
             ]
           },
+          "context": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseContext"
+              }
+            ],
+            "description": "Services, environments and teams the case relates to. The lists may be empty."
+          },
           "createTime": {
             "description": "When the case was created",
             "examples": [
@@ -2814,6 +4689,17 @@
             "format": "date-time",
             "maxLength": 30,
             "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "description": {
+            "description": "Case description.",
+            "examples": [
+              "Elevated p99 latency reported by the payments team."
+            ],
+            "maxLength": 10000,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
             "type": "string",
             "x-coralogix-presence": true
           },
@@ -2877,13 +4763,54 @@
               ]
             ]
           },
+          "lastReactivateTime": {
+            "description": "When the case was last reactivated from a resolved state",
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "lockStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLockStatus"
+              }
+            ],
+            "description": "Whether this case can still be modified. Always populated.",
+            "examples": [
+              "CASE_LOCK_STATUS_UNLOCKED"
+            ]
+          },
+          "muteTriggers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "Reasons the case is muted right now. The case stays muted while at least one trigger is set; no trigger is set when the case is not muted."
+          },
+          "muted": {
+            "description": "Whether this case is muted. Always populated; false means notifications from this case are not suppressed.",
+            "type": "boolean",
+            "x-coralogix-presence": true
+          },
           "ollyAnalysis": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/OllyAnalysis"
               }
             ],
-            "description": "Automated Olly analysis attached to the case."
+            "description": "Deprecated: use ollyAnalysisResult. Automated Olly analysis attached to the case. Still populated for backward compatibility.",
+            "deprecated": true
+          },
+          "ollyAnalysisResult": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisResult"
+              }
+            ],
+            "description": "Result of an Olly analysis request attached to the case. Describes the same underlying Olly analysis as the legacy ollyAnalysis field, in more detail. When both are present they describe the same analysis and ollyAnalysisResult is authoritative; ollyAnalysis is retained only for backward compatibility with existing consumers."
           },
           "priority": {
             "allOf": [
@@ -2914,6 +4841,14 @@
             "pattern": "^[A-Z]+-[0-9]+$",
             "type": "string",
             "x-coralogix-presence": true
+          },
+          "relationship": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseRelationship"
+              }
+            ],
+            "description": "Parent-child relationship for this case. Omitted when the case is not part of a parent-child relationship."
           },
           "resolutionDetails": {
             "allOf": [
@@ -2965,6 +4900,88 @@
         "type": "string",
         "description": "Broad category of the case (e.g., security, availability)."
       },
+      "CaseContext": {
+        "title": "Case context",
+        "required": [
+          "services",
+          "environments",
+          "teams"
+        ],
+        "type": "object",
+        "properties": {
+          "environments": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseContextValue"
+            },
+            "description": "Environments the case relates to, in derivation order."
+          },
+          "services": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseContextValue"
+            },
+            "description": "Services the case relates to, in derivation order."
+          },
+          "teams": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseContextValue"
+            },
+            "description": "Teams the case relates to, in derivation order."
+          }
+        },
+        "description": "Services, environments and teams the case relates to, derived when the case is created."
+      },
+      "CaseContextOrigin": {
+        "enum": [
+          "CASE_CONTEXT_ORIGIN_UNSPECIFIED",
+          "CASE_CONTEXT_ORIGIN_OWNERSHIP_LABEL",
+          "CASE_CONTEXT_ORIGIN_LABEL_HEURISTIC",
+          "CASE_CONTEXT_ORIGIN_APM_SERVICE",
+          "CASE_CONTEXT_ORIGIN_APM_DATABASE"
+        ],
+        "type": "string",
+        "description": "How a case context value was derived. UNSPECIFIED is never returned.\n\n- OWNERSHIP_LABEL: an ownership label such as routing.team\n- LABEL_HEURISTIC: a heuristic over the labels and groupings of the case\n- APM_SERVICE: an APM service entity\n- APM_DATABASE: an APM database entity"
+      },
+      "CaseContextValue": {
+        "title": "Case context value",
+        "required": [
+          "value",
+          "origin"
+        ],
+        "type": "object",
+        "properties": {
+          "origin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseContextOrigin"
+              }
+            ],
+            "description": "How the value was derived.",
+            "examples": [
+              "CASE_CONTEXT_ORIGIN_APM_SERVICE"
+            ]
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The service, environment or team name.",
+            "examples": [
+              "payments-api"
+            ]
+          }
+        },
+        "description": "A service, environment or team of the case context, with how it was derived."
+      },
       "CaseDeepLinks": {
         "title": "Case deep links",
         "type": "object",
@@ -2994,6 +5011,24 @@
           }
         },
         "description": "Pre-built URLs that navigate from a case to the relevant views."
+      },
+      "CaseEffectiveSettings": {
+        "title": "Case effective settings",
+        "required": [
+          "caseLifecycle"
+        ],
+        "type": "object",
+        "properties": {
+          "caseLifecycle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycle"
+              }
+            ],
+            "description": "Case lifecycle settings of this case. The case overrides apply."
+          }
+        },
+        "description": "Settings that apply to one case: the company case settings with the overrides of the case. For a resolved or closed case, the resolution code enforcement is RESOLUTION_CODE_ENFORCEMENT_OPTIONAL."
       },
       "CaseFilters": {
         "title": "Case filters",
@@ -3158,6 +5193,21 @@
               ]
             ]
           },
+          "linkingFilters": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseLinkingFilter"
+            },
+            "description": "Filters applied to cases based on their parent-child relationship. A case is returned if it matches ANY of these filters (OR logic). An empty list applies no filtering.",
+            "examples": [
+              [
+                "CASE_LINKING_FILTER_PARENT",
+                "CASE_LINKING_FILTER_STANDALONE"
+              ]
+            ]
+          },
           "priorities": {
             "maxItems": 1000,
             "minItems": 0,
@@ -3170,6 +5220,25 @@
               [
                 "CASE_PRIORITY_P1",
                 "CASE_PRIORITY_P2"
+              ]
+            ]
+          },
+          "resolutionCodes": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolutionCodeFilter"
+            },
+            "description": "Filters applied to cases based on their resolution codes. A case is returned if it matches ANY of these resolution codes (OR logic). An empty list applies no filtering.",
+            "examples": [
+              [
+                {
+                  "systemCode": "SYSTEM_RESOLUTION_CODE_KIND_ROOT_CAUSE_FIXED"
+                },
+                {
+                  "customCodeId": "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+                }
               ]
             ]
           },
@@ -3195,6 +5264,25 @@
           }
         },
         "description": "Filters applied when querying cases, including statuses, priorities, categories, groupings, and labels."
+      },
+      "CaseHistory": {
+        "title": "Case history",
+        "required": [
+          "alertsHistory"
+        ],
+        "type": "object",
+        "properties": {
+          "alertsHistory": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertHistory"
+            },
+            "description": "History of each alert of the case."
+          }
+        },
+        "description": "Cases previously opened by each alert of the case."
       },
       "CaseIndicators": {
         "title": "Case indicators",
@@ -3233,6 +5321,116 @@
         },
         "description": "Grouped indicators contributing to the case."
       },
+      "CaseInsights": {
+        "title": "Case insights",
+        "required": [
+          "generatedAt",
+          "cards"
+        ],
+        "type": "object",
+        "properties": {
+          "cards": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InsightCards"
+              }
+            ],
+            "description": "The insight cards of the case."
+          },
+          "generatedAt": {
+            "description": "When the insights were generated.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Insight cards generated for a case, together with the time they were generated."
+      },
+      "CaseInsightsState": {
+        "title": "Case insights state",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "generating"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "presentAndRegenerating"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "presentAndFresh"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "notAvailable"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "generating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Generating"
+              }
+            ],
+            "description": "Generation requested; no insights yet."
+          },
+          "notAvailable": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotAvailable"
+              }
+            ],
+            "description": "Insights are not available."
+          },
+          "presentAndFresh": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PresentAndFresh"
+              }
+            ],
+            "description": "Insights present and fresh."
+          },
+          "presentAndRegenerating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PresentAndRegenerating"
+              }
+            ],
+            "description": "Insights present; regeneration requested."
+          }
+        },
+        "description": "Availability of the insights of a case. Exactly one of the states is set."
+      },
+      "CaseKPIs": {
+        "title": "KPI settings",
+        "type": "object",
+        "properties": {
+          "thresholds": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KPISettings"
+            },
+            "description": "List of KPI thresholds for different case priorities."
+          }
+        },
+        "description": "Case lifecycle KPI thresholds grouped first by KPI type and then by case priority."
+      },
       "CaseLabelsFilter": {
         "title": "Case Labels Filter",
         "type": "object",
@@ -3256,6 +5454,195 @@
           }
         },
         "description": "Filters applied against Case's labels when queries/filters counted"
+      },
+      "CaseLifecycle": {
+        "title": "Case lifecycle settings",
+        "type": "object",
+        "properties": {
+          "alertSuppressionStrategy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertSuppressionStrategy"
+              }
+            ],
+            "description": "Configuration for how cases process suppressed alerts.",
+            "examples": [
+              "ALERT_SUPPRESSION_STRATEGY_IGNORE"
+            ]
+          },
+          "autoClose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoCloseConfig"
+              }
+            ],
+            "description": "Configuration for automatically closing resolved cases after a certain period. If not defined, it will fallback to auto closure after 1 week."
+          },
+          "autoResolve": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoResolveConfig"
+              }
+            ],
+            "description": "Configuration for inactive cases resolution."
+          },
+          "caseReactivationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReactivationSettings"
+              }
+            ],
+            "description": "Configuration for automatic case reactivation. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
+          "kpi": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseKPIs"
+              }
+            ],
+            "description": "KPI thresholds for acknowledgement and resolution, grouped by case priority."
+          },
+          "priorityEscalationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriorityEscalationSettings"
+              }
+            ],
+            "description": "Configuration for automatic priority escalation of unacknowledged cases. Omitted when not configured, either never set or cleared; otherwise returned as last written. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
+          "priorityUpdatesSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriorityUpdatesSettings"
+              }
+            ],
+            "description": "Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; reads surface the default when nothing is stored. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
+          "resolutionCodes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeSettings"
+              }
+            ],
+            "description": "Configuration for resolution codes available when resolving or closing a case. On update, omitting this field clears the stored configuration and reads then surface the system defaults; when present it replaces the stored configuration wholesale."
+          },
+          "resolutionSnoozePeriod": {
+            "description": "Period after resolution during which new cases are snoozed.",
+            "examples": [
+              "600s"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "suppressionPeriod": {
+            "description": "Default period during which duplicate or related cases are suppressed.",
+            "examples": [
+              "3600s"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Team-level configuration options for the lifecycle of case, such as suppression and snooze periods."
+      },
+      "CaseLinkingFilter": {
+        "enum": [
+          "CASE_LINKING_FILTER_UNSPECIFIED",
+          "CASE_LINKING_FILTER_PARENT",
+          "CASE_LINKING_FILTER_CHILD",
+          "CASE_LINKING_FILTER_STANDALONE"
+        ],
+        "type": "string"
+      },
+      "CaseLinkingSource": {
+        "title": "Case linking source",
+        "enum": [
+          "CASE_LINKING_SOURCE_UNSPECIFIED",
+          "CASE_LINKING_SOURCE_AUTOMATIC",
+          "CASE_LINKING_SOURCE_MANUAL"
+        ],
+        "type": "string",
+        "description": "How a case was linked to its parent case."
+      },
+      "CaseLinkingTrigger": {
+        "title": "Case linking mute trigger",
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "parentCase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "The parent case. Omitted while an automatic link is still pending or when access to the parent case is denied."
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingSource"
+              }
+            ],
+            "description": "Whether the case was linked automatically or by a user.",
+            "examples": [
+              "CASE_LINKING_SOURCE_AUTOMATIC"
+            ]
+          }
+        },
+        "description": "The case was muted because it was linked as a child of another case."
+      },
+      "CaseLockStatus": {
+        "title": "Case lock status",
+        "enum": [
+          "CASE_LOCK_STATUS_UNSPECIFIED",
+          "CASE_LOCK_STATUS_UNLOCKED",
+          "CASE_LOCK_STATUS_FULLY_LOCKED"
+        ],
+        "type": "string",
+        "description": "Whether the case can still be modified. CASE_LOCK_STATUS_FULLY_LOCKED means the case can no longer be modified."
+      },
+      "CaseMuteTriggers": {
+        "title": "Case mute triggers",
+        "type": "object",
+        "properties": {
+          "alertMuted": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertMutedTrigger"
+              }
+            ],
+            "description": "Muted because the alert definition is muted."
+          },
+          "caseLinking": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingTrigger"
+              }
+            ],
+            "description": "Muted as a child of another case."
+          },
+          "suppressionRules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionRulesTrigger"
+              }
+            ],
+            "description": "Muted because the alert is suppressed by suppression rules."
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserTrigger"
+              }
+            ],
+            "description": "Muted by a user."
+          }
+        },
+        "description": "Reasons a case is muted, at most one of each kind."
       },
       "CaseOrderBy": {
         "title": "Case ordering specification",
@@ -3282,6 +5669,18 @@
             "examples": [
               "CASE_ORDER_BY_FIELD_PRIORITY"
             ]
+          },
+          "textSortMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseOrderByTextSortMode"
+              }
+            ],
+            "description": "Case sensitivity used when sorting by a text field. Case-sensitive orders by code point, so in ascending order uppercase letters sort before lowercase ones. Case-insensitive groups the same letter regardless of case.",
+            "default": "CASE_ORDER_BY_TEXT_SORT_MODE_CASE_INSENSITIVE",
+            "examples": [
+              "CASE_ORDER_BY_TEXT_SORT_MODE_CASE_INSENSITIVE"
+            ]
           }
         },
         "description": "Defines how cases should be sorted in the response. By default, cases are sorted by creation time and id in descending order. With this field, one can specify the primary sorting field and direction."
@@ -3305,10 +5704,46 @@
           "CASE_ORDER_BY_FIELD_UPDATED_AT",
           "CASE_ORDER_BY_FIELD_CATEGORY",
           "CASE_ORDER_BY_FIELD_DURATION",
-          "CASE_ORDER_BY_FIELD_CREATED_AT"
+          "CASE_ORDER_BY_FIELD_CREATED_AT",
+          "CASE_ORDER_BY_FIELD_TITLE"
         ],
         "type": "string",
         "description": "Field used for ordering cases (e.g., priority, status, category)."
+      },
+      "CaseOrderByTextSortMode": {
+        "title": "Case order text sort mode",
+        "enum": [
+          "CASE_ORDER_BY_TEXT_SORT_MODE_UNSPECIFIED",
+          "CASE_ORDER_BY_TEXT_SORT_MODE_CASE_SENSITIVE",
+          "CASE_ORDER_BY_TEXT_SORT_MODE_CASE_INSENSITIVE"
+        ],
+        "type": "string",
+        "description": "How text fields are compared when sorting. Applies only to text fields such as the title; other fields are unaffected. When unspecified, text is compared case-insensitively."
+      },
+      "CaseParentChildAggregation": {
+        "title": "Case parent/child aggregation",
+        "type": "object",
+        "properties": {
+          "count": {
+            "maximum": 1000000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of cases with this relationship",
+            "format": "int64",
+            "examples": [
+              17
+            ]
+          },
+          "linkingFilter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingFilter"
+              }
+            ],
+            "description": "Case parent/child filter"
+          }
+        },
+        "description": "Count of cases grouped by case parent/child linking."
       },
       "CasePriority": {
         "enum": [
@@ -3321,6 +5756,163 @@
         ],
         "type": "string",
         "description": "Case priority."
+      },
+      "CasePriorityUpdateSetting": {
+        "enum": [
+          "CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED",
+          "CASE_PRIORITY_UPDATE_SETTING_ESCALATION",
+          "CASE_PRIORITY_UPDATE_SETTING_DEESCALATION"
+        ],
+        "type": "string",
+        "description": "Kind of case priority change driven by indicator updates that is allowed.\n - CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED: Not accepted.\n - CASE_PRIORITY_UPDATE_SETTING_ESCALATION: A case is escalated when an update from one of its indicators raises the indicator priority.\n - CASE_PRIORITY_UPDATE_SETTING_DEESCALATION: A case is de-escalated when an update from one of its indicators lowers the indicator priority."
+      },
+      "CasePriorityUpdatesSettings": {
+        "title": "Priority updates settings",
+        "type": "object",
+        "properties": {
+          "allowedUpdates": {
+            "description": "Kinds of priority change that indicator updates may apply to a case, as a set: duplicates are rejected. CASE_PRIORITY_UPDATE_SETTING_ESCALATION allows raising the case priority, CASE_PRIORITY_UPDATE_SETTING_DEESCALATION allows lowering it. Must not be null. Omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED is not accepted.",
+            "items": {
+              "$ref": "#/components/schemas/CasePriorityUpdateSetting"
+            },
+            "maxItems": 2,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-coralogix-collection": "set"
+          }
+        },
+        "description": "Configuration for case priority changes driven by indicator updates. This is a new setting: when the whole object is not provided, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When the object is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no indicator update changes the case priority."
+      },
+      "CaseReactivationMode": {
+        "title": "Case reactivation mode",
+        "required": [
+          "matchLabels"
+        ],
+        "type": "object",
+        "properties": {
+          "matchLabels": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchLabels"
+              }
+            ],
+            "description": "Apply automatic case reactivation only when the case satisfies all configured label conditions."
+          }
+        },
+        "description": "Configures automatic case reactivation for cases that satisfy all configured label conditions."
+      },
+      "CaseReactivationSettings": {
+        "title": "Case reactivation settings",
+        "required": [
+          "enabled",
+          "duration",
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "duration": {
+            "description": "Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.",
+            "examples": [
+              "86400s"
+            ],
+            "maxLength": 7,
+            "minLength": 3,
+            "pattern": "^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable automatic case reactivation."
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CaseReactivationMode"
+          }
+        },
+        "description": "Configuration for automatic case reactivation. A resolved case is reactivated when a new matching signal arrives within the configured duration of the case's last resolution."
+      },
+      "CaseReference": {
+        "title": "Case reference",
+        "required": [
+          "caseId"
+        ],
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID of the referenced case.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          }
+        },
+        "description": "Reference to a case."
+      },
+      "CaseRelationship": {
+        "title": "Case relationship",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "parent"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "child"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "child": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChildCaseRelationship"
+              }
+            ],
+            "description": "This case is a child case."
+          },
+          "parent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParentCaseRelationship"
+              }
+            ],
+            "description": "This case is a parent case."
+          }
+        },
+        "description": "Parent-child relationship for a case. The object is omitted from the case payload when the case is not part of a parent-child relationship."
+      },
+      "CaseResolutionCodeAggregation": {
+        "title": "Case resolution code aggregation",
+        "type": "object",
+        "properties": {
+          "count": {
+            "maximum": 1000000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of cases with this resolution code",
+            "format": "int64",
+            "examples": [
+              17
+            ]
+          },
+          "resolutionCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AggregatedResolutionCode"
+              }
+            ],
+            "description": "Case resolution code"
+          }
+        },
+        "description": "Count of cases grouped by case resolution code."
       },
       "CaseResolver": {
         "title": "Case resolver",
@@ -3375,6 +5967,12 @@
             "type": "object"
           },
           {
+            "required": [
+              "incidentIo"
+            ],
+            "type": "object"
+          },
+          {
             "type": "object",
             "not": {
               "anyOf": [
@@ -3425,6 +6023,12 @@
                     "microsoftTeams"
                   ],
                   "type": "object"
+                },
+                {
+                  "required": [
+                    "incidentIo"
+                  ],
+                  "type": "object"
                 }
               ]
             }
@@ -3441,6 +6045,9 @@
           },
           "cxUser": {
             "$ref": "#/components/schemas/CoralogixUser"
+          },
+          "incidentIo": {
+            "$ref": "#/components/schemas/IncidentIo"
           },
           "microsoftTeams": {
             "$ref": "#/components/schemas/MicrosoftTeams"
@@ -3506,6 +6113,21 @@
         },
         "description": "Count of cases grouped by case category."
       },
+      "ChildCaseRelationship": {
+        "title": "Child case relationship",
+        "type": "object",
+        "properties": {
+          "parent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "Reference to the parent case. Returned only for a child case the caller can access, and set only when the caller also has access to the parent case; if the caller can access only this child case, this field is omitted."
+          }
+        },
+        "description": "Indicates this case is linked under a parent case."
+      },
       "ClearPriorityOverrideResponse": {
         "title": "Clear priority override response",
         "required": [
@@ -3541,6 +6163,46 @@
           }
         },
         "description": "Response containing the case after it has been closed."
+      },
+      "ConnectorDetails": {
+        "title": "Connector details",
+        "required": [
+          "connectorId",
+          "connectorType",
+          "connectorName"
+        ],
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+            "type": "string",
+            "description": "Unique identifier of the connector",
+            "examples": [
+              "c1d2e3f4-5678-90ab-cdef-1234567890ab"
+            ]
+          },
+          "connectorName": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Display name of the connector",
+            "examples": [
+              "Production Slack"
+            ]
+          },
+          "connectorType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v1.ConnectorType"
+              }
+            ],
+            "description": "Type of the connector"
+          }
+        },
+        "description": "Details of a notification connector."
       },
       "ConnectorTypeFilter": {
         "title": "Connector type filters",
@@ -3593,6 +6255,102 @@
         "type": "object",
         "additionalProperties": false,
         "description": "Marker indicating that the case was resolved by a Coralogix user."
+      },
+      "CreateCaseResponse": {
+        "title": "Create case response",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The created case"
+          }
+        },
+        "description": "Response containing the created case"
+      },
+      "CustomCode": {
+        "title": "User-defined resolution code used in aggregation, with label and identifier.",
+        "required": [
+          "codeLabel",
+          "codeId"
+        ],
+        "type": "object",
+        "properties": {
+          "codeId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID identifier of a custom resolution code from the company's resolution-code settings.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "codeLabel": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label of the custom resolution code."
+          }
+        },
+        "description": "Reference to a user-defined resolution code configured in the company's resolution-code settings."
+      },
+      "CustomResolutionCode": {
+        "title": "Custom resolution code",
+        "required": [
+          "label",
+          "enabled",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this resolution code is available for selection."
+          },
+          "id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Unique identifier of the custom resolution code. Generated by the backend when the code is first created; omit or send empty on create, echo the server-assigned value on subsequent updates.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label of the custom resolution code."
+          },
+          "order": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Display order within the custom codes list. Non-negative and unique within the list.",
+            "format": "int32"
+          }
+        },
+        "description": "A user-defined resolution code with its enablement state and display order."
+      },
+      "DataRetrievalSource": {
+        "title": "Data retrieval source",
+        "enum": [
+          "DATA_RETRIEVAL_SOURCE_UNSPECIFIED",
+          "DATA_RETRIEVAL_SOURCE_DATABASE",
+          "DATA_RETRIEVAL_SOURCE_DATASET"
+        ],
+        "type": "string",
+        "description": "Storage a set of cases was read from. DATA_RETRIEVAL_SOURCE_DATABASE means the cases database. DATA_RETRIEVAL_SOURCE_DATASET means the long-term case dataset, which may not reflect the most recent changes to a case."
       },
       "DateRangeFilter": {
         "title": "Date Range Filter",
@@ -3647,6 +6405,170 @@
         ],
         "type": "string",
         "description": "Determines how the date range is applied to cases (active window vs creation time)."
+      },
+      "DefaultResolutionCode": {
+        "title": "Default resolution code",
+        "required": [
+          "kind",
+          "enabled",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this resolution code is available for selection."
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SystemResolutionCodeKind"
+              }
+            ],
+            "description": "The built-in system resolution code kind."
+          },
+          "order": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Display order within the default codes list. Non-negative and unique within the list.",
+            "format": "int32"
+          }
+        },
+        "description": "A built-in resolution code with its enablement state and display order."
+      },
+      "DeliveryFailure": {
+        "title": "Delivery failure",
+        "required": [
+          "errorMessage"
+        ],
+        "type": "object",
+        "properties": {
+          "errorMessage": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Error message describing the failure",
+            "examples": [
+              "Connection timeout after 30s"
+            ]
+          }
+        },
+        "description": "Failed delivery outcome with error details."
+      },
+      "DeliveryOutcome": {
+        "title": "Delivery outcome",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "success"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "failure"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "success"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "failure"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "failure": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryFailure"
+              }
+            ],
+            "description": "Delivery failed"
+          },
+          "success": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliverySuccess"
+              }
+            ],
+            "description": "Delivery succeeded"
+          }
+        },
+        "description": "Outcome of a notification delivery attempt."
+      },
+      "DeliverySuccess": {
+        "title": "Delivery success",
+        "type": "object",
+        "properties": {
+          "evidenceUrl": {
+            "description": "URL to the delivered notification, if available (e.g. Slack message, ServiceNow record)",
+            "examples": [
+              "https://workspace.slack.com/archives/C01ABC23DEF/p1234567890123456"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Successful delivery outcome with an optional evidence URL."
+      },
+      "DeliverySummary": {
+        "title": "Delivery summary",
+        "required": [
+          "connector",
+          "outcome",
+          "attemptedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptedAt": {
+            "description": "When the delivery was attempted.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "connector": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectorDetails"
+              }
+            ],
+            "description": "The connector the delivery was sent to."
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryOutcome"
+              }
+            ],
+            "description": "Outcome of the delivery attempt."
+          }
+        },
+        "description": "Summary of one notification delivery attempt to a connector."
       },
       "EntityLink": {
         "title": "Entity link",
@@ -3848,6 +6770,12 @@
         },
         "description": "This data structure represents a filter"
       },
+      "Generating": {
+        "title": "Insights generating",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "No insights are available yet and their generation has been requested."
+      },
       "GenericIndicator": {
         "title": "Generic indicator",
         "required": [
@@ -3939,6 +6867,10 @@
             "type": "string",
             "x-coralogix-presence": true
           },
+          "metadata": {
+            "type": "object",
+            "description": "Source metadata from the originating system. Distinct from labels, which are matched by routers."
+          },
           "priority": {
             "allOf": [
               {
@@ -3978,7 +6910,8 @@
         "title": "Generic indicator type",
         "enum": [
           "GENERIC_INDICATOR_TYPE_UNSPECIFIED",
-          "GENERIC_INDICATOR_TYPE_ERROR_TRACKING"
+          "GENERIC_INDICATOR_TYPE_ERROR_TRACKING",
+          "GENERIC_INDICATOR_TYPE_OLLY_SCHEDULED_TASK"
         ],
         "type": "string",
         "description": "Sub-type of a generic indicator."
@@ -4018,6 +6951,42 @@
           }
         },
         "description": "Response containing the deep links for the requested case"
+      },
+      "GetCaseEffectiveSettingsResponse": {
+        "title": "Get case effective settings response",
+        "required": [
+          "effectiveSettings"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseEffectiveSettings"
+              }
+            ],
+            "description": "Settings that apply to this case. The case overrides apply."
+          }
+        },
+        "description": "Response with the settings that apply to the requested case."
+      },
+      "GetCaseInsightsResponse": {
+        "title": "Get case insights response",
+        "required": [
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseInsightsState"
+              }
+            ],
+            "description": "The insights state of the case."
+          }
+        },
+        "description": "Response containing the insights state of the requested case."
       },
       "GetCaseResponse": {
         "title": "Get case response",
@@ -4068,6 +7037,122 @@
           }
         },
         "description": "Response containing available grouping keys"
+      },
+      "GetLinkedCasesResponse": {
+        "title": "Get linked cases response",
+        "type": "object",
+        "properties": {
+          "linkedCases": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCases"
+              }
+            ],
+            "description": "The linked cases. Absent when the requested case has no linked cases."
+          },
+          "pbacTruncated": {
+            "type": "boolean",
+            "description": "True if one or more linked cases were omitted because the caller does not have permission to view them."
+          }
+        },
+        "description": "Response containing the cases linked to the requested case. `linkedCases` is absent when the case has no linked cases."
+      },
+      "Handler": {
+        "title": "Handler",
+        "required": [
+          "userId",
+          "caseId",
+          "action",
+          "handledAt"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandlerAction"
+              }
+            ],
+            "description": "How the user handled the case.",
+            "examples": [
+              "HANDLER_ACTION_RESOLVED"
+            ]
+          },
+          "caseId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID of the case the user handled.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "handledAt": {
+            "description": "When the user handled the case.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "userId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Unique user identifier.",
+            "examples": [
+              "3af152ee-9eaf-4803-87f1-23c5fb2fbaa0"
+            ]
+          }
+        },
+        "description": "A user who handled a case."
+      },
+      "HandlerAction": {
+        "enum": [
+          "HANDLER_ACTION_UNSPECIFIED",
+          "HANDLER_ACTION_RESOLVED",
+          "HANDLER_ACTION_ACKNOWLEDGED",
+          "HANDLER_ACTION_ASSIGNED"
+        ],
+        "type": "string",
+        "description": "How a user handled a case. UNSPECIFIED is never returned."
+      },
+      "HostEntity": {
+        "title": "Host entity",
+        "required": [
+          "hostname",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The hostname.",
+            "examples": [
+              "payments-db-01.internal"
+            ]
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEntityRole"
+              }
+            ],
+            "description": "Role of the host in the alert.",
+            "examples": [
+              "SECURITY_ENTITY_ROLE_DESTINATION"
+            ]
+          }
+        },
+        "description": "A host found in an alert, with the role it plays."
       },
       "ImpactedEntity": {
         "title": "Impacted entity",
@@ -4164,6 +7249,12 @@
         },
         "description": "An impacted entity decorated with a deep link into the relevant product view."
       },
+      "IncidentIo": {
+        "title": "incident.io resolver",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Marker indicating that the case was resolved through an incident.io integration."
+      },
       "IndicatorPriority": {
         "title": "Indicator priority",
         "enum": [
@@ -4193,9 +7284,106 @@
           "INDICATOR_TYPE_UNSPECIFIED",
           "INDICATOR_TYPE_ALERT",
           "INDICATOR_TYPE_PROMETHEUS_ALERTMANAGER",
-          "INDICATOR_TYPE_ERROR_TRACKING"
+          "INDICATOR_TYPE_ERROR_TRACKING",
+          "INDICATOR_TYPE_NO_INDICATORS",
+          "INDICATOR_TYPE_OLLY_SCHEDULED_TASK"
         ],
         "type": "string"
+      },
+      "InsightCards": {
+        "title": "Insight cards",
+        "type": "object",
+        "properties": {
+          "caseHistory": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseHistory"
+              }
+            ],
+            "description": "Past cases opened by the alerts of this case. Absent when the card has nothing to show."
+          },
+          "lastCaseHandlers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastCaseHandlers"
+              }
+            ],
+            "description": "Users who last handled cases of the same service or team. Absent when the card has nothing to show."
+          },
+          "missingRouting": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MissingRouting"
+              }
+            ],
+            "description": "Label keys the notification routing needs and this case lacks. Absent when the card has nothing to show."
+          },
+          "pastNotifications": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PastNotifications"
+              }
+            ],
+            "description": "Notification deliveries already attempted for this case. Absent when the card has nothing to show."
+          },
+          "previousEpisodes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviousEpisodes"
+              }
+            ],
+            "description": "Earlier episodes of this case that were resolved and reactivated. Absent when the card has nothing to show."
+          },
+          "relatedOpenCases": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RelatedOpenCases"
+              }
+            ],
+            "description": "Open cases that share a service, team or environment with this case. Absent when the card has nothing to show."
+          },
+          "securityFindings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityFindings"
+              }
+            ],
+            "description": "Security entities extracted from the alerts of this case. Absent when the card has nothing to show."
+          }
+        },
+        "description": "The insight cards of a case. A card is absent when it has nothing to show."
+      },
+      "IpEntity": {
+        "title": "IP entity",
+        "required": [
+          "address",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The IP address.",
+            "examples": [
+              "203.0.113.42"
+            ]
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEntityRole"
+              }
+            ],
+            "description": "Role of the IP address in the alert.",
+            "examples": [
+              "SECURITY_ENTITY_ROLE_SOURCE"
+            ]
+          }
+        },
+        "description": "An IP address found in an alert, with the role it plays."
       },
       "KPIBreaches": {
         "title": "KPI breaches",
@@ -4248,6 +7436,51 @@
         "type": "string",
         "description": "Case priority level used when evaluating KPIs."
       },
+      "KPISettings": {
+        "title": "KPI threshold entry",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable this threshold entry.",
+            "examples": [
+              true
+            ]
+          },
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriority"
+              }
+            ],
+            "description": "Case priority level for which this threshold applies.",
+            "examples": [
+              "P1"
+            ]
+          },
+          "threshold": {
+            "description": "Elapsed time after which the KPI is considered breached.",
+            "examples": [
+              "300s"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KPIType"
+              }
+            ],
+            "description": "Type of KPI this threshold applies to (acknowledgement or resolution).",
+            "examples": [
+              "KPI_TYPE_ACKNOWLEDGEMENT"
+            ]
+          }
+        },
+        "description": "Single KPI breach threshold for a specific case priority."
+      },
       "KPIType": {
         "enum": [
           "KPI_TYPE_UNSPECIFIED",
@@ -4257,6 +7490,167 @@
         ],
         "type": "string",
         "description": "Kpi type."
+      },
+      "LastCaseHandlers": {
+        "title": "Last case handlers",
+        "required": [
+          "byService",
+          "byTeam"
+        ],
+        "type": "object",
+        "properties": {
+          "byService": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LastCaseHandlersByContext"
+            },
+            "description": "Handlers grouped by the services of the case."
+          },
+          "byTeam": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LastCaseHandlersByContext"
+            },
+            "description": "Handlers grouped by the teams of the case."
+          }
+        },
+        "description": "Users who last handled cases that share a context value with the case."
+      },
+      "LastCaseHandlersByContext": {
+        "title": "Last case handlers by context",
+        "required": [
+          "value",
+          "handlers"
+        ],
+        "type": "object",
+        "properties": {
+          "handlers": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Handler"
+            },
+            "description": "The users who last handled cases with this context value, newest first."
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The shared context value (e.g. the service name).",
+            "examples": [
+              "payments"
+            ]
+          }
+        },
+        "description": "Users who last handled cases that share one context value with the case."
+      },
+      "LinkCaseResponse": {
+        "title": "Link case response",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The case after linking."
+          }
+        },
+        "description": "Response containing the case after the link was established."
+      },
+      "LinkedCaseRelationship": {
+        "title": "Linked case relationship",
+        "enum": [
+          "LINKED_CASE_RELATIONSHIP_UNSPECIFIED",
+          "LINKED_CASE_RELATIONSHIP_PARENT",
+          "LINKED_CASE_RELATIONSHIP_CHILD"
+        ],
+        "type": "string",
+        "description": "Relationship between linked cases."
+      },
+      "LinkedCases": {
+        "title": "Linked cases",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "parent"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "children"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "children": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCasesChildren"
+              }
+            ],
+            "description": "The requested case is a parent; its child cases are returned here."
+          },
+          "parent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCasesParent"
+              }
+            ],
+            "description": "The requested case is a child; its parent case is returned here."
+          }
+        },
+        "description": "Cases linked to a given case. A case is either a parent (has child cases) or a child (has a parent case), never both."
+      },
+      "LinkedCasesChildren": {
+        "title": "Child linked cases",
+        "required": [
+          "cases"
+        ],
+        "type": "object",
+        "properties": {
+          "cases": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Case"
+            },
+            "description": "Child cases linked under this case."
+          }
+        },
+        "description": "The child cases linked under this case."
+      },
+      "LinkedCasesParent": {
+        "title": "Parent linked case",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The parent case."
+          }
+        },
+        "description": "The parent case this case is linked under."
       },
       "ListCasesResponse": {
         "title": "List cases response",
@@ -4274,6 +7668,17 @@
               "$ref": "#/components/schemas/Case"
             },
             "description": "Cases matching the provided filters."
+          },
+          "dataRetrievalSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataRetrievalSource"
+              }
+            ],
+            "description": "Storage the cases in this response were read from. Cases read from the long-term dataset may not reflect their most recent changes.",
+            "examples": [
+              "DATA_RETRIEVAL_SOURCE_DATABASE"
+            ]
           },
           "pagination": {
             "allOf": [
@@ -4304,6 +7709,55 @@
         },
         "description": "Deep link to explore logs related to an alert indicator on a case."
       },
+      "MatchLabelCondition": {
+        "title": "Match label condition",
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key to match."
+          },
+          "values": {
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 0,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Accepted label values, OR-evaluated for this key. An absent or empty list checks only that the key exists, regardless of its value."
+            },
+            "description": "Accepted label values, OR-evaluated for this key. An absent or empty list checks only that the key exists, regardless of its value."
+          }
+        },
+        "description": "Matches a case when the label key is present and its value equals any of the listed values (OR). An absent or empty values list checks only that the key exists, regardless of its value. The configured values list is preserved when reading settings; it is not expanded to observed label values."
+      },
+      "MatchLabels": {
+        "title": "Match labels case reactivation mode",
+        "required": [
+          "labels"
+        ],
+        "type": "object",
+        "properties": {
+          "labels": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchLabelCondition"
+            },
+            "description": "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and, when values are specified, its value to match any listed value. Must not be empty."
+          }
+        },
+        "description": "Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21."
+      },
       "MetricLink": {
         "title": "Metric link",
         "type": "object",
@@ -4324,6 +7778,35 @@
         "additionalProperties": false,
         "description": "Marker indicating that the case was resolved through a Microsoft Teams integration."
       },
+      "MissingRouting": {
+        "title": "Missing routing",
+        "required": [
+          "missingLabelKeys"
+        ],
+        "type": "object",
+        "properties": {
+          "missingLabelKeys": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Label keys missing from the case."
+            },
+            "description": "Label keys missing from the case.",
+            "examples": [
+              [
+                "service",
+                "team"
+              ]
+            ]
+          }
+        },
+        "description": "Label keys that notification routing needs and the case does not carry."
+      },
       "MultipleValues": {
         "type": "object",
         "properties": {
@@ -4340,10 +7823,34 @@
           }
         }
       },
+      "MuteCaseResponse": {
+        "title": "Mute case response",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The case after muting."
+          }
+        },
+        "description": "Response containing the case after it has been muted."
+      },
       "NoConnector": {
         "type": "object",
         "additionalProperties": false,
         "description": "No connector."
+      },
+      "NotAvailable": {
+        "title": "Insights not available",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Insights cannot be generated for this case."
       },
       "OllyAnalysis": {
         "title": "Olly analysis",
@@ -4381,6 +7888,169 @@
           }
         },
         "description": "Result of an automated Olly analysis attached to a case."
+      },
+      "OllyAnalysisCapacityKind": {
+        "enum": [
+          "OLLY_ANALYSIS_CAPACITY_KIND_UNSPECIFIED",
+          "OLLY_ANALYSIS_CAPACITY_KIND_TENANT_MONTHLY"
+        ],
+        "type": "string",
+        "description": "Kind of capacity limit that was reached for an Olly analysis request."
+      },
+      "OllyAnalysisErrorCode": {
+        "enum": [
+          "OLLY_ANALYSIS_ERROR_CODE_UNSPECIFIED",
+          "OLLY_ANALYSIS_ERROR_CODE_TIMEOUT",
+          "OLLY_ANALYSIS_ERROR_CODE_INTERNAL",
+          "OLLY_ANALYSIS_ERROR_CODE_INVALID_INPUT"
+        ],
+        "type": "string",
+        "description": "Machine-readable error code for a failed Olly analysis request."
+      },
+      "OllyAnalysisOutcome": {
+        "title": "Olly analysis outcome",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "success"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "capacityReached"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "capacityReached": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapacityReached"
+              }
+            ],
+            "description": "The analysis could not run because a capacity limit was reached."
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisOutcome.Failure"
+              }
+            ],
+            "description": "The analysis request failed."
+          },
+          "success": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisOutcome.Success"
+              }
+            ],
+            "description": "The analysis completed successfully."
+          }
+        },
+        "description": "Outcome of an Olly analysis request: success, capacity reached, or error."
+      },
+      "OllyAnalysisOutcome.Failure": {
+        "title": "Olly analysis error",
+        "type": "object",
+        "properties": {
+          "errorCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisErrorCode"
+              }
+            ],
+            "description": "Machine-readable error code for the failure.",
+            "examples": [
+              "OLLY_ANALYSIS_ERROR_CODE_TIMEOUT"
+            ]
+          },
+          "message": {
+            "description": "Human-readable detail about the error.",
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Indicates the analysis request failed."
+      },
+      "OllyAnalysisOutcome.Success": {
+        "title": "Olly analysis success",
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "description": "Timestamp when the analysis was generated.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "investigationSummary": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Natural-language summary of the Olly investigation.",
+            "examples": [
+              "Latency spike on checkout-service correlates with a deploy of v1.42 and elevated DB pool saturation."
+            ]
+          },
+          "remediationRecommendations": {
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 2048,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Ordered list of remediation steps, one recommendation per element."
+            },
+            "description": "Ordered list of remediation steps, one recommendation per element.",
+            "examples": [
+              [
+                "Roll back checkout-service to v1.41",
+                "Increase orders Postgres pool size to 200"
+              ]
+            ]
+          },
+          "rootCause": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Olly's hypothesised root cause for the case.",
+            "examples": [
+              "Connection-pool exhaustion on the orders Postgres instance."
+            ]
+          },
+          "rootCauseConfidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisRootCauseConfidence"
+              }
+            ],
+            "description": "How confident Olly is in this root-cause hypothesis.",
+            "examples": [
+              "OLLY_ANALYSIS_ROOT_CAUSE_CONFIDENCE_HIGH"
+            ]
+          }
+        },
+        "description": "Typed analysis payload returned by Olly for a successfully completed analysis request."
       },
       "OllyAnalysisPayload": {
         "title": "Olly analysis payload",
@@ -4450,6 +8120,59 @@
         },
         "description": "Typed analysis payload returned by Olly. Present only when status = STATUS_OK."
       },
+      "OllyAnalysisResult": {
+        "title": "Olly analysis result",
+        "required": [
+          "requestId",
+          "outcome",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "description": "When the analysis request was created.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyAnalysisOutcome"
+              }
+            ],
+            "description": "Outcome of the Olly analysis request."
+          },
+          "requestId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Unique identifier of the Olly analysis request.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "updatedAt": {
+            "description": "When the analysis request was last updated.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Result of an Olly analysis request attached to a case."
+      },
       "OllyAnalysisRootCauseConfidence": {
         "enum": [
           "OLLY_ANALYSIS_ROOT_CAUSE_CONFIDENCE_UNSPECIFIED",
@@ -4470,11 +8193,186 @@
         "type": "string",
         "description": "Olly analysis outcome status."
       },
+      "OpenedCase": {
+        "title": "Opened case",
+        "required": [
+          "id",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "description": "When the case was created.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID of the opened case.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          }
+        },
+        "description": "A case that was opened, with its creation time."
+      },
       "PagerDuty": {
         "title": "PagerDuty resolver",
         "type": "object",
         "additionalProperties": false,
         "description": "Marker indicating that the case was resolved through a PagerDuty integration."
+      },
+      "ParentCaseRelationship": {
+        "title": "Parent case relationship",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Indicates this case has one or more child cases. Use the linked-cases endpoint to list child cases that the caller can access."
+      },
+      "PastNotifications": {
+        "title": "Past notifications",
+        "required": [
+          "deliveries"
+        ],
+        "type": "object",
+        "properties": {
+          "deliveries": {
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliverySummary"
+            },
+            "description": "The delivery attempts, newest first."
+          }
+        },
+        "description": "Notification deliveries already attempted for the case."
+      },
+      "PresentAndFresh": {
+        "title": "Insights present and fresh",
+        "required": [
+          "insights"
+        ],
+        "type": "object",
+        "properties": {
+          "insights": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseInsights"
+              }
+            ],
+            "description": "The up-to-date insights."
+          }
+        },
+        "description": "Carries the current insights."
+      },
+      "PresentAndRegenerating": {
+        "title": "Insights present and regenerating",
+        "required": [
+          "insights"
+        ],
+        "type": "object",
+        "properties": {
+          "insights": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseInsights"
+              }
+            ],
+            "description": "The stale insights, served until the regenerated ones are ready."
+          }
+        },
+        "description": "Carries the last generated insights while regeneration runs."
+      },
+      "PreviousEpisode": {
+        "title": "Previous episode",
+        "required": [
+          "startedAt",
+          "resolvedAt",
+          "resolvedBy",
+          "deliveries"
+        ],
+        "type": "object",
+        "properties": {
+          "deliveries": {
+            "maxItems": 50,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliverySummary"
+            },
+            "description": "Notification deliveries attempted during the episode, newest first."
+          },
+          "resolvedAt": {
+            "description": "When the episode was resolved.",
+            "examples": [
+              "2025-09-22T11:15:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "resolvedBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseResolver"
+              }
+            ],
+            "description": "Entity that resolved the episode."
+          },
+          "startedAt": {
+            "description": "When the episode started.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "One earlier episode of the case, from its start to its resolution."
+      },
+      "PreviousEpisodes": {
+        "title": "Previous episodes",
+        "required": [
+          "totalReactivations",
+          "episodes"
+        ],
+        "type": "object",
+        "properties": {
+          "episodes": {
+            "maxItems": 3,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviousEpisode"
+            },
+            "description": "The most recent earlier episodes of the case, newest first, at most 3. totalReactivations counts all reactivations."
+          },
+          "totalReactivations": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of times the case was reactivated, over all episodes.",
+            "format": "int64",
+            "examples": [
+              3
+            ]
+          }
+        },
+        "description": "Earlier episodes of the case that ended in a resolution before the case was reactivated."
       },
       "PriorityAggregation": {
         "title": "Priority aggregation",
@@ -4524,6 +8422,75 @@
           }
         },
         "description": "Priority details, including system computed and user override values."
+      },
+      "PriorityEscalationRule": {
+        "title": "Priority escalation rule",
+        "required": [
+          "fromPriority",
+          "toPriority",
+          "period"
+        ],
+        "type": "object",
+        "properties": {
+          "fromPriority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriority"
+              }
+            ],
+            "description": "Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+            "examples": [
+              "CASE_PRIORITY_P3"
+            ]
+          },
+          "period": {
+            "description": "Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.",
+            "examples": [
+              "36000s"
+            ],
+            "maxLength": 12,
+            "minLength": 2,
+            "pattern": "^[1-9][0-9]{0,10}s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "toPriority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriority"
+              }
+            ],
+            "description": "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+            "examples": [
+              "CASE_PRIORITY_P2"
+            ]
+          }
+        },
+        "description": "A single escalation step. A case at fromPriority that has remained unacknowledged for at least period is raised to toPriority."
+      },
+      "PriorityEscalationSettings": {
+        "title": "Priority escalation settings",
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Enable or disable priority escalation. When false, no rule is applied.",
+            "type": "boolean",
+            "x-coralogix-presence": true
+          },
+          "rules": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityEscalationRule"
+            },
+            "description": "Escalation rules. Each rule applies to cases at its fromPriority; at most one rule per fromPriority. An empty list means no escalation rule is configured."
+          }
+        },
+        "description": "Configuration for automatically raising the priority of unacknowledged cases after a period of time. An absent rules field is equivalent to an empty list."
       },
       "PrometheusAlert": {
         "title": "Prometheus alert",
@@ -4859,10 +8826,267 @@
         },
         "description": "Lifecycle status of a Prometheus alert or alert group."
       },
+      "RefreshCaseInsightsResponse": {
+        "title": "Refresh case insights response",
+        "required": [
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseInsightsState"
+              }
+            ],
+            "description": "The insights state of the case after the refresh was requested."
+          }
+        },
+        "description": "Response containing the insights state of the case after the refresh was requested."
+      },
+      "RelatedOpenCases": {
+        "title": "Related open cases",
+        "required": [
+          "byService",
+          "byTeam",
+          "byEnvironment"
+        ],
+        "type": "object",
+        "properties": {
+          "byEnvironment": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedOpenCasesByContext"
+            },
+            "description": "Open cases grouped by the environments of the case."
+          },
+          "byService": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedOpenCasesByContext"
+            },
+            "description": "Open cases grouped by the services of the case."
+          },
+          "byTeam": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedOpenCasesByContext"
+            },
+            "description": "Open cases grouped by the teams of the case."
+          }
+        },
+        "description": "Open cases that share a context value with the case."
+      },
+      "RelatedOpenCasesByContext": {
+        "title": "Related open cases by context",
+        "required": [
+          "value",
+          "caseIds",
+          "hasMoreCaseIds"
+        ],
+        "type": "object",
+        "properties": {
+          "caseIds": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string",
+              "description": "UUIDs of the open cases that share the context value, at most 100."
+            },
+            "description": "UUIDs of the open cases that share the context value, at most 100.",
+            "examples": [
+              [
+                "3f166e9f-3c88-4af2-b52e-138f339dab3e",
+                "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+              ]
+            ]
+          },
+          "hasMoreCaseIds": {
+            "type": "boolean",
+            "description": "True when the list was capped and more cases exist."
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The shared context value (e.g. the service name).",
+            "examples": [
+              "payments"
+            ]
+          }
+        },
+        "description": "Open cases that share one context value with the case."
+      },
+      "ResolutionCode": {
+        "title": "Resolution code",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "systemCode"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "customCodeId"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "systemCode"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "customCodeId"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "customCodeId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID identifier of a custom resolution code from the company's resolution-code settings.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "systemCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SystemResolutionCodeKind"
+              }
+            ],
+            "description": "A built-in system resolution code kind.",
+            "examples": [
+              "SYSTEM_RESOLUTION_CODE_KIND_ROOT_CAUSE_FIXED"
+            ]
+          }
+        },
+        "description": "Reference to a resolution code — either one of the built-in system kinds or the UUID identifier of a custom code configured in settings. When the object is provided, exactly one of `system_code` or `custom_code_id` must be set; an empty object is treated the same as omitting the field."
+      },
+      "ResolutionCodeEnforcement": {
+        "enum": [
+          "RESOLUTION_CODE_ENFORCEMENT_UNSPECIFIED",
+          "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL",
+          "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
+        ],
+        "type": "string",
+        "description": "Whether a resolution code is required when resolving or closing a case."
+      },
+      "ResolutionCodeFilter": {
+        "title": "Resolution code filter",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "systemCode"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "customCodeId"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "customCodeId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID identifier of a custom resolution code from the company's resolution-code settings.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "systemCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SystemResolutionCodeKind"
+              }
+            ],
+            "description": "A built-in system resolution code kind."
+          }
+        },
+        "description": "Filter selector for cases by resolution code. Each array item must identify exactly one built-in system code or custom code ID."
+      },
+      "ResolutionCodeSettings": {
+        "title": "Resolution code settings",
+        "required": [
+          "enforcement",
+          "defaultCodes",
+          "customCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "customCodes": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomResolutionCode"
+            },
+            "description": "User-defined resolution codes and their enablement state."
+          },
+          "defaultCodes": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DefaultResolutionCode"
+            },
+            "description": "Built-in resolution codes and their enablement state."
+          },
+          "enforcement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeEnforcement"
+              }
+            ],
+            "description": "Enforcement policy for resolution codes."
+          }
+        },
+        "description": "Configures which resolution codes are available when resolving or closing a case. Ordering is explicit via the order field on each code."
+      },
       "ResolutionDetails": {
         "title": "Resolution details",
         "type": "object",
         "properties": {
+          "code": {
+            "description": "The resolution code applied to the case",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
           "reason": {
             "description": "Resolution reason",
             "examples": [
@@ -4961,6 +9185,35 @@
         },
         "description": "Deep link to the RUM errors view scoped to an alert indicator on a case."
       },
+      "SecurityEntityRole": {
+        "enum": [
+          "SECURITY_ENTITY_ROLE_UNSPECIFIED",
+          "SECURITY_ENTITY_ROLE_SOURCE",
+          "SECURITY_ENTITY_ROLE_DESTINATION",
+          "SECURITY_ENTITY_ROLE_UNKNOWN"
+        ],
+        "type": "string",
+        "description": "Role of a security entity in an alert. UNKNOWN: the entity was found but its role could not be determined. UNSPECIFIED is never returned."
+      },
+      "SecurityFindings": {
+        "title": "Security findings",
+        "required": [
+          "byAlert"
+        ],
+        "type": "object",
+        "properties": {
+          "byAlert": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertSecurityFindings"
+            },
+            "description": "Findings grouped per alert of the case."
+          }
+        },
+        "description": "Security entities extracted from the alerts of the case."
+      },
       "ServiceNow": {
         "title": "ServiceNow resolver",
         "type": "object",
@@ -5027,11 +9280,122 @@
         },
         "description": "Count of cases grouped by case status."
       },
+      "SuppressionRule": {
+        "title": "Suppression rule",
+        "required": [
+          "id",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "ID of the suppression rule version that suppressed the alert.",
+            "examples": [
+              "1eae3615-79e7-4b54-88e0-6a77def653bf"
+            ]
+          },
+          "name": {
+            "description": "Name of the suppression rule when the case was muted. Omitted when the rule could not be resolved.",
+            "examples": [
+              "Weekly maintenance window"
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "snoozedUntil": {
+            "description": "When the current suppression window of the rule ends. Omitted for rules that are always active or when the rule could not be resolved.",
+            "examples": [
+              "2025-09-22T18:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "uniqueIdentifier": {
+            "description": "Stable ID of the suppression rule across its versions. Omitted when the rule could not be resolved.",
+            "examples": [
+              "2fbf4726-8af8-5c65-99f1-7b88ef764c0e"
+            ],
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "url": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Link to the suppression rule in the Coralogix UI.",
+            "examples": [
+              "https://team.app.coralogix.com/#/suppression-rules?edit=2fbf4726-8af8-5c65-99f1-7b88ef764c0e"
+            ]
+          }
+        },
+        "description": "A suppression rule that suppresses the alert of the case."
+      },
+      "SuppressionRulesTrigger": {
+        "title": "Suppression rules mute trigger",
+        "required": [
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuppressionRule"
+            },
+            "description": "The suppression rules suppressing the alert."
+          },
+          "suppressedTime": {
+            "description": "When the alert got suppressed.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "The case was muted because its alert is suppressed by one or more suppression rules."
+      },
       "System": {
         "title": "System resolver",
         "type": "object",
         "additionalProperties": false,
         "description": "Marker indicating that the case was resolved automatically by the Cases system."
+      },
+      "SystemResolutionCodeKind": {
+        "enum": [
+          "SYSTEM_RESOLUTION_CODE_KIND_UNSPECIFIED",
+          "SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE",
+          "SYSTEM_RESOLUTION_CODE_KIND_THRESHOLD_ADJUSTED",
+          "SYSTEM_RESOLUTION_CODE_KIND_ALERT_RENEWED",
+          "SYSTEM_RESOLUTION_CODE_KIND_ROOT_CAUSE_FIXED",
+          "SYSTEM_RESOLUTION_CODE_KIND_WORKAROUND",
+          "SYSTEM_RESOLUTION_CODE_KIND_AUTO_RESOLVED_INACTIVITY",
+          "SYSTEM_RESOLUTION_CODE_KIND_NOT_REPRODUCIBLE",
+          "SYSTEM_RESOLUTION_CODE_KIND_KNOWN_ISSUE",
+          "SYSTEM_RESOLUTION_CODE_KIND_ALERT_RETIRED",
+          "SYSTEM_RESOLUTION_CODE_KIND_SUPPRESSION_RULE"
+        ],
+        "type": "string",
+        "description": "Built-in system resolution code kinds available out of the box."
       },
       "TracingLink": {
         "title": "Tracing link",
@@ -5110,6 +9474,42 @@
         "additionalProperties": false,
         "description": "Marker selecting cases that have no assignee."
       },
+      "UnlinkCaseResponse": {
+        "title": "Unlink case response",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The case after unlinking."
+          }
+        },
+        "description": "Response containing the case after the link was removed."
+      },
+      "UnmuteCaseResponse": {
+        "title": "Unmute case response",
+        "required": [
+          "case"
+        ],
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Case"
+              }
+            ],
+            "description": "The case after unmuting."
+          }
+        },
+        "description": "Response containing the case after the mute was removed."
+      },
       "UpdateCaseResponse": {
         "title": "Update case response",
         "required": [
@@ -5127,6 +9527,12 @@
           }
         },
         "description": "Response containing the updated case"
+      },
+      "UserTrigger": {
+        "title": "User mute trigger",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The case was muted by a user."
       },
       "ValueCount": {
         "title": "Filter value count",
@@ -5230,6 +9636,24 @@
             },
             "description": "Aggregated case counts grouped by priority."
           },
+          "relationshipAggregations": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseParentChildAggregation"
+            },
+            "description": "Aggregated case counts grouped by parent/child linking."
+          },
+          "resolutionCodeAggregations": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseResolutionCodeAggregation"
+            },
+            "description": "Aggregated case counts grouped by resolution code."
+          },
           "statusAggregations": {
             "maxItems": 1000,
             "minItems": 0,
@@ -5332,7 +9756,8 @@
           "CONNECTOR_TYPE_PAGER_DUTY",
           "CONNECTOR_TYPE_EMAIL",
           "CONNECTOR_TYPE_GENERIC_HTTPS",
-          "CONNECTOR_TYPE_MICROSOFT_TEAMS"
+          "CONNECTOR_TYPE_MICROSOFT_TEAMS",
+          "CONNECTOR_TYPE_INCIDENT_IO"
         ],
         "type": "string",
         "description": "Connector type."
@@ -5379,6 +9804,22 @@
     },
     "parameters": {
       "case_id": {
+        "name": "case_id",
+        "in": "path",
+        "description": "ID of the case to act on. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+        "required": true,
+        "schema": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+          "type": "string",
+          "description": "ID of the case to act on. Accepts either the case UUID or the readable identifier (e.g. `CASE-123`).",
+          "examples": [
+            "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+          ]
+        }
+      },
+      "case_id_2": {
         "name": "case_id",
         "in": "path",
         "description": "ID of the case. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`).",

@@ -24,12 +24,26 @@ var _ MappedNullable = &CaseEventData{}
 type CaseEventData struct {
 	// Case assigned to a user
 	Assigned *AssignedCaseEvent `json:"assigned,omitempty"`
+	// Case linked event
+	CaseLinked *CaseLinkedCaseEvent `json:"caseLinked,omitempty"`
+	// Mute triggers of a muted case changed
+	CaseMuteTriggersChanged *CaseMuteTriggersChangedEvent `json:"caseMuteTriggersChanged,omitempty"`
+	// Case muted event
+	CaseMuted *MutedCaseEvent `json:"caseMuted,omitempty"`
+	// Case reactivated event
+	CaseReactivated map[string]interface{} `json:"caseReactivated,omitempty"`
+	// Case unlinked event
+	CaseUnlinked *CaseUnlinkedCaseEvent `json:"caseUnlinked,omitempty"`
+	// Case unmuted event
+	CaseUnmuted *UnmutedCaseEvent `json:"caseUnmuted,omitempty"`
 	// Change assignee failed case event
 	ChangeAssigneeFailed *ChangeAssigneeFailedEvent `json:"changeAssigneeFailed,omitempty"`
 	// User comment
 	Comment *CommentCaseEvent `json:"comment,omitempty"`
 	// Created case event
 	Created *CreatedCaseEvent `json:"created,omitempty"`
+	// Activity recorded on an indicator of the case, such as an alert being disabled, enabled, snoozed or unsnoozed
+	IndicatorUpdated *IndicatorUpdatedEvent `json:"indicatorUpdated,omitempty"`
 	// KPI breach detected for the case
 	KpiBreached *KPIBreachedCaseEvent `json:"kpiBreached,omitempty"`
 	// Notification failure
@@ -38,6 +52,8 @@ type CaseEventData struct {
 	NotificationSent *NotificationSentCaseEvent `json:"notificationSent,omitempty"`
 	// Priority details changed case event
 	PriorityDetailsChanged *PriorityDetailsChangedCaseEvent `json:"priorityDetailsChanged,omitempty"`
+	// Resolution code changed case event
+	ResolutionCodeChangedEvent *ResolutionCodeChangedCaseEvent `json:"resolutionCodeChangedEvent,omitempty"`
 	// Resolution reason changed case event
 	ResolutionReasonChangedEvent *ResolutionReasonChangedCaseEvent `json:"resolutionReasonChangedEvent,omitempty"`
 	// Status changed
@@ -99,6 +115,198 @@ func (o *CaseEventData) HasAssigned() bool {
 // SetAssigned gets a reference to the given AssignedCaseEvent and assigns it to the Assigned field.
 func (o *CaseEventData) SetAssigned(v AssignedCaseEvent) {
 	o.Assigned = &v
+}
+
+// GetCaseLinked returns the CaseLinked field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseLinked() CaseLinkedCaseEvent {
+	if o == nil || IsNil(o.CaseLinked) {
+		var ret CaseLinkedCaseEvent
+		return ret
+	}
+	return *o.CaseLinked
+}
+
+// GetCaseLinkedOk returns a tuple with the CaseLinked field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseLinkedOk() (*CaseLinkedCaseEvent, bool) {
+	if o == nil || IsNil(o.CaseLinked) {
+		return nil, false
+	}
+	return o.CaseLinked, true
+}
+
+// HasCaseLinked returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseLinked() bool {
+	if o != nil && !IsNil(o.CaseLinked) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseLinked gets a reference to the given CaseLinkedCaseEvent and assigns it to the CaseLinked field.
+func (o *CaseEventData) SetCaseLinked(v CaseLinkedCaseEvent) {
+	o.CaseLinked = &v
+}
+
+// GetCaseMuteTriggersChanged returns the CaseMuteTriggersChanged field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseMuteTriggersChanged() CaseMuteTriggersChangedEvent {
+	if o == nil || IsNil(o.CaseMuteTriggersChanged) {
+		var ret CaseMuteTriggersChangedEvent
+		return ret
+	}
+	return *o.CaseMuteTriggersChanged
+}
+
+// GetCaseMuteTriggersChangedOk returns a tuple with the CaseMuteTriggersChanged field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseMuteTriggersChangedOk() (*CaseMuteTriggersChangedEvent, bool) {
+	if o == nil || IsNil(o.CaseMuteTriggersChanged) {
+		return nil, false
+	}
+	return o.CaseMuteTriggersChanged, true
+}
+
+// HasCaseMuteTriggersChanged returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseMuteTriggersChanged() bool {
+	if o != nil && !IsNil(o.CaseMuteTriggersChanged) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseMuteTriggersChanged gets a reference to the given CaseMuteTriggersChangedEvent and assigns it to the CaseMuteTriggersChanged field.
+func (o *CaseEventData) SetCaseMuteTriggersChanged(v CaseMuteTriggersChangedEvent) {
+	o.CaseMuteTriggersChanged = &v
+}
+
+// GetCaseMuted returns the CaseMuted field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseMuted() MutedCaseEvent {
+	if o == nil || IsNil(o.CaseMuted) {
+		var ret MutedCaseEvent
+		return ret
+	}
+	return *o.CaseMuted
+}
+
+// GetCaseMutedOk returns a tuple with the CaseMuted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseMutedOk() (*MutedCaseEvent, bool) {
+	if o == nil || IsNil(o.CaseMuted) {
+		return nil, false
+	}
+	return o.CaseMuted, true
+}
+
+// HasCaseMuted returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseMuted() bool {
+	if o != nil && !IsNil(o.CaseMuted) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseMuted gets a reference to the given MutedCaseEvent and assigns it to the CaseMuted field.
+func (o *CaseEventData) SetCaseMuted(v MutedCaseEvent) {
+	o.CaseMuted = &v
+}
+
+// GetCaseReactivated returns the CaseReactivated field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseReactivated() map[string]interface{} {
+	if o == nil || IsNil(o.CaseReactivated) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.CaseReactivated
+}
+
+// GetCaseReactivatedOk returns a tuple with the CaseReactivated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseReactivatedOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.CaseReactivated) {
+		return map[string]interface{}{}, false
+	}
+	return o.CaseReactivated, true
+}
+
+// HasCaseReactivated returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseReactivated() bool {
+	if o != nil && !IsNil(o.CaseReactivated) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseReactivated gets a reference to the given map[string]interface{} and assigns it to the CaseReactivated field.
+func (o *CaseEventData) SetCaseReactivated(v map[string]interface{}) {
+	o.CaseReactivated = v
+}
+
+// GetCaseUnlinked returns the CaseUnlinked field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseUnlinked() CaseUnlinkedCaseEvent {
+	if o == nil || IsNil(o.CaseUnlinked) {
+		var ret CaseUnlinkedCaseEvent
+		return ret
+	}
+	return *o.CaseUnlinked
+}
+
+// GetCaseUnlinkedOk returns a tuple with the CaseUnlinked field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseUnlinkedOk() (*CaseUnlinkedCaseEvent, bool) {
+	if o == nil || IsNil(o.CaseUnlinked) {
+		return nil, false
+	}
+	return o.CaseUnlinked, true
+}
+
+// HasCaseUnlinked returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseUnlinked() bool {
+	if o != nil && !IsNil(o.CaseUnlinked) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseUnlinked gets a reference to the given CaseUnlinkedCaseEvent and assigns it to the CaseUnlinked field.
+func (o *CaseEventData) SetCaseUnlinked(v CaseUnlinkedCaseEvent) {
+	o.CaseUnlinked = &v
+}
+
+// GetCaseUnmuted returns the CaseUnmuted field value if set, zero value otherwise.
+func (o *CaseEventData) GetCaseUnmuted() UnmutedCaseEvent {
+	if o == nil || IsNil(o.CaseUnmuted) {
+		var ret UnmutedCaseEvent
+		return ret
+	}
+	return *o.CaseUnmuted
+}
+
+// GetCaseUnmutedOk returns a tuple with the CaseUnmuted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetCaseUnmutedOk() (*UnmutedCaseEvent, bool) {
+	if o == nil || IsNil(o.CaseUnmuted) {
+		return nil, false
+	}
+	return o.CaseUnmuted, true
+}
+
+// HasCaseUnmuted returns a boolean if a field has been set.
+func (o *CaseEventData) HasCaseUnmuted() bool {
+	if o != nil && !IsNil(o.CaseUnmuted) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseUnmuted gets a reference to the given UnmutedCaseEvent and assigns it to the CaseUnmuted field.
+func (o *CaseEventData) SetCaseUnmuted(v UnmutedCaseEvent) {
+	o.CaseUnmuted = &v
 }
 
 // GetChangeAssigneeFailed returns the ChangeAssigneeFailed field value if set, zero value otherwise.
@@ -195,6 +403,38 @@ func (o *CaseEventData) HasCreated() bool {
 // SetCreated gets a reference to the given CreatedCaseEvent and assigns it to the Created field.
 func (o *CaseEventData) SetCreated(v CreatedCaseEvent) {
 	o.Created = &v
+}
+
+// GetIndicatorUpdated returns the IndicatorUpdated field value if set, zero value otherwise.
+func (o *CaseEventData) GetIndicatorUpdated() IndicatorUpdatedEvent {
+	if o == nil || IsNil(o.IndicatorUpdated) {
+		var ret IndicatorUpdatedEvent
+		return ret
+	}
+	return *o.IndicatorUpdated
+}
+
+// GetIndicatorUpdatedOk returns a tuple with the IndicatorUpdated field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetIndicatorUpdatedOk() (*IndicatorUpdatedEvent, bool) {
+	if o == nil || IsNil(o.IndicatorUpdated) {
+		return nil, false
+	}
+	return o.IndicatorUpdated, true
+}
+
+// HasIndicatorUpdated returns a boolean if a field has been set.
+func (o *CaseEventData) HasIndicatorUpdated() bool {
+	if o != nil && !IsNil(o.IndicatorUpdated) {
+		return true
+	}
+
+	return false
+}
+
+// SetIndicatorUpdated gets a reference to the given IndicatorUpdatedEvent and assigns it to the IndicatorUpdated field.
+func (o *CaseEventData) SetIndicatorUpdated(v IndicatorUpdatedEvent) {
+	o.IndicatorUpdated = &v
 }
 
 // GetKpiBreached returns the KpiBreached field value if set, zero value otherwise.
@@ -323,6 +563,38 @@ func (o *CaseEventData) HasPriorityDetailsChanged() bool {
 // SetPriorityDetailsChanged gets a reference to the given PriorityDetailsChangedCaseEvent and assigns it to the PriorityDetailsChanged field.
 func (o *CaseEventData) SetPriorityDetailsChanged(v PriorityDetailsChangedCaseEvent) {
 	o.PriorityDetailsChanged = &v
+}
+
+// GetResolutionCodeChangedEvent returns the ResolutionCodeChangedEvent field value if set, zero value otherwise.
+func (o *CaseEventData) GetResolutionCodeChangedEvent() ResolutionCodeChangedCaseEvent {
+	if o == nil || IsNil(o.ResolutionCodeChangedEvent) {
+		var ret ResolutionCodeChangedCaseEvent
+		return ret
+	}
+	return *o.ResolutionCodeChangedEvent
+}
+
+// GetResolutionCodeChangedEventOk returns a tuple with the ResolutionCodeChangedEvent field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseEventData) GetResolutionCodeChangedEventOk() (*ResolutionCodeChangedCaseEvent, bool) {
+	if o == nil || IsNil(o.ResolutionCodeChangedEvent) {
+		return nil, false
+	}
+	return o.ResolutionCodeChangedEvent, true
+}
+
+// HasResolutionCodeChangedEvent returns a boolean if a field has been set.
+func (o *CaseEventData) HasResolutionCodeChangedEvent() bool {
+	if o != nil && !IsNil(o.ResolutionCodeChangedEvent) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCodeChangedEvent gets a reference to the given ResolutionCodeChangedCaseEvent and assigns it to the ResolutionCodeChangedEvent field.
+func (o *CaseEventData) SetResolutionCodeChangedEvent(v ResolutionCodeChangedCaseEvent) {
+	o.ResolutionCodeChangedEvent = &v
 }
 
 // GetResolutionReasonChangedEvent returns the ResolutionReasonChangedEvent field value if set, zero value otherwise.
@@ -466,6 +738,24 @@ func (o CaseEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Assigned) {
 		toSerialize["assigned"] = o.Assigned
 	}
+	if !IsNil(o.CaseLinked) {
+		toSerialize["caseLinked"] = o.CaseLinked
+	}
+	if !IsNil(o.CaseMuteTriggersChanged) {
+		toSerialize["caseMuteTriggersChanged"] = o.CaseMuteTriggersChanged
+	}
+	if !IsNil(o.CaseMuted) {
+		toSerialize["caseMuted"] = o.CaseMuted
+	}
+	if !IsNil(o.CaseReactivated) {
+		toSerialize["caseReactivated"] = o.CaseReactivated
+	}
+	if !IsNil(o.CaseUnlinked) {
+		toSerialize["caseUnlinked"] = o.CaseUnlinked
+	}
+	if !IsNil(o.CaseUnmuted) {
+		toSerialize["caseUnmuted"] = o.CaseUnmuted
+	}
 	if !IsNil(o.ChangeAssigneeFailed) {
 		toSerialize["changeAssigneeFailed"] = o.ChangeAssigneeFailed
 	}
@@ -474,6 +764,9 @@ func (o CaseEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Created) {
 		toSerialize["created"] = o.Created
+	}
+	if !IsNil(o.IndicatorUpdated) {
+		toSerialize["indicatorUpdated"] = o.IndicatorUpdated
 	}
 	if !IsNil(o.KpiBreached) {
 		toSerialize["kpiBreached"] = o.KpiBreached
@@ -486,6 +779,9 @@ func (o CaseEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PriorityDetailsChanged) {
 		toSerialize["priorityDetailsChanged"] = o.PriorityDetailsChanged
+	}
+	if !IsNil(o.ResolutionCodeChangedEvent) {
+		toSerialize["resolutionCodeChangedEvent"] = o.ResolutionCodeChangedEvent
 	}
 	if !IsNil(o.ResolutionReasonChangedEvent) {
 		toSerialize["resolutionReasonChangedEvent"] = o.ResolutionReasonChangedEvent
@@ -536,8 +832,32 @@ func (o CaseEventData) ToMap() (map[string]interface{}, error) {
 	if _, exists := toSerialize["kpiBreached"]; exists {
 		optionalOneOfGroup0Matches++
 	}
+	if _, exists := toSerialize["caseLinked"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["caseUnlinked"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["caseMuted"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["caseUnmuted"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["caseReactivated"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["resolutionCodeChangedEvent"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["indicatorUpdated"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["caseMuteTriggersChanged"]; exists {
+		optionalOneOfGroup0Matches++
+	}
 	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [assigned, unassigned, comment, statusChanged, notificationSent, notificationFailed, created, priorityDetailsChanged, titleChangedEvent, resolutionReasonChangedEvent, changeAssigneeFailed, kpiBreached] may be set"}
+		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [assigned, unassigned, comment, statusChanged, notificationSent, notificationFailed, created, priorityDetailsChanged, titleChangedEvent, resolutionReasonChangedEvent, changeAssigneeFailed, kpiBreached, caseLinked, caseUnlinked, caseMuted, caseUnmuted, caseReactivated, resolutionCodeChangedEvent, indicatorUpdated, caseMuteTriggersChanged] may be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["assigned"]; exists {
@@ -575,6 +895,30 @@ func (o CaseEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if _, exists := o.AdditionalProperties["kpiBreached"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field kpiBreached must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseLinked"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseLinked must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseUnlinked"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseUnlinked must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseMuted"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseMuted must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseUnmuted"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseUnmuted must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseReactivated"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseReactivated must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["resolutionCodeChangedEvent"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field resolutionCodeChangedEvent must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["indicatorUpdated"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field indicatorUpdated must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["caseMuteTriggersChanged"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field caseMuteTriggersChanged must be set through the typed field, not AdditionalProperties"}
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -636,18 +980,50 @@ func (o *CaseEventData) UnmarshalJSON(data []byte) (err error) {
 		if _, exists := additionalProperties["kpiBreached"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
+		if _, exists := additionalProperties["caseLinked"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["caseUnlinked"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["caseMuted"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["caseUnmuted"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["caseReactivated"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["resolutionCodeChangedEvent"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["indicatorUpdated"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["caseMuteTriggersChanged"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
 		if optionalOneOfGroup0MatchesInPayload > 1 {
-			return GenericOpenAPIError{error: "at most one of [assigned, unassigned, comment, statusChanged, notificationSent, notificationFailed, created, priorityDetailsChanged, titleChangedEvent, resolutionReasonChangedEvent, changeAssigneeFailed, kpiBreached] may be set"}
+			return GenericOpenAPIError{error: "at most one of [assigned, unassigned, comment, statusChanged, notificationSent, notificationFailed, created, priorityDetailsChanged, titleChangedEvent, resolutionReasonChangedEvent, changeAssigneeFailed, kpiBreached, caseLinked, caseUnlinked, caseMuted, caseUnmuted, caseReactivated, resolutionCodeChangedEvent, indicatorUpdated, caseMuteTriggersChanged] may be set"}
 		}
 
 		delete(additionalProperties, "assigned")
+		delete(additionalProperties, "caseLinked")
+		delete(additionalProperties, "caseMuteTriggersChanged")
+		delete(additionalProperties, "caseMuted")
+		delete(additionalProperties, "caseReactivated")
+		delete(additionalProperties, "caseUnlinked")
+		delete(additionalProperties, "caseUnmuted")
 		delete(additionalProperties, "changeAssigneeFailed")
 		delete(additionalProperties, "comment")
 		delete(additionalProperties, "created")
+		delete(additionalProperties, "indicatorUpdated")
 		delete(additionalProperties, "kpiBreached")
 		delete(additionalProperties, "notificationFailed")
 		delete(additionalProperties, "notificationSent")
 		delete(additionalProperties, "priorityDetailsChanged")
+		delete(additionalProperties, "resolutionCodeChangedEvent")
 		delete(additionalProperties, "resolutionReasonChangedEvent")
 		delete(additionalProperties, "statusChanged")
 		delete(additionalProperties, "titleChangedEvent")

@@ -24,8 +24,12 @@ var _ MappedNullable = &CaseEvent{}
 
 // CaseEvent Represents an immutable entry in a case's event timeline.
 type CaseEvent struct {
+	// Source of the action that produced this event.
+	ActionSource CaseEventActionSource `json:"actionSource"`
 	// Actor that produced the event (system or user)
 	Actor EventActor `json:"actor"`
+	// Case ID to which this event belongs. Always populated in event responses, including events returned for child cases when include_children_events is true.
+	CaseId string `json:"caseId" validate:"regexp=^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"`
 	// Server-side insertion time
 	CreateTime time.Time `json:"createTime"`
 	// Event payload (assignment, comment, status change, etc.)
@@ -46,9 +50,11 @@ type _CaseEvent CaseEvent
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCaseEvent(actor EventActor, createTime time.Time, eventData CaseEventData, eventId string, eventTime time.Time) *CaseEvent {
+func NewCaseEvent(actionSource CaseEventActionSource, actor EventActor, caseId string, createTime time.Time, eventData CaseEventData, eventId string, eventTime time.Time) *CaseEvent {
 	this := CaseEvent{}
+	this.ActionSource = actionSource
 	this.Actor = actor
+	this.CaseId = caseId
 	this.CreateTime = createTime
 	this.EventData = eventData
 	this.EventId = eventId
@@ -62,6 +68,30 @@ func NewCaseEvent(actor EventActor, createTime time.Time, eventData CaseEventDat
 func NewCaseEventWithDefaults() *CaseEvent {
 	this := CaseEvent{}
 	return &this
+}
+
+// GetActionSource returns the ActionSource field value
+func (o *CaseEvent) GetActionSource() CaseEventActionSource {
+	if o == nil {
+		var ret CaseEventActionSource
+		return ret
+	}
+
+	return o.ActionSource
+}
+
+// GetActionSourceOk returns a tuple with the ActionSource field value
+// and a boolean to check if the value has been set.
+func (o *CaseEvent) GetActionSourceOk() (*CaseEventActionSource, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ActionSource, true
+}
+
+// SetActionSource sets field value
+func (o *CaseEvent) SetActionSource(v CaseEventActionSource) {
+	o.ActionSource = v
 }
 
 // GetActor returns the Actor field value
@@ -86,6 +116,30 @@ func (o *CaseEvent) GetActorOk() (*EventActor, bool) {
 // SetActor sets field value
 func (o *CaseEvent) SetActor(v EventActor) {
 	o.Actor = v
+}
+
+// GetCaseId returns the CaseId field value
+func (o *CaseEvent) GetCaseId() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.CaseId
+}
+
+// GetCaseIdOk returns a tuple with the CaseId field value
+// and a boolean to check if the value has been set.
+func (o *CaseEvent) GetCaseIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.CaseId, true
+}
+
+// SetCaseId sets field value
+func (o *CaseEvent) SetCaseId(v string) {
+	o.CaseId = v
 }
 
 // GetCreateTime returns the CreateTime field value
@@ -226,7 +280,9 @@ func (o CaseEvent) MarshalJSON() ([]byte, error) {
 
 func (o CaseEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	toSerialize["actionSource"] = o.ActionSource
 	toSerialize["actor"] = o.Actor
+	toSerialize["caseId"] = o.CaseId
 	toSerialize["createTime"] = o.CreateTime
 	toSerialize["eventData"] = o.EventData
 	toSerialize["eventId"] = o.EventId
@@ -247,7 +303,9 @@ func (o *CaseEvent) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"actionSource",
 		"actor",
+		"caseId",
 		"createTime",
 		"eventData",
 		"eventId",
@@ -282,7 +340,9 @@ func (o *CaseEvent) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "actionSource")
 		delete(additionalProperties, "actor")
+		delete(additionalProperties, "caseId")
 		delete(additionalProperties, "createTime")
 		delete(additionalProperties, "eventData")
 		delete(additionalProperties, "eventId")

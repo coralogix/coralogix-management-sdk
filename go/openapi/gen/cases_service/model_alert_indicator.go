@@ -26,10 +26,16 @@ var _ MappedNullable = &AlertIndicator{}
 type AlertIndicator struct {
 	// The unique alert ID (stable across versions).
 	AlertId string `json:"alertId" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
+	// Type of the alert definition that triggered the alert. ALERT_TYPE_UNSPECIFIED when the type is unknown.
+	AlertType *AlertType `json:"alertType,omitempty"`
 	// Array of all alert version IDs for this indicator in the case. Includes the latest_alert_version.
 	AlertVersions []string `json:"alertVersions"`
 	// Array of custom DataPrime queries configured on the alert definition.
 	CustomDataprimeQueries []string `json:"customDataprimeQueries,omitempty"`
+	// When present, trigger-time snapshot of the values that caused the alert to fire.
+	Details *AlertIndicatorDetails `json:"details,omitempty"`
+	// Array of the alert definition's labels, with templated values rendered with this indicator's group values, captured when the alert triggered. Stays available after the alert definition is deleted. Empty or absent when the alert definition has no labels and for indicators created before labels were captured.
+	EntityLabels []AlertEntityLabel `json:"entityLabels,omitempty"`
 	// How this indicator relates to other alerts (composite/combination/none).
 	GroupingType AlertGroupingType `json:"groupingType"`
 	// Last seen version ID of the triggered alert definition.
@@ -38,6 +44,12 @@ type AlertIndicator struct {
 	Permutations []AlertIndicatorPermutation `json:"permutations"`
 	// Priority of the alert at trigger time.
 	Priority IndicatorPriority `json:"priority"`
+	// When present, the query of the alert definition version that triggered the alert, captured when the alert triggered. Stays available after the alert definition is deleted. Absent when the alert type has no single query, such as flow alerts, when a logs alert has no query, and for indicators created before queries were captured.
+	Query *AlertQuery `json:"query,omitempty"`
+	// When present, the alert definition description rendered with this indicator's labels at trigger time. Leading and trailing whitespace is trimmed. A rendered description longer than 10000 characters is truncated to 10000 characters, ending with \"…\". Absent when the alert definition has no description, when the rendered description is empty, or for indicators created before rendered descriptions were captured.
+	RenderedDescription *string `json:"renderedDescription,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
+	// When present, the alert definition name rendered with this indicator's labels at trigger time. Leading and trailing whitespace is trimmed. A rendered title longer than 512 characters is truncated to 512 characters, ending with \"…\". For indicators created before rendered titles were captured, this is the alert definition name without rendering.
+	RenderedTitle *string `json:"renderedTitle,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	// When present, timestamp when the alert resolved.
 	ResolveTime *time.Time `json:"resolveTime,omitempty"`
 	// When true or omitted, indicates that Case will be resolved together with signal. Otherwise, Case will stay open and wait for manual resolution.
@@ -103,6 +115,38 @@ func (o *AlertIndicator) SetAlertId(v string) {
 	o.AlertId = v
 }
 
+// GetAlertType returns the AlertType field value if set, zero value otherwise.
+func (o *AlertIndicator) GetAlertType() AlertType {
+	if o == nil || IsNil(o.AlertType) {
+		var ret AlertType
+		return ret
+	}
+	return *o.AlertType
+}
+
+// GetAlertTypeOk returns a tuple with the AlertType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetAlertTypeOk() (*AlertType, bool) {
+	if o == nil || IsNil(o.AlertType) {
+		return nil, false
+	}
+	return o.AlertType, true
+}
+
+// HasAlertType returns a boolean if a field has been set.
+func (o *AlertIndicator) HasAlertType() bool {
+	if o != nil && !IsNil(o.AlertType) {
+		return true
+	}
+
+	return false
+}
+
+// SetAlertType gets a reference to the given AlertType and assigns it to the AlertType field.
+func (o *AlertIndicator) SetAlertType(v AlertType) {
+	o.AlertType = &v
+}
+
 // GetAlertVersions returns the AlertVersions field value
 func (o *AlertIndicator) GetAlertVersions() []string {
 	if o == nil {
@@ -157,6 +201,70 @@ func (o *AlertIndicator) HasCustomDataprimeQueries() bool {
 // SetCustomDataprimeQueries gets a reference to the given []string and assigns it to the CustomDataprimeQueries field.
 func (o *AlertIndicator) SetCustomDataprimeQueries(v []string) {
 	o.CustomDataprimeQueries = v
+}
+
+// GetDetails returns the Details field value if set, zero value otherwise.
+func (o *AlertIndicator) GetDetails() AlertIndicatorDetails {
+	if o == nil || IsNil(o.Details) {
+		var ret AlertIndicatorDetails
+		return ret
+	}
+	return *o.Details
+}
+
+// GetDetailsOk returns a tuple with the Details field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetDetailsOk() (*AlertIndicatorDetails, bool) {
+	if o == nil || IsNil(o.Details) {
+		return nil, false
+	}
+	return o.Details, true
+}
+
+// HasDetails returns a boolean if a field has been set.
+func (o *AlertIndicator) HasDetails() bool {
+	if o != nil && !IsNil(o.Details) {
+		return true
+	}
+
+	return false
+}
+
+// SetDetails gets a reference to the given AlertIndicatorDetails and assigns it to the Details field.
+func (o *AlertIndicator) SetDetails(v AlertIndicatorDetails) {
+	o.Details = &v
+}
+
+// GetEntityLabels returns the EntityLabels field value if set, zero value otherwise.
+func (o *AlertIndicator) GetEntityLabels() []AlertEntityLabel {
+	if o == nil || IsNil(o.EntityLabels) {
+		var ret []AlertEntityLabel
+		return ret
+	}
+	return o.EntityLabels
+}
+
+// GetEntityLabelsOk returns a tuple with the EntityLabels field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetEntityLabelsOk() ([]AlertEntityLabel, bool) {
+	if o == nil || IsNil(o.EntityLabels) {
+		return nil, false
+	}
+	return o.EntityLabels, true
+}
+
+// HasEntityLabels returns a boolean if a field has been set.
+func (o *AlertIndicator) HasEntityLabels() bool {
+	if o != nil && !IsNil(o.EntityLabels) {
+		return true
+	}
+
+	return false
+}
+
+// SetEntityLabels gets a reference to the given []AlertEntityLabel and assigns it to the EntityLabels field.
+func (o *AlertIndicator) SetEntityLabels(v []AlertEntityLabel) {
+	o.EntityLabels = v
 }
 
 // GetGroupingType returns the GroupingType field value
@@ -253,6 +361,102 @@ func (o *AlertIndicator) GetPriorityOk() (*IndicatorPriority, bool) {
 // SetPriority sets field value
 func (o *AlertIndicator) SetPriority(v IndicatorPriority) {
 	o.Priority = v
+}
+
+// GetQuery returns the Query field value if set, zero value otherwise.
+func (o *AlertIndicator) GetQuery() AlertQuery {
+	if o == nil || IsNil(o.Query) {
+		var ret AlertQuery
+		return ret
+	}
+	return *o.Query
+}
+
+// GetQueryOk returns a tuple with the Query field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetQueryOk() (*AlertQuery, bool) {
+	if o == nil || IsNil(o.Query) {
+		return nil, false
+	}
+	return o.Query, true
+}
+
+// HasQuery returns a boolean if a field has been set.
+func (o *AlertIndicator) HasQuery() bool {
+	if o != nil && !IsNil(o.Query) {
+		return true
+	}
+
+	return false
+}
+
+// SetQuery gets a reference to the given AlertQuery and assigns it to the Query field.
+func (o *AlertIndicator) SetQuery(v AlertQuery) {
+	o.Query = &v
+}
+
+// GetRenderedDescription returns the RenderedDescription field value if set, zero value otherwise.
+func (o *AlertIndicator) GetRenderedDescription() string {
+	if o == nil || IsNil(o.RenderedDescription) {
+		var ret string
+		return ret
+	}
+	return *o.RenderedDescription
+}
+
+// GetRenderedDescriptionOk returns a tuple with the RenderedDescription field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetRenderedDescriptionOk() (*string, bool) {
+	if o == nil || IsNil(o.RenderedDescription) {
+		return nil, false
+	}
+	return o.RenderedDescription, true
+}
+
+// HasRenderedDescription returns a boolean if a field has been set.
+func (o *AlertIndicator) HasRenderedDescription() bool {
+	if o != nil && !IsNil(o.RenderedDescription) {
+		return true
+	}
+
+	return false
+}
+
+// SetRenderedDescription gets a reference to the given string and assigns it to the RenderedDescription field.
+func (o *AlertIndicator) SetRenderedDescription(v string) {
+	o.RenderedDescription = &v
+}
+
+// GetRenderedTitle returns the RenderedTitle field value if set, zero value otherwise.
+func (o *AlertIndicator) GetRenderedTitle() string {
+	if o == nil || IsNil(o.RenderedTitle) {
+		var ret string
+		return ret
+	}
+	return *o.RenderedTitle
+}
+
+// GetRenderedTitleOk returns a tuple with the RenderedTitle field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertIndicator) GetRenderedTitleOk() (*string, bool) {
+	if o == nil || IsNil(o.RenderedTitle) {
+		return nil, false
+	}
+	return o.RenderedTitle, true
+}
+
+// HasRenderedTitle returns a boolean if a field has been set.
+func (o *AlertIndicator) HasRenderedTitle() bool {
+	if o != nil && !IsNil(o.RenderedTitle) {
+		return true
+	}
+
+	return false
+}
+
+// SetRenderedTitle gets a reference to the given string and assigns it to the RenderedTitle field.
+func (o *AlertIndicator) SetRenderedTitle(v string) {
+	o.RenderedTitle = &v
 }
 
 // GetResolveTime returns the ResolveTime field value if set, zero value otherwise.
@@ -410,14 +614,32 @@ func (o AlertIndicator) MarshalJSON() ([]byte, error) {
 func (o AlertIndicator) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["alertId"] = o.AlertId
+	if !IsNil(o.AlertType) {
+		toSerialize["alertType"] = o.AlertType
+	}
 	toSerialize["alertVersions"] = o.AlertVersions
 	if !IsNil(o.CustomDataprimeQueries) {
 		toSerialize["customDataprimeQueries"] = o.CustomDataprimeQueries
+	}
+	if !IsNil(o.Details) {
+		toSerialize["details"] = o.Details
+	}
+	if !IsNil(o.EntityLabels) {
+		toSerialize["entityLabels"] = o.EntityLabels
 	}
 	toSerialize["groupingType"] = o.GroupingType
 	toSerialize["latestAlertVersion"] = o.LatestAlertVersion
 	toSerialize["permutations"] = o.Permutations
 	toSerialize["priority"] = o.Priority
+	if !IsNil(o.Query) {
+		toSerialize["query"] = o.Query
+	}
+	if !IsNil(o.RenderedDescription) {
+		toSerialize["renderedDescription"] = o.RenderedDescription
+	}
+	if !IsNil(o.RenderedTitle) {
+		toSerialize["renderedTitle"] = o.RenderedTitle
+	}
 	if !IsNil(o.ResolveTime) {
 		toSerialize["resolveTime"] = o.ResolveTime
 	}
@@ -481,12 +703,18 @@ func (o *AlertIndicator) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "alertId")
+		delete(additionalProperties, "alertType")
 		delete(additionalProperties, "alertVersions")
 		delete(additionalProperties, "customDataprimeQueries")
+		delete(additionalProperties, "details")
+		delete(additionalProperties, "entityLabels")
 		delete(additionalProperties, "groupingType")
 		delete(additionalProperties, "latestAlertVersion")
 		delete(additionalProperties, "permutations")
 		delete(additionalProperties, "priority")
+		delete(additionalProperties, "query")
+		delete(additionalProperties, "renderedDescription")
+		delete(additionalProperties, "renderedTitle")
 		delete(additionalProperties, "resolveTime")
 		delete(additionalProperties, "resolveWithSignal")
 		delete(additionalProperties, "state")

@@ -28,8 +28,16 @@ type CaseLifecycle struct {
 	AutoClose *AutoCloseConfig `json:"autoClose,omitempty"`
 	// Configuration for inactive cases resolution.
 	AutoResolve *AutoResolveConfig `json:"autoResolve,omitempty"`
+	// Configuration for automatic case reactivation. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale.
+	CaseReactivationSettings *CaseReactivationSettings `json:"caseReactivationSettings,omitempty"`
 	// KPI thresholds for acknowledgement and resolution, grouped by case priority.
 	Kpi *CaseKPIs `json:"kpi,omitempty"`
+	// Configuration for automatic priority escalation of unacknowledged cases. Omitted when not configured, either never set or cleared; otherwise returned as last written. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale.
+	PriorityEscalationSettings *PriorityEscalationSettings `json:"priorityEscalationSettings,omitempty"`
+	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; reads surface the default when nothing is stored. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale.
+	PriorityUpdatesSettings *CasePriorityUpdatesSettings `json:"priorityUpdatesSettings,omitempty"`
+	// Configuration for resolution codes available when resolving or closing a case. On update, omitting this field clears the stored configuration and reads then surface the system defaults; when present it replaces the stored configuration wholesale.
+	ResolutionCodes *ResolutionCodeSettings `json:"resolutionCodes,omitempty"`
 	// Period after resolution during which new cases are snoozed.
 	ResolutionSnoozePeriod *string `json:"resolutionSnoozePeriod,omitempty"`
 	// Default period during which duplicate or related cases are suppressed.
@@ -153,6 +161,38 @@ func (o *CaseLifecycle) SetAutoResolve(v AutoResolveConfig) {
 	o.AutoResolve = &v
 }
 
+// GetCaseReactivationSettings returns the CaseReactivationSettings field value if set, zero value otherwise.
+func (o *CaseLifecycle) GetCaseReactivationSettings() CaseReactivationSettings {
+	if o == nil || IsNil(o.CaseReactivationSettings) {
+		var ret CaseReactivationSettings
+		return ret
+	}
+	return *o.CaseReactivationSettings
+}
+
+// GetCaseReactivationSettingsOk returns a tuple with the CaseReactivationSettings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseLifecycle) GetCaseReactivationSettingsOk() (*CaseReactivationSettings, bool) {
+	if o == nil || IsNil(o.CaseReactivationSettings) {
+		return nil, false
+	}
+	return o.CaseReactivationSettings, true
+}
+
+// HasCaseReactivationSettings returns a boolean if a field has been set.
+func (o *CaseLifecycle) HasCaseReactivationSettings() bool {
+	if o != nil && !IsNil(o.CaseReactivationSettings) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseReactivationSettings gets a reference to the given CaseReactivationSettings and assigns it to the CaseReactivationSettings field.
+func (o *CaseLifecycle) SetCaseReactivationSettings(v CaseReactivationSettings) {
+	o.CaseReactivationSettings = &v
+}
+
 // GetKpi returns the Kpi field value if set, zero value otherwise.
 func (o *CaseLifecycle) GetKpi() CaseKPIs {
 	if o == nil || IsNil(o.Kpi) {
@@ -183,6 +223,102 @@ func (o *CaseLifecycle) HasKpi() bool {
 // SetKpi gets a reference to the given CaseKPIs and assigns it to the Kpi field.
 func (o *CaseLifecycle) SetKpi(v CaseKPIs) {
 	o.Kpi = &v
+}
+
+// GetPriorityEscalationSettings returns the PriorityEscalationSettings field value if set, zero value otherwise.
+func (o *CaseLifecycle) GetPriorityEscalationSettings() PriorityEscalationSettings {
+	if o == nil || IsNil(o.PriorityEscalationSettings) {
+		var ret PriorityEscalationSettings
+		return ret
+	}
+	return *o.PriorityEscalationSettings
+}
+
+// GetPriorityEscalationSettingsOk returns a tuple with the PriorityEscalationSettings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseLifecycle) GetPriorityEscalationSettingsOk() (*PriorityEscalationSettings, bool) {
+	if o == nil || IsNil(o.PriorityEscalationSettings) {
+		return nil, false
+	}
+	return o.PriorityEscalationSettings, true
+}
+
+// HasPriorityEscalationSettings returns a boolean if a field has been set.
+func (o *CaseLifecycle) HasPriorityEscalationSettings() bool {
+	if o != nil && !IsNil(o.PriorityEscalationSettings) {
+		return true
+	}
+
+	return false
+}
+
+// SetPriorityEscalationSettings gets a reference to the given PriorityEscalationSettings and assigns it to the PriorityEscalationSettings field.
+func (o *CaseLifecycle) SetPriorityEscalationSettings(v PriorityEscalationSettings) {
+	o.PriorityEscalationSettings = &v
+}
+
+// GetPriorityUpdatesSettings returns the PriorityUpdatesSettings field value if set, zero value otherwise.
+func (o *CaseLifecycle) GetPriorityUpdatesSettings() CasePriorityUpdatesSettings {
+	if o == nil || IsNil(o.PriorityUpdatesSettings) {
+		var ret CasePriorityUpdatesSettings
+		return ret
+	}
+	return *o.PriorityUpdatesSettings
+}
+
+// GetPriorityUpdatesSettingsOk returns a tuple with the PriorityUpdatesSettings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseLifecycle) GetPriorityUpdatesSettingsOk() (*CasePriorityUpdatesSettings, bool) {
+	if o == nil || IsNil(o.PriorityUpdatesSettings) {
+		return nil, false
+	}
+	return o.PriorityUpdatesSettings, true
+}
+
+// HasPriorityUpdatesSettings returns a boolean if a field has been set.
+func (o *CaseLifecycle) HasPriorityUpdatesSettings() bool {
+	if o != nil && !IsNil(o.PriorityUpdatesSettings) {
+		return true
+	}
+
+	return false
+}
+
+// SetPriorityUpdatesSettings gets a reference to the given CasePriorityUpdatesSettings and assigns it to the PriorityUpdatesSettings field.
+func (o *CaseLifecycle) SetPriorityUpdatesSettings(v CasePriorityUpdatesSettings) {
+	o.PriorityUpdatesSettings = &v
+}
+
+// GetResolutionCodes returns the ResolutionCodes field value if set, zero value otherwise.
+func (o *CaseLifecycle) GetResolutionCodes() ResolutionCodeSettings {
+	if o == nil || IsNil(o.ResolutionCodes) {
+		var ret ResolutionCodeSettings
+		return ret
+	}
+	return *o.ResolutionCodes
+}
+
+// GetResolutionCodesOk returns a tuple with the ResolutionCodes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseLifecycle) GetResolutionCodesOk() (*ResolutionCodeSettings, bool) {
+	if o == nil || IsNil(o.ResolutionCodes) {
+		return nil, false
+	}
+	return o.ResolutionCodes, true
+}
+
+// HasResolutionCodes returns a boolean if a field has been set.
+func (o *CaseLifecycle) HasResolutionCodes() bool {
+	if o != nil && !IsNil(o.ResolutionCodes) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCodes gets a reference to the given ResolutionCodeSettings and assigns it to the ResolutionCodes field.
+func (o *CaseLifecycle) SetResolutionCodes(v ResolutionCodeSettings) {
+	o.ResolutionCodes = &v
 }
 
 // GetResolutionSnoozePeriod returns the ResolutionSnoozePeriod field value if set, zero value otherwise.
@@ -268,8 +404,20 @@ func (o CaseLifecycle) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AutoResolve) {
 		toSerialize["autoResolve"] = o.AutoResolve
 	}
+	if !IsNil(o.CaseReactivationSettings) {
+		toSerialize["caseReactivationSettings"] = o.CaseReactivationSettings
+	}
 	if !IsNil(o.Kpi) {
 		toSerialize["kpi"] = o.Kpi
+	}
+	if !IsNil(o.PriorityEscalationSettings) {
+		toSerialize["priorityEscalationSettings"] = o.PriorityEscalationSettings
+	}
+	if !IsNil(o.PriorityUpdatesSettings) {
+		toSerialize["priorityUpdatesSettings"] = o.PriorityUpdatesSettings
+	}
+	if !IsNil(o.ResolutionCodes) {
+		toSerialize["resolutionCodes"] = o.ResolutionCodes
 	}
 	if !IsNil(o.ResolutionSnoozePeriod) {
 		toSerialize["resolutionSnoozePeriod"] = o.ResolutionSnoozePeriod
@@ -303,7 +451,11 @@ func (o *CaseLifecycle) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "alertSuppressionStrategy")
 		delete(additionalProperties, "autoClose")
 		delete(additionalProperties, "autoResolve")
+		delete(additionalProperties, "caseReactivationSettings")
 		delete(additionalProperties, "kpi")
+		delete(additionalProperties, "priorityEscalationSettings")
+		delete(additionalProperties, "priorityUpdatesSettings")
+		delete(additionalProperties, "resolutionCodes")
 		delete(additionalProperties, "resolutionSnoozePeriod")
 		delete(additionalProperties, "suppressionPeriod")
 		o.AdditionalProperties = additionalProperties
