@@ -1,14 +1,21 @@
-name: Notify the Terraform provider of a spec change
+name: Notify the IaC consumers of a spec change
 
-# Fires a repository_dispatch (event_type: sdk-spec-updated) at
-# coralogix/terraform-provider-coralogix whenever openapi.yaml changes on master,
-# which is when a facade sync PR (sync-latest-spec.yaml) merges. The provider's
-# regenerate-generated-resources.yml pins this commit, regenerates its generated
-# resources, and opens a PR when their code changes.
+# Fires a repository_dispatch (event_type: sdk-spec-updated) at each repository that generates
+# code from the API contract of this SDK, whenever openapi.yaml changes on master, which is when
+# a facade sync PR (sync-latest-spec.yaml) merges. The consumers are:
 #
-# Token: the eco-system-automation GitHub App, which must be installed on
-# terraform-provider-coralogix with Contents: write. A repository_dispatch cannot
-# use the default GITHUB_TOKEN across repositories.
+#   coralogix/terraform-provider-coralogix  regenerate-generated-resources.yml
+#   coralogix/coralogix-operator            regenerate-generated-kinds.yaml
+#
+# Each pins this commit, regenerates its generated resources or kinds, and opens a PR when their
+# code changes. A new consumer is one more entry of the matrix: it needs the same event type and
+# the same `commit_sha` payload, and the `eco-system-automation` GitHub App installed on it.
+#
+# The legs are independent: a consumer that fails to receive the dispatch does not stop the
+# others, and the failed leg shows in the run. Each leg mints a token for its own repository only.
+#
+# Token: the eco-system-automation GitHub App, which must be installed on each consumer with
+# Contents: write. A repository_dispatch cannot use the default GITHUB_TOKEN across repositories.
 
 on:
   push:
@@ -29,7 +36,14 @@ permissions:
 
 jobs:
   dispatch:
+    name: Dispatch to ${{ matrix.repository }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - terraform-provider-coralogix
+          - coralogix-operator
     steps:
       - name: Resolve commit SHA
         id: sha
@@ -66,13 +80,13 @@ jobs:
           app-id: ${{ secrets.ECO_SYSTEM_AUTOMATION_APP_ID }}
           private-key: ${{ steps.pkey.outputs.key }}
           owner: coralogix
-          repositories: terraform-provider-coralogix
+          repositories: ${{ matrix.repository }}
 
-      - name: Dispatch sdk-spec-updated to terraform-provider-coralogix
+      - name: Dispatch sdk-spec-updated to ${{ matrix.repository }}
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ steps.app-token.outputs.token }}
-          repository: coralogix/terraform-provider-coralogix
+          repository: coralogix/${{ matrix.repository }}
           event-type: sdk-spec-updated
           client-payload: |
             {
