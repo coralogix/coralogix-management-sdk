@@ -976,7 +976,8 @@
           "PAGERDUTY_INCIDENTS",
           "MICROSOFT_TEAMS",
           "EVENTBRIDGE",
-          "INCIDENT_IO"
+          "INCIDENT_IO",
+          "ZENDESK"
         ],
         "type": "string",
         "description": "Connector type."

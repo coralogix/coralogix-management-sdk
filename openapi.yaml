@@ -59856,6 +59856,7 @@ components:
         - MICROSOFT_TEAMS
         - EVENTBRIDGE
         - INCIDENT_IO
+        - ZENDESK
       type: string
       description: Connector type.
     notification_center.EntityType:

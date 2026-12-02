@@ -34,6 +34,7 @@ const (
 	NOTIFICATIONCENTERCONNECTORTYPE_MICROSOFT_TEAMS NotificationCenterConnectorType = "MICROSOFT_TEAMS"
 	NOTIFICATIONCENTERCONNECTORTYPE_EVENTBRIDGE NotificationCenterConnectorType = "EVENTBRIDGE"
 	NOTIFICATIONCENTERCONNECTORTYPE_INCIDENT_IO NotificationCenterConnectorType = "INCIDENT_IO"
+	NOTIFICATIONCENTERCONNECTORTYPE_ZENDESK NotificationCenterConnectorType = "ZENDESK"
 )
 
 // All allowed values of NotificationCenterConnectorType enum
@@ -49,6 +50,7 @@ var AllowedNotificationCenterConnectorTypeEnumValues = []NotificationCenterConne
 	"MICROSOFT_TEAMS",
 	"EVENTBRIDGE",
 	"INCIDENT_IO",
+	"ZENDESK",
 }
 
 // UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
