@@ -33505,6 +33505,41 @@ components:
           x-coralogix-presence: true
         type:
           $ref: '#/components/schemas/notification_center.ConnectorType'
+          x-coralogix-iac:
+            valueRequires:
+              - untestable: needs a Slack workspace and its token
+                value: SLACK
+              - requires:
+                  - equals:
+                      fields:
+                        - fieldName: url
+                          value: https://httpbin.org/post
+                    field: connectorConfig
+                value: GENERIC_HTTPS
+              - untestable: needs a PagerDuty account and its integration key
+                value: PAGERDUTY
+              - untestable: needs an IBM Cloud Event Notifications instance
+                value: IBM_EVENT_NOTIFICATIONS
+              - untestable: needs a ServiceNow instance
+                value: SERVICE_NOW
+              - untestable: 'no generated test config yet: the handwritten test covers it'
+                value: EMAIL
+              - untestable: needs a PagerDuty account and its integration key
+                value: PAGERDUTY_INCIDENTS
+              - untestable: needs a Microsoft Teams webhook
+                value: MICROSOFT_TEAMS
+              - untestable: needs an AWS account with an event bus
+                value: EVENTBRIDGE
+              - untestable: needs an incident.io account and its token
+                value: INCIDENT_IO
+              - untestable: internal on-call channel, hidden (DEV)
+                value: PUSH
+              - untestable: internal on-call channel, hidden (DEV)
+                value: SMS
+              - untestable: internal on-call channel, hidden (DEV)
+                value: VOICE
+              - untestable: needs a Zendesk account and its token
+                value: ZENDESK
         updateTime:
           description: >-
             Timestamp of the last update. Set by the server; a value sent by the
@@ -52749,6 +52784,38 @@ components:
           description: The config overrides.
         connectorType:
           $ref: '#/components/schemas/notification_center.ConnectorType'
+          x-coralogix-iac:
+            valueRequires:
+              - untestable: no system parent preset is known for a test
+                value: SLACK
+              - requires:
+                  - equals: preset_system_generic_https_alerts_empty
+                    field: parentId
+                value: GENERIC_HTTPS
+              - untestable: no system parent preset is known for a test
+                value: PAGERDUTY
+              - untestable: no system parent preset is known for a test
+                value: IBM_EVENT_NOTIFICATIONS
+              - untestable: no system parent preset is known for a test
+                value: SERVICE_NOW
+              - untestable: no system parent preset is known for a test
+                value: EMAIL
+              - untestable: no system parent preset is known for a test
+                value: PAGERDUTY_INCIDENTS
+              - untestable: no system parent preset is known for a test
+                value: MICROSOFT_TEAMS
+              - untestable: no system parent preset is known for a test
+                value: EVENTBRIDGE
+              - untestable: no system parent preset is known for a test
+                value: INCIDENT_IO
+              - untestable: internal on-call channel, hidden (DEV)
+                value: PUSH
+              - untestable: internal on-call channel, hidden (DEV)
+                value: SMS
+              - untestable: internal on-call channel, hidden (DEV)
+                value: VOICE
+              - untestable: no system parent preset is known for a test
+                value: ZENDESK
         createTime:
           description: >-
             The create time. Set by the server; a value sent by the client is
