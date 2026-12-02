@@ -53,6 +53,9 @@ type IaCHints struct {
 	Requires []IaCRequires
 	// ArmFixed is true on a oneOf arm: an update cannot switch to or from this arm.
 	ArmFixed bool
+	// ValueRequires are facts for single values of an enum field: the sibling fields that a config
+	// must set when the field has the value, or that the value cannot be tested.
+	ValueRequires []IaCValueRequires
 
 	// problems are the mistakes that the reader found. Validate reports them.
 	problems []iacProblem
@@ -64,6 +67,14 @@ type IaCRequires struct {
 	Field     string
 	Equals    any
 	HasEquals bool
+}
+
+// IaCValueRequires is what a config needs when an enum field has Value. A value has Requires or
+// Untestable. Untestable is the reason that no test can use the value.
+type IaCValueRequires struct {
+	Value      string
+	Requires   []IaCRequires
+	Untestable string
 }
 
 type iacProblem struct{ message, fix string }
@@ -123,6 +134,10 @@ func iacOf(s *base.Schema) *IaCHints {
 			iacList(value, key, bad, func(n *yaml.Node, at string) {
 				h.Requires = append(h.Requires, iacRequire(n, at, bad))
 			})
+		case "valueRequires":
+			iacList(value, key, bad, func(n *yaml.Node, at string) {
+				h.ValueRequires = append(h.ValueRequires, iacValueRequire(n, at, bad))
+			})
 		}
 	}
 	return h
@@ -169,6 +184,28 @@ func iacRequire(n *yaml.Node, at string, bad func(message, fix string)) IaCRequi
 		}
 	}
 	return r
+}
+
+func iacValueRequire(n *yaml.Node, at string, bad func(message, fix string)) IaCValueRequires {
+	var v IaCValueRequires
+	if n.Kind != yaml.MappingNode {
+		bad(at+" is not an object.", "Write valueRequires: [{ value: \"VALUE\", requires: [...] }].")
+		return v
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		key, value := n.Content[i].Value, n.Content[i+1]
+		switch key {
+		case "value":
+			v.Value = value.Value
+		case "untestable":
+			v.Untestable = value.Value
+		case "requires":
+			iacList(value, at+".requires", bad, func(r *yaml.Node, rat string) {
+				v.Requires = append(v.Requires, iacRequire(r, rat, bad))
+			})
+		}
+	}
+	return v
 }
 
 // iacSubject is one field with the facts that the hint checks need.
@@ -314,8 +351,60 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 			out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
 		}
 	}
+	out = append(out, iacValueRequiresProblems(h, s, sibling)...)
 	if h.ArmFixed && !isArm {
 		out = append(out, iacProblem{"arm_fixed is on a field that is not a oneOf arm.", "Remove arm_fixed, or put it on a field of a oneof."})
+	}
+	return out
+}
+
+// iacValueRequiresProblems checks the value_requires entries of an enum field: each names a value of
+// the enum once, has requires or untestable, and its requires name sibling fields that the requests
+// send, with values that fit the types of those fields.
+func iacValueRequiresProblems(h *IaCHints, s iacSubject, sibling func(key, name string) (*Type, bool)) []iacProblem {
+	if len(h.ValueRequires) == 0 {
+		return nil
+	}
+	enum := s.typ
+	if enum != nil && (enum.Kind == List || enum.Kind == Set) {
+		enum = enum.Elem
+	}
+	if enum == nil || enum.Kind != Enum {
+		return []iacProblem{{"value_requires is on a field that is not an enum.", "Remove value_requires, or put it on an enum field."}}
+	}
+	var out []iacProblem
+	seen := map[string]bool{}
+	for i, entry := range h.ValueRequires {
+		key := fmt.Sprintf("value_requires[%d]", i)
+		switch {
+		case entry.Value == "":
+			out = append(out, iacProblem{key + ".value is empty.", "Name a value of the enum: " + strings.Join(enum.Values, ", ") + "."})
+		case entry.Value == enum.EnumZero:
+			out = append(out, iacProblem{fmt.Sprintf("%s.value is the zero value %s, which means unset.", key, entry.Value),
+				"Remove the entry. Use one of: " + strings.Join(enum.Values, ", ") + "."})
+		case !slices.Contains(enum.Values, entry.Value):
+			out = append(out, iacProblem{fmt.Sprintf("%s.value is %q, which is not a value of the enum.", key, entry.Value),
+				"Use one of: " + strings.Join(enum.Values, ", ") + "."})
+		case seen[entry.Value]:
+			out = append(out, iacProblem{fmt.Sprintf("%s.value %q appears twice.", key, entry.Value), "Give each value one entry."})
+		}
+		seen[entry.Value] = true
+		switch {
+		case len(entry.Requires) > 0 && entry.Untestable != "":
+			out = append(out, iacProblem{key + " sets both requires and untestable.", "Set one of them."})
+		case len(entry.Requires) == 0 && entry.Untestable == "":
+			out = append(out, iacProblem{key + " sets neither requires nor untestable.", "Set requires, or untestable with the reason."})
+		}
+		for j, req := range entry.Requires {
+			at := fmt.Sprintf("%s.requires[%d]", key, j)
+			t, ok := sibling(at+".field", req.Field)
+			if !ok || !req.HasEquals {
+				continue
+			}
+			for _, message := range iacValueProblemsOf(t, req.Equals, at+".equals", false) {
+				out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
+			}
+		}
 	}
 	return out
 }

@@ -90,6 +90,17 @@ func TestIaCHintsAreRead(t *testing.T) {
 	if mode.Type.Kind != Enum || mode.IaC() == nil || !reflect.DeepEqual(mode.IaC().Examples, []any{"IAC_MODE_FAST", "IAC_MODE_SAFE"}) {
 		t.Fatalf("mode = %+v hints %+v, want the enum with two examples", mode.Type.Kind, mode.IaC())
 	}
+	// value_requires: one value with requires (a scalar and an object), one that is untestable.
+	wantValues := []IaCValueRequires{
+		{Value: "IAC_MODE_FAST", Requires: []IaCRequires{
+			{Field: "note", Equals: "fast note", HasEquals: true},
+			{Field: "colors", Equals: map[string]any{"mem": map[string]any{"color": "#112233"}}, HasEquals: true},
+		}},
+		{Value: "IAC_MODE_SAFE", Untestable: "needs a licence"},
+	}
+	if !reflect.DeepEqual(mode.IaC().ValueRequires, wantValues) {
+		t.Fatalf("mode value_requires = %+v, want %+v", mode.IaC().ValueRequires, wantValues)
+	}
 	priority := iacField(t, r, "priority").IaC()
 	want := []IaCRequires{{Field: "mode", Equals: "IAC_MODE_FAST", HasEquals: true}, {Field: "name"}}
 	if priority == nil || !reflect.DeepEqual(priority.ConflictsWith, []string{"note"}) || !reflect.DeepEqual(priority.Requires, want) {
@@ -215,6 +226,20 @@ func TestIaCHintMistakesAreReported(t *testing.T) {
 		{"conflicts_with names the field", `conflictsWith: [note]`, `conflictsWith: [priority]`, "names the field itself", "IacThing.priority"},
 		{"requires names a stranger", `- {field: name}`, `- {field: nope}`, `"nope" is not a sibling field`, "IacThing.priority"},
 		{"requires equals is not an enum value", `equals: "IAC_MODE_FAST"`, `equals: "IAC_MODE_NOPE"`, "not a value of the enum", "IacThing.priority"},
+		{"value_requires names a value that is not in the enum", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_NOPE, untestable: "needs a licence"}`, `value_requires[1].value is "IAC_MODE_NOPE", which is not a value`, "IacThing.mode"},
+		{"value_requires names the enum zero value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_UNSPECIFIED, untestable: "needs a licence"}`, "zero value", "IacThing.mode"},
+		{"value_requires repeats a value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_FAST, untestable: "needs a licence"}`, `"IAC_MODE_FAST" appears twice`, "IacThing.mode"},
+		{"value_requires has an empty value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: "", untestable: "needs a licence"}`, "value_requires[1].value is empty", "IacThing.mode"},
+		{"value_requires sets both requires and untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, untestable: "needs a licence", requires: [{field: note}]}`, "sets both requires and untestable", "IacThing.mode"},
+		{"value_requires sets neither requires nor untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE}`, "sets neither requires nor untestable", "IacThing.mode"},
+		{"value_requires names a stranger", `{field: note, equals: "fast note"}`, `{field: nope, equals: "fast note"}`, `"nope" is not a sibling field`, "IacThing.mode"},
+		{"value_requires names a field that no request sends", `{field: note, equals: "fast note"}`, `{field: id}`, `"id" is not sent by any request`, "IacThing.mode"},
+		{"value_requires equals does not fit the sibling", `{field: note, equals: "fast note"}`, `{field: note, equals: 5}`, "want a string", "IacThing.mode"},
+		{"value_requires object equals has an unknown key", `{"mem": {"color": "#112233"}}}`, `{"mem": {"colour": "#112233"}}}`, `the key "colour", which is not a field`, "IacThing.mode"},
+		{"value_requires is not a list", `valueRequires:
+              - value: IAC_MODE_FAST`, `valueRequires: nope
+            ignored:
+              - value: IAC_MODE_FAST`, "valueRequires is not a list", "IacThing.mode"},
 		{"arm_fixed on a plain field", `conflictsWith: [note]`, "conflictsWith: [note]\n            armFixed: true", "not a oneOf arm", "IacThing.priority"},
 		{"required_by_api is not a bool", `requiredByApi: true`, `requiredByApi: maybe`, `"maybe", want true or false`, "IacThing.name"},
 		{"examples is not a list", `examples: ["alpha", "beta"]`, `examples: alpha`, "examples is not a list", "IacThing.name"},
@@ -272,8 +297,7 @@ func TestIaCUnknownKeyIsIgnored(t *testing.T) {
 
 func TestIaCSiblingExtensionsKeepOtherCoralogixKeysOutOfRef(t *testing.T) {
 	// x-coralogix-iac next to a $ref is allowed. Another x-coralogix key next to it is not.
-	spec := iacSpec(t, `x-coralogix-iac: {examples: ["IAC_MODE_FAST", "IAC_MODE_SAFE"]}`, `x-coralogix-iac: {examples: ["IAC_MODE_FAST"]}
-          x-coralogix-collection: set`)
+	spec := iacSpec(t, "$ref: '#/components/schemas/IacMode'\n          x-coralogix-iac:", "$ref: '#/components/schemas/IacMode'\n          x-coralogix-collection: set\n          x-coralogix-iac:")
 	if report := iacReport(t, spec); len(report) == 0 {
 		t.Fatal("report is empty, want an issue for x-coralogix-collection next to a $ref")
 	}
@@ -444,5 +468,29 @@ func TestIaCExampleKeepsToWhatTheModelKnows(t *testing.T) {
 	set.WireKind = List
 	if got := iacValueProblemsOf(set, map[string]any{"k": map[string]any{"a": "x"}}, "e", false); len(got) != 1 {
 		t.Errorf("set held as a list: problems = %v, want one (not a list)", got)
+	}
+}
+
+func TestIaCValueRequiresOnAFieldThatIsNotAnEnum(t *testing.T) {
+	spec := iacSpec(t, `x-coralogix-iac:
+            examples: ["alpha", "beta"]
+            requiredByApi: true`, `x-coralogix-iac:
+            examples: ["alpha", "beta"]
+            requiredByApi: true
+            valueRequires: [{value: X, untestable: "no"}]`)
+	report := iacReport(t, spec)
+	if !slices.ContainsFunc(report, func(item issue.Issue) bool {
+		return item.Code == "IAC_HINT_INVALID" && strings.Contains(item.Message, "not an enum") && strings.Contains(item.Location, "IacThing.name")
+	}) {
+		t.Fatalf("report = %v, want IAC_HINT_INVALID at IacThing.name that says the field is not an enum", report)
+	}
+}
+
+// A hint changes no schema: value_requires does not change the type of its field.
+func TestIaCValueRequiresChangeNoType(t *testing.T) {
+	r := iacResource(t)
+	mode := iacField(t, r, "mode")
+	if mode.Type.Kind != Enum || !slices.Equal(mode.Type.Values, []string{"IAC_MODE_FAST", "IAC_MODE_SAFE"}) {
+		t.Fatalf("mode type = %+v, want the enum with its two values", mode.Type)
 	}
 }

@@ -104,7 +104,14 @@ components:
             requiredByApi: true
         mode:
           $ref: '#/components/schemas/IacMode'
-          x-coralogix-iac: {examples: ["IAC_MODE_FAST", "IAC_MODE_SAFE"]}
+          x-coralogix-iac:
+            examples: ["IAC_MODE_FAST", "IAC_MODE_SAFE"]
+            valueRequires:
+              - value: IAC_MODE_FAST
+                requires:
+                  - {field: note, equals: "fast note"}
+                  - {field: colors, equals: {"mem": {"color": "#112233"}}}
+              - {value: IAC_MODE_SAFE, untestable: "needs a licence"}
         priority:
           type: string
           x-coralogix-presence: true

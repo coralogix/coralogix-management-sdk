@@ -203,6 +203,13 @@ priority:
   x-coralogix-iac:
     conflictsWith: [note]
     requires: [{field: mode, equals: "FAST"}]
+mode:
+  $ref: '#/components/schemas/Mode'
+  x-coralogix-iac:
+    valueRequires:
+      - value: FAST
+        requires: [{field: note, equals: "fast note"}]
+      - {value: SAFE, untestable: "needs a licence"}
 ```
 
 | Key | Field of `IaCHints` | Meaning |
@@ -212,6 +219,7 @@ priority:
 | `conflictsWith` | `ConflictsWith` | Sibling fields that the API refuses together with this field. |
 | `requires` | `Requires` | Sibling fields that the API needs when this field is set. `Equals` is set when `HasEquals` is true. |
 | `armFixed` | `ArmFixed` | A oneOf arm: an update cannot switch to or from it. |
+| `valueRequires` | `ValueRequires []IaCValueRequires` | An enum field: for single values, the sibling fields that a config must set when the field has the value (`Requires`, as in `requires`), or `Untestable`, the reason that no test can use the value. A value has one entry, with `Requires` or `Untestable`. |
 
 A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. The hints can sit on the field in the response, in the Create request, or in the Update request. The method returns the first one in that order. Names are JSON names, as in `Field.Name`.
 
@@ -221,6 +229,7 @@ A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. T
 - `requires.equals` does not fit the type of the required field;
 - a name in `conflictsWith` or `requires` is not a sibling field, or is the field itself;
 - `armFixed` is on a field that is not an arm;
+- `valueRequires` is on a field that is not an enum, or an entry names a value that is not in the enum (or is its zero value) or names a value twice, sets both or neither of `requires` and `untestable`, or has a `requires` that breaks the rules of `requires` above;
 - a key has the wrong shape (for example `requiredByApi: maybe`);
 - the response and a request carry different hints for one field.
 
