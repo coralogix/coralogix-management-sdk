@@ -1,0 +1,133 @@
+# Approves the PR that sync-latest-spec.yaml opens, once its CI is green, so that a spec sync
+# needs no human review. sync-latest-spec.yaml arms native auto-merge on the PR; this approval
+# is the one review that auto-merge waits for. master requires no status checks, so the
+# approval is withheld until every check has passed: auto-merge would otherwise merge as soon
+# as the approval lands.
+#
+# The PR holds only generated files. This workflow approves it only when its branch is
+# auto/facade-sync-latest in this repository, its author and every commit's author are the
+# openapi-facade-automation app, every commit is signed, every changed file is one that the
+# sync generates and none is removed or renamed, and every check on the PR's latest commit has
+# passed. A removed or renamed generated file means an API element is gone: that waits for a
+# person. CODEOWNERS leaves the generated paths without owners, so this approval satisfies the
+# code-owner rule. A push dismisses the approval (ruleset), and the next run re-checks the new
+# commit.
+#
+# Runs from master's copy of this file and reads the PR only through the API: it never checks
+# out or runs PR content. Not pull_request_target, which GitHub restricts in public repositories.
+name: approve-facade-sync
+
+on:
+  workflow_run:
+    # Every workflow that checks a sync PR. A path-filtered workflow that doesn't run on the PR
+    # is simply absent; the sentinel check below stops an approval before the Go checks report.
+    workflows: ["[Go SDK] Code Check", "[Rust SDK] Code Check", "[IaC] Code Check", "CodeQL"]
+    types: [completed]
+    branches:
+      - "auto/facade-sync-latest"
+
+permissions:
+  contents: read
+
+jobs:
+  approve:
+    name: "Facade sync: approve"
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_branch == 'auto/facade-sync-latest' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      group: approve-facade-sync
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: read
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+      EVENT_SHA: ${{ github.event.workflow_run.head_sha }}
+      BOT: openapi-facade-automation[bot]
+    steps:
+      - id: pr
+        name: Find the sync PR
+        run: |
+          pr=$(gh pr list --head "$HEAD_REF" --base master --state open \
+            --json number,headRefOid,isDraft --jq '.[0] // empty')
+          if [ -z "$pr" ]; then echo "::notice::No open PR from $HEAD_REF"; exit 0; fi
+          jq -r '"number=\(.number)\nsha=\(.headRefOid)\ndraft=\(.isDraft)"' <<<"$pr" >> "$GITHUB_OUTPUT"
+
+      - id: gate
+        name: Check the PR
+        if: steps.pr.outputs.number != '' && steps.pr.outputs.draft == 'false'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          # A newer push is already running its own checks; this run's event is about an old commit.
+          if [ "$HEAD_SHA" != "$EVENT_SHA" ]; then
+            echo "::notice::PR head $HEAD_SHA is newer than the commit of this event ($EVENT_SHA); the next run checks it."; exit 0
+          fi
+          hold() { echo "::warning::Not approving #$PR: $1"; exit 0; }
+
+          author=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .user.login)
+          [ "$author" = "$BOT" ] || hold "opened by $author, not $BOT"
+
+          bad=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits" \
+            --jq ".[] | select(.author.login != \"$BOT\" or .commit.verification.verified != true) | .sha")
+          [ -z "$bad" ] || hold "commits not authored by $BOT or not verified: $(tr '\n' ' ' <<<"$bad")"
+
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" \
+            --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv')
+          [ -n "$files" ] || hold "no changed files"
+          gone=$(awk -F'\t' '$1 == "removed" || $1 == "renamed" {print $2}' <<<"$files")
+          [ -z "$gone" ] || hold "removed or renamed generated files need a person: $(tr '\n' ' ' <<<"$gone")"
+          other=$(cut -f2,3 <<<"$files" | tr '\t' '\n' | awk 'NF' \
+            | grep -vE '^(openapi\.yaml|specs/.+|go/openapi/gen/.+)$' || true)
+          [ -z "$other" ] || hold "files outside the generated paths: $(tr '\n' ' ' <<<"$other")"
+
+          # Every check on the commit has passed. The sentinel keeps an approval from landing
+          # before the Go checks have reported.
+          runs=$(gh api --paginate "repos/$GH_REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // "")] | @tsv')
+          grep -qF "[Go SDK - Linux] Format, Lint, Test" <<<"$runs" || hold "the Go checks have not reported yet"
+          pending=$(awk -F'\t' '$2 != "completed" {print $1}' <<<"$runs")
+          [ -z "$pending" ] || hold "waiting for: $(paste -sd, - <<<"$pending")"
+          failed=$(awk -F'\t' '$3 != "success" && $3 != "skipped" && $3 != "neutral" {print $1 " (" $3 ")"}' <<<"$runs")
+          [ -z "$failed" ] || { echo "red=true" >> "$GITHUB_OUTPUT"; hold "failed checks: $(paste -sd, - <<<"$failed")"; }
+          # Commit statuses, such as ticket-id-validator.
+          bad_status=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/status" \
+            --jq '.statuses[] | select(.state != "success") | "\(.context) (\(.state))"')
+          [ -z "$bad_status" ] || hold "statuses not green: $(paste -sd, - <<<"$bad_status")"
+
+          echo "green=true" >> "$GITHUB_OUTPUT"
+
+      - name: Approve
+        if: steps.gate.outputs.green == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          approved=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and .state == \"APPROVED\" and .commit_id == \"$HEAD_SHA\")] | length")
+          if [ "$approved" != "0" ]; then echo "Already approved $HEAD_SHA"; exit 0; fi
+          gh api "repos/$GH_REPO/pulls/$PR/reviews" -f commit_id="$HEAD_SHA" -f event=APPROVE \
+            -f body="Generated sync PR: only generated spec and client files changed, none removed or renamed, and every check passed." >/dev/null
+          echo "Approved $HEAD_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Withdraw the approval after a red check
+        # A check that fails after an earlier approval (a re-run) withdraws the bot's approval
+        # of the open PR, so a person decides.
+        if: steps.pr.outputs.number != '' && steps.gate.outputs.red == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED") | .id' |
+            while read -r id; do
+              gh api -X PUT "repos/$GH_REPO/pulls/$PR/reviews/$id/dismissals" \
+                -f message="A check on the sync PR failed; approval follows when every check passes." -f event=DISMISS >/dev/null
+            done
