@@ -39,21 +39,17 @@ var AllowedAlertDefPriorityEnumValues = []AlertDefPriority{
 	"ALERT_DEF_PRIORITY_P1",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAlertDefPriorityFromValue stays strict.
 func (v *AlertDefPriority) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AlertDefPriority(value)
-	for _, existing := range AllowedAlertDefPriorityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AlertDefPriority", value)
+	*v = AlertDefPriority(value)
+	return nil
 }
 
 // NewAlertDefPriorityFromValue returns a pointer to a valid AlertDefPriority

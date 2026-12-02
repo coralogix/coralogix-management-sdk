@@ -35,21 +35,17 @@ var AllowedConfigurationOverlayViewEnumValues = []ConfigurationOverlayView{
 	"CONFIGURATION_OVERLAY_VIEW_FULL",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewConfigurationOverlayViewFromValue stays strict.
 func (v *ConfigurationOverlayView) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := ConfigurationOverlayView(value)
-	for _, existing := range AllowedConfigurationOverlayViewEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid ConfigurationOverlayView", value)
+	*v = ConfigurationOverlayView(value)
+	return nil
 }
 
 // NewConfigurationOverlayViewFromValue returns a pointer to a valid ConfigurationOverlayView

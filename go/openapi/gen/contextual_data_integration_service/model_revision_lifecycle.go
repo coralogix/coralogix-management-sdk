@@ -41,21 +41,17 @@ var AllowedRevisionLifecycleEnumValues = []RevisionLifecycle{
 	"REVISION_LIFECYCLE_DEPRECATED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewRevisionLifecycleFromValue stays strict.
 func (v *RevisionLifecycle) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := RevisionLifecycle(value)
-	for _, existing := range AllowedRevisionLifecycleEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid RevisionLifecycle", value)
+	*v = RevisionLifecycle(value)
+	return nil
 }
 
 // NewRevisionLifecycleFromValue returns a pointer to a valid RevisionLifecycle

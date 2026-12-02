@@ -35,21 +35,17 @@ var AllowedTokenOriginTypeEnumValues = []TokenOriginType{
 	"TOKEN_ORIGIN_TYPE_API",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewTokenOriginTypeFromValue stays strict.
 func (v *TokenOriginType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := TokenOriginType(value)
-	for _, existing := range AllowedTokenOriginTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid TokenOriginType", value)
+	*v = TokenOriginType(value)
+	return nil
 }
 
 // NewTokenOriginTypeFromValue returns a pointer to a valid TokenOriginType

@@ -39,21 +39,17 @@ var AllowedBoolFilterFieldEnumValues = []BoolFilterField{
 	"BOOL_FILTER_FIELD_IS_DEAD_CLICK",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewBoolFilterFieldFromValue stays strict.
 func (v *BoolFilterField) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := BoolFilterField(value)
-	for _, existing := range AllowedBoolFilterFieldEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid BoolFilterField", value)
+	*v = BoolFilterField(value)
+	return nil
 }
 
 // NewBoolFilterFieldFromValue returns a pointer to a valid BoolFilterField

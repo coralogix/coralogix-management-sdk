@@ -35,21 +35,17 @@ var AllowedIssueSeverityEnumValues = []IssueSeverity{
 	"SEVERITY_WARNING",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewIssueSeverityFromValue stays strict.
 func (v *IssueSeverity) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := IssueSeverity(value)
-	for _, existing := range AllowedIssueSeverityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid IssueSeverity", value)
+	*v = IssueSeverity(value)
+	return nil
 }
 
 // NewIssueSeverityFromValue returns a pointer to a valid IssueSeverity

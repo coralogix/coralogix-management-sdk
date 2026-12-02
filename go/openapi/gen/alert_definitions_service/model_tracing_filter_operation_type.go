@@ -39,21 +39,17 @@ var AllowedTracingFilterOperationTypeEnumValues = []TracingFilterOperationType{
 	"TRACING_FILTER_OPERATION_TYPE_IS_NOT",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewTracingFilterOperationTypeFromValue stays strict.
 func (v *TracingFilterOperationType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := TracingFilterOperationType(value)
-	for _, existing := range AllowedTracingFilterOperationTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid TracingFilterOperationType", value)
+	*v = TracingFilterOperationType(value)
+	return nil
 }
 
 // NewTracingFilterOperationTypeFromValue returns a pointer to a valid TracingFilterOperationType

@@ -35,21 +35,17 @@ var AllowedDateRangeModeEnumValues = []DateRangeMode{
 	"DATE_RANGE_MODE_CREATED_AT",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewDateRangeModeFromValue stays strict.
 func (v *DateRangeMode) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := DateRangeMode(value)
-	for _, existing := range AllowedDateRangeModeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid DateRangeMode", value)
+	*v = DateRangeMode(value)
+	return nil
 }
 
 // NewDateRangeModeFromValue returns a pointer to a valid DateRangeMode

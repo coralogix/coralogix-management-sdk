@@ -37,21 +37,17 @@ var AllowedVariableDisplayTypeV2EnumValues = []VariableDisplayTypeV2{
 	"VARIABLE_DISPLAY_TYPE_V2_NOTHING",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewVariableDisplayTypeV2FromValue stays strict.
 func (v *VariableDisplayTypeV2) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := VariableDisplayTypeV2(value)
-	for _, existing := range AllowedVariableDisplayTypeV2EnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid VariableDisplayTypeV2", value)
+	*v = VariableDisplayTypeV2(value)
+	return nil
 }
 
 // NewVariableDisplayTypeV2FromValue returns a pointer to a valid VariableDisplayTypeV2

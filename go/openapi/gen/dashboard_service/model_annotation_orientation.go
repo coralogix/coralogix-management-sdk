@@ -33,21 +33,17 @@ var AllowedAnnotationOrientationEnumValues = []AnnotationOrientation{
 	"ANNOTATION_ORIENTATION_HORIZONTAL",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAnnotationOrientationFromValue stays strict.
 func (v *AnnotationOrientation) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AnnotationOrientation(value)
-	for _, existing := range AllowedAnnotationOrientationEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AnnotationOrientation", value)
+	*v = AnnotationOrientation(value)
+	return nil
 }
 
 // NewAnnotationOrientationFromValue returns a pointer to a valid AnnotationOrientation

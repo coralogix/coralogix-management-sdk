@@ -33,21 +33,17 @@ var AllowedAlertDefOrderByDirectionEnumValues = []AlertDefOrderByDirection{
 	"ALERT_DEF_ORDER_BY_DIRECTION_DESC",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAlertDefOrderByDirectionFromValue stays strict.
 func (v *AlertDefOrderByDirection) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AlertDefOrderByDirection(value)
-	for _, existing := range AllowedAlertDefOrderByDirectionEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AlertDefOrderByDirection", value)
+	*v = AlertDefOrderByDirection(value)
+	return nil
 }
 
 // NewAlertDefOrderByDirectionFromValue returns a pointer to a valid AlertDefOrderByDirection

@@ -39,21 +39,17 @@ var AllowedQuotaV1PriorityEnumValues = []QuotaV1Priority{
 	"PRIORITY_TYPE_HIGH",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewQuotaV1PriorityFromValue stays strict.
 func (v *QuotaV1Priority) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := QuotaV1Priority(value)
-	for _, existing := range AllowedQuotaV1PriorityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid QuotaV1Priority", value)
+	*v = QuotaV1Priority(value)
+	return nil
 }
 
 // NewQuotaV1PriorityFromValue returns a pointer to a valid QuotaV1Priority

@@ -49,21 +49,17 @@ var AllowedUsageDailyRelativeRangeEnumValues = []UsageDailyRelativeRange{
 	"DAILY_RELATIVE_RANGE_LAST_365_DAYS",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewUsageDailyRelativeRangeFromValue stays strict.
 func (v *UsageDailyRelativeRange) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := UsageDailyRelativeRange(value)
-	for _, existing := range AllowedUsageDailyRelativeRangeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid UsageDailyRelativeRange", value)
+	*v = UsageDailyRelativeRange(value)
+	return nil
 }
 
 // NewUsageDailyRelativeRangeFromValue returns a pointer to a valid UsageDailyRelativeRange

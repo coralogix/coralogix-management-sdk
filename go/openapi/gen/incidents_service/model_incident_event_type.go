@@ -45,21 +45,17 @@ var AllowedIncidentEventTypeEnumValues = []IncidentEventType{
 	"INCIDENT_EVENT_TYPE_ACKNOWLEDGE",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewIncidentEventTypeFromValue stays strict.
 func (v *IncidentEventType) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := IncidentEventType(value)
-	for _, existing := range AllowedIncidentEventTypeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid IncidentEventType", value)
+	*v = IncidentEventType(value)
+	return nil
 }
 
 // NewIncidentEventTypeFromValue returns a pointer to a valid IncidentEventType

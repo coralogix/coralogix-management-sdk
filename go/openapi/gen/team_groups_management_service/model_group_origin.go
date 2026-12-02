@@ -35,21 +35,17 @@ var AllowedGroupOriginEnumValues = []GroupOrigin{
 	"GROUP_ORIGIN_USER_DEFINED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewGroupOriginFromValue stays strict.
 func (v *GroupOrigin) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := GroupOrigin(value)
-	for _, existing := range AllowedGroupOriginEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid GroupOrigin", value)
+	*v = GroupOrigin(value)
+	return nil
 }
 
 // NewGroupOriginFromValue returns a pointer to a valid GroupOrigin

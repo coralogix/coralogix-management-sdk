@@ -35,21 +35,17 @@ var AllowedSloConstantFilterFieldEnumValues = []SloConstantFilterField{
 	"SLO_CONST_FILTER_FIELD_SLO_NAME",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewSloConstantFilterFieldFromValue stays strict.
 func (v *SloConstantFilterField) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := SloConstantFilterField(value)
-	for _, existing := range AllowedSloConstantFilterFieldEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid SloConstantFilterField", value)
+	*v = SloConstantFilterField(value)
+	return nil
 }
 
 // NewSloConstantFilterFieldFromValue returns a pointer to a valid SloConstantFilterField

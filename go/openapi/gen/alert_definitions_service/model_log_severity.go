@@ -41,21 +41,17 @@ var AllowedLogSeverityEnumValues = []LogSeverity{
 	"LOG_SEVERITY_CRITICAL",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewLogSeverityFromValue stays strict.
 func (v *LogSeverity) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := LogSeverity(value)
-	for _, existing := range AllowedLogSeverityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid LogSeverity", value)
+	*v = LogSeverity(value)
+	return nil
 }
 
 // NewLogSeverityFromValue returns a pointer to a valid LogSeverity

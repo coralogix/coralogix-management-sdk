@@ -39,21 +39,17 @@ var AllowedAlertDefOrderByFieldsEnumValues = []AlertDefOrderByFields{
 	"ALERT_DEF_ORDER_BY_FIELDS_ENABLED",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewAlertDefOrderByFieldsFromValue stays strict.
 func (v *AlertDefOrderByFields) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := AlertDefOrderByFields(value)
-	for _, existing := range AllowedAlertDefOrderByFieldsEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid AlertDefOrderByFields", value)
+	*v = AlertDefOrderByFields(value)
+	return nil
 }
 
 // NewAlertDefOrderByFieldsFromValue returns a pointer to a valid AlertDefOrderByFields

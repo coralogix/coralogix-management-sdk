@@ -35,21 +35,17 @@ var AllowedLegendByEnumValues = []LegendBy{
 	"LEGEND_BY_GROUPS",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewLegendByFromValue stays strict.
 func (v *LegendBy) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := LegendBy(value)
-	for _, existing := range AllowedLegendByEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid LegendBy", value)
+	*v = LegendBy(value)
+	return nil
 }
 
 // NewLegendByFromValue returns a pointer to a valid LegendBy

@@ -33,21 +33,17 @@ var AllowedV1FilterOperatorEnumValues = []V1FilterOperator{
 	"FILTER_OPERATOR_AND",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewV1FilterOperatorFromValue stays strict.
 func (v *V1FilterOperator) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := V1FilterOperator(value)
-	for _, existing := range AllowedV1FilterOperatorEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid V1FilterOperator", value)
+	*v = V1FilterOperator(value)
+	return nil
 }
 
 // NewV1FilterOperatorFromValue returns a pointer to a valid V1FilterOperator

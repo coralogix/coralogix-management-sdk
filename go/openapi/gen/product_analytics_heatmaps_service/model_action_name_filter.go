@@ -37,21 +37,17 @@ var AllowedActionNameFilterEnumValues = []ActionNameFilter{
 	"ACTION_NAME_FILTER_UNNAMED_ONLY",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewActionNameFilterFromValue stays strict.
 func (v *ActionNameFilter) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := ActionNameFilter(value)
-	for _, existing := range AllowedActionNameFilterEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid ActionNameFilter", value)
+	*v = ActionNameFilter(value)
+	return nil
 }
 
 // NewActionNameFilterFromValue returns a pointer to a valid ActionNameFilter

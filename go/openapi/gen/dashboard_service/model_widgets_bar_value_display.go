@@ -37,21 +37,17 @@ var AllowedWidgetsBarValueDisplayEnumValues = []WidgetsBarValueDisplay{
 	"BAR_VALUE_DISPLAY_BOTH",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewWidgetsBarValueDisplayFromValue stays strict.
 func (v *WidgetsBarValueDisplay) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := WidgetsBarValueDisplay(value)
-	for _, existing := range AllowedWidgetsBarValueDisplayEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid WidgetsBarValueDisplay", value)
+	*v = WidgetsBarValueDisplay(value)
+	return nil
 }
 
 // NewWidgetsBarValueDisplayFromValue returns a pointer to a valid WidgetsBarValueDisplay

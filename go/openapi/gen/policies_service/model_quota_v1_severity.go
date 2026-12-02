@@ -43,21 +43,17 @@ var AllowedQuotaV1SeverityEnumValues = []QuotaV1Severity{
 	"SEVERITY_CRITICAL",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewQuotaV1SeverityFromValue stays strict.
 func (v *QuotaV1Severity) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := QuotaV1Severity(value)
-	for _, existing := range AllowedQuotaV1SeverityEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid QuotaV1Severity", value)
+	*v = QuotaV1Severity(value)
+	return nil
 }
 
 // NewQuotaV1SeverityFromValue returns a pointer to a valid QuotaV1Severity

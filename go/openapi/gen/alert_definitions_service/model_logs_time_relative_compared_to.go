@@ -41,21 +41,17 @@ var AllowedLogsTimeRelativeComparedToEnumValues = []LogsTimeRelativeComparedTo{
 	"LOGS_TIME_RELATIVE_COMPARED_TO_SAME_DAY_LAST_MONTH",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewLogsTimeRelativeComparedToFromValue stays strict.
 func (v *LogsTimeRelativeComparedTo) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := LogsTimeRelativeComparedTo(value)
-	for _, existing := range AllowedLogsTimeRelativeComparedToEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid LogsTimeRelativeComparedTo", value)
+	*v = LogsTimeRelativeComparedTo(value)
+	return nil
 }
 
 // NewLogsTimeRelativeComparedToFromValue returns a pointer to a valid LogsTimeRelativeComparedTo

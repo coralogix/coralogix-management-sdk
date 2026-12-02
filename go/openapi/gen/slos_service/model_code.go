@@ -63,21 +63,17 @@ var AllowedCodeEnumValues = []Code{
 	"DATA_LOSS",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewCodeFromValue stays strict.
 func (v *Code) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := Code(value)
-	for _, existing := range AllowedCodeEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid Code", value)
+	*v = Code(value)
+	return nil
 }
 
 // NewCodeFromValue returns a pointer to a valid Code

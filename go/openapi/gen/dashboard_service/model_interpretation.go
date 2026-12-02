@@ -59,21 +59,17 @@ var AllowedInterpretationEnumValues = []Interpretation{
 	"INTERPRETATION_MULTI_VALUE_KPI_STAT_CARD",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewInterpretationFromValue stays strict.
 func (v *Interpretation) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := Interpretation(value)
-	for _, existing := range AllowedInterpretationEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid Interpretation", value)
+	*v = Interpretation(value)
+	return nil
 }
 
 // NewInterpretationFromValue returns a pointer to a valid Interpretation

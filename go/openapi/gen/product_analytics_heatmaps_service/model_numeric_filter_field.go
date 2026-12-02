@@ -51,21 +51,17 @@ var AllowedNumericFilterFieldEnumValues = []NumericFilterField{
 	"NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT",
 }
 
+// UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after
+// this SDK version is released, and a response that holds it must still decode. Use IsValid to
+// check whether the SDK knows the value. NewNumericFilterFieldFromValue stays strict.
 func (v *NumericFilterField) UnmarshalJSON(src []byte) error {
 	var value string
 	err := json.Unmarshal(src, &value)
 	if err != nil {
 		return err
 	}
-	enumTypeValue := NumericFilterField(value)
-	for _, existing := range AllowedNumericFilterFieldEnumValues {
-		if existing == enumTypeValue {
-			*v = enumTypeValue
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%+v is not a valid NumericFilterField", value)
+	*v = NumericFilterField(value)
+	return nil
 }
 
 // NewNumericFilterFieldFromValue returns a pointer to a valid NumericFilterField
