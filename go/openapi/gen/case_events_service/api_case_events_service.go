@@ -193,6 +193,13 @@ type ApiCaseEventsServiceDeleteCommentRequest struct {
 	ctx context.Context
 	ApiService *CaseEventsServiceAPIService
 	eventId string
+	caseId *string
+}
+
+// ID of the case to which the event belongs. Accepts either the case UUID (the &#x60;id&#x60; field on a case) or the readable identifier (the &#x60;readable_id&#x60; field, e.g. &#x60;CASE-123&#x60;). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.
+func (r ApiCaseEventsServiceDeleteCommentRequest) CaseId(caseId string) ApiCaseEventsServiceDeleteCommentRequest {
+	r.caseId = &caseId
+	return r
 }
 
 func (r ApiCaseEventsServiceDeleteCommentRequest) Execute() (map[string]interface{}, *http.Response, error) {
@@ -247,6 +254,11 @@ func (a *CaseEventsServiceAPIService) CaseEventsServiceDeleteCommentExecute(r Ap
 		return localVarReturnValue, nil, reportError("eventId must have less than 36 elements")
 	}
 
+	if r.caseId != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "case_id", r.caseId, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -359,6 +371,13 @@ type ApiCaseEventsServiceGetEventRequest struct {
 	ctx context.Context
 	ApiService *CaseEventsServiceAPIService
 	eventId string
+	caseId *string
+}
+
+// ID of the case to which the event belongs. Accepts either the case UUID (the &#x60;id&#x60; field on a case) or the readable identifier (the &#x60;readable_id&#x60; field, e.g. &#x60;CASE-123&#x60;). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.
+func (r ApiCaseEventsServiceGetEventRequest) CaseId(caseId string) ApiCaseEventsServiceGetEventRequest {
+	r.caseId = &caseId
+	return r
 }
 
 func (r ApiCaseEventsServiceGetEventRequest) Execute() (*V1GetEventResponse, *http.Response, error) {
@@ -413,6 +432,11 @@ func (a *CaseEventsServiceAPIService) CaseEventsServiceGetEventExecute(r ApiCase
 		return localVarReturnValue, nil, reportError("eventId must have less than 36 elements")
 	}
 
+	if r.caseId != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "case_id", r.caseId, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -525,6 +549,27 @@ type ApiCaseEventsServiceListEventsRequest struct {
 	ctx context.Context
 	ApiService *CaseEventsServiceAPIService
 	caseId string
+	includeChildrenEvents *bool
+	filters *ListEventsFilters
+	pagination *PaginationRequest
+}
+
+// When true, events from all child cases linked to this case are also included in the response, subject to PBAC access checks. Defaults to false.
+func (r ApiCaseEventsServiceListEventsRequest) IncludeChildrenEvents(includeChildrenEvents bool) ApiCaseEventsServiceListEventsRequest {
+	r.includeChildrenEvents = &includeChildrenEvents
+	return r
+}
+
+// Filters applied when listing the events of the case. When omitted, no filtering is applied.
+func (r ApiCaseEventsServiceListEventsRequest) Filters(filters ListEventsFilters) ApiCaseEventsServiceListEventsRequest {
+	r.filters = &filters
+	return r
+}
+
+// Pagination parameters. When omitted, every matching event is returned in one response. When present without a page size, the server default page size applies. Events are ordered by event time, with the event id as tie-breaker, descending (newest first); the order is fixed and not configurable, so pages do not shift across boundaries.
+func (r ApiCaseEventsServiceListEventsRequest) Pagination(pagination PaginationRequest) ApiCaseEventsServiceListEventsRequest {
+	r.pagination = &pagination
+	return r
 }
 
 func (r ApiCaseEventsServiceListEventsRequest) Execute() (*V1ListEventsResponse, *http.Response, error) {
@@ -579,6 +624,21 @@ func (a *CaseEventsServiceAPIService) CaseEventsServiceListEventsExecute(r ApiCa
 		return localVarReturnValue, nil, reportError("caseId must have less than 64 elements")
 	}
 
+	if r.includeChildrenEvents != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "include_children_events", r.includeChildrenEvents, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.filters != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "filters", r.filters, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.pagination != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "pagination", r.pagination, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 

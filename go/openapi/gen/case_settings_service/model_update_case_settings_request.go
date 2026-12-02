@@ -24,10 +24,16 @@ var _ MappedNullable = &UpdateCaseSettingsRequest{}
 type UpdateCaseSettingsRequest struct {
 	// Case lifecycle settings to apply
 	CaseLifecycle *CaseLifecycle `json:"caseLifecycle,omitempty"`
+	// Configuration for automatic case linking rules to apply. Omit to leave existing rules unchanged. Supplying rules: [] removes all automatic case-linking rules.
+	CaseLinkingOptions *UpdateCaseSettingsLinkingOptions `json:"caseLinkingOptions,omitempty"`
 	// New configuration settings to apply
 	GlobalIndicatorSettings *GlobalIndicatorSettings `json:"globalIndicatorSettings,omitempty"`
+	// Ordered list of label overrides to apply. Omit to leave the existing label overrides unchanged. When present, it replaces the full list. Supplying items: [] removes all label overrides.
+	LabelOverrides *UpdateCaseSettingsLabelOverrides `json:"labelOverrides,omitempty"`
 	// New display name for the case settings team configuration
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
+	// Comma-separated JSON paths of the fields to change, for example caseLifecycle.autoResolve.inactivePeriod,name. Optional. When omitted, each top-level field in the body replaces its stored value, and each omitted top-level field keeps its stored value. When set, only the listed fields change, and a field in the body that is not listed keeps its stored value. A path can name a field at any depth. A list is one field: a path cannot name a field inside a list. A listed field that the body omits gets the value that a create request stores when it omits that field. A field that a create request must send cannot be cleared. An unknown path, a path inside a list, and * return 400.
+	UpdateMask *string `json:"updateMask,omitempty" validate:"regexp=^[a-z][A-Za-z0-9]*(\\\\.[a-z][A-Za-z0-9]*)*(,[a-z][A-Za-z0-9]*(\\\\.[a-z][A-Za-z0-9]*)*)*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -83,6 +89,38 @@ func (o *UpdateCaseSettingsRequest) SetCaseLifecycle(v CaseLifecycle) {
 	o.CaseLifecycle = &v
 }
 
+// GetCaseLinkingOptions returns the CaseLinkingOptions field value if set, zero value otherwise.
+func (o *UpdateCaseSettingsRequest) GetCaseLinkingOptions() UpdateCaseSettingsLinkingOptions {
+	if o == nil || IsNil(o.CaseLinkingOptions) {
+		var ret UpdateCaseSettingsLinkingOptions
+		return ret
+	}
+	return *o.CaseLinkingOptions
+}
+
+// GetCaseLinkingOptionsOk returns a tuple with the CaseLinkingOptions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCaseSettingsRequest) GetCaseLinkingOptionsOk() (*UpdateCaseSettingsLinkingOptions, bool) {
+	if o == nil || IsNil(o.CaseLinkingOptions) {
+		return nil, false
+	}
+	return o.CaseLinkingOptions, true
+}
+
+// HasCaseLinkingOptions returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsRequest) HasCaseLinkingOptions() bool {
+	if o != nil && !IsNil(o.CaseLinkingOptions) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseLinkingOptions gets a reference to the given UpdateCaseSettingsLinkingOptions and assigns it to the CaseLinkingOptions field.
+func (o *UpdateCaseSettingsRequest) SetCaseLinkingOptions(v UpdateCaseSettingsLinkingOptions) {
+	o.CaseLinkingOptions = &v
+}
+
 // GetGlobalIndicatorSettings returns the GlobalIndicatorSettings field value if set, zero value otherwise.
 func (o *UpdateCaseSettingsRequest) GetGlobalIndicatorSettings() GlobalIndicatorSettings {
 	if o == nil || IsNil(o.GlobalIndicatorSettings) {
@@ -113,6 +151,38 @@ func (o *UpdateCaseSettingsRequest) HasGlobalIndicatorSettings() bool {
 // SetGlobalIndicatorSettings gets a reference to the given GlobalIndicatorSettings and assigns it to the GlobalIndicatorSettings field.
 func (o *UpdateCaseSettingsRequest) SetGlobalIndicatorSettings(v GlobalIndicatorSettings) {
 	o.GlobalIndicatorSettings = &v
+}
+
+// GetLabelOverrides returns the LabelOverrides field value if set, zero value otherwise.
+func (o *UpdateCaseSettingsRequest) GetLabelOverrides() UpdateCaseSettingsLabelOverrides {
+	if o == nil || IsNil(o.LabelOverrides) {
+		var ret UpdateCaseSettingsLabelOverrides
+		return ret
+	}
+	return *o.LabelOverrides
+}
+
+// GetLabelOverridesOk returns a tuple with the LabelOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCaseSettingsRequest) GetLabelOverridesOk() (*UpdateCaseSettingsLabelOverrides, bool) {
+	if o == nil || IsNil(o.LabelOverrides) {
+		return nil, false
+	}
+	return o.LabelOverrides, true
+}
+
+// HasLabelOverrides returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsRequest) HasLabelOverrides() bool {
+	if o != nil && !IsNil(o.LabelOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetLabelOverrides gets a reference to the given UpdateCaseSettingsLabelOverrides and assigns it to the LabelOverrides field.
+func (o *UpdateCaseSettingsRequest) SetLabelOverrides(v UpdateCaseSettingsLabelOverrides) {
+	o.LabelOverrides = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -147,6 +217,38 @@ func (o *UpdateCaseSettingsRequest) SetName(v string) {
 	o.Name = &v
 }
 
+// GetUpdateMask returns the UpdateMask field value if set, zero value otherwise.
+func (o *UpdateCaseSettingsRequest) GetUpdateMask() string {
+	if o == nil || IsNil(o.UpdateMask) {
+		var ret string
+		return ret
+	}
+	return *o.UpdateMask
+}
+
+// GetUpdateMaskOk returns a tuple with the UpdateMask field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCaseSettingsRequest) GetUpdateMaskOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdateMask) {
+		return nil, false
+	}
+	return o.UpdateMask, true
+}
+
+// HasUpdateMask returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsRequest) HasUpdateMask() bool {
+	if o != nil && !IsNil(o.UpdateMask) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdateMask gets a reference to the given string and assigns it to the UpdateMask field.
+func (o *UpdateCaseSettingsRequest) SetUpdateMask(v string) {
+	o.UpdateMask = &v
+}
+
 func (o UpdateCaseSettingsRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -160,11 +262,20 @@ func (o UpdateCaseSettingsRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CaseLifecycle) {
 		toSerialize["caseLifecycle"] = o.CaseLifecycle
 	}
+	if !IsNil(o.CaseLinkingOptions) {
+		toSerialize["caseLinkingOptions"] = o.CaseLinkingOptions
+	}
 	if !IsNil(o.GlobalIndicatorSettings) {
 		toSerialize["globalIndicatorSettings"] = o.GlobalIndicatorSettings
 	}
+	if !IsNil(o.LabelOverrides) {
+		toSerialize["labelOverrides"] = o.LabelOverrides
+	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.UpdateMask) {
+		toSerialize["updateMask"] = o.UpdateMask
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -190,8 +301,11 @@ func (o *UpdateCaseSettingsRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "caseLifecycle")
+		delete(additionalProperties, "caseLinkingOptions")
 		delete(additionalProperties, "globalIndicatorSettings")
+		delete(additionalProperties, "labelOverrides")
 		delete(additionalProperties, "name")
+		delete(additionalProperties, "updateMask")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

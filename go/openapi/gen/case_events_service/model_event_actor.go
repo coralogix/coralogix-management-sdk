@@ -24,6 +24,8 @@ var _ MappedNullable = &EventActor{}
 type EventActor struct {
 	// API Key generated event
 	ApiKey *ApiKeyActor `json:"apiKey,omitempty"`
+	// incident.io generated event
+	IncidentIo *IncidentIoActor `json:"incidentIo,omitempty"`
 	// Microsoft Teams generated event
 	MicrosoftTeams *MicrosoftTeamsActor `json:"microsoftTeams,omitempty"`
 	// PagerDuty generated event
@@ -91,6 +93,38 @@ func (o *EventActor) HasApiKey() bool {
 // SetApiKey gets a reference to the given ApiKeyActor and assigns it to the ApiKey field.
 func (o *EventActor) SetApiKey(v ApiKeyActor) {
 	o.ApiKey = &v
+}
+
+// GetIncidentIo returns the IncidentIo field value if set, zero value otherwise.
+func (o *EventActor) GetIncidentIo() IncidentIoActor {
+	if o == nil || IsNil(o.IncidentIo) {
+		var ret IncidentIoActor
+		return ret
+	}
+	return *o.IncidentIo
+}
+
+// GetIncidentIoOk returns a tuple with the IncidentIo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EventActor) GetIncidentIoOk() (*IncidentIoActor, bool) {
+	if o == nil || IsNil(o.IncidentIo) {
+		return nil, false
+	}
+	return o.IncidentIo, true
+}
+
+// HasIncidentIo returns a boolean if a field has been set.
+func (o *EventActor) HasIncidentIo() bool {
+	if o != nil && !IsNil(o.IncidentIo) {
+		return true
+	}
+
+	return false
+}
+
+// SetIncidentIo gets a reference to the given IncidentIoActor and assigns it to the IncidentIo field.
+func (o *EventActor) SetIncidentIo(v IncidentIoActor) {
+	o.IncidentIo = &v
 }
 
 // GetMicrosoftTeams returns the MicrosoftTeams field value if set, zero value otherwise.
@@ -330,6 +364,9 @@ func (o EventActor) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ApiKey) {
 		toSerialize["apiKey"] = o.ApiKey
 	}
+	if !IsNil(o.IncidentIo) {
+		toSerialize["incidentIo"] = o.IncidentIo
+	}
 	if !IsNil(o.MicrosoftTeams) {
 		toSerialize["microsoftTeams"] = o.MicrosoftTeams
 	}
@@ -376,8 +413,11 @@ func (o EventActor) ToMap() (map[string]interface{}, error) {
 	if _, exists := toSerialize["microsoftTeams"]; exists {
 		optionalOneOfGroup0Matches++
 	}
+	if _, exists := toSerialize["incidentIo"]; exists {
+		optionalOneOfGroup0Matches++
+	}
 	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [system, user, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams] may be set"}
+		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [system, user, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams, incidentIo] may be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["system"]; exists {
@@ -403,6 +443,9 @@ func (o EventActor) ToMap() (map[string]interface{}, error) {
 	}
 	if _, exists := o.AdditionalProperties["microsoftTeams"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field microsoftTeams must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["incidentIo"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field incidentIo must be set through the typed field, not AdditionalProperties"}
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -452,11 +495,15 @@ func (o *EventActor) UnmarshalJSON(data []byte) (err error) {
 		if _, exists := additionalProperties["microsoftTeams"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
+		if _, exists := additionalProperties["incidentIo"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
 		if optionalOneOfGroup0MatchesInPayload > 1 {
-			return GenericOpenAPIError{error: "at most one of [system, user, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams] may be set"}
+			return GenericOpenAPIError{error: "at most one of [system, user, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams, incidentIo] may be set"}
 		}
 
 		delete(additionalProperties, "apiKey")
+		delete(additionalProperties, "incidentIo")
 		delete(additionalProperties, "microsoftTeams")
 		delete(additionalProperties, "pagerDuty")
 		delete(additionalProperties, "prometheusAlertManager")

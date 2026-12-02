@@ -26,6 +26,8 @@ type ListCasesRequest struct {
 	Filters *CaseFilters `json:"filters,omitempty"`
 	// Sorting parameters to control the order of returned cases. Supports single-field sorting only. Example: sort by priority in descending order to show highest priority cases first.
 	OrderBy *CaseOrderBy `json:"orderBy,omitempty"`
+	// Ordered list of sorting parameters for multi-column sorting. The first entry is the primary sort, the second breaks ties in the first, and so on. When this list is non-empty it takes effect and `orderBy` is ignored; when it is empty, sorting falls back to the single-column `orderBy`. Each field may appear at most once; a request with a duplicate column is rejected with an `INVALID_ARGUMENT` error (HTTP 400). At most 7 entries are accepted, which is the number of sortable fields. Using `orderBys` is recommended over `orderBy`. Example: sort by priority descending, then by status ascending.
+	OrderBys []CaseOrderBy `json:"orderBys,omitempty"`
 	// Pagination parameters
 	Pagination *CasesV1PaginationRequest `json:"pagination,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -115,6 +117,38 @@ func (o *ListCasesRequest) SetOrderBy(v CaseOrderBy) {
 	o.OrderBy = &v
 }
 
+// GetOrderBys returns the OrderBys field value if set, zero value otherwise.
+func (o *ListCasesRequest) GetOrderBys() []CaseOrderBy {
+	if o == nil || IsNil(o.OrderBys) {
+		var ret []CaseOrderBy
+		return ret
+	}
+	return o.OrderBys
+}
+
+// GetOrderBysOk returns a tuple with the OrderBys field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListCasesRequest) GetOrderBysOk() ([]CaseOrderBy, bool) {
+	if o == nil || IsNil(o.OrderBys) {
+		return nil, false
+	}
+	return o.OrderBys, true
+}
+
+// HasOrderBys returns a boolean if a field has been set.
+func (o *ListCasesRequest) HasOrderBys() bool {
+	if o != nil && !IsNil(o.OrderBys) {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderBys gets a reference to the given []CaseOrderBy and assigns it to the OrderBys field.
+func (o *ListCasesRequest) SetOrderBys(v []CaseOrderBy) {
+	o.OrderBys = v
+}
+
 // GetPagination returns the Pagination field value if set, zero value otherwise.
 func (o *ListCasesRequest) GetPagination() CasesV1PaginationRequest {
 	if o == nil || IsNil(o.Pagination) {
@@ -163,6 +197,9 @@ func (o ListCasesRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrderBy) {
 		toSerialize["orderBy"] = o.OrderBy
 	}
+	if !IsNil(o.OrderBys) {
+		toSerialize["orderBys"] = o.OrderBys
+	}
 	if !IsNil(o.Pagination) {
 		toSerialize["pagination"] = o.Pagination
 	}
@@ -191,6 +228,7 @@ func (o *ListCasesRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "filters")
 		delete(additionalProperties, "orderBy")
+		delete(additionalProperties, "orderBys")
 		delete(additionalProperties, "pagination")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0

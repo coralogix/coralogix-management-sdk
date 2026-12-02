@@ -22,6 +22,10 @@ var _ MappedNullable = &CasePatch{}
 
 // CasePatch Partial set of fields to update on the case
 type CasePatch struct {
+	// New case description. Leading and trailing whitespace is trimmed before the length limits are applied. A description longer than 10000 characters is truncated to 10000 characters, ending with \"…\". Omitting this field leaves the description unchanged.
+	Description *string `json:"description,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
+	// New resolution code for the case. Accepted in any case status; reactivating a resolved case clears it. Must reference an enabled code from the company's resolution-code settings. The enforcement setting does not apply: omitting this field leaves the case's resolution code unchanged.
+	ResolutionCode *ResolutionCode `json:"resolutionCode,omitempty"`
 	// New case resolution reason. Leading and trailing whitespace is trimmed before the length limits are applied.
 	ResolutionReason *string `json:"resolutionReason,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	// New case title. Leading and trailing whitespace is trimmed before the length limits are applied. A title longer than 512 characters is truncated to 512 characters, ending with \"…\".
@@ -47,6 +51,70 @@ func NewCasePatch() *CasePatch {
 func NewCasePatchWithDefaults() *CasePatch {
 	this := CasePatch{}
 	return &this
+}
+
+// GetDescription returns the Description field value if set, zero value otherwise.
+func (o *CasePatch) GetDescription() string {
+	if o == nil || IsNil(o.Description) {
+		var ret string
+		return ret
+	}
+	return *o.Description
+}
+
+// GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CasePatch) GetDescriptionOk() (*string, bool) {
+	if o == nil || IsNil(o.Description) {
+		return nil, false
+	}
+	return o.Description, true
+}
+
+// HasDescription returns a boolean if a field has been set.
+func (o *CasePatch) HasDescription() bool {
+	if o != nil && !IsNil(o.Description) {
+		return true
+	}
+
+	return false
+}
+
+// SetDescription gets a reference to the given string and assigns it to the Description field.
+func (o *CasePatch) SetDescription(v string) {
+	o.Description = &v
+}
+
+// GetResolutionCode returns the ResolutionCode field value if set, zero value otherwise.
+func (o *CasePatch) GetResolutionCode() ResolutionCode {
+	if o == nil || IsNil(o.ResolutionCode) {
+		var ret ResolutionCode
+		return ret
+	}
+	return *o.ResolutionCode
+}
+
+// GetResolutionCodeOk returns a tuple with the ResolutionCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CasePatch) GetResolutionCodeOk() (*ResolutionCode, bool) {
+	if o == nil || IsNil(o.ResolutionCode) {
+		return nil, false
+	}
+	return o.ResolutionCode, true
+}
+
+// HasResolutionCode returns a boolean if a field has been set.
+func (o *CasePatch) HasResolutionCode() bool {
+	if o != nil && !IsNil(o.ResolutionCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCode gets a reference to the given ResolutionCode and assigns it to the ResolutionCode field.
+func (o *CasePatch) SetResolutionCode(v ResolutionCode) {
+	o.ResolutionCode = &v
 }
 
 // GetResolutionReason returns the ResolutionReason field value if set, zero value otherwise.
@@ -123,6 +191,12 @@ func (o CasePatch) MarshalJSON() ([]byte, error) {
 
 func (o CasePatch) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
+	if !IsNil(o.ResolutionCode) {
+		toSerialize["resolutionCode"] = o.ResolutionCode
+	}
 	if !IsNil(o.ResolutionReason) {
 		toSerialize["resolutionReason"] = o.ResolutionReason
 	}
@@ -152,6 +226,8 @@ func (o *CasePatch) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "description")
+		delete(additionalProperties, "resolutionCode")
 		delete(additionalProperties, "resolutionReason")
 		delete(additionalProperties, "title")
 		o.AdditionalProperties = additionalProperties

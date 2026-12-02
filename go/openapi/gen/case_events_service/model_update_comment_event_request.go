@@ -25,6 +25,8 @@ var _ MappedNullable = &UpdateCommentEventRequest{}
 type UpdateCommentEventRequest struct {
 	// Attachments to the comment
 	Attachments []CommentAttachment `json:"attachments,omitempty"`
+	// ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.
+	CaseId *string `json:"caseId,omitempty" validate:"regexp=^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$"`
 	// Comment text to update. Leading and trailing whitespace is trimmed before the length limits are applied.
 	Text string `json:"text" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
@@ -83,6 +85,38 @@ func (o *UpdateCommentEventRequest) SetAttachments(v []CommentAttachment) {
 	o.Attachments = v
 }
 
+// GetCaseId returns the CaseId field value if set, zero value otherwise.
+func (o *UpdateCommentEventRequest) GetCaseId() string {
+	if o == nil || IsNil(o.CaseId) {
+		var ret string
+		return ret
+	}
+	return *o.CaseId
+}
+
+// GetCaseIdOk returns a tuple with the CaseId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateCommentEventRequest) GetCaseIdOk() (*string, bool) {
+	if o == nil || IsNil(o.CaseId) {
+		return nil, false
+	}
+	return o.CaseId, true
+}
+
+// HasCaseId returns a boolean if a field has been set.
+func (o *UpdateCommentEventRequest) HasCaseId() bool {
+	if o != nil && !IsNil(o.CaseId) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseId gets a reference to the given string and assigns it to the CaseId field.
+func (o *UpdateCommentEventRequest) SetCaseId(v string) {
+	o.CaseId = &v
+}
+
 // GetText returns the Text field value
 func (o *UpdateCommentEventRequest) GetText() string {
 	if o == nil {
@@ -119,6 +153,9 @@ func (o UpdateCommentEventRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Attachments) {
 		toSerialize["attachments"] = o.Attachments
+	}
+	if !IsNil(o.CaseId) {
+		toSerialize["caseId"] = o.CaseId
 	}
 	toSerialize["text"] = o.Text
 
@@ -166,6 +203,7 @@ func (o *UpdateCommentEventRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "attachments")
+		delete(additionalProperties, "caseId")
 		delete(additionalProperties, "text")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0

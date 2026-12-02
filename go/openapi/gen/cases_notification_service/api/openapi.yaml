@@ -582,9 +582,26 @@
             "examples": [
               "Production alerts router"
             ]
+          },
+          "routerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RouterType"
+              }
+            ],
+            "description": "Type of the router"
           }
         },
         "description": "Information about a notification router."
+      },
+      "RouterType": {
+        "enum": [
+          "ROUTER_TYPE_UNSPECIFIED",
+          "ROUTER_TYPE_GLOBAL",
+          "ROUTER_TYPE_PRIVATE"
+        ],
+        "type": "string",
+        "description": "Router type."
       },
       "events.v3.FilterMatcher": {
         "enum": [
@@ -601,7 +618,8 @@
           "CONNECTOR_TYPE_PAGER_DUTY",
           "CONNECTOR_TYPE_EMAIL",
           "CONNECTOR_TYPE_GENERIC_HTTPS",
-          "CONNECTOR_TYPE_MICROSOFT_TEAMS"
+          "CONNECTOR_TYPE_MICROSOFT_TEAMS",
+          "CONNECTOR_TYPE_INCIDENT_IO"
         ],
         "type": "string",
         "description": "Connector type."

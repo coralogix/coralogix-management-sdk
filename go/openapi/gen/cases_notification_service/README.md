@@ -100,6 +100,7 @@ Class | Method | HTTP request | Description
  - [NotificationDelivery](docs/NotificationDelivery.md)
  - [RoutedDelivery](docs/RoutedDelivery.md)
  - [RouterInfo](docs/RouterInfo.md)
+ - [RouterType](docs/RouterType.md)
  - [V1ConnectorType](docs/V1ConnectorType.md)
  - [V3FilterOperator](docs/V3FilterOperator.md)
 

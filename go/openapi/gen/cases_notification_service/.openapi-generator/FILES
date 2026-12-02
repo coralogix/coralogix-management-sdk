@@ -24,6 +24,7 @@ model_no_notification_created_result.go
 model_notification_delivery.go
 model_routed_delivery.go
 model_router_info.go
+model_router_type.go
 model_v1_connector_type.go
 model_v3_filter_operator.go
 response.go

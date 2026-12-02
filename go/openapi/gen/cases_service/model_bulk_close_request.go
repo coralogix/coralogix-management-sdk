@@ -25,6 +25,10 @@ var _ MappedNullable = &BulkCloseRequest{}
 type BulkCloseRequest struct {
 	// IDs of the cases to close. Each entry accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`).
 	Ids []string `json:"ids"`
+	// Resolution code to apply to all closed cases. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — each case's existing resolution code is preserved (e.g. closing an already-resolved case keeps the code applied at resolve time); provide a code to change it.
+	ResolutionCode *ResolutionCode `json:"resolutionCode,omitempty"`
+	// Resolution reason to apply to all closed cases. Leading and trailing whitespace is trimmed before the length limits are applied. Omitting this field never clears anything — each case's existing resolution reason is preserved (e.g. closing an already-resolved case keeps the reason given at resolve time); provide a reason to change it.
+	ResolutionReason *string `json:"resolutionReason,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -73,6 +77,70 @@ func (o *BulkCloseRequest) SetIds(v []string) {
 	o.Ids = v
 }
 
+// GetResolutionCode returns the ResolutionCode field value if set, zero value otherwise.
+func (o *BulkCloseRequest) GetResolutionCode() ResolutionCode {
+	if o == nil || IsNil(o.ResolutionCode) {
+		var ret ResolutionCode
+		return ret
+	}
+	return *o.ResolutionCode
+}
+
+// GetResolutionCodeOk returns a tuple with the ResolutionCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BulkCloseRequest) GetResolutionCodeOk() (*ResolutionCode, bool) {
+	if o == nil || IsNil(o.ResolutionCode) {
+		return nil, false
+	}
+	return o.ResolutionCode, true
+}
+
+// HasResolutionCode returns a boolean if a field has been set.
+func (o *BulkCloseRequest) HasResolutionCode() bool {
+	if o != nil && !IsNil(o.ResolutionCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCode gets a reference to the given ResolutionCode and assigns it to the ResolutionCode field.
+func (o *BulkCloseRequest) SetResolutionCode(v ResolutionCode) {
+	o.ResolutionCode = &v
+}
+
+// GetResolutionReason returns the ResolutionReason field value if set, zero value otherwise.
+func (o *BulkCloseRequest) GetResolutionReason() string {
+	if o == nil || IsNil(o.ResolutionReason) {
+		var ret string
+		return ret
+	}
+	return *o.ResolutionReason
+}
+
+// GetResolutionReasonOk returns a tuple with the ResolutionReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BulkCloseRequest) GetResolutionReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.ResolutionReason) {
+		return nil, false
+	}
+	return o.ResolutionReason, true
+}
+
+// HasResolutionReason returns a boolean if a field has been set.
+func (o *BulkCloseRequest) HasResolutionReason() bool {
+	if o != nil && !IsNil(o.ResolutionReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionReason gets a reference to the given string and assigns it to the ResolutionReason field.
+func (o *BulkCloseRequest) SetResolutionReason(v string) {
+	o.ResolutionReason = &v
+}
+
 func (o BulkCloseRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -84,6 +152,12 @@ func (o BulkCloseRequest) MarshalJSON() ([]byte, error) {
 func (o BulkCloseRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["ids"] = o.Ids
+	if !IsNil(o.ResolutionCode) {
+		toSerialize["resolutionCode"] = o.ResolutionCode
+	}
+	if !IsNil(o.ResolutionReason) {
+		toSerialize["resolutionReason"] = o.ResolutionReason
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -129,6 +203,8 @@ func (o *BulkCloseRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "ids")
+		delete(additionalProperties, "resolutionCode")
+		delete(additionalProperties, "resolutionReason")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

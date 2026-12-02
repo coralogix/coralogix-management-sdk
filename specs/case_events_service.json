@@ -130,7 +130,99 @@
         "operationId": "CaseEventsService_ListEvents",
         "parameters": [
           {
-            "$ref": "#/components/parameters/case_id"
+            "$ref": "#/components/parameters/case_id_2"
+          },
+          {
+            "description": "When true, events from all child cases linked to this case are also included in the response, subject to PBAC access checks. Defaults to false.",
+            "in": "query",
+            "name": "include_children_events",
+            "required": false,
+            "schema": {
+              "description": "When true, events from all child cases linked to this case are also included in the response, subject to PBAC access checks. Defaults to false.",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filters applied when listing the events of the case. When omitted, no filtering is applied.",
+            "in": "query",
+            "name": "filters",
+            "required": false,
+            "schema": {
+              "description": "Filters applied when listing the events of a case.",
+              "properties": {
+                "eventTypes": {
+                  "description": "Only return events of these types. When omitted or empty, events of every type are returned.",
+                  "examples": [
+                    [
+                      "CASE_EVENT_TYPE_COMMENT",
+                      "CASE_EVENT_TYPE_STATUS_CHANGED"
+                    ]
+                  ],
+                  "items": {
+                    "$ref": "#/components/schemas/CaseEventType"
+                  },
+                  "maxItems": 100,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "timeRange": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CaseEventTimeRange"
+                    }
+                  ],
+                  "description": "Only return events that occurred within this range. Bounds default to the case lifetime, so an omitted `from` falls back to the case creation time and an omitted `to` falls back to the case resolution time, or to now while the case is unresolved."
+                }
+              },
+              "title": "List events filters",
+              "type": "object"
+            }
+          },
+          {
+            "description": "Pagination parameters. When omitted, every matching event is returned in one response. When present without a page size, the server default page size applies. Events are ordered by event time, with the event id as tie-breaker, descending (newest first); the order is fixed and not configurable, so pages do not shift across boundaries.",
+            "in": "query",
+            "name": "pagination",
+            "required": false,
+            "schema": {
+              "description": "Pagination parameters for list requests.",
+              "properties": {
+                "pageSize": {
+                  "description": "Number of items to return per page",
+                  "examples": [
+                    10
+                  ],
+                  "format": "int64",
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer",
+                  "x-coralogix-presence": true
+                },
+                "pageToken": {
+                  "description": "Token for the next page of results",
+                  "examples": [
+                    "MjAyNS0wOS0yM1QxMjoxMTo0MC43ODcwODVaLDY5YmIxYmFiLWE1NzAtNGU5Ny04MzE2LWFkYzQxYjk2Y2QyNA=="
+                  ],
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "pattern": "^[\\s\\S]*$",
+                  "type": "string",
+                  "x-coralogix-presence": true
+                },
+                "skip": {
+                  "description": "Number of items to skip before starting to collect results",
+                  "examples": [
+                    20
+                  ],
+                  "format": "int64",
+                  "maximum": 1000000,
+                  "minimum": 0,
+                  "type": "integer",
+                  "x-coralogix-presence": true
+                }
+              },
+              "title": "Pagination request",
+              "type": "object"
+            }
           }
         ],
         "responses": {
@@ -307,6 +399,23 @@
               "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
               "type": "string"
             }
+          },
+          {
+            "description": "ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "description": "ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.",
+              "examples": [
+                "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
           }
         ],
         "responses": {
@@ -416,6 +525,17 @@
                     "maxItems": 100,
                     "minItems": 0,
                     "type": "array"
+                  },
+                  "caseId": {
+                    "description": "ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.",
+                    "examples": [
+                      "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+                    ],
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+                    "type": "string",
+                    "x-coralogix-presence": true
                   },
                   "text": {
                     "description": "Comment text to update. Leading and trailing whitespace is trimmed before the length limits are applied.",
@@ -527,6 +647,23 @@
               "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
               "type": "string"
             }
+          },
+          {
+            "description": "ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "description": "ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.",
+              "examples": [
+                "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
           }
         ],
         "responses": {
@@ -603,6 +740,154 @@
   },
   "components": {
     "schemas": {
+      "AlertDisabled": {
+        "title": "Alert disabled",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The alert was disabled and no longer evaluates."
+      },
+      "AlertEnabled": {
+        "title": "Alert enabled",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The alert was enabled and evaluates again."
+      },
+      "AlertIndicatorUpdated": {
+        "title": "Alert indicator updated",
+        "required": [
+          "alertId",
+          "alertVersionId"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "snoozed"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "unsnoozedManual"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "disabled"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "alertId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "The unique ID (stable across versions) of the alert the action was performed on.",
+            "examples": [
+              "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
+            ]
+          },
+          "alertVersionId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Version ID of the alert definition the action was performed on.",
+            "examples": [
+              "1eae3615-79e7-4b54-88e0-6a77def653bf"
+            ]
+          },
+          "disabled": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertDisabled"
+              }
+            ],
+            "description": "The alert was disabled"
+          },
+          "enabled": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertEnabled"
+              }
+            ],
+            "description": "The alert was enabled"
+          },
+          "snoozed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertSnoozed"
+              }
+            ],
+            "description": "The alert was snoozed"
+          },
+          "unsnoozedManual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertUnsnoozedManual"
+              }
+            ],
+            "description": "The alert was unsnoozed manually"
+          }
+        },
+        "description": "Action performed on an alert indicator of the case, such as the alert being disabled, enabled, snoozed or unsnoozed."
+      },
+      "AlertMutedTrigger": {
+        "title": "Alert muted mute trigger",
+        "required": [
+          "alertId"
+        ],
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The unique ID (stable across versions) of the muted alert.",
+            "examples": [
+              "f56645c5-9cd4-4b9f-961f-4f852d8835a0"
+            ]
+          }
+        },
+        "description": "The case was muted because its alert definition is muted."
+      },
+      "AlertSnoozed": {
+        "title": "Alert snoozed",
+        "required": [
+          "snoozedUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "snoozedUntil": {
+            "description": "Timestamp until which the alert is snoozed",
+            "examples": [
+              "2024-06-01T12:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 40,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "The alert was snoozed, suppressing its notifications until the given time."
+      },
+      "AlertUnsnoozedManual": {
+        "title": "Manual alert unsnooze",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The alert was unsnoozed manually before its snooze period ended, resuming its notifications."
+      },
       "ApiKeyActor": {
         "title": "API key actor",
         "type": "object",
@@ -655,6 +940,22 @@
         },
         "description": "Assigned case event."
       },
+      "AutomaticSource": {
+        "title": "Automatic link source",
+        "type": "object",
+        "properties": {
+          "ruleLabels": {
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/v1.KeyValue"
+            },
+            "description": "Labels (key:value pairs) from the rule that triggered the automatic link. Always populated for automatic links."
+          }
+        },
+        "description": "The link was created automatically by a rule matching on the given label key-value pairs."
+      },
       "CaseEvent": {
         "title": "Case event",
         "required": [
@@ -662,10 +963,20 @@
           "eventData",
           "actor",
           "createTime",
-          "eventTime"
+          "eventTime",
+          "actionSource",
+          "caseId"
         ],
         "type": "object",
         "properties": {
+          "actionSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseEventActionSource"
+              }
+            ],
+            "description": "Source of the action that produced this event."
+          },
           "actor": {
             "allOf": [
               {
@@ -673,6 +984,17 @@
               }
             ],
             "description": "Actor that produced the event (system or user)"
+          },
+          "caseId": {
+            "description": "Case ID to which this event belongs. Always populated in event responses, including events returned for child cases when include_children_events is true.",
+            "examples": [
+              "ef51d3d9-a301-496b-aa7d-9a6e519ba0d5"
+            ],
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string",
+            "x-coralogix-presence": true
           },
           "createTime": {
             "description": "Server-side insertion time",
@@ -721,6 +1043,43 @@
           }
         },
         "description": "Represents an immutable entry in a case's event timeline."
+      },
+      "CaseEventActionSource": {
+        "title": "Case event action source",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "direct"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "linked"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "direct": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrentCaseEventActionSource"
+              }
+            ],
+            "description": "The event was produced by an action taken directly on the case."
+          },
+          "linked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCaseEventActionSource"
+              }
+            ],
+            "description": "The event was produced by an action taken on the linked case."
+          }
+        },
+        "description": "Identifies whether an event was produced by a direct action on the case or by an action on its linked case."
       },
       "CaseEventData": {
         "title": "Case event data",
@@ -799,6 +1158,54 @@
             "type": "object"
           },
           {
+            "required": [
+              "caseLinked"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "caseUnlinked"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "caseMuted"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "caseUnmuted"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "caseReactivated"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "resolutionCodeChangedEvent"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "indicatorUpdated"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "caseMuteTriggersChanged"
+            ],
+            "type": "object"
+          },
+          {
             "type": "object",
             "not": {
               "anyOf": [
@@ -873,6 +1280,54 @@
                     "kpiBreached"
                   ],
                   "type": "object"
+                },
+                {
+                  "required": [
+                    "caseLinked"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "caseUnlinked"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "caseMuted"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "caseUnmuted"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "caseReactivated"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "resolutionCodeChangedEvent"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "indicatorUpdated"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "caseMuteTriggersChanged"
+                  ],
+                  "type": "object"
                 }
               ]
             }
@@ -886,6 +1341,54 @@
               }
             ],
             "description": "Case assigned to a user"
+          },
+          "caseLinked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkedCaseEvent"
+              }
+            ],
+            "description": "Case linked event"
+          },
+          "caseMuteTriggersChanged": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggersChangedEvent"
+              }
+            ],
+            "description": "Mute triggers of a muted case changed"
+          },
+          "caseMuted": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MutedCaseEvent"
+              }
+            ],
+            "description": "Case muted event"
+          },
+          "caseReactivated": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReactivatedCaseEvent"
+              }
+            ],
+            "description": "Case reactivated event"
+          },
+          "caseUnlinked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseUnlinkedCaseEvent"
+              }
+            ],
+            "description": "Case unlinked event"
+          },
+          "caseUnmuted": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnmutedCaseEvent"
+              }
+            ],
+            "description": "Case unmuted event"
           },
           "changeAssigneeFailed": {
             "allOf": [
@@ -910,6 +1413,14 @@
               }
             ],
             "description": "Created case event"
+          },
+          "indicatorUpdated": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IndicatorUpdatedEvent"
+              }
+            ],
+            "description": "Activity recorded on an indicator of the case, such as an alert being disabled, enabled, snoozed or unsnoozed"
           },
           "kpiBreached": {
             "allOf": [
@@ -942,6 +1453,14 @@
               }
             ],
             "description": "Priority details changed case event"
+          },
+          "resolutionCodeChangedEvent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeChangedCaseEvent"
+              }
+            ],
+            "description": "Resolution code changed case event"
           },
           "resolutionReasonChangedEvent": {
             "allOf": [
@@ -978,6 +1497,246 @@
         },
         "description": "One-of wrapper for concrete case event types."
       },
+      "CaseEventTimeRange": {
+        "title": "Case event time range",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "Inclusive lower bound.",
+            "examples": [
+              "2025-09-22T10:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 40,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "to": {
+            "description": "Exclusive upper bound.",
+            "examples": [
+              "2025-09-22T12:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 40,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Half-open range applied to the event time: `from` is inclusive and `to` is exclusive. What an omitted bound falls back to is stated by the field carrying this range."
+      },
+      "CaseEventType": {
+        "title": "Case event type",
+        "enum": [
+          "CASE_EVENT_TYPE_UNSPECIFIED",
+          "CASE_EVENT_TYPE_CREATED",
+          "CASE_EVENT_TYPE_ASSIGNED",
+          "CASE_EVENT_TYPE_UNASSIGNED",
+          "CASE_EVENT_TYPE_CHANGE_ASSIGNEE_FAILED",
+          "CASE_EVENT_TYPE_COMMENT",
+          "CASE_EVENT_TYPE_STATUS_CHANGED",
+          "CASE_EVENT_TYPE_PRIORITY_DETAILS_CHANGED",
+          "CASE_EVENT_TYPE_TITLE_CHANGED",
+          "CASE_EVENT_TYPE_RESOLUTION_REASON_CHANGED",
+          "CASE_EVENT_TYPE_NOTIFICATION_SENT",
+          "CASE_EVENT_TYPE_NOTIFICATION_FAILED",
+          "CASE_EVENT_TYPE_KPI_BREACHED",
+          "CASE_EVENT_TYPE_CASE_LINKED",
+          "CASE_EVENT_TYPE_INDICATOR_UPDATED",
+          "CASE_EVENT_TYPE_RESOLUTION_CODE_CHANGED",
+          "CASE_EVENT_TYPE_CASE_UNLINKED",
+          "CASE_EVENT_TYPE_CASE_MUTED",
+          "CASE_EVENT_TYPE_CASE_UNMUTED",
+          "CASE_EVENT_TYPE_CASE_REACTIVATED",
+          "CASE_EVENT_TYPE_CASE_MUTE_TRIGGERS_CHANGED"
+        ],
+        "type": "string",
+        "description": "Type of an entry in a case's event timeline. Each value corresponds to one of the payloads carried by a case event."
+      },
+      "CaseLinkSource": {
+        "title": "Case link source",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "automatic"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "manual"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "automatic": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomaticSource"
+              }
+            ],
+            "description": "The link was created automatically by a matching rule."
+          },
+          "manual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManualLinkSource"
+              }
+            ],
+            "description": "Details for a manually created link."
+          }
+        },
+        "description": "Describes how the link between two cases was established."
+      },
+      "CaseLinkedCaseEvent": {
+        "title": "Case linked event",
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "linkedTo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "The case linked to this case. May be omitted when access to the linked case is denied."
+          },
+          "relationship": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCaseRelationship"
+              }
+            ],
+            "description": "Relationship of this case to the linked case.",
+            "examples": [
+              "LINKED_CASE_RELATIONSHIP_PARENT"
+            ]
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkSource"
+              }
+            ],
+            "description": "How the link was established."
+          }
+        },
+        "description": "Event recorded when a case is linked to another case."
+      },
+      "CaseLinkingSource": {
+        "title": "Case linking source",
+        "enum": [
+          "CASE_LINKING_SOURCE_UNSPECIFIED",
+          "CASE_LINKING_SOURCE_AUTOMATIC",
+          "CASE_LINKING_SOURCE_MANUAL"
+        ],
+        "type": "string",
+        "description": "How a case was linked to its parent case."
+      },
+      "CaseLinkingTrigger": {
+        "title": "Case linking mute trigger",
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "parentCase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "The parent case. Omitted while an automatic link is still pending or when access to the parent case is denied."
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingSource"
+              }
+            ],
+            "description": "Whether the case was linked automatically or by a user.",
+            "examples": [
+              "CASE_LINKING_SOURCE_AUTOMATIC"
+            ]
+          }
+        },
+        "description": "The case was muted because it was linked as a child of another case."
+      },
+      "CaseMuteTriggers": {
+        "title": "Case mute triggers",
+        "type": "object",
+        "properties": {
+          "alertMuted": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertMutedTrigger"
+              }
+            ],
+            "description": "Muted because the alert definition is muted."
+          },
+          "caseLinking": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingTrigger"
+              }
+            ],
+            "description": "Muted as a child of another case."
+          },
+          "suppressionRules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionRulesTrigger"
+              }
+            ],
+            "description": "Muted because the alert is suppressed by suppression rules."
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserTrigger"
+              }
+            ],
+            "description": "Muted by a user."
+          }
+        },
+        "description": "Reasons a case is muted, at most one of each kind."
+      },
+      "CaseMuteTriggersChangedEvent": {
+        "title": "Case mute triggers changed event",
+        "type": "object",
+        "properties": {
+          "activeTriggers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "All mute triggers active after the event."
+          },
+          "added": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "Mute triggers added or updated by the event."
+          },
+          "removed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "Mute triggers released by the event."
+          }
+        },
+        "description": "Event recorded when mute triggers are added, updated or released while the case stays muted."
+      },
       "CasePriority": {
         "enum": [
           "CASE_PRIORITY_UNSPECIFIED",
@@ -990,6 +1749,32 @@
         "type": "string",
         "description": "Case priority."
       },
+      "CaseReactivatedCaseEvent": {
+        "title": "Case reactivated event",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Event recorded when a resolved case is reactivated."
+      },
+      "CaseReference": {
+        "title": "Case reference",
+        "required": [
+          "caseId"
+        ],
+        "type": "object",
+        "properties": {
+          "caseId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "UUID of the referenced case.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          }
+        },
+        "description": "Reference to a case."
+      },
       "CaseStatus": {
         "enum": [
           "CASE_STATUS_UNSPECIFIED",
@@ -1001,6 +1786,71 @@
         ],
         "type": "string",
         "description": "Case status."
+      },
+      "CaseUnlinkedCaseEvent": {
+        "title": "Case unlinked event",
+        "required": [
+          "relationship"
+        ],
+        "type": "object",
+        "properties": {
+          "relationship": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseUnlinkedRelationship"
+              }
+            ],
+            "description": "Relationship of this case to the case that was unlinked. Always populated, even when unlinkedFrom is omitted because access to that case is denied."
+          },
+          "unlinkedFrom": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "The case unlinked from this case. May be omitted when access to the unlinked case is denied."
+          }
+        },
+        "description": "Event recorded when a case is unlinked from another case."
+      },
+      "CaseUnlinkedChildRelationship": {
+        "title": "Child unlink relationship",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "This case was detached from its parent case."
+      },
+      "CaseUnlinkedParentRelationship": {
+        "title": "Parent unlink relationship",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "This case lost a child case."
+      },
+      "CaseUnlinkedRelationship": {
+        "title": "Case unlinked relationship",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "parent"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "child"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "child": {
+            "$ref": "#/components/schemas/CaseUnlinkedChildRelationship"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/CaseUnlinkedParentRelationship"
+          }
+        },
+        "description": "Relationship of this case to the case that was unlinked. Exactly one of parent or child is returned, including when unlinkedFrom is omitted because access to that case is denied."
       },
       "ChangeAssigneeFailedEvent": {
         "title": "Change assignee failed event",
@@ -1178,6 +2028,12 @@
         },
         "description": "Created case event."
       },
+      "CurrentCaseEventActionSource": {
+        "title": "Current case event action source",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Empty object indicating the action was taken directly on the case."
+      },
       "CustomDashboardWidgetAttachment": {
         "title": "Custom dashboard widget attachment",
         "required": [
@@ -1307,6 +2163,12 @@
             "type": "object"
           },
           {
+            "required": [
+              "incidentIo"
+            ],
+            "type": "object"
+          },
+          {
             "type": "object",
             "not": {
               "anyOf": [
@@ -1357,6 +2219,12 @@
                     "microsoftTeams"
                   ],
                   "type": "object"
+                },
+                {
+                  "required": [
+                    "incidentIo"
+                  ],
+                  "type": "object"
                 }
               ]
             }
@@ -1370,6 +2238,14 @@
               }
             ],
             "description": "API Key generated event"
+          },
+          "incidentIo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncidentIoActor"
+              }
+            ],
+            "description": "incident.io generated event"
           },
           "microsoftTeams": {
             "allOf": [
@@ -1539,6 +2415,88 @@
         },
         "description": "This data structure represents a filter"
       },
+      "IncidentIoActor": {
+        "title": "incident.io actor",
+        "type": "object",
+        "properties": {
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncidentIoUser"
+              }
+            ],
+            "description": "The incident.io user who made the change, when incident.io names one"
+          }
+        },
+        "description": "Information about the incident.io change that initiated the action. The user is set when incident.io names the person who made the change."
+      },
+      "IncidentIoUser": {
+        "title": "incident.io user",
+        "type": "object",
+        "properties": {
+          "coralogixUserId": {
+            "description": "If the incident.io user is linked to a Coralogix user, this field contains the Coralogix user ID.",
+            "examples": [
+              "3af152ee-9eaf-4803-87f1-23c5fb2fbaa0"
+            ],
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "displayName": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "incident.io display name",
+            "examples": [
+              "John Doe"
+            ]
+          },
+          "incidentIoUserId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "incident.io user ID",
+            "examples": [
+              "01FCNDV6P870EA6S7TK1DSYDG0"
+            ]
+          },
+          "userEmail": {
+            "description": "Email of the incident.io user",
+            "examples": [
+              "john.doe@example.com"
+            ],
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Information about the incident.io user who initiated the action."
+      },
+      "IndicatorUpdatedEvent": {
+        "title": "Indicator updated event",
+        "required": [
+          "alertIndicatorUpdated"
+        ],
+        "type": "object",
+        "properties": {
+          "alertIndicatorUpdated": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertIndicatorUpdated"
+              }
+            ],
+            "description": "Activity performed on an alert indicator, such as it being disabled, enabled, snoozed or unsnoozed"
+          }
+        },
+        "description": "Event recorded when an action is taken on one of the case's indicators, such as an alert being disabled, enabled, snoozed or unsnoozed."
+      },
       "KPIBreachedCaseEvent": {
         "title": "KPI breached event",
         "type": "object",
@@ -1586,6 +2544,42 @@
         ],
         "type": "string",
         "description": "Kpi type."
+      },
+      "LinkedCaseEventActionSource": {
+        "title": "Linked case event action source",
+        "type": "object",
+        "properties": {
+          "case": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReference"
+              }
+            ],
+            "description": "Reference to the linked case whose action produced the event. May be omitted when access to the linked case is denied."
+          },
+          "relationship": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedCaseRelationship"
+              }
+            ],
+            "description": "Relationship of the linked case to the case whose timeline includes this event.",
+            "examples": [
+              "LINKED_CASE_RELATIONSHIP_PARENT"
+            ]
+          }
+        },
+        "description": "Details of the linked case whose action produced the event."
+      },
+      "LinkedCaseRelationship": {
+        "title": "Linked case relationship",
+        "enum": [
+          "LINKED_CASE_RELATIONSHIP_UNSPECIFIED",
+          "LINKED_CASE_RELATIONSHIP_PARENT",
+          "LINKED_CASE_RELATIONSHIP_CHILD"
+        ],
+        "type": "string",
+        "description": "Relationship between linked cases."
       },
       "LogAttachment": {
         "title": "Log attachment",
@@ -1638,6 +2632,12 @@
           }
         },
         "description": "Attachment containing log data and related information"
+      },
+      "ManualLinkSource": {
+        "title": "Manual link source",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The link was created manually by a user."
       },
       "MicrosoftTeamsActor": {
         "title": "Microsoft Teams actor",
@@ -1782,6 +2782,29 @@
             }
           }
         }
+      },
+      "MutedCaseEvent": {
+        "title": "Muted case event",
+        "type": "object",
+        "properties": {
+          "activeTriggers": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "All mute triggers active after the event. Omitted for events recorded before mute triggers were tracked."
+          },
+          "added": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "The trigger that muted the case. Omitted for events recorded before mute triggers were tracked."
+          }
+        },
+        "description": "Event recorded when a case is muted, that is when its first mute trigger is added."
       },
       "NotificationFailedCaseEvent": {
         "title": "Notification failed event",
@@ -1955,6 +2978,28 @@
           }
         },
         "description": "Information about the Prometheus Alert Manager instance that initiated the action."
+      },
+      "ResolutionCodeChangedCaseEvent": {
+        "title": "Resolution code changed event",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "Previous resolution code label. Absent when no resolution code was previously set.",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "to": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "New resolution code label."
+          }
+        },
+        "description": "Resolution code changed case event."
       },
       "ResolutionReasonChangedCaseEvent": {
         "title": "Resolution reason changed event",
@@ -2160,6 +3205,100 @@
         },
         "description": "Status changed case event."
       },
+      "SuppressionRule": {
+        "title": "Suppression rule",
+        "required": [
+          "id",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "ID of the suppression rule version that suppressed the alert.",
+            "examples": [
+              "1eae3615-79e7-4b54-88e0-6a77def653bf"
+            ]
+          },
+          "name": {
+            "description": "Name of the suppression rule when the case was muted. Omitted when the rule could not be resolved.",
+            "examples": [
+              "Weekly maintenance window"
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "snoozedUntil": {
+            "description": "When the current suppression window of the rule ends. Omitted for rules that are always active or when the rule could not be resolved.",
+            "examples": [
+              "2025-09-22T18:00:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "uniqueIdentifier": {
+            "description": "Stable ID of the suppression rule across its versions. Omitted when the rule could not be resolved.",
+            "examples": [
+              "2fbf4726-8af8-5c65-99f1-7b88ef764c0e"
+            ],
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "url": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Link to the suppression rule in the Coralogix UI.",
+            "examples": [
+              "https://team.app.coralogix.com/#/suppression-rules?edit=2fbf4726-8af8-5c65-99f1-7b88ef764c0e"
+            ]
+          }
+        },
+        "description": "A suppression rule that suppresses the alert of the case."
+      },
+      "SuppressionRulesTrigger": {
+        "title": "Suppression rules mute trigger",
+        "required": [
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuppressionRule"
+            },
+            "description": "The suppression rules suppressing the alert."
+          },
+          "suppressedTime": {
+            "description": "When the alert got suppressed.",
+            "examples": [
+              "2025-09-22T10:30:00.000Z"
+            ],
+            "format": "date-time",
+            "maxLength": 30,
+            "minLength": 20,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "The case was muted because its alert is suppressed by one or more suppression rules."
+      },
       "SyncExternalCaseEventsResponse": {
         "title": "Sync external Case events response",
         "required": [
@@ -2232,6 +3371,21 @@
         },
         "description": "Change assignee failed event."
       },
+      "UnmutedCaseEvent": {
+        "title": "Unmuted case event",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseMuteTriggers"
+              }
+            ],
+            "description": "The triggers released by the event. Several when the case is closed. Omitted for events recorded before mute triggers were tracked."
+          }
+        },
+        "description": "Event recorded when a case is unmuted, that is when its last mute triggers are released."
+      },
       "UpdateCommentResponse": {
         "title": "Update comment event response",
         "required": [
@@ -2267,6 +3421,30 @@
         },
         "description": "Information about the user who initiated the action."
       },
+      "UserTrigger": {
+        "title": "User mute trigger",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The case was muted by a user."
+      },
+      "cases.v1.PaginationResponse": {
+        "title": "Pagination response",
+        "type": "object",
+        "properties": {
+          "nextPageToken": {
+            "description": "Token for the next page of results",
+            "examples": [
+              "MjAyNS0wOS0yM1QxMjoxMTo0MC43ODcwODVaLDY5YmIxYmFiLWE1NzAtNGU5Ny04MzE2LWFkYzQxYjk2Y2QyNA=="
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Pagination information for list responses."
+      },
       "events.v3.FilterMatcher": {
         "enum": [
           "FILTER_MATCHER_TEXT_OR_UNSPECIFIED",
@@ -2292,6 +3470,37 @@
         },
         "description": "Response containing the details of a case event."
       },
+      "v1.KeyValue": {
+        "title": "Key-value pair",
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Key of the pair (e.g., label or grouping name)",
+            "examples": [
+              "service"
+            ]
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Value associated with the key",
+            "examples": [
+              "payments"
+            ]
+          }
+        },
+        "description": "Represents a simple key-value pair, often used for labels or groupings in cases."
+      },
       "v1.ListEventsResponse": {
         "title": "List events response",
         "required": [
@@ -2306,6 +3515,18 @@
               "$ref": "#/components/schemas/CaseEvent"
             },
             "description": "Events for the case"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/cases.v1.PaginationResponse"
+              }
+            ],
+            "description": "Pagination cursor for retrieving the next page of events. Absent when the last page has been reached."
+          },
+          "pbacTruncated": {
+            "type": "boolean",
+            "description": "True if one or more child cases were omitted because the caller does not have permission to view their events."
           }
         },
         "description": "Response containing a list of case events."
@@ -2320,7 +3541,7 @@
       }
     },
     "parameters": {
-      "case_id": {
+      "case_id_2": {
         "name": "case_id",
         "in": "path",
         "description": "ID of the case. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`).",

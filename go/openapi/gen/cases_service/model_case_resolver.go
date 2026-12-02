@@ -26,6 +26,8 @@ type CaseResolver struct {
 	ApiKey map[string]interface{} `json:"apiKey,omitempty"`
 	// Marker indicating that the case was resolved by a Coralogix user.
 	CxUser map[string]interface{} `json:"cxUser,omitempty"`
+	// Marker indicating that the case was resolved through an incident.io integration.
+	IncidentIo map[string]interface{} `json:"incidentIo,omitempty"`
 	// Marker indicating that the case was resolved through a Microsoft Teams integration.
 	MicrosoftTeams map[string]interface{} `json:"microsoftTeams,omitempty"`
 	// Marker indicating that the case was resolved through a PagerDuty integration.
@@ -123,6 +125,38 @@ func (o *CaseResolver) HasCxUser() bool {
 // SetCxUser gets a reference to the given map[string]interface{} and assigns it to the CxUser field.
 func (o *CaseResolver) SetCxUser(v map[string]interface{}) {
 	o.CxUser = v
+}
+
+// GetIncidentIo returns the IncidentIo field value if set, zero value otherwise.
+func (o *CaseResolver) GetIncidentIo() map[string]interface{} {
+	if o == nil || IsNil(o.IncidentIo) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.IncidentIo
+}
+
+// GetIncidentIoOk returns a tuple with the IncidentIo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseResolver) GetIncidentIoOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.IncidentIo) {
+		return map[string]interface{}{}, false
+	}
+	return o.IncidentIo, true
+}
+
+// HasIncidentIo returns a boolean if a field has been set.
+func (o *CaseResolver) HasIncidentIo() bool {
+	if o != nil && !IsNil(o.IncidentIo) {
+		return true
+	}
+
+	return false
+}
+
+// SetIncidentIo gets a reference to the given map[string]interface{} and assigns it to the IncidentIo field.
+func (o *CaseResolver) SetIncidentIo(v map[string]interface{}) {
+	o.IncidentIo = v
 }
 
 // GetMicrosoftTeams returns the MicrosoftTeams field value if set, zero value otherwise.
@@ -333,6 +367,9 @@ func (o CaseResolver) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CxUser) {
 		toSerialize["cxUser"] = o.CxUser
 	}
+	if !IsNil(o.IncidentIo) {
+		toSerialize["incidentIo"] = o.IncidentIo
+	}
 	if !IsNil(o.MicrosoftTeams) {
 		toSerialize["microsoftTeams"] = o.MicrosoftTeams
 	}
@@ -376,8 +413,11 @@ func (o CaseResolver) ToMap() (map[string]interface{}, error) {
 	if _, exists := toSerialize["microsoftTeams"]; exists {
 		optionalOneOfGroup0Matches++
 	}
+	if _, exists := toSerialize["incidentIo"]; exists {
+		optionalOneOfGroup0Matches++
+	}
 	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [system, cxUser, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams] may be set"}
+		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [system, cxUser, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams, incidentIo] may be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["system"]; exists {
@@ -403,6 +443,9 @@ func (o CaseResolver) ToMap() (map[string]interface{}, error) {
 	}
 	if _, exists := o.AdditionalProperties["microsoftTeams"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field microsoftTeams must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["incidentIo"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field incidentIo must be set through the typed field, not AdditionalProperties"}
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -452,12 +495,16 @@ func (o *CaseResolver) UnmarshalJSON(data []byte) (err error) {
 		if _, exists := additionalProperties["microsoftTeams"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
+		if _, exists := additionalProperties["incidentIo"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
 		if optionalOneOfGroup0MatchesInPayload > 1 {
-			return GenericOpenAPIError{error: "at most one of [system, cxUser, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams] may be set"}
+			return GenericOpenAPIError{error: "at most one of [system, cxUser, serviceNow, apiKey, slack, prometheusAlertManager, pagerDuty, microsoftTeams, incidentIo] may be set"}
 		}
 
 		delete(additionalProperties, "apiKey")
 		delete(additionalProperties, "cxUser")
+		delete(additionalProperties, "incidentIo")
 		delete(additionalProperties, "microsoftTeams")
 		delete(additionalProperties, "pagerDuty")
 		delete(additionalProperties, "prometheusAlertManager")

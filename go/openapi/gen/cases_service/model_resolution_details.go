@@ -23,6 +23,8 @@ var _ MappedNullable = &ResolutionDetails{}
 
 // ResolutionDetails Information about how and when a case was resolved.
 type ResolutionDetails struct {
+	// The resolution code applied to the case
+	Code *string `json:"code,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Resolution reason
 	Reason *string `json:"reason,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Timestamp when the case was resolved
@@ -50,6 +52,38 @@ func NewResolutionDetails() *ResolutionDetails {
 func NewResolutionDetailsWithDefaults() *ResolutionDetails {
 	this := ResolutionDetails{}
 	return &this
+}
+
+// GetCode returns the Code field value if set, zero value otherwise.
+func (o *ResolutionDetails) GetCode() string {
+	if o == nil || IsNil(o.Code) {
+		var ret string
+		return ret
+	}
+	return *o.Code
+}
+
+// GetCodeOk returns a tuple with the Code field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResolutionDetails) GetCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.Code) {
+		return nil, false
+	}
+	return o.Code, true
+}
+
+// HasCode returns a boolean if a field has been set.
+func (o *ResolutionDetails) HasCode() bool {
+	if o != nil && !IsNil(o.Code) {
+		return true
+	}
+
+	return false
+}
+
+// SetCode gets a reference to the given string and assigns it to the Code field.
+func (o *ResolutionDetails) SetCode(v string) {
+	o.Code = &v
 }
 
 // GetReason returns the Reason field value if set, zero value otherwise.
@@ -158,6 +192,9 @@ func (o ResolutionDetails) MarshalJSON() ([]byte, error) {
 
 func (o ResolutionDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Code) {
+		toSerialize["code"] = o.Code
+	}
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
 	}
@@ -190,6 +227,7 @@ func (o *ResolutionDetails) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "code")
 		delete(additionalProperties, "reason")
 		delete(additionalProperties, "resolveTime")
 		delete(additionalProperties, "resolvedBy")

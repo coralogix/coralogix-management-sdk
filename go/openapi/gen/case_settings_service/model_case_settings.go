@@ -26,12 +26,16 @@ var _ MappedNullable = &CaseSettings{}
 type CaseSettings struct {
 	// Case lifecycle settings for the team
 	CaseLifecycle CaseLifecycle `json:"caseLifecycle"`
+	// Configuration for automatic case linking rules. Omitted when no automatic case-linking rules are configured; rules: [] has the same meaning.
+	CaseLinkingOptions *CaseLinkingOptions `json:"caseLinkingOptions,omitempty"`
 	// Timestamp when the team configuration was created
 	CreateTime time.Time `json:"createTime"`
 	// Settings for the team
 	GlobalIndicatorSettings GlobalIndicatorSettings `json:"globalIndicatorSettings"`
 	// Unique identifier for the team configuration
 	Id string `json:"id" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
+	// Ordered list of label overrides on top of the case lifecycle settings. A new case gets the settings of the first override whose label is on the indicator that creates the case. Omitted when the team configuration has no label overrides.
+	LabelOverrides *LabelOverrides `json:"labelOverrides,omitempty"`
 	// Human-readable name for the team configuration
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Timestamp when the team configuration was last updated
@@ -86,6 +90,38 @@ func (o *CaseSettings) GetCaseLifecycleOk() (*CaseLifecycle, bool) {
 // SetCaseLifecycle sets field value
 func (o *CaseSettings) SetCaseLifecycle(v CaseLifecycle) {
 	o.CaseLifecycle = v
+}
+
+// GetCaseLinkingOptions returns the CaseLinkingOptions field value if set, zero value otherwise.
+func (o *CaseSettings) GetCaseLinkingOptions() CaseLinkingOptions {
+	if o == nil || IsNil(o.CaseLinkingOptions) {
+		var ret CaseLinkingOptions
+		return ret
+	}
+	return *o.CaseLinkingOptions
+}
+
+// GetCaseLinkingOptionsOk returns a tuple with the CaseLinkingOptions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseSettings) GetCaseLinkingOptionsOk() (*CaseLinkingOptions, bool) {
+	if o == nil || IsNil(o.CaseLinkingOptions) {
+		return nil, false
+	}
+	return o.CaseLinkingOptions, true
+}
+
+// HasCaseLinkingOptions returns a boolean if a field has been set.
+func (o *CaseSettings) HasCaseLinkingOptions() bool {
+	if o != nil && !IsNil(o.CaseLinkingOptions) {
+		return true
+	}
+
+	return false
+}
+
+// SetCaseLinkingOptions gets a reference to the given CaseLinkingOptions and assigns it to the CaseLinkingOptions field.
+func (o *CaseSettings) SetCaseLinkingOptions(v CaseLinkingOptions) {
+	o.CaseLinkingOptions = &v
 }
 
 // GetCreateTime returns the CreateTime field value
@@ -160,6 +196,38 @@ func (o *CaseSettings) SetId(v string) {
 	o.Id = v
 }
 
+// GetLabelOverrides returns the LabelOverrides field value if set, zero value otherwise.
+func (o *CaseSettings) GetLabelOverrides() LabelOverrides {
+	if o == nil || IsNil(o.LabelOverrides) {
+		var ret LabelOverrides
+		return ret
+	}
+	return *o.LabelOverrides
+}
+
+// GetLabelOverridesOk returns a tuple with the LabelOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CaseSettings) GetLabelOverridesOk() (*LabelOverrides, bool) {
+	if o == nil || IsNil(o.LabelOverrides) {
+		return nil, false
+	}
+	return o.LabelOverrides, true
+}
+
+// HasLabelOverrides returns a boolean if a field has been set.
+func (o *CaseSettings) HasLabelOverrides() bool {
+	if o != nil && !IsNil(o.LabelOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetLabelOverrides gets a reference to the given LabelOverrides and assigns it to the LabelOverrides field.
+func (o *CaseSettings) SetLabelOverrides(v LabelOverrides) {
+	o.LabelOverrides = &v
+}
+
 // GetName returns the Name field value if set, zero value otherwise.
 func (o *CaseSettings) GetName() string {
 	if o == nil || IsNil(o.Name) {
@@ -227,9 +295,15 @@ func (o CaseSettings) MarshalJSON() ([]byte, error) {
 func (o CaseSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["caseLifecycle"] = o.CaseLifecycle
+	if !IsNil(o.CaseLinkingOptions) {
+		toSerialize["caseLinkingOptions"] = o.CaseLinkingOptions
+	}
 	toSerialize["createTime"] = o.CreateTime
 	toSerialize["globalIndicatorSettings"] = o.GlobalIndicatorSettings
 	toSerialize["id"] = o.Id
+	if !IsNil(o.LabelOverrides) {
+		toSerialize["labelOverrides"] = o.LabelOverrides
+	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
 	}
@@ -283,9 +357,11 @@ func (o *CaseSettings) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "caseLifecycle")
+		delete(additionalProperties, "caseLinkingOptions")
 		delete(additionalProperties, "createTime")
 		delete(additionalProperties, "globalIndicatorSettings")
 		delete(additionalProperties, "id")
+		delete(additionalProperties, "labelOverrides")
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "updateTime")
 		o.AdditionalProperties = additionalProperties

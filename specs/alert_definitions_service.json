@@ -357,6 +357,18 @@
                       }
                     ],
                     "description": "The properties of the alert definition"
+                  },
+                  "requestId": {
+                    "description": "A unique identifier for this request. Must be a UUID (any version), compared case-insensitively; any other value, including an empty string, is rejected with INVALID_ARGUMENT. The request is only idempotent if request_id is set. While the alert created with this request_id exists, including after it is replaced, a create with the same request_id in the same team creates nothing and returns the current state of that alert; the rest of the request is ignored, and the caller must be allowed to read that alert. Once that alert is deleted, the request_id is free again and a create with it creates a new alert with a new ID. The request_id is not part of the alert and is not returned by get or list. Omit it to create an alert unconditionally. Single and bulk create share request_ids: a bulk create item with the same request_id also gets that alert back.",
+                    "examples": [
+                      "3f2b6a1e-8c4d-4e5f-9a7b-1c2d3e4f5a6b"
+                    ],
+                    "maxLength": 36,
+                    "minLength": 36,
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "type": "string",
+                    "x-coralogix-presence": true,
+                    "x-stability": "preview"
                   }
                 },
                 "title": "Create alert definition request",
@@ -2544,6 +2556,18 @@
               }
             ],
             "description": "The properties of the alert definition"
+          },
+          "requestId": {
+            "description": "A unique identifier for this item. Must be a UUID (any version), compared case-insensitively. Any other value, including an empty string, rejects the whole request with INVALID_ARGUMENT, and so does a request_id set on more than one item of the same request. The item is only idempotent if request_id is set. While the alert created with this request_id exists, including after it is replaced, an item with the same request_id in the same team creates nothing, and the current state of that alert is returned in alertDefs in the item's place; the rest of the item is ignored. The caller must be allowed to read that alert, otherwise the item is reported in failedToCreateAlertDefs. Once that alert is deleted, the request_id is free again and an item with it creates a new alert with a new ID. Single and bulk create share request_ids: a single create with the same request_id also gets that alert back. The request_id is not part of the alert and is not returned by get or list. Omit it to create the item unconditionally. For several alerts that belong to one client resource, derive a stable UUID per alert, for example a UUIDv5 of the alert's key in the resource's UUID namespace.",
+            "examples": [
+              "3f2b6a1e-8c4d-4e5f-9a7b-1c2d3e4f5a6b"
+            ],
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string",
+            "x-coralogix-presence": true,
+            "x-stability": "preview"
           }
         },
         "description": "A single alert definition to create as part of a bulk create request"

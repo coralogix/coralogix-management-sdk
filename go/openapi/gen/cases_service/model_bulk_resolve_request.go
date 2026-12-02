@@ -27,6 +27,8 @@ type BulkResolveRequest struct {
 	Ids []string `json:"ids"`
 	// Reason for resolution
 	Reason *string `json:"reason,omitempty" validate:"regexp=^[\\s\\S]*$"`
+	// Resolution code to apply to all resolved cases. Must reference an enabled code from the company's resolution-code settings; subject to the enforcement setting. Omitting this field never clears anything — each case's existing resolution code is preserved; provide a code to set or change it.
+	ResolutionCode *ResolutionCode `json:"resolutionCode,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -107,6 +109,38 @@ func (o *BulkResolveRequest) SetReason(v string) {
 	o.Reason = &v
 }
 
+// GetResolutionCode returns the ResolutionCode field value if set, zero value otherwise.
+func (o *BulkResolveRequest) GetResolutionCode() ResolutionCode {
+	if o == nil || IsNil(o.ResolutionCode) {
+		var ret ResolutionCode
+		return ret
+	}
+	return *o.ResolutionCode
+}
+
+// GetResolutionCodeOk returns a tuple with the ResolutionCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BulkResolveRequest) GetResolutionCodeOk() (*ResolutionCode, bool) {
+	if o == nil || IsNil(o.ResolutionCode) {
+		return nil, false
+	}
+	return o.ResolutionCode, true
+}
+
+// HasResolutionCode returns a boolean if a field has been set.
+func (o *BulkResolveRequest) HasResolutionCode() bool {
+	if o != nil && !IsNil(o.ResolutionCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionCode gets a reference to the given ResolutionCode and assigns it to the ResolutionCode field.
+func (o *BulkResolveRequest) SetResolutionCode(v ResolutionCode) {
+	o.ResolutionCode = &v
+}
+
 func (o BulkResolveRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -120,6 +154,9 @@ func (o BulkResolveRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["ids"] = o.Ids
 	if !IsNil(o.Reason) {
 		toSerialize["reason"] = o.Reason
+	}
+	if !IsNil(o.ResolutionCode) {
+		toSerialize["resolutionCode"] = o.ResolutionCode
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -167,6 +204,7 @@ func (o *BulkResolveRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "ids")
 		delete(additionalProperties, "reason")
+		delete(additionalProperties, "resolutionCode")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

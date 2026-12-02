@@ -34,8 +34,12 @@ type Case struct {
 	CaseIndicators *CaseIndicators `json:"caseIndicators,omitempty"`
 	// Category of the case
 	Category CaseCategory `json:"category"`
+	// Services, environments and teams the case relates to. The lists may be empty.
+	Context *CaseContext `json:"context,omitempty"`
 	// When the case was created
 	CreateTime time.Time `json:"createTime"`
+	// Case description.
+	Description *string `json:"description,omitempty" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	// Measures how long the Case is/was opened in milliseconds
 	Duration *string `json:"duration,omitempty" validate:"regexp=^[0-9]+$"`
 	// Grouping dimensions (e.g., service, subsystem)
@@ -48,14 +52,27 @@ type Case struct {
 	KpiBreaches *KPIBreaches `json:"kpiBreaches,omitempty"`
 	// User-defined labels for the case
 	Labels []V1KeyValue `json:"labels"`
-	// Automated Olly analysis attached to the case.
+	// When the case was last reactivated from a resolved state
+	LastReactivateTime *time.Time `json:"lastReactivateTime,omitempty"`
+	// Whether this case can still be modified. Always populated.
+	LockStatus *CaseLockStatus `json:"lockStatus,omitempty"`
+	// Reasons the case is muted right now. The case stays muted while at least one trigger is set; no trigger is set when the case is not muted.
+	MuteTriggers *CaseMuteTriggers `json:"muteTriggers,omitempty"`
+	// Whether this case is muted. Always populated; false means notifications from this case are not suppressed.
+	Muted *bool `json:"muted,omitempty"`
+	// Deprecated: use ollyAnalysisResult. Automated Olly analysis attached to the case. Still populated for backward compatibility.
+	// Deprecated
 	OllyAnalysis *OllyAnalysis `json:"ollyAnalysis,omitempty"`
+	// Result of an Olly analysis request attached to the case. Describes the same underlying Olly analysis as the legacy ollyAnalysis field, in more detail. When both are present they describe the same analysis and ollyAnalysisResult is authoritative; ollyAnalysis is retained only for backward compatibility with existing consumers.
+	OllyAnalysisResult *OllyAnalysisResult `json:"ollyAnalysisResult,omitempty"`
 	// Priority of the case
 	Priority CasePriority `json:"priority"`
 	// System and override priority details
 	PriorityDetails *PriorityDetails `json:"priorityDetails,omitempty"`
 	// Readable identifier of the case, available only for the cases that became Active. May be used interchangeably with `id` when calling Cases APIs that target a specific case.
 	ReadableId *string `json:"readableId,omitempty" validate:"regexp=^[A-Z]+-[0-9]+$"`
+	// Parent-child relationship for this case. Omitted when the case is not part of a parent-child relationship.
+	Relationship *CaseRelationship `json:"relationship,omitempty"`
 	// Resolution metadata
 	ResolutionDetails *ResolutionDetails `json:"resolutionDetails,omitempty"`
 	// Current status of the case
@@ -248,6 +265,38 @@ func (o *Case) SetCategory(v CaseCategory) {
 	o.Category = v
 }
 
+// GetContext returns the Context field value if set, zero value otherwise.
+func (o *Case) GetContext() CaseContext {
+	if o == nil || IsNil(o.Context) {
+		var ret CaseContext
+		return ret
+	}
+	return *o.Context
+}
+
+// GetContextOk returns a tuple with the Context field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetContextOk() (*CaseContext, bool) {
+	if o == nil || IsNil(o.Context) {
+		return nil, false
+	}
+	return o.Context, true
+}
+
+// HasContext returns a boolean if a field has been set.
+func (o *Case) HasContext() bool {
+	if o != nil && !IsNil(o.Context) {
+		return true
+	}
+
+	return false
+}
+
+// SetContext gets a reference to the given CaseContext and assigns it to the Context field.
+func (o *Case) SetContext(v CaseContext) {
+	o.Context = &v
+}
+
 // GetCreateTime returns the CreateTime field value
 func (o *Case) GetCreateTime() time.Time {
 	if o == nil {
@@ -270,6 +319,38 @@ func (o *Case) GetCreateTimeOk() (*time.Time, bool) {
 // SetCreateTime sets field value
 func (o *Case) SetCreateTime(v time.Time) {
 	o.CreateTime = v
+}
+
+// GetDescription returns the Description field value if set, zero value otherwise.
+func (o *Case) GetDescription() string {
+	if o == nil || IsNil(o.Description) {
+		var ret string
+		return ret
+	}
+	return *o.Description
+}
+
+// GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetDescriptionOk() (*string, bool) {
+	if o == nil || IsNil(o.Description) {
+		return nil, false
+	}
+	return o.Description, true
+}
+
+// HasDescription returns a boolean if a field has been set.
+func (o *Case) HasDescription() bool {
+	if o != nil && !IsNil(o.Description) {
+		return true
+	}
+
+	return false
+}
+
+// SetDescription gets a reference to the given string and assigns it to the Description field.
+func (o *Case) SetDescription(v string) {
+	o.Description = &v
 }
 
 // GetDuration returns the Duration field value if set, zero value otherwise.
@@ -432,7 +513,136 @@ func (o *Case) SetLabels(v []V1KeyValue) {
 	o.Labels = v
 }
 
+// GetLastReactivateTime returns the LastReactivateTime field value if set, zero value otherwise.
+func (o *Case) GetLastReactivateTime() time.Time {
+	if o == nil || IsNil(o.LastReactivateTime) {
+		var ret time.Time
+		return ret
+	}
+	return *o.LastReactivateTime
+}
+
+// GetLastReactivateTimeOk returns a tuple with the LastReactivateTime field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetLastReactivateTimeOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.LastReactivateTime) {
+		return nil, false
+	}
+	return o.LastReactivateTime, true
+}
+
+// HasLastReactivateTime returns a boolean if a field has been set.
+func (o *Case) HasLastReactivateTime() bool {
+	if o != nil && !IsNil(o.LastReactivateTime) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastReactivateTime gets a reference to the given time.Time and assigns it to the LastReactivateTime field.
+func (o *Case) SetLastReactivateTime(v time.Time) {
+	o.LastReactivateTime = &v
+}
+
+// GetLockStatus returns the LockStatus field value if set, zero value otherwise.
+func (o *Case) GetLockStatus() CaseLockStatus {
+	if o == nil || IsNil(o.LockStatus) {
+		var ret CaseLockStatus
+		return ret
+	}
+	return *o.LockStatus
+}
+
+// GetLockStatusOk returns a tuple with the LockStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetLockStatusOk() (*CaseLockStatus, bool) {
+	if o == nil || IsNil(o.LockStatus) {
+		return nil, false
+	}
+	return o.LockStatus, true
+}
+
+// HasLockStatus returns a boolean if a field has been set.
+func (o *Case) HasLockStatus() bool {
+	if o != nil && !IsNil(o.LockStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetLockStatus gets a reference to the given CaseLockStatus and assigns it to the LockStatus field.
+func (o *Case) SetLockStatus(v CaseLockStatus) {
+	o.LockStatus = &v
+}
+
+// GetMuteTriggers returns the MuteTriggers field value if set, zero value otherwise.
+func (o *Case) GetMuteTriggers() CaseMuteTriggers {
+	if o == nil || IsNil(o.MuteTriggers) {
+		var ret CaseMuteTriggers
+		return ret
+	}
+	return *o.MuteTriggers
+}
+
+// GetMuteTriggersOk returns a tuple with the MuteTriggers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetMuteTriggersOk() (*CaseMuteTriggers, bool) {
+	if o == nil || IsNil(o.MuteTriggers) {
+		return nil, false
+	}
+	return o.MuteTriggers, true
+}
+
+// HasMuteTriggers returns a boolean if a field has been set.
+func (o *Case) HasMuteTriggers() bool {
+	if o != nil && !IsNil(o.MuteTriggers) {
+		return true
+	}
+
+	return false
+}
+
+// SetMuteTriggers gets a reference to the given CaseMuteTriggers and assigns it to the MuteTriggers field.
+func (o *Case) SetMuteTriggers(v CaseMuteTriggers) {
+	o.MuteTriggers = &v
+}
+
+// GetMuted returns the Muted field value if set, zero value otherwise.
+func (o *Case) GetMuted() bool {
+	if o == nil || IsNil(o.Muted) {
+		var ret bool
+		return ret
+	}
+	return *o.Muted
+}
+
+// GetMutedOk returns a tuple with the Muted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetMutedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Muted) {
+		return nil, false
+	}
+	return o.Muted, true
+}
+
+// HasMuted returns a boolean if a field has been set.
+func (o *Case) HasMuted() bool {
+	if o != nil && !IsNil(o.Muted) {
+		return true
+	}
+
+	return false
+}
+
+// SetMuted gets a reference to the given bool and assigns it to the Muted field.
+func (o *Case) SetMuted(v bool) {
+	o.Muted = &v
+}
+
 // GetOllyAnalysis returns the OllyAnalysis field value if set, zero value otherwise.
+// Deprecated
 func (o *Case) GetOllyAnalysis() OllyAnalysis {
 	if o == nil || IsNil(o.OllyAnalysis) {
 		var ret OllyAnalysis
@@ -443,6 +653,7 @@ func (o *Case) GetOllyAnalysis() OllyAnalysis {
 
 // GetOllyAnalysisOk returns a tuple with the OllyAnalysis field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *Case) GetOllyAnalysisOk() (*OllyAnalysis, bool) {
 	if o == nil || IsNil(o.OllyAnalysis) {
 		return nil, false
@@ -460,8 +671,41 @@ func (o *Case) HasOllyAnalysis() bool {
 }
 
 // SetOllyAnalysis gets a reference to the given OllyAnalysis and assigns it to the OllyAnalysis field.
+// Deprecated
 func (o *Case) SetOllyAnalysis(v OllyAnalysis) {
 	o.OllyAnalysis = &v
+}
+
+// GetOllyAnalysisResult returns the OllyAnalysisResult field value if set, zero value otherwise.
+func (o *Case) GetOllyAnalysisResult() OllyAnalysisResult {
+	if o == nil || IsNil(o.OllyAnalysisResult) {
+		var ret OllyAnalysisResult
+		return ret
+	}
+	return *o.OllyAnalysisResult
+}
+
+// GetOllyAnalysisResultOk returns a tuple with the OllyAnalysisResult field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetOllyAnalysisResultOk() (*OllyAnalysisResult, bool) {
+	if o == nil || IsNil(o.OllyAnalysisResult) {
+		return nil, false
+	}
+	return o.OllyAnalysisResult, true
+}
+
+// HasOllyAnalysisResult returns a boolean if a field has been set.
+func (o *Case) HasOllyAnalysisResult() bool {
+	if o != nil && !IsNil(o.OllyAnalysisResult) {
+		return true
+	}
+
+	return false
+}
+
+// SetOllyAnalysisResult gets a reference to the given OllyAnalysisResult and assigns it to the OllyAnalysisResult field.
+func (o *Case) SetOllyAnalysisResult(v OllyAnalysisResult) {
+	o.OllyAnalysisResult = &v
 }
 
 // GetPriority returns the Priority field value
@@ -550,6 +794,38 @@ func (o *Case) HasReadableId() bool {
 // SetReadableId gets a reference to the given string and assigns it to the ReadableId field.
 func (o *Case) SetReadableId(v string) {
 	o.ReadableId = &v
+}
+
+// GetRelationship returns the Relationship field value if set, zero value otherwise.
+func (o *Case) GetRelationship() CaseRelationship {
+	if o == nil || IsNil(o.Relationship) {
+		var ret CaseRelationship
+		return ret
+	}
+	return *o.Relationship
+}
+
+// GetRelationshipOk returns a tuple with the Relationship field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Case) GetRelationshipOk() (*CaseRelationship, bool) {
+	if o == nil || IsNil(o.Relationship) {
+		return nil, false
+	}
+	return o.Relationship, true
+}
+
+// HasRelationship returns a boolean if a field has been set.
+func (o *Case) HasRelationship() bool {
+	if o != nil && !IsNil(o.Relationship) {
+		return true
+	}
+
+	return false
+}
+
+// SetRelationship gets a reference to the given CaseRelationship and assigns it to the Relationship field.
+func (o *Case) SetRelationship(v CaseRelationship) {
+	o.Relationship = &v
 }
 
 // GetResolutionDetails returns the ResolutionDetails field value if set, zero value otherwise.
@@ -687,7 +963,13 @@ func (o Case) ToMap() (map[string]interface{}, error) {
 		toSerialize["caseIndicators"] = o.CaseIndicators
 	}
 	toSerialize["category"] = o.Category
+	if !IsNil(o.Context) {
+		toSerialize["context"] = o.Context
+	}
 	toSerialize["createTime"] = o.CreateTime
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
 	if !IsNil(o.Duration) {
 		toSerialize["duration"] = o.Duration
 	}
@@ -698,8 +980,23 @@ func (o Case) ToMap() (map[string]interface{}, error) {
 		toSerialize["kpiBreaches"] = o.KpiBreaches
 	}
 	toSerialize["labels"] = o.Labels
+	if !IsNil(o.LastReactivateTime) {
+		toSerialize["lastReactivateTime"] = o.LastReactivateTime
+	}
+	if !IsNil(o.LockStatus) {
+		toSerialize["lockStatus"] = o.LockStatus
+	}
+	if !IsNil(o.MuteTriggers) {
+		toSerialize["muteTriggers"] = o.MuteTriggers
+	}
+	if !IsNil(o.Muted) {
+		toSerialize["muted"] = o.Muted
+	}
 	if !IsNil(o.OllyAnalysis) {
 		toSerialize["ollyAnalysis"] = o.OllyAnalysis
+	}
+	if !IsNil(o.OllyAnalysisResult) {
+		toSerialize["ollyAnalysisResult"] = o.OllyAnalysisResult
 	}
 	toSerialize["priority"] = o.Priority
 	if !IsNil(o.PriorityDetails) {
@@ -707,6 +1004,9 @@ func (o Case) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ReadableId) {
 		toSerialize["readableId"] = o.ReadableId
+	}
+	if !IsNil(o.Relationship) {
+		toSerialize["relationship"] = o.Relationship
 	}
 	if !IsNil(o.ResolutionDetails) {
 		toSerialize["resolutionDetails"] = o.ResolutionDetails
@@ -773,17 +1073,25 @@ func (o *Case) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "assignee")
 		delete(additionalProperties, "caseIndicators")
 		delete(additionalProperties, "category")
+		delete(additionalProperties, "context")
 		delete(additionalProperties, "createTime")
+		delete(additionalProperties, "description")
 		delete(additionalProperties, "duration")
 		delete(additionalProperties, "groupings")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "impactedEntities")
 		delete(additionalProperties, "kpiBreaches")
 		delete(additionalProperties, "labels")
+		delete(additionalProperties, "lastReactivateTime")
+		delete(additionalProperties, "lockStatus")
+		delete(additionalProperties, "muteTriggers")
+		delete(additionalProperties, "muted")
 		delete(additionalProperties, "ollyAnalysis")
+		delete(additionalProperties, "ollyAnalysisResult")
 		delete(additionalProperties, "priority")
 		delete(additionalProperties, "priorityDetails")
 		delete(additionalProperties, "readableId")
+		delete(additionalProperties, "relationship")
 		delete(additionalProperties, "resolutionDetails")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "title")

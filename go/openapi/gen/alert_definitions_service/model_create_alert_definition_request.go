@@ -26,6 +26,8 @@ type CreateAlertDefinitionRequest struct {
 	AccessPolicy *string `json:"accessPolicy,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// The properties of the alert definition
 	AlertDefProperties *AlertDefProperties `json:"alertDefProperties,omitempty"`
+	// A unique identifier for this request. Must be a UUID (any version), compared case-insensitively; any other value, including an empty string, is rejected with INVALID_ARGUMENT. The request is only idempotent if request_id is set. While the alert created with this request_id exists, including after it is replaced, a create with the same request_id in the same team creates nothing and returns the current state of that alert; the rest of the request is ignored, and the caller must be allowed to read that alert. Once that alert is deleted, the request_id is free again and a create with it creates a new alert with a new ID. The request_id is not part of the alert and is not returned by get or list. Omit it to create an alert unconditionally. Single and bulk create share request_ids: a bulk create item with the same request_id also gets that alert back.
+	RequestId *string `json:"requestId,omitempty" validate:"regexp=^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -113,6 +115,38 @@ func (o *CreateAlertDefinitionRequest) SetAlertDefProperties(v AlertDefPropertie
 	o.AlertDefProperties = &v
 }
 
+// GetRequestId returns the RequestId field value if set, zero value otherwise.
+func (o *CreateAlertDefinitionRequest) GetRequestId() string {
+	if o == nil || IsNil(o.RequestId) {
+		var ret string
+		return ret
+	}
+	return *o.RequestId
+}
+
+// GetRequestIdOk returns a tuple with the RequestId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateAlertDefinitionRequest) GetRequestIdOk() (*string, bool) {
+	if o == nil || IsNil(o.RequestId) {
+		return nil, false
+	}
+	return o.RequestId, true
+}
+
+// HasRequestId returns a boolean if a field has been set.
+func (o *CreateAlertDefinitionRequest) HasRequestId() bool {
+	if o != nil && !IsNil(o.RequestId) {
+		return true
+	}
+
+	return false
+}
+
+// SetRequestId gets a reference to the given string and assigns it to the RequestId field.
+func (o *CreateAlertDefinitionRequest) SetRequestId(v string) {
+	o.RequestId = &v
+}
+
 func (o CreateAlertDefinitionRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -128,6 +162,9 @@ func (o CreateAlertDefinitionRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AlertDefProperties) {
 		toSerialize["alertDefProperties"] = o.AlertDefProperties
+	}
+	if !IsNil(o.RequestId) {
+		toSerialize["requestId"] = o.RequestId
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -154,6 +191,7 @@ func (o *CreateAlertDefinitionRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accessPolicy")
 		delete(additionalProperties, "alertDefProperties")
+		delete(additionalProperties, "requestId")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

@@ -23,6 +23,14 @@
                     ],
                     "description": "Case lifecycle settings for the team"
                   },
+                  "caseLinkingOptions": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/CreateCaseSettingsLinkingOptions"
+                      }
+                    ],
+                    "description": "Configuration for automatic case linking rules. Omit to create the team configuration with no automatic case-linking rules. Supplying rules: [] has the same effect."
+                  },
                   "globalIndicatorSettings": {
                     "allOf": [
                       {
@@ -30,6 +38,14 @@
                       }
                     ],
                     "description": "Configuration settings"
+                  },
+                  "labelOverrides": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/CreateCaseSettingsLabelOverrides"
+                      }
+                    ],
+                    "description": "Ordered list of label overrides. Omit to create the team configuration with no label overrides. Supplying items: [] has the same effect."
                   },
                   "name": {
                     "description": "Optional display name for the case settings team configuration",
@@ -343,6 +359,14 @@
                     ],
                     "description": "Case lifecycle settings to apply"
                   },
+                  "caseLinkingOptions": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/UpdateCaseSettingsLinkingOptions"
+                      }
+                    ],
+                    "description": "Configuration for automatic case linking rules to apply. Omit to leave existing rules unchanged. Supplying rules: [] removes all automatic case-linking rules."
+                  },
                   "globalIndicatorSettings": {
                     "allOf": [
                       {
@@ -350,6 +374,14 @@
                       }
                     ],
                     "description": "New configuration settings to apply"
+                  },
+                  "labelOverrides": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/UpdateCaseSettingsLabelOverrides"
+                      }
+                    ],
+                    "description": "Ordered list of label overrides to apply. Omit to leave the existing label overrides unchanged. When present, it replaces the full list. Supplying items: [] removes all label overrides."
                   },
                   "name": {
                     "description": "New display name for the case settings team configuration",
@@ -359,6 +391,17 @@
                     "maxLength": 4096,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
+                    "type": "string",
+                    "x-coralogix-presence": true
+                  },
+                  "updateMask": {
+                    "description": "Comma-separated JSON paths of the fields to change, for example caseLifecycle.autoResolve.inactivePeriod,name. Optional. When omitted, each top-level field in the body replaces its stored value, and each omitted top-level field keeps its stored value. When set, only the listed fields change, and a field in the body that is not listed keeps its stored value. A path can name a field at any depth. A list is one field: a path cannot name a field inside a list. A listed field that the body omits gets the value that a create request stores when it omits that field. A field that a create request must send cannot be cleared. An unknown path, a path inside a list, and * return 400.",
+                    "examples": [
+                      "caseLifecycle.autoResolve.inactivePeriod,name"
+                    ],
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*(,[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*)*$",
                     "type": "string",
                     "x-coralogix-presence": true
                   }
@@ -559,15 +602,231 @@
           "case-config:Read"
         ]
       }
+    },
+    "/cases/cases/case-settings/v1/configs:resolve": {
+      "post": {
+        "description": "Calculate the case lifecycle settings that a new case would get for the given labels and alert case settings override, with the source of each setting. Each setting comes from the alert override first, then from the first label override whose label matches, then from the active team configuration. Nothing is stored.\n\nRequires the following permissions:\n- `case-config:Read`",
+        "operationId": "CaseSettingsService_ResolveCaseSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Labels and alert case settings override for which to calculate the case lifecycle settings.",
+                "properties": {
+                  "alertOverride": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/AlertCaseSettingsOverride"
+                      }
+                    ],
+                    "description": "Case settings override of the alert definition. Omit it when the alert definition has no override."
+                  },
+                  "labels": {
+                    "description": "Labels of the indicator that creates the case, for example the entity labels of an alert. A label override applies when its key and value are equal to one of these labels. The match is case-sensitive.",
+                    "items": {
+                      "$ref": "#/components/schemas/ResolveCaseSettingsLabel"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 0,
+                    "type": "array"
+                  }
+                },
+                "title": "Resolve case settings request",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "resolvedCaseSettings": {
+                    "caseLifecycle": {
+                      "alertSuppressionStrategy": "ALERT_SUPPRESSION_STRATEGY_IGNORE",
+                      "autoClose": {
+                        "postResolutionPeriod": "172800s"
+                      },
+                      "autoResolve": {
+                        "enabled": true,
+                        "inactivePeriod": "86400s"
+                      },
+                      "kpi": {
+                        "thresholds": [
+                          {
+                            "enabled": true,
+                            "priority": "CASE_PRIORITY_P1",
+                            "threshold": "300s",
+                            "type": "KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+                          }
+                        ]
+                      },
+                      "priorityEscalationSettings": {
+                        "enabled": true,
+                        "rules": [
+                          {
+                            "fromPriority": "CASE_PRIORITY_P3",
+                            "period": "36000s",
+                            "toPriority": "CASE_PRIORITY_P2"
+                          }
+                        ]
+                      },
+                      "priorityUpdatesSettings": {
+                        "allowedUpdates": [
+                          "CASE_PRIORITY_UPDATE_SETTING_ESCALATION"
+                        ]
+                      },
+                      "resolutionCodes": {
+                        "customCodes": [],
+                        "defaultCodes": [],
+                        "enforcement": "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
+                      },
+                      "resolutionSnoozePeriod": "600s",
+                      "suppressionPeriod": "3600s"
+                    },
+                    "matchedLabelOverrideId": "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10",
+                    "sources": {
+                      "alertSuppressionStrategy": {
+                        "teamConfiguration": {}
+                      },
+                      "autoClose": {
+                        "labelOverride": {
+                          "label": {
+                            "key": "team",
+                            "value": "payments"
+                          },
+                          "labelOverrideId": "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+                        }
+                      },
+                      "autoResolve": {
+                        "teamConfiguration": {}
+                      },
+                      "caseReactivationSettings": {
+                        "teamConfiguration": {}
+                      },
+                      "kpi": {
+                        "teamConfiguration": {}
+                      },
+                      "priorityEscalationSettings": {
+                        "alertOverride": {}
+                      },
+                      "priorityUpdatesSettings": {
+                        "teamConfiguration": {}
+                      },
+                      "resolutionCodeEnforcement": {
+                        "labelOverride": {
+                          "label": {
+                            "key": "team",
+                            "value": "payments"
+                          },
+                          "labelOverrideId": "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+                        }
+                      },
+                      "resolutionSnoozePeriod": {
+                        "teamConfiguration": {}
+                      },
+                      "suppressionPeriod": {
+                        "teamConfiguration": {}
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveCaseSettingsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Resolve case settings",
+        "tags": [
+          "Case Settings service"
+        ],
+        "x-coralogixPermissions": [
+          "case-config:Read"
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AlertCaseSettingsOverride": {
+        "title": "Alert case settings override",
+        "type": "object",
+        "properties": {
+          "kpi": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseKPIs"
+              }
+            ],
+            "description": "KPI thresholds of the alert definition. When set, they replace all other KPI thresholds."
+          },
+          "priorityEscalation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriorityEscalationSettings"
+              }
+            ],
+            "description": "Priority escalation settings of the alert definition."
+          }
+        },
+        "description": "Case settings that an alert definition overrides for the cases it creates. Each field is optional. A field that is set wins over the label overrides and the team configuration."
+      },
+      "AlertOverrideSettingSource": {
+        "title": "Alert override setting source",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The setting comes from the alert case settings override in the request."
+      },
       "AlertSuppressionStrategy": {
         "enum": [
           "ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED",
           "ALERT_SUPPRESSION_STRATEGY_IGNORE",
-          "ALERT_SUPPRESSION_STRATEGY_CREATE_CASE"
+          "ALERT_SUPPRESSION_STRATEGY_CREATE_CASE",
+          "ALERT_SUPPRESSION_STRATEGY_IGNORE_AND_RESOLVE"
         ],
         "type": "string",
         "description": "Alert suppression strategy."
@@ -665,6 +924,14 @@
             ],
             "description": "Configuration for inactive cases resolution."
           },
+          "caseReactivationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReactivationSettings"
+              }
+            ],
+            "description": "Configuration for automatic case reactivation. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
           "kpi": {
             "allOf": [
               {
@@ -672,6 +939,30 @@
               }
             ],
             "description": "KPI thresholds for acknowledgement and resolution, grouped by case priority."
+          },
+          "priorityEscalationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriorityEscalationSettings"
+              }
+            ],
+            "description": "Configuration for automatic priority escalation of unacknowledged cases. Omitted when not configured, either never set or cleared; otherwise returned as last written. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
+          "priorityUpdatesSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriorityUpdatesSettings"
+              }
+            ],
+            "description": "Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; reads surface the default when nothing is stored. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+          },
+          "resolutionCodes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeSettings"
+              }
+            ],
+            "description": "Configuration for resolution codes available when resolving or closing a case. On update, omitting this field clears the stored configuration and reads then surface the system defaults; when present it replaces the stored configuration wholesale."
           },
           "resolutionSnoozePeriod": {
             "description": "Period after resolution during which new cases are snoozed.",
@@ -694,6 +985,222 @@
         },
         "description": "Team-level configuration options for the lifecycle of case, such as suppression and snooze periods."
       },
+      "CaseLifecycleOverride": {
+        "title": "Case lifecycle override",
+        "type": "object",
+        "properties": {
+          "alertSuppressionStrategy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertSuppressionStrategy"
+              }
+            ],
+            "description": "How cases process suppressed alerts. ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED returns 400; omit the field to keep the value of the team configuration.",
+            "examples": [
+              "ALERT_SUPPRESSION_STRATEGY_IGNORE"
+            ],
+            "x-coralogix-presence": true
+          },
+          "autoClose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoCloseConfig"
+              }
+            ],
+            "description": "Configuration for automatically closing resolved cases after a certain period."
+          },
+          "autoResolve": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoResolveConfig"
+              }
+            ],
+            "description": "Configuration for inactive cases resolution."
+          },
+          "caseReactivationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseReactivationSettingsOverride"
+              }
+            ],
+            "description": "Configuration for automatic case reactivation."
+          },
+          "kpi": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseKPIs"
+              }
+            ],
+            "description": "KPI thresholds. When set, they replace all KPI thresholds of the team configuration."
+          },
+          "priorityEscalationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PriorityEscalationSettings"
+              }
+            ],
+            "description": "Configuration for automatic priority escalation of unacknowledged cases."
+          },
+          "priorityUpdatesSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriorityUpdatesSettings"
+              }
+            ],
+            "description": "Configuration for case priority changes driven by indicator updates."
+          },
+          "resolutionCodeEnforcement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeEnforcement"
+              }
+            ],
+            "description": "Whether a resolution code is required when resolving or closing a case. The available codes stay those of the team configuration. RESOLUTION_CODE_ENFORCEMENT_MANDATORY needs at least one enabled code in the team configuration, else it returns 400. RESOLUTION_CODE_ENFORCEMENT_UNSPECIFIED returns 400; omit the field to keep the value of the team configuration.",
+            "examples": [
+              "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
+            ],
+            "x-coralogix-presence": true
+          },
+          "resolutionSnoozePeriod": {
+            "description": "Period after resolution during which new cases are snoozed.",
+            "examples": [
+              "600s"
+            ],
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "suppressionPeriod": {
+            "description": "Period during which duplicate or related cases are suppressed.",
+            "examples": [
+              "3600s"
+            ],
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "Case lifecycle settings that a label override changes. Each field is optional. A field that is omitted keeps the value of the team configuration. At least one field must be set; an override without a field returns 400. Filter rules, case linking and the list of resolution codes cannot be overridden."
+      },
+      "CaseLifecycleSources": {
+        "title": "Case lifecycle sources",
+        "required": [
+          "suppressionPeriod",
+          "resolutionSnoozePeriod",
+          "autoResolve",
+          "alertSuppressionStrategy",
+          "kpi",
+          "autoClose",
+          "resolutionCodeEnforcement",
+          "caseReactivationSettings",
+          "priorityEscalationSettings",
+          "priorityUpdatesSettings"
+        ],
+        "type": "object",
+        "properties": {
+          "alertSuppressionStrategy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of alertSuppressionStrategy."
+          },
+          "autoClose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of autoClose."
+          },
+          "autoResolve": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of autoResolve."
+          },
+          "caseReactivationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of caseReactivationSettings."
+          },
+          "kpi": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of kpi."
+          },
+          "priorityEscalationSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of priorityEscalationSettings."
+          },
+          "priorityUpdatesSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of priorityUpdatesSettings."
+          },
+          "resolutionCodeEnforcement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of resolutionCodes.enforcement. The other fields of resolutionCodes always come from the team configuration."
+          },
+          "resolutionSnoozePeriod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of resolutionSnoozePeriod."
+          },
+          "suppressionPeriod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseSettingSource"
+              }
+            ],
+            "description": "Source of suppressionPeriod."
+          }
+        },
+        "description": "Source of each case lifecycle setting that an override can change."
+      },
+      "CaseLinkingOptions": {
+        "title": "Case linking options",
+        "type": "object",
+        "properties": {
+          "rules": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkingRule"
+            },
+            "description": "Linking rules. OR-evaluated; a case is linked when any rule matches. An empty list means no automatic case-linking rules are configured."
+          }
+        },
+        "description": "Configuration for automatic case-linking rules. Rules are OR-evaluated: a case is linked if any rule matches. An absent rules field is equivalent to an empty list, meaning no automatic case-linking rules are configured."
+      },
       "CasePriority": {
         "enum": [
           "CASE_PRIORITY_UNSPECIFIED",
@@ -705,6 +1212,163 @@
         ],
         "type": "string",
         "description": "Case priority."
+      },
+      "CasePriorityUpdateSetting": {
+        "enum": [
+          "CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED",
+          "CASE_PRIORITY_UPDATE_SETTING_ESCALATION",
+          "CASE_PRIORITY_UPDATE_SETTING_DEESCALATION"
+        ],
+        "type": "string",
+        "description": "Kind of case priority change driven by indicator updates that is allowed.\n - CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED: Not accepted.\n - CASE_PRIORITY_UPDATE_SETTING_ESCALATION: A case is escalated when an update from one of its indicators raises the indicator priority.\n - CASE_PRIORITY_UPDATE_SETTING_DEESCALATION: A case is de-escalated when an update from one of its indicators lowers the indicator priority."
+      },
+      "CasePriorityUpdatesSettings": {
+        "title": "Priority updates settings",
+        "type": "object",
+        "properties": {
+          "allowedUpdates": {
+            "description": "Kinds of priority change that indicator updates may apply to a case, as a set: duplicates are rejected. CASE_PRIORITY_UPDATE_SETTING_ESCALATION allows raising the case priority, CASE_PRIORITY_UPDATE_SETTING_DEESCALATION allows lowering it. Must not be null. Omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. CASE_PRIORITY_UPDATE_SETTING_UNSPECIFIED is not accepted.",
+            "items": {
+              "$ref": "#/components/schemas/CasePriorityUpdateSetting"
+            },
+            "maxItems": 2,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-coralogix-collection": "set"
+          }
+        },
+        "description": "Configuration for case priority changes driven by indicator updates. This is a new setting: when the whole object is not provided, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When the object is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no indicator update changes the case priority."
+      },
+      "CaseReactivationMode": {
+        "title": "Case reactivation mode",
+        "required": [
+          "matchLabels"
+        ],
+        "type": "object",
+        "properties": {
+          "matchLabels": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchLabels"
+              }
+            ],
+            "description": "Apply automatic case reactivation only when the case satisfies all configured label conditions."
+          }
+        },
+        "description": "Configures automatic case reactivation for cases that satisfy all configured label conditions."
+      },
+      "CaseReactivationSettings": {
+        "title": "Case reactivation settings",
+        "required": [
+          "enabled",
+          "duration",
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "duration": {
+            "description": "Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.",
+            "examples": [
+              "86400s"
+            ],
+            "maxLength": 7,
+            "minLength": 3,
+            "pattern": "^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable automatic case reactivation."
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CaseReactivationMode"
+          }
+        },
+        "description": "Configuration for automatic case reactivation. A resolved case is reactivated when a new matching signal arrives within the configured duration of the case's last resolution."
+      },
+      "CaseReactivationSettingsOverride": {
+        "title": "Case reactivation settings override",
+        "required": [
+          "enabled",
+          "duration",
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "duration": {
+            "description": "Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.",
+            "examples": [
+              "86400s"
+            ],
+            "maxLength": 7,
+            "minLength": 3,
+            "pattern": "^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "enabled": {
+            "description": "Enable or disable automatic case reactivation. An omitted value returns 400.",
+            "type": "boolean",
+            "x-coralogix-presence": true
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CaseReactivationMode"
+          }
+        },
+        "description": "Case reactivation settings of a label override. They replace the case reactivation settings of the team configuration as a whole."
+      },
+      "CaseSettingSource": {
+        "title": "Case setting source",
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "teamConfiguration"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "labelOverride"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "alertOverride"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "alertOverride": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertOverrideSettingSource"
+              }
+            ],
+            "description": "The setting comes from the alert case settings override."
+          },
+          "labelOverride": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LabelOverrideSettingSource"
+              }
+            ],
+            "description": "The setting comes from a label override."
+          },
+          "teamConfiguration": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamConfigurationSettingSource"
+              }
+            ],
+            "description": "The setting comes from the team configuration."
+          }
+        },
+        "description": "Where one case lifecycle setting comes from. Exactly one source is set."
       },
       "CaseSettings": {
         "title": "Case settings team configuration",
@@ -724,6 +1388,14 @@
               }
             ],
             "description": "Case lifecycle settings for the team"
+          },
+          "caseLinkingOptions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLinkingOptions"
+              }
+            ],
+            "description": "Configuration for automatic case linking rules. Omitted when no automatic case-linking rules are configured; rules: [] has the same meaning."
           },
           "createTime": {
             "description": "Timestamp when the team configuration was created",
@@ -754,6 +1426,14 @@
               "3f166e9f-3c88-4af2-b52e-138f339dab3e"
             ]
           },
+          "labelOverrides": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LabelOverrides"
+              }
+            ],
+            "description": "Ordered list of label overrides on top of the case lifecycle settings. A new case gets the settings of the first override whose label is on the indicator that creates the case. Omitted when the team configuration has no label overrides."
+          },
           "name": {
             "description": "Human-readable name for the team configuration",
             "examples": [
@@ -776,6 +1456,128 @@
         },
         "description": "Team-level configuration entity for case management."
       },
+      "CreateCaseSettingsLabelOverride": {
+        "title": "Create case settings label override",
+        "required": [
+          "label",
+          "caseLifecycle"
+        ],
+        "type": "object",
+        "properties": {
+          "caseLifecycle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycleOverride"
+              }
+            ],
+            "description": "The case lifecycle settings that this override changes. At least one field must be set."
+          },
+          "label": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v1.KeyValue"
+              }
+            ],
+            "description": "The label that a case must have for this override to apply. The match is exact and case-sensitive."
+          }
+        },
+        "description": "Label override in a create request. The server assigns the id."
+      },
+      "CreateCaseSettingsLabelOverrides": {
+        "title": "Create case settings label overrides",
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCaseSettingsLabelOverride"
+            },
+            "description": "Label overrides in the order of evaluation. Each label key and value pair appears at most one time. More than 10 items or a repeated label key and value pair returns 400. Omitting it is equivalent to an empty list."
+          }
+        },
+        "description": "Ordered list of label overrides for a create request."
+      },
+      "CreateCaseSettingsLinkingLabelRule": {
+        "title": "Create case settings linking label rule",
+        "required": [
+          "labelKey",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "labelKey": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key to match on."
+          },
+          "values": {
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+            },
+            "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+          }
+        },
+        "description": "Label condition for an automatic case-linking rule in a create request."
+      },
+      "CreateCaseSettingsLinkingOptions": {
+        "title": "Create case settings linking options",
+        "required": [
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCaseSettingsLinkingRule"
+            },
+            "description": "Linking rules. OR-evaluated; a case is linked when any rule matches. An empty list creates no automatic case-linking rules."
+          }
+        },
+        "description": "Automatic case-linking configuration for a create request. Rules are OR-evaluated. Supplying an empty rules list creates the configuration with no automatic case-linking rules."
+      },
+      "CreateCaseSettingsLinkingRule": {
+        "title": "Create case settings linking rule",
+        "required": [
+          "enabled",
+          "muteChildCases",
+          "matchLabels"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable this rule."
+          },
+          "matchLabels": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCaseSettingsLinkingLabelRule"
+            },
+            "description": "Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty."
+          },
+          "muteChildCases": {
+            "type": "boolean",
+            "description": "When true, newly linked child cases are automatically muted."
+          }
+        },
+        "description": "Automatic case-linking rule for a create request. matchLabels conditions are AND-evaluated."
+      },
       "CreateCaseSettingsResponse": {
         "title": "Create case settings response",
         "required": [
@@ -793,6 +1595,77 @@
           }
         },
         "description": "Response containing the newly created case settings team configuration."
+      },
+      "CustomResolutionCode": {
+        "title": "Custom resolution code",
+        "required": [
+          "label",
+          "enabled",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this resolution code is available for selection."
+          },
+          "id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Unique identifier of the custom resolution code. Generated by the backend when the code is first created; omit or send empty on create, echo the server-assigned value on subsequent updates.",
+            "examples": [
+              "3f166e9f-3c88-4af2-b52e-138f339dab3e"
+            ]
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label of the custom resolution code."
+          },
+          "order": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Display order within the custom codes list. Non-negative and unique within the list.",
+            "format": "int32"
+          }
+        },
+        "description": "A user-defined resolution code with its enablement state and display order."
+      },
+      "DefaultResolutionCode": {
+        "title": "Default resolution code",
+        "required": [
+          "kind",
+          "enabled",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this resolution code is available for selection."
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SystemResolutionCodeKind"
+              }
+            ],
+            "description": "The built-in system resolution code kind."
+          },
+          "order": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Display order within the default codes list. Non-negative and unique within the list.",
+            "format": "int32"
+          }
+        },
+        "description": "A built-in resolution code with its enablement state and display order."
       },
       "DeleteCaseSettingsResponse": {
         "title": "Delete case settings response",
@@ -1187,6 +2060,197 @@
         "type": "string",
         "description": "Kpi type."
       },
+      "LabelOverride": {
+        "title": "Label override",
+        "required": [
+          "id",
+          "label",
+          "caseLifecycle"
+        ],
+        "type": "object",
+        "properties": {
+          "caseLifecycle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycleOverride"
+              }
+            ],
+            "description": "The case lifecycle settings that this override changes."
+          },
+          "id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Unique identifier of the label override.",
+            "examples": [
+              "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+            ]
+          },
+          "label": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v1.KeyValue"
+              }
+            ],
+            "description": "The label that a case must have for this override to apply."
+          }
+        },
+        "description": "Case lifecycle settings for the cases whose creating indicator has one label. The label match is exact and case-sensitive."
+      },
+      "LabelOverrideSettingSource": {
+        "title": "Label override setting source",
+        "required": [
+          "labelOverrideId",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v1.KeyValue"
+              }
+            ],
+            "description": "The label of the label override."
+          },
+          "labelOverrideId": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "description": "Identifier of the label override.",
+            "examples": [
+              "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+            ]
+          }
+        },
+        "description": "The setting comes from the first label override whose label matches."
+      },
+      "LabelOverrides": {
+        "title": "Label overrides",
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelOverride"
+            },
+            "description": "Label overrides in the order of evaluation. Each label key and value pair appears at most one time."
+          }
+        },
+        "description": "Ordered list of label overrides. A new case gets the first override in list order whose label matches."
+      },
+      "LinkingLabelRule": {
+        "title": "Linking label rule",
+        "required": [
+          "labelKey"
+        ],
+        "type": "object",
+        "properties": {
+          "labelKey": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key to match on."
+          },
+          "values": {
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+            },
+            "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+          }
+        },
+        "description": "Matches cases whose label at labelKey equals any of the listed values (OR). An absent or empty values list matches any case that has the label key present."
+      },
+      "LinkingRule": {
+        "title": "Linking rule",
+        "required": [
+          "enabled",
+          "muteChildCases",
+          "matchLabels"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable this rule."
+          },
+          "matchLabels": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkingLabelRule"
+            },
+            "description": "Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty."
+          },
+          "muteChildCases": {
+            "type": "boolean",
+            "description": "When true, newly linked child cases are automatically muted."
+          }
+        },
+        "description": "A single auto-linking rule. matchLabels conditions are AND-evaluated. Rules in CaseLinkingOptions are OR-evaluated."
+      },
+      "MatchLabelCondition": {
+        "title": "Match label condition",
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key to match."
+          },
+          "values": {
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 0,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Accepted label values, OR-evaluated for this key. An absent or empty list checks only that the key exists, regardless of its value."
+            },
+            "description": "Accepted label values, OR-evaluated for this key. An absent or empty list checks only that the key exists, regardless of its value."
+          }
+        },
+        "description": "Matches a case when the label key is present and its value equals any of the listed values (OR). An absent or empty values list checks only that the key exists, regardless of its value. The configured values list is preserved when reading settings; it is not expanded to observed label values."
+      },
+      "MatchLabels": {
+        "title": "Match labels case reactivation mode",
+        "required": [
+          "labels"
+        ],
+        "type": "object",
+        "properties": {
+          "labels": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchLabelCondition"
+            },
+            "description": "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and, when values are specified, its value to match any listed value. Must not be empty."
+          }
+        },
+        "description": "Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21."
+      },
       "MultipleValues": {
         "type": "object",
         "properties": {
@@ -1202,6 +2266,365 @@
             }
           }
         }
+      },
+      "PriorityEscalationRule": {
+        "title": "Priority escalation rule",
+        "required": [
+          "fromPriority",
+          "toPriority",
+          "period"
+        ],
+        "type": "object",
+        "properties": {
+          "fromPriority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriority"
+              }
+            ],
+            "description": "Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+            "examples": [
+              "CASE_PRIORITY_P3"
+            ]
+          },
+          "period": {
+            "description": "Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.",
+            "examples": [
+              "36000s"
+            ],
+            "maxLength": 12,
+            "minLength": 2,
+            "pattern": "^[1-9][0-9]{0,10}s$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "toPriority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CasePriority"
+              }
+            ],
+            "description": "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+            "examples": [
+              "CASE_PRIORITY_P2"
+            ]
+          }
+        },
+        "description": "A single escalation step. A case at fromPriority that has remained unacknowledged for at least period is raised to toPriority."
+      },
+      "PriorityEscalationSettings": {
+        "title": "Priority escalation settings",
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Enable or disable priority escalation. When false, no rule is applied.",
+            "type": "boolean",
+            "x-coralogix-presence": true
+          },
+          "rules": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorityEscalationRule"
+            },
+            "description": "Escalation rules. Each rule applies to cases at its fromPriority; at most one rule per fromPriority. An empty list means no escalation rule is configured."
+          }
+        },
+        "description": "Configuration for automatically raising the priority of unacknowledged cases after a period of time. An absent rules field is equivalent to an empty list."
+      },
+      "ResolutionCodeEnforcement": {
+        "enum": [
+          "RESOLUTION_CODE_ENFORCEMENT_UNSPECIFIED",
+          "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL",
+          "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
+        ],
+        "type": "string",
+        "description": "Whether a resolution code is required when resolving or closing a case."
+      },
+      "ResolutionCodeSettings": {
+        "title": "Resolution code settings",
+        "required": [
+          "enforcement",
+          "defaultCodes",
+          "customCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "customCodes": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomResolutionCode"
+            },
+            "description": "User-defined resolution codes and their enablement state."
+          },
+          "defaultCodes": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DefaultResolutionCode"
+            },
+            "description": "Built-in resolution codes and their enablement state."
+          },
+          "enforcement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolutionCodeEnforcement"
+              }
+            ],
+            "description": "Enforcement policy for resolution codes."
+          }
+        },
+        "description": "Configures which resolution codes are available when resolving or closing a case. Ordering is explicit via the order field on each code."
+      },
+      "ResolveCaseSettingsLabel": {
+        "title": "Resolve case settings label",
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key.",
+            "examples": [
+              "team"
+            ]
+          },
+          "value": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label value.",
+            "examples": [
+              "payments"
+            ]
+          }
+        },
+        "description": "One label of the indicator that creates the case."
+      },
+      "ResolveCaseSettingsResponse": {
+        "title": "Resolve case settings response",
+        "required": [
+          "resolvedCaseSettings"
+        ],
+        "type": "object",
+        "properties": {
+          "resolvedCaseSettings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedCaseSettings"
+              }
+            ],
+            "description": "The resolved case lifecycle settings and their sources."
+          }
+        },
+        "description": "Response containing the resolved case lifecycle settings and their sources."
+      },
+      "ResolvedCaseSettings": {
+        "title": "Resolved case settings",
+        "required": [
+          "caseLifecycle",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "caseLifecycle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycle"
+              }
+            ],
+            "description": "The case lifecycle settings that a new case would get."
+          },
+          "matchedLabelOverrideId": {
+            "description": "Identifier of the first label override whose label matches. Present also when the alert override wins for all fields of that label override. Omitted when no label override matches.",
+            "examples": [
+              "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+            ],
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "sources": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycleSources"
+              }
+            ],
+            "description": "Source of each setting that an override can change."
+          }
+        },
+        "description": "Case lifecycle settings after the alert override and the label overrides are applied to the team configuration."
+      },
+      "SystemResolutionCodeKind": {
+        "enum": [
+          "SYSTEM_RESOLUTION_CODE_KIND_UNSPECIFIED",
+          "SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE",
+          "SYSTEM_RESOLUTION_CODE_KIND_THRESHOLD_ADJUSTED",
+          "SYSTEM_RESOLUTION_CODE_KIND_ALERT_RENEWED",
+          "SYSTEM_RESOLUTION_CODE_KIND_ROOT_CAUSE_FIXED",
+          "SYSTEM_RESOLUTION_CODE_KIND_WORKAROUND",
+          "SYSTEM_RESOLUTION_CODE_KIND_AUTO_RESOLVED_INACTIVITY",
+          "SYSTEM_RESOLUTION_CODE_KIND_NOT_REPRODUCIBLE",
+          "SYSTEM_RESOLUTION_CODE_KIND_KNOWN_ISSUE",
+          "SYSTEM_RESOLUTION_CODE_KIND_ALERT_RETIRED",
+          "SYSTEM_RESOLUTION_CODE_KIND_SUPPRESSION_RULE"
+        ],
+        "type": "string",
+        "description": "Built-in system resolution code kinds available out of the box."
+      },
+      "TeamConfigurationSettingSource": {
+        "title": "Team configuration setting source",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The setting comes from the active team configuration, or from the system default when the team has no configuration."
+      },
+      "UpdateCaseSettingsLabelOverride": {
+        "title": "Update case settings label override",
+        "required": [
+          "label",
+          "caseLifecycle"
+        ],
+        "type": "object",
+        "properties": {
+          "caseLifecycle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CaseLifecycleOverride"
+              }
+            ],
+            "description": "The case lifecycle settings that this override changes. At least one field must be set."
+          },
+          "id": {
+            "description": "Identifier of the label override, as a read returned it. Omit it for a new override; the server then assigns an id.",
+            "examples": [
+              "0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10"
+            ],
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "label": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v1.KeyValue"
+              }
+            ],
+            "description": "The label that a case must have for this override to apply. The match is exact and case-sensitive."
+          }
+        },
+        "description": "Label override in an update request."
+      },
+      "UpdateCaseSettingsLabelOverrides": {
+        "title": "Update case settings label overrides",
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 10,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateCaseSettingsLabelOverride"
+            },
+            "description": "Label overrides in the order of evaluation. Each label key and value pair appears at most one time. More than 10 items, a repeated label key and value pair or a repeated id returns 400. Omitting it is equivalent to an empty list, which removes all label overrides."
+          }
+        },
+        "description": "Ordered list of label overrides for an update request. It replaces the stored list."
+      },
+      "UpdateCaseSettingsLinkingLabelRule": {
+        "title": "Update case settings linking label rule",
+        "required": [
+          "labelKey",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "labelKey": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Label key to match on."
+          },
+          "values": {
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+            },
+            "description": "Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present."
+          }
+        },
+        "description": "Label condition for an automatic case-linking rule in an update request."
+      },
+      "UpdateCaseSettingsLinkingOptions": {
+        "title": "Update case settings linking options",
+        "required": [
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateCaseSettingsLinkingRule"
+            },
+            "description": "Linking rules. OR-evaluated; a case is linked when any rule matches. An empty list removes all automatic case-linking rules."
+          }
+        },
+        "description": "Automatic case-linking configuration for an update request. Rules are OR-evaluated. Supplying an empty rules list removes all automatic case-linking rules."
+      },
+      "UpdateCaseSettingsLinkingRule": {
+        "title": "Update case settings linking rule",
+        "required": [
+          "enabled",
+          "muteChildCases",
+          "matchLabels"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable this rule."
+          },
+          "matchLabels": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateCaseSettingsLinkingLabelRule"
+            },
+            "description": "Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty."
+          },
+          "muteChildCases": {
+            "type": "boolean",
+            "description": "When true, newly linked child cases are automatically muted."
+          }
+        },
+        "description": "Automatic case-linking rule for an update request. matchLabels conditions are AND-evaluated."
       },
       "UpdateCaseSettingsResponse": {
         "title": "Update case settings response",

@@ -25,6 +25,8 @@ var _ MappedNullable = &ListCasesResponse{}
 type ListCasesResponse struct {
 	// Cases matching the provided filters.
 	Cases []Case `json:"cases"`
+	// Storage the cases in this response were read from. Cases read from the long-term dataset may not reflect their most recent changes.
+	DataRetrievalSource *DataRetrievalSource `json:"dataRetrievalSource,omitempty"`
 	// Pagination cursor for retrieving the next page of cases.
 	Pagination CasesV1PaginationResponse `json:"pagination"`
 	// Indicates whether the list of cases was truncated due to PBAC (Policy-Based Access Control) restrictions. If true, the user may not have access to all cases that match the filters.
@@ -76,6 +78,38 @@ func (o *ListCasesResponse) GetCasesOk() ([]Case, bool) {
 // SetCases sets field value
 func (o *ListCasesResponse) SetCases(v []Case) {
 	o.Cases = v
+}
+
+// GetDataRetrievalSource returns the DataRetrievalSource field value if set, zero value otherwise.
+func (o *ListCasesResponse) GetDataRetrievalSource() DataRetrievalSource {
+	if o == nil || IsNil(o.DataRetrievalSource) {
+		var ret DataRetrievalSource
+		return ret
+	}
+	return *o.DataRetrievalSource
+}
+
+// GetDataRetrievalSourceOk returns a tuple with the DataRetrievalSource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListCasesResponse) GetDataRetrievalSourceOk() (*DataRetrievalSource, bool) {
+	if o == nil || IsNil(o.DataRetrievalSource) {
+		return nil, false
+	}
+	return o.DataRetrievalSource, true
+}
+
+// HasDataRetrievalSource returns a boolean if a field has been set.
+func (o *ListCasesResponse) HasDataRetrievalSource() bool {
+	if o != nil && !IsNil(o.DataRetrievalSource) {
+		return true
+	}
+
+	return false
+}
+
+// SetDataRetrievalSource gets a reference to the given DataRetrievalSource and assigns it to the DataRetrievalSource field.
+func (o *ListCasesResponse) SetDataRetrievalSource(v DataRetrievalSource) {
+	o.DataRetrievalSource = &v
 }
 
 // GetPagination returns the Pagination field value
@@ -145,6 +179,9 @@ func (o ListCasesResponse) MarshalJSON() ([]byte, error) {
 func (o ListCasesResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["cases"] = o.Cases
+	if !IsNil(o.DataRetrievalSource) {
+		toSerialize["dataRetrievalSource"] = o.DataRetrievalSource
+	}
 	toSerialize["pagination"] = o.Pagination
 	if !IsNil(o.PbacTruncated) {
 		toSerialize["pbacTruncated"] = o.PbacTruncated
@@ -195,6 +232,7 @@ func (o *ListCasesResponse) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "cases")
+		delete(additionalProperties, "dataRetrievalSource")
 		delete(additionalProperties, "pagination")
 		delete(additionalProperties, "pbacTruncated")
 		o.AdditionalProperties = additionalProperties
