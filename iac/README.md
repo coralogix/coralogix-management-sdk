@@ -203,6 +203,10 @@ priority:
   x-coralogix-iac:
     conflictsWith: [note]
     requires: [{field: mode, equals: "FAST"}]
+timezone:
+  type: string
+  x-coralogix-iac:
+    requires: [{field: standard, equalsAny: ["JAVASDF", "GOLANG"]}]
 mode:
   $ref: '#/components/schemas/Mode'
   x-coralogix-iac:
@@ -217,7 +221,7 @@ mode:
 | `examples` | `Examples []any` | Values as the API writes them. `[0]` is for a create, `[1]` is for an update. A map or an object example holds the whole value. |
 | `requiredByApi` | `RequiredByAPI` | The API refuses a create without the field. |
 | `conflictsWith` | `ConflictsWith` | Sibling fields that the API refuses together with this field. |
-| `requires` | `Requires` | Sibling fields that the API needs when this field is set. `Equals` is set when `HasEquals` is true. |
+| `requires` | `Requires` | Sibling fields that the API needs when this field is set. `Equals` is set when `HasEquals` is true. `EqualsAny` lists the values of the sibling that the API accepts next to this field: a test must not combine the field with a value that the list does not name, so a new value of the sibling is safe until someone adds it. |
 | `armFixed` | `ArmFixed` | A oneOf arm: an update cannot switch to or from it. |
 | `valueRequires` | `ValueRequires []IaCValueRequires` | An enum field: for single values, the sibling fields that a config must set when the field has the value (`Requires`, as in `requires`), or `Untestable`, the reason that no test can use the value. A value has one entry, with `Requires` or `Untestable`. |
 
@@ -226,7 +230,8 @@ A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. T
 `Validate` reports `IAC_HINT_INVALID` when a hint cannot hold:
 
 - an example does not fit the type of the field: a wrong JSON kind, a value that is not in the enum (or is its zero value), a number that breaks the limits, a string that breaks `minLength`, `maxLength`, or `pattern`, an object key that is not a field, a required field that is missing, or two arms of one oneOf;
-- `requires.equals` does not fit the type of the required field;
+- `requires.equals`, or a value of `requires.equalsAny`, does not fit the type of the required field;
+- a `requires` sets both `equals` and `equalsAny`, or its `equalsAny` has fewer than two values or repeats one;
 - a name in `conflictsWith` or `requires` is not a sibling field, or is the field itself. A sibling that a `skip` line of the policy removes is still a sibling: the hint states a fact of the contract, and a resource that skips the field cannot set it, so the hint does not apply there;
 - `armFixed` is on a field that is not an arm;
 - `valueRequires` is on a field that is not an enum, or an entry names a value that is not in the enum (or is its zero value) or names a value twice, sets both or neither of `requires` and `untestable`, or has a `requires` that breaks the rules of `requires` above;
