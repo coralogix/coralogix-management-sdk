@@ -2088,11 +2088,13 @@ func UpdateMaskRule(pattern string) (valid func(string) bool, leaf bool, err err
 }
 
 // readOverwrite checks the fields and the Get query of an Overwrite resource. Delete sends every
-// field that Update sends empty, so each is a list or a map. Each GetQuery parameter is a query
+// field that Update sends empty, so each is a list or a map, unless Delete makes no call
+// (Policy.DeleteMakesNoCall). Each GetQuery parameter is a query
 // parameter of Get, and its value is one that the parameter accepts.
 func (r *Resource) readOverwrite(doc *v3.Document, get foundOp) error {
+	r.DeleteMakesNoCall = r.Policy.DeleteMakesNoCall
 	for _, f := range r.Fields {
-		if f.Update == nil || f.Type == nil {
+		if f.Update == nil || f.Type == nil || r.DeleteMakesNoCall {
 			continue
 		}
 		switch f.Type.Kind {

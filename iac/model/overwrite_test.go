@@ -248,6 +248,50 @@ func TestOverwriteResourceIssues(t *testing.T) {
 	}
 }
 
+// When a tool makes no call on Delete (Policy.DeleteMakesNoCall), the write can send a field that is
+// not a list or a map: Delete sends none of them, so the rule that each field is empty-able has no
+// reason. Without the key the same contract is still OVERWRITE_FIELD_NOT_COLLECTION.
+func TestOverwriteDeleteMakesNoCallTakesAScalar(t *testing.T) {
+	raw, err := os.ReadFile("testdata/overwritething.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := strings.Replace(string(raw), "              required: [things]\n              properties:\n", "              required: [things]\n              properties:\n                label: {type: string}\n", 1)
+	spec = strings.Replace(spec, "      properties:\n        things:\n          type: array\n          minItems: 0\n          maxItems: 1000\n", "      properties:\n        label: {type: string}\n        things:\n          type: array\n          minItems: 0\n          maxItems: 1000\n", 1)
+	doc, err := Load([]byte(spec))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := overwritePolicy()
+	var without []string
+	for _, i := range ValidateWithPolicy(doc, "ThingList", OperationIDs{}, p) {
+		without = append(without, i.Code)
+	}
+	if !slices.Contains(without, "OVERWRITE_FIELD_NOT_COLLECTION") {
+		t.Fatalf("without the key: issues = %v, want OVERWRITE_FIELD_NOT_COLLECTION", without)
+	}
+	if _, err := BuildWithPolicy(doc, "ThingList", OperationIDs{}, p); err == nil {
+		t.Fatal("without the key: Build accepted the scalar")
+	}
+	p.DeleteMakesNoCall = true
+	for _, i := range ValidateWithPolicy(doc, "ThingList", OperationIDs{}, p) {
+		t.Errorf("issue %s: %s", i.Code, i.Message)
+	}
+	r, err := BuildWithPolicy(doc, "ThingList", OperationIDs{}, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var label *ResourceField
+	for _, f := range r.Fields {
+		if f.Name == "label" {
+			label = f
+		}
+	}
+	if !r.DeleteMakesNoCall || label == nil || label.Update == nil {
+		t.Fatalf("the resource must have the write field label and DeleteMakesNoCall: %+v", r.Fields)
+	}
+}
+
 // A write that is a POST replaces every item as a PUT does, so the resource is a replacement and
 // needs no update mask.
 func TestOverwritePostIsAReplace(t *testing.T) {

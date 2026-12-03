@@ -287,7 +287,7 @@ func TestCheckRequestShapeKeys(t *testing.T) {
 func TestPolicyStatesTheOverwriteKeys(t *testing.T) {
 	e := Exceptions{
 		API: API{
-			Overwrite:  &Overwrite{GetQuery: map[string]string{"source_type": "SOURCE_TYPE_LOGS"}, WriteReturnsResource: true},
+			Overwrite:  &Overwrite{GetQuery: map[string]string{"source_type": "SOURCE_TYPE_LOGS"}, WriteReturnsResource: true, DeleteMakesNoCall: true},
 			Operations: &Operations{Create: "W", Get: "G", Update: "W", Delete: "W"},
 		},
 		Fields:          map[string]map[string]Field{"Policy": {"enabled": {RequestAs: "disabled", Negate: true}}},
@@ -297,6 +297,9 @@ func TestPolicyStatesTheOverwriteKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := e.Policy()
+	if !p.DeleteMakesNoCall {
+		t.Error("the overwrite line deleteMakesNoCall must reach the policy")
+	}
 	if !p.Overwrite || !p.WriteReturnsResource || !reflect.DeepEqual(p.GetQuery, map[string]string{"source_type": "SOURCE_TYPE_LOGS"}) {
 		t.Errorf("overwrite = %t, write returns resource = %t, get query = %v", p.Overwrite, p.WriteReturnsResource, p.GetQuery)
 	}
@@ -327,11 +330,11 @@ func TestCheckOverwriteKeys(t *testing.T) {
 
 func TestOverwriteKeysParse(t *testing.T) {
 	var api API
-	in := "overwrite:\n  getQuery: {source_type: SOURCE_TYPE_SPANS}\n  writeReturnsResource: true\noperations: {create: W, get: G, update: W, delete: W}\n"
+	in := "overwrite:\n  getQuery: {source_type: SOURCE_TYPE_SPANS}\n  writeReturnsResource: true\n  deleteMakesNoCall: true\noperations: {create: W, get: G, update: W, delete: W}\n"
 	if err := yaml.Unmarshal([]byte(in), &api); err != nil {
 		t.Fatal(err)
 	}
-	if api.Overwrite == nil || api.Overwrite.GetQuery["source_type"] != "SOURCE_TYPE_SPANS" || !api.Overwrite.WriteReturnsResource {
+	if api.Overwrite == nil || api.Overwrite.GetQuery["source_type"] != "SOURCE_TYPE_SPANS" || !api.Overwrite.WriteReturnsResource || !api.Overwrite.DeleteMakesNoCall {
 		t.Fatalf("overwrite = %+v", api.Overwrite)
 	}
 	var line Field
