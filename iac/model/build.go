@@ -1446,7 +1446,7 @@ func (r *Resource) resourceField(name string, createBody, updateBody, getSchema 
 		for i := range requests {
 			withoutLimits(requests[i])
 		}
-	} else if r.Policy.releasedLimitsKind() && limitsDiffer(fieldLocation(r.Name, name), f.Type, requests) {
+	} else if r.Policy.releasedLimitsKind() && limitsDiffer(fieldLocation(r.Name, name), f.Type, requests, len(r.Policy.CreateAsOf(r.Name, name)) != 0) {
 		// The kind states it for every field: the same behavior, for the fields whose limits differ.
 		withoutLimits(f.Type)
 		for i := range requests {

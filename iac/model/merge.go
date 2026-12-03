@@ -36,10 +36,13 @@ func (e *contractError) issue() issue.Issue {
 
 // limitsDiffer reports whether merging the request types of the field into its response type
 // fails. It merges clones: the merge writes into the nested types of its arguments, so the
-// probe must not touch the caller's Elem or Fields.
-func limitsDiffer(location string, get *Type, requests [2]*Type) bool {
+// probe must not touch the caller's Elem or Fields. folded is the value that the real merge gets:
+// a field that a createAs line folds has a Create object with only the folded properties, and the
+// probe must not read the other properties as a lifecycle error, or an agreeing field would look
+// like a drift.
+func limitsDiffer(location string, get *Type, requests [2]*Type, folded bool) bool {
 	getCopy, create, update := cloneType(get), cloneType(requests[0]), cloneType(requests[1])
-	return mergeRequests(location, getCopy, create, update) != nil
+	return mergeFoldedRequests(location, getCopy, create, update, folded) != nil
 }
 
 // cloneType returns a deep copy of t: the merge of the probe writes into the nested types of
@@ -53,8 +56,9 @@ func cloneType(t *Type) *Type {
 		out.Elem = cloneType(out.Elem)
 	}
 	if len(out.Fields) != 0 {
-		out.Fields = make([]*Field, len(out.Fields))
-		for i, f := range out.Fields {
+		// Range over the fields of t: out.Fields is the new slice that the loop fills.
+		out.Fields = make([]*Field, len(t.Fields))
+		for i, f := range t.Fields {
 			field := *f
 			if f.Type != nil {
 				field.Type = cloneType(f.Type)

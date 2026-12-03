@@ -1335,7 +1335,7 @@ func fieldTypeIssues(p Policy, name, field, location string, gp, cp, up *base.Sc
 		// As in Build: the field keeps its released behavior, so the merge compares the types
 		// without the limits. When the types already agree, the line does nothing, and the
 		// overrides file must not keep it.
-		if !limitsDiffer(location, get, requests) {
+		if !limitsDiffer(location, get, requests, len(p.CreateAsOf(name, field)) != 0) {
 			return issue.Report{{
 				Code:        "OVERRIDE_UNUSED",
 				Location:    "behavior-overrides.yaml:types." + name + ".fields." + field,
@@ -1347,7 +1347,7 @@ func fieldTypeIssues(p Policy, name, field, location string, gp, cp, up *base.Sc
 		for i := range requests {
 			withoutLimits(requests[i])
 		}
-	} else if p.releasedLimitsKind() && limitsDiffer(location, get, requests) {
+	} else if p.releasedLimitsKind() && limitsDiffer(location, get, requests, len(p.CreateAsOf(name, field)) != 0) {
 		// As in Build: the kind states it for every field, for the fields whose limits differ.
 		withoutLimits(get)
 		for i := range requests {
