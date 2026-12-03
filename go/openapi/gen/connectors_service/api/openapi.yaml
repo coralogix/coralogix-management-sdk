@@ -904,18 +904,6 @@
                   "value": "INCIDENT_IO"
                 },
                 {
-                  "untestable": "internal on-call channel, hidden (DEV)",
-                  "value": "PUSH"
-                },
-                {
-                  "untestable": "internal on-call channel, hidden (DEV)",
-                  "value": "SMS"
-                },
-                {
-                  "untestable": "internal on-call channel, hidden (DEV)",
-                  "value": "VOICE"
-                },
-                {
                   "untestable": "needs a Zendesk account and its token",
                   "value": "ZENDESK"
                 }

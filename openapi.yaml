@@ -33532,12 +33532,6 @@ components:
                 value: EVENTBRIDGE
               - untestable: needs an incident.io account and its token
                 value: INCIDENT_IO
-              - untestable: internal on-call channel, hidden (DEV)
-                value: PUSH
-              - untestable: internal on-call channel, hidden (DEV)
-                value: SMS
-              - untestable: internal on-call channel, hidden (DEV)
-                value: VOICE
               - untestable: needs a Zendesk account and its token
                 value: ZENDESK
         updateTime:
@@ -52808,12 +52802,6 @@ components:
                 value: EVENTBRIDGE
               - untestable: no system parent preset is known for a test
                 value: INCIDENT_IO
-              - untestable: internal on-call channel, hidden (DEV)
-                value: PUSH
-              - untestable: internal on-call channel, hidden (DEV)
-                value: SMS
-              - untestable: internal on-call channel, hidden (DEV)
-                value: VOICE
               - untestable: no system parent preset is known for a test
                 value: ZENDESK
         createTime:
