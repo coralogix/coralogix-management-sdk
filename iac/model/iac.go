@@ -235,10 +235,9 @@ func iacFieldIssues(p Policy, component, location string, subjects []iacSubject,
 	for _, s := range subjects {
 		byName[s.name] = s
 	}
-	skipped := func(name string) bool { return p.skips(component, name) }
 	for _, s := range subjects {
 		at := location + "." + s.name
-		report = append(report, iacOwnIssues(at, s, byName, skipped, slices.Contains(arms, s.name))...)
+		report = append(report, iacOwnIssues(p, component, at, s, byName, slices.Contains(arms, s.name))...)
 		report = append(report, iacNestedIssues(p, at, s.typ)...)
 	}
 	return report
@@ -275,7 +274,7 @@ func armNames(groups []OneOfGroup, all bool, fields ...*Field) []string {
 	return out
 }
 
-func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject, skipped func(string) bool, isArm bool) issue.Report {
+func iacOwnIssues(p Policy, component, location string, s iacSubject, siblings map[string]iacSubject, isArm bool) issue.Report {
 	var found []*IaCHints
 	for _, a := range s.attrs {
 		if a != nil && a.IaC != nil {
@@ -305,7 +304,7 @@ func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject,
 	for _, found := range found {
 		problems = append(problems, found.problems...)
 	}
-	problems = append(problems, iacValueProblems(h, s, siblings, skipped, isArm)...)
+	problems = append(problems, iacValueProblems(p, component, h, s, siblings, isArm)...)
 	var report issue.Report
 	for _, p := range problems {
 		report = append(report, issue.Issue{Code: "IAC_HINT_INVALID", Location: location, Message: p.message, Remediation: p.fix})
@@ -313,10 +312,10 @@ func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject,
 	return report
 }
 
-// iacValueProblems checks the values and the sibling names of one hint. skipped reports whether the
-// policy removed a sibling: a hint names a field of the contract, and a resource that does not
-// show that field cannot set it, so the name is valid and the hint has nothing to check there.
-func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject, skipped func(string) bool, isArm bool) []iacProblem {
+// iacValueProblems checks the values and the sibling names of one hint of a field of component. A
+// hint names fields of the contract. The policy has removed the fields that it skips, and a resource
+// that does not show a field cannot set it, so a skipped name is valid and has nothing to check.
+func iacValueProblems(p Policy, component string, h *IaCHints, s iacSubject, siblings map[string]iacSubject, isArm bool) []iacProblem {
 	var out []iacProblem
 	for i, example := range h.Examples {
 		if i < 2 && s.attrs[1+i] == nil && s.attrs[2-i] != nil {
@@ -326,7 +325,7 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 			})
 			continue
 		}
-		for _, message := range iacValueProblemsOf(s.typ, example, fmt.Sprintf("examples[%d]", i), i == 1) {
+		for _, message := range iacValueProblemsOf(p, s.typ, example, fmt.Sprintf("examples[%d]", i), i == 1) {
 			out = append(out, iacProblem{message, "Change the example to a value that the API accepts for this field, written as JSON."})
 		}
 	}
@@ -335,7 +334,7 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 		switch {
 		case name == s.name:
 			out = append(out, iacProblem{fmt.Sprintf("%s names the field itself.", key), "Name another field of the same message."})
-		case !ok && skipped(name):
+		case !ok && p.skips(component, name):
 			// The resource skips the sibling, so no config sets it and its type is gone.
 		case !ok:
 			out = append(out, iacProblem{fmt.Sprintf("%s: %q is not a sibling field.", key, name),
@@ -356,11 +355,11 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 		if !ok || !req.HasEquals {
 			continue
 		}
-		for _, message := range iacValueProblemsOf(t, req.Equals, key+".equals", false) {
+		for _, message := range iacValueProblemsOf(p, t, req.Equals, key+".equals", false) {
 			out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
 		}
 	}
-	out = append(out, iacValueRequiresProblems(h, s, sibling)...)
+	out = append(out, iacValueRequiresProblems(p, h, s, sibling)...)
 	if h.ArmFixed && !isArm {
 		out = append(out, iacProblem{"arm_fixed is on a field that is not a oneOf arm.", "Remove arm_fixed, or put it on a field of a oneof."})
 	}
@@ -370,7 +369,7 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 // iacValueRequiresProblems checks the value_requires entries of an enum field: each names a value of
 // the enum once, has requires or untestable, and its requires name sibling fields that the requests
 // send, with values that fit the types of those fields.
-func iacValueRequiresProblems(h *IaCHints, s iacSubject, sibling func(key, name string) (*Type, bool)) []iacProblem {
+func iacValueRequiresProblems(p Policy, h *IaCHints, s iacSubject, sibling func(key, name string) (*Type, bool)) []iacProblem {
 	if len(h.ValueRequires) == 0 {
 		return nil
 	}
@@ -410,7 +409,7 @@ func iacValueRequiresProblems(h *IaCHints, s iacSubject, sibling func(key, name 
 			if !ok || !req.HasEquals {
 				continue
 			}
-			for _, message := range iacValueProblemsOf(t, req.Equals, at+".equals", false) {
+			for _, message := range iacValueProblemsOf(p, t, req.Equals, at+".equals", false) {
 				out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
 			}
 		}
@@ -431,8 +430,9 @@ func sortedNames(siblings map[string]iacSubject) []string {
 // is true for the update example: a field is required there when the Update request requires it,
 // and in any other value when the Create request requires it. A
 // type that the API holds in another shape than the model (a wrapper, a projection, a keyed map)
-// is not checked: its JSON shape is not the one of the model.
-func iacValueProblemsOf(t *Type, v any, at string, update bool) []string {
+// is not checked: its JSON shape is not the one of the model. p tells which fields of an object the
+// policy skips: the model no longer has them, and a key that names one is valid.
+func iacValueProblemsOf(p Policy, t *Type, v any, at string, update bool) []string {
 	if t == nil || len(t.Wrappers) != 0 || t.Projected != nil || t.Keyed != nil || t.RequestWrapper != nil {
 		return nil
 	}
@@ -454,11 +454,11 @@ func iacValueProblemsOf(t *Type, v any, at string, update bool) []string {
 	case Number, Integer:
 		return iacNumberProblems(t, v, at)
 	case List, Set:
-		return iacListProblems(t, v, at, update)
+		return iacListProblems(p, t, v, at, update)
 	case Map:
-		return iacMapProblems(t, v, at, update)
+		return iacMapProblems(p, t, v, at, update)
 	case Object, OneOf:
-		return iacObjectProblems(t, v, at, update)
+		return iacObjectProblems(p, t, v, at, update)
 	}
 	return nil
 }
@@ -629,7 +629,7 @@ func integerOf(v any, wireString bool) (*big.Int, bool) {
 	return nil, false
 }
 
-func iacListProblems(t *Type, v any, at string, update bool) []string {
+func iacListProblems(p Policy, t *Type, v any, at string, update bool) []string {
 	items, ok := v.([]any)
 	if !ok {
 		return []string{fmt.Sprintf("%s is %s, want a list.", at, jsonKind(v))}
@@ -642,7 +642,7 @@ func iacListProblems(t *Type, v any, at string, update bool) []string {
 		out = append(out, fmt.Sprintf("%s has %d items, the maximum is %d.", at, len(items), *t.MaxItems))
 	}
 	for i, item := range items {
-		out = append(out, iacValueProblemsOf(t.Elem, item, fmt.Sprintf("%s[%d]", at, i), update)...)
+		out = append(out, iacValueProblemsOf(p, t.Elem, item, fmt.Sprintf("%s[%d]", at, i), update)...)
 		if t.Kind == Set && slices.ContainsFunc(items[:i], func(earlier any) bool { return reflect.DeepEqual(earlier, item) }) {
 			out = append(out, fmt.Sprintf("%s[%d] repeats an earlier item, but the items of a set are unique.", at, i))
 		}
@@ -650,7 +650,7 @@ func iacListProblems(t *Type, v any, at string, update bool) []string {
 	return out
 }
 
-func iacMapProblems(t *Type, v any, at string, update bool) []string {
+func iacMapProblems(p Policy, t *Type, v any, at string, update bool) []string {
 	entries, ok := v.(map[string]any)
 	if !ok {
 		return []string{fmt.Sprintf("%s is %s, want an object that maps keys to values.", at, jsonKind(v))}
@@ -663,12 +663,12 @@ func iacMapProblems(t *Type, v any, at string, update bool) []string {
 		out = append(out, fmt.Sprintf("%s has %d entries, the maximum is %d.", at, len(entries), *t.MaxItems))
 	}
 	for _, key := range sortedKeys(entries) {
-		out = append(out, iacValueProblemsOf(t.Elem, entries[key], at+"."+key, update)...)
+		out = append(out, iacValueProblemsOf(p, t.Elem, entries[key], at+"."+key, update)...)
 	}
 	return out
 }
 
-func iacObjectProblems(t *Type, v any, at string, update bool) []string {
+func iacObjectProblems(p Policy, t *Type, v any, at string, update bool) []string {
 	object, ok := v.(map[string]any)
 	if !ok {
 		return []string{fmt.Sprintf("%s is %s, want an object.", at, jsonKind(v))}
@@ -681,6 +681,9 @@ func iacObjectProblems(t *Type, v any, at string, update bool) []string {
 		f := fieldNamed(t.Fields, key)
 		if f == nil && renamed {
 			continue
+		}
+		if f == nil && p.skips(t.Schema, key) {
+			continue // a field of the contract that the resource does not show
 		}
 		if f == nil {
 			names := make([]string, 0, len(t.Fields))
@@ -698,7 +701,7 @@ func iacObjectProblems(t *Type, v any, at string, update bool) []string {
 			out = append(out, fmt.Sprintf("%s.%s is not in the %s request, so the example cannot set it.", at, key, iacOpName(update)))
 			continue
 		}
-		out = append(out, iacValueProblemsOf(f.Type, object[key], at+"."+key, update)...)
+		out = append(out, iacValueProblemsOf(p, f.Type, object[key], at+"."+key, update)...)
 	}
 	for _, f := range t.Fields {
 		attrs := iacRequestAttrs(f, update)
