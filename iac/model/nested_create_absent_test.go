@@ -193,3 +193,41 @@ func TestClassifyFieldUnchangedResults(t *testing.T) {
 		})
 	}
 }
+
+// foldedLimitSpec gives the folded property the same maximum in the flat Create field and in the
+// object that Update and Get hold, and the object a field that Create cannot send.
+func foldedLimitSpec() string {
+	spec := strings.Replace(foldedThingSpec, "EXTRA_FIELD", "        added: {type: string}\n", 1)
+	spec = strings.Replace(spec, "limitValue: {type: integer, format: int32}", "limitValue: {type: integer, format: int32, maximum: 5}", 1)
+	return strings.Replace(spec, "limit: {type: integer, format: int32}", "limit: {type: integer, format: int32, maximum: 5}", 1)
+}
+
+// The kind-level releasedLimits probes whether the limits of a field differ before it drops them. The
+// probe merges the field as the real merge does, with the folded Create object: a property that
+// only Update and Get have is not a drift, so agreeing limits stay in the model.
+func TestKindLevelReleasedLimitsKeepAgreeingLimitsOfAFoldedObject(t *testing.T) {
+	doc, err := Load([]byte(foldedLimitSpec()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := foldedThingPolicy()
+	p.ReleasedLimitsAll = true
+	if issues := ValidateWithPolicy(doc, "Thing", OperationIDs{}, p); len(issues) != 0 {
+		t.Fatal(issues)
+	}
+	r, err := BuildWithPolicy(doc, "Thing", OperationIDs{}, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range r.Fields {
+		if f.Name != "quota" {
+			continue
+		}
+		limit := fieldNamed(f.Type.Fields, "limit")
+		if limit == nil || limit.Type.Maximum == nil || *limit.Type.Maximum != 5 {
+			t.Fatalf("quota.limit = %+v, want the maximum of 5 that every schema declares", limit)
+		}
+		return
+	}
+	t.Fatal("no quota field")
+}

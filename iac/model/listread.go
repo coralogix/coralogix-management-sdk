@@ -33,8 +33,6 @@ const getFromListLocation = "behavior-overrides.yaml:api.getFromList"
 // in its body on the Create path (Policy.UpdateIDInBody), or takes it in the item path of Delete.
 func (r *Resource) readListOperations(ops map[verb]foundOp) error {
 	switch {
-	case !r.Policy.Existing:
-		return errors.New("api.getFromList is only for existing resources")
 	case r.Policy.GetByIDs != "":
 		return errors.New("api.getFromList and api.getByIDs both say how Get reads the resource; keep one")
 	case r.Policy.IDProperty == "":

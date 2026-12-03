@@ -38,21 +38,23 @@ type Policy struct {
 	// batch endpoint. Existing resources only; Delete supplies the id path parameter.
 	GetByIDs string
 	// GetFromList means that no operation reads one resource by its id: Get is the List, and a tool
-	// selects the item whose IDProperty is the id. Existing resources only.
+	// selects the item whose IDProperty is the id. The key states a fact about the API, so a new
+	// resource uses it too.
 	GetFromList bool
 	// ListFilters maps a query parameter of the List to the resource field that it narrows the List
 	// by, for example {"username": "username"}. A filter is a hint: it can match more items, so a tool
 	// still selects the item by its id. Only a GetFromList resource has it.
 	ListFilters map[string]string
 	// BatchWrite means that the Create and Update bodies are arrays of one request component, and a
-	// tool sends one item. The model reads the item where it reads a body. Existing resources only.
+	// tool sends one item. The model reads the item where it reads a body. The key states a fact
+	// about the API, so a new resource uses it too.
 	BatchWrite bool
 	// CreateResult describes the Create response of a BatchWrite resource that answers with one
 	// result per request item. nil means that Create returns the resource.
 	CreateResult *CreateResultLine
 	// CreateValues are the properties of the Create body beside the RequestWrapper that Create always
 	// sends, with their values, for example {"onboardingMode": "ONBOARDING_MODE_NO_INVITE"}. They are
-	// not fields of the resource. Existing resources only.
+	// not fields of the resource. The key states a fact about the API, so a new resource uses it too.
 	CreateValues map[string]string
 	// Existing turns on the rules that are true for every released resource:
 	//   - a response may wrap the resource in one property;
@@ -209,6 +211,12 @@ type Policy struct {
 	// what the configuration holds and stores what the response echoes. The model drops the
 	// limits of such a field before it compares the request types with the response type.
 	ReleasedLimits []string
+	// ReleasedLimitsAll says that every top-level field of a released resource whose Create, Update,
+	// and response schemas carry different limits is a releasedLimits field. It is the kind-level
+	// form of ReleasedLimits, for an API whose request and response are different messages that
+	// need not agree on the limits. A field whose schemas already agree is untouched, and a line
+	// in ReleasedLimits still reports itself unused when the limits agree.
+	ReleasedLimitsAll bool
 	// FixedRequest lists "Component.field" that Create and Update always send as a
 	// fixed API value. A nested read-only field in this list is sent, so it is not
 	// a server-only field the renderer has to drop.
@@ -412,6 +420,14 @@ func (p Policy) WithDefaultArms(component string, groups []OneOfGroup) []OneOfGr
 	return out
 }
 
+// wrapsResponses reports whether a response of the resource may wrap it in one property, or hold
+// other values beside it. A released resource can. A batch or List API does by its shape: a Create
+// answers with one result per item, a Get is the paged List, and an Update lists the resources that
+// it updated. The shape is a fact of the API, so a new resource has it too.
+func (p Policy) wrapsResponses() bool {
+	return p.Existing || p.BatchWrite || p.GetFromList
+}
+
 func (p Policy) skips(component, field string) bool {
 	return component != "" && slices.Contains(p.Skip, component+"."+field)
 }
@@ -421,6 +437,12 @@ func (p Policy) skips(component, field string) bool {
 // the types without the limits.
 func (p Policy) releasedLimits(component, field string) bool {
 	return p.Existing && component != "" && slices.Contains(p.ReleasedLimits, component+"."+field)
+}
+
+// releasedLimitsKind reports whether the kind states that every field with different limits keeps
+// its released behavior (Policy.ReleasedLimitsAll).
+func (p Policy) releasedLimitsKind() bool {
+	return p.Existing && p.ReleasedLimitsAll
 }
 
 func (p Policy) fixedRequest(component, field string) bool {

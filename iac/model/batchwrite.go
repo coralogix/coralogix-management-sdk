@@ -34,9 +34,6 @@ func (r *Resource) readBatchBodies(ops map[verb]foundOp) error {
 	if !r.Policy.BatchWrite {
 		return nil
 	}
-	if !r.Policy.Existing {
-		return errors.New("api.batchWrite is only for existing resources")
-	}
 	if arrayItems(bodyProxy(ops[opCreate].op)) == nil && arrayItems(bodyProxy(ops[opUpdate].op)) == nil {
 		return &contractError{code: "OVERRIDE_UNUSED", location: batchWriteLocation,
 			message:     "Neither the Create nor the Update body is an array.",
@@ -147,9 +144,6 @@ func (r *Resource) resultResponse(out Response, proxy *base.SchemaProxy) (Respon
 func (r *Resource) readCreateValues(create foundOp) error {
 	if len(r.Policy.CreateValues) == 0 {
 		return nil
-	}
-	if !r.Policy.Existing {
-		return errors.New("api.createValues is only for existing resources")
 	}
 	wrapper := r.Policy.WrapperOf(true)
 	body, _, _ := validationObject(bodySchemaOrNil(r.Policy.bodyOf(create.op)))

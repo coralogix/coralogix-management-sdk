@@ -25,7 +25,7 @@ The CI step "Keep tool code out of the iac module" checks this for the first too
 |---|---|
 | `source` | Finds the `openapi.yaml` of the SDK version that a tool's `go.mod` pins. |
 | `model` | Loads the OpenAPI, builds the model of one resource, and runs the contract checks. |
-| `overrides` | The keys of a `behavior-overrides.yaml` file that describe the API of a released resource, and the `Policy` they make. |
+| `overrides` | The keys of a `behavior-overrides.yaml` file that describe the API, and the `Policy` they make. `Exceptions.APIPolicy` has the `api` keys, which are facts about the API and apply to a new resource too. `Exceptions.Policy` adds the rules of a released resource: field lines, unwrap, and `Existing`. |
 | `sdkcheck` | Lists the SDK names that the generated code uses, and checks that the pinned SDK has them. |
 | `issue` | One problem with a code, and a sorted report of problems. |
 
@@ -339,9 +339,12 @@ Two checks change for this shape. An `Update` that is a `PATCH` has an update ma
 
 ## A resource read from its List and written in batches
 
-Some released APIs read and write a resource only in batches. Create and Update take an array of
+Some APIs read and write a resource only in batches. Create and Update take an array of
 request items. Create answers with one result per item. No operation reads one resource by its id,
-and the remove takes a body of ids. Six keys describe it. Each applies only to an existing resource.
+and the remove takes a body of ids. Six keys describe it. Each states a fact about the API, so a
+new resource uses it as a released one does. The response of such a resource may wrap the resource or
+hold other values beside it (a result per item, the paged List, the updated resources), which a new
+resource of another shape may not.
 
 | Key | Fact | Model |
 |---|---|---|
@@ -431,9 +434,15 @@ stores what the response echoes, so it enforces no limit itself. The model then 
 types without the limits, and the response limits leave the generated schema with it. A line
 whose types already agree is `OVERRIDE_UNUSED`. Only an existing resource can carry the line.
 
+`api.releasedLimits: true` states it once for the kind: every top-level field whose limits differ
+keeps the same behavior, so an API whose request and response are different messages needs no new
+line when a field gains a limit on one side. A field whose schemas agree is untouched, and a field
+line still reports itself `OVERRIDE_UNUSED` when its limits agree.
+
 | Key / code | Meaning | Where |
 |---|---|---|
 | `releasedLimits` (field line) | The limits of the field differ between the requests and the response, and the released resource holds them all. A released API whose owner removed the request limits the backend never enforced (the response caps the list at two) needs the line. | `Policy.ReleasedLimits`, `withoutLimits` |
+| `api.releasedLimits` | The same for every top-level field of the resource whose limits differ. | `Policy.ReleasedLimitsAll` |
 | `OVERRIDE_UNUSED` | The request types already carry the same limits as the response: the line does nothing. | `fieldTypeIssues` |
 
 ## Create and Update with one inline body
