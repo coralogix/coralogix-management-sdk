@@ -9645,7 +9645,10 @@ paths:
     post:
       description: >-
         Checks a dashboard definition or an existing dashboard by id and returns
-        validation issues without persisting changes.
+        validation issues without persisting changes. Create and replace don't
+        run these query checks: they enforce the dashboard's schema and field
+        rules, but a definition this endpoint rejects is still saved, and the
+        widget then fails in the dashboard.
 
 
         Requires the following permissions:
@@ -9745,7 +9748,12 @@ paths:
         request is stored; one equal to the stored policy is accepted and leaves
         it unchanged. Policies are compared as JSON, so formatting alone is not
         a change. A request that sends only `accessPolicy` creates no new
-        dashboard version.
+        dashboard version. Create and replace don't check your queries: they
+        enforce the dashboard's schema and field rules, but they don't compile
+        widget query text or resolve variable references. A definition that
+        `POST /dashboards/check/v1` rejects for a broken query or an undefined
+        variable is still saved, and the widget then fails in the dashboard.
+        Call check first.
 
 
         Requires the following permissions:
@@ -9867,10 +9875,17 @@ paths:
         - team-dashboards:UpdateAccessPolicy
         - access-policies:UpdateAll
     post:
-      description: |-
-        Creates a new dashboard.
+      description: >-
+        Creates a new dashboard. Create and replace don't check your queries:
+        they enforce the dashboard's schema and field rules, but they don't
+        compile widget query text or resolve variable references. A definition
+        that `POST /dashboards/check/v1` rejects for a broken query or an
+        undefined variable is still saved, and the widget then fails in the
+        dashboard. Call check first.
+
 
         Requires the following permissions:
+
         - `team-dashboards:Update`
       operationId: DashboardsService_CreateDashboard
       requestBody:
@@ -37314,7 +37329,11 @@ components:
           type: string
           x-coralogix-presence: true
         name:
-          description: Custom name of the query
+          description: >-
+            Custom name of the query. In tables with more than one metrics
+            query, this name also forms the key of the query's value column:
+            lowercased, with whitespace replaced by underscores, plus `_value`.
+            For example, a `name` of "Query A" becomes `query_a_value`.
           maxLength: 255
           minLength: 1
           pattern: ^[\s\S]*$
@@ -59599,7 +59618,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Table.Column'
-          description: List of columns.
+          description: >-
+            List of columns. Each entry's keypath names a field the queries
+            project. An empty list shows every projected field, and reads back
+            as written rather than resolved to the current columns. In tables
+            with more than one metrics query, list a query's value column by the
+            key derived from `queryDefinitions[].name`, or by that query
+            definition's `id` followed by `_value`, which survives a rename. A
+            rule's scope takes the same key.
         rules:
           maxItems: 1000
           minItems: 0
