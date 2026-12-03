@@ -36,6 +36,13 @@ import (
 type API struct {
 	// GetByIDs names the Get query parameter that accepts a list of string ids.
 	GetByIDs string `yaml:"getByIDs"`
+	// ReleasedLimits: true is the kind-level form of the releasedLimits field line. Every top-level
+	// field of the resource whose Create, Update, and response schemas carry different limits keeps
+	// its released behavior, as if its line said releasedLimits. Use it when the request and the
+	// response are different messages, so a new field with different limits needs no new line. A
+	// field whose schemas agree is untouched, and a field line still reports itself unused when
+	// the limits agree. Released resources only.
+	ReleasedLimits bool `yaml:"releasedLimits"`
 	// GetFromList says that no operation reads one resource by its id: Get is the List, and a tool
 	// selects the item whose idProperty is the id.
 	GetFromList *GetFromList `yaml:"getFromList"`
@@ -413,12 +420,13 @@ func CheckUnwrap(unwrap []string) error {
 	return nil
 }
 
-// Policy returns the rule set of a released resource that the API keys state. A field that
-// a line skips or marks readOnly is released: the line says how an omitted value behaves.
-// The tool adds the exceptions that its own keys cover.
-func (e Exceptions) Policy() model.Policy {
+// APIPolicy returns the rule set that the API keys state, for a resource of any kind. The keys are
+// facts about the API, such as a batch Create body or a List that a Get reads, so a new resource
+// uses them as a released one does. It does not turn on the rules of a released resource: the
+// field lines, the unwrap list, and the released enums are not part of it.
+func (e Exceptions) APIPolicy() model.Policy {
 	p := model.Policy{
-		Existing:                     true,
+		ReleasedLimitsAll:            e.API.ReleasedLimits,
 		RequestWrapper:               e.API.RequestWrapper,
 		UpdateIDInBody:               e.API.UpdateIDInBody,
 		UpdateIDOutsideWrapper:       e.API.UpdateIDOutsideWrapper,
@@ -459,6 +467,15 @@ func (e Exceptions) Policy() model.Policy {
 	if d := e.API.Delete; d != nil {
 		p.DeleteOperation, p.DeleteIDs, p.DeleteValues = d.Operation, d.IDs, maps.Clone(d.Values)
 	}
+	return p
+}
+
+// Policy returns the rule set of a released resource that the API keys state. A field that
+// a line skips or marks readOnly is released: the line says how an omitted value behaves.
+// The tool adds the exceptions that its own keys cover.
+func (e Exceptions) Policy() model.Policy {
+	p := e.APIPolicy()
+	p.Existing = true
 	p.Unwrap = slices.Clone(e.Unwrap)
 	for _, name := range sortedKeys(e.Fields) {
 		fields := e.Fields[name]

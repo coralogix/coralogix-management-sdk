@@ -179,3 +179,29 @@ fields: {Member: {memberId: {readOnly: true}}}
 		t.Fatalf("members resource: %+v", r)
 	}
 }
+
+// The API keys are facts about the API, so APIPolicy carries them without the rules of a released
+// resource, and Policy adds those rules on top.
+func TestAPIPolicyHasNoReleasedRules(t *testing.T) {
+	e := exceptionsOf(t, "api: {batchWrite: {}, requestWrapper: template, updateIDInBody: true, releasedLimits: true}\nunwrap: [Wrapper]\n")
+	if err := e.API.Check(); err != nil {
+		t.Fatal(err)
+	}
+	api := e.APIPolicy()
+	if api.Existing || !api.BatchWrite || api.RequestWrapper != "template" || !api.UpdateIDInBody || !api.ReleasedLimitsAll || len(api.Unwrap) != 0 {
+		t.Fatalf("APIPolicy %+v, want the API keys without Existing, the unwrap list, or the field lines", api)
+	}
+	released := e.Policy()
+	if !released.Existing || !released.BatchWrite || !released.ReleasedLimitsAll || !slices.Equal(released.Unwrap, []string{"Wrapper"}) {
+		t.Fatalf("Policy %+v, want the same keys with Existing and the unwrap list", released)
+	}
+}
+
+func TestReleasedLimitsKindLevelKey(t *testing.T) {
+	if p := exceptionsOf(t, "api: {requestWrapper: template}\n").Policy(); p.ReleasedLimitsAll {
+		t.Fatal("releasedLimits is on without its key")
+	}
+	if p := exceptionsOf(t, "api: {releasedLimits: true}\n").Policy(); !p.ReleasedLimitsAll {
+		t.Fatal("api.releasedLimits does not reach the policy")
+	}
+}

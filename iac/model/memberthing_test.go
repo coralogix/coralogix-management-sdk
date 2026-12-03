@@ -185,8 +185,6 @@ func TestMemberBatchWriteIssues(t *testing.T) {
 		createItem  = "            schema: {$ref: '#/components/schemas/CreateMemberRequest'}\n"
 		updateItem  = "            schema: {$ref: '#/components/schemas/UpdateMemberRequest'}\n"
 	)
-	notExisting := memberBatchPolicy()
-	notExisting.Existing = false
 	tests := map[string]struct {
 		edits         []string
 		policy        Policy
@@ -211,9 +209,6 @@ func TestMemberBatchWriteIssues(t *testing.T) {
 		"no item accepted": {
 			edits:  []string{"minItems: 0\n              items: {$ref: '#/components/schemas/CreateMemberRequest'}", "maxItems: 0\n              items: {$ref: '#/components/schemas/CreateMemberRequest'}"},
 			policy: memberBatchPolicy(), code: "BATCH_WRITE_ONE_ITEM_REFUSED", message: "The Create body does not accept an array of one item.",
-		},
-		"new resource": {
-			policy: notExisting, code: "RESOURCE_LIFECYCLE_INCOMPLETE", message: "api.batchWrite is only for existing resources",
 		},
 	}
 	for name, tt := range tests {
@@ -354,8 +349,6 @@ func TestMemberCreateValueIssues(t *testing.T) {
 		p.CreateValues = map[string]string{name: value}
 		return p
 	}
-	notExisting := values("onboardingMode", "ONBOARDING_MODE_NO_INVITE")
-	notExisting.Existing, notExisting.BatchWrite, notExisting.CreateResult = false, false, nil
 	tests := map[string]struct {
 		policy        Policy
 		code, message string
@@ -365,7 +358,6 @@ func TestMemberCreateValueIssues(t *testing.T) {
 		"the wrapper":        {values("template", "x"), "CREATE_VALUE_INSIDE_WRAPPER", `"template" is the request wrapper`},
 		"unknown value":      {values("onboardingMode", "ONBOARDING_MODE_LATER"), "CREATE_VALUE_INVALID", "is not a value of its enum"},
 		"zero value":         {values("onboardingMode", "ONBOARDING_MODE_UNSPECIFIED"), "CREATE_VALUE_INVALID", "is the zero value"},
-		"new resource":       {notExisting, "RESOURCE_LIFECYCLE_INCOMPLETE", "api.createValues is only for existing resources"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -505,10 +497,6 @@ func TestMemberGetFromListIssues(t *testing.T) {
 			policy: listPolicy(func(p *Policy) { p.IDProperty = "" }),
 			code:   "GET_FROM_LIST_ID_PROPERTY_REQUIRED", message: "must name the id property",
 		},
-		"new resource": {
-			policy: listPolicy(func(p *Policy) { p.Existing, p.CreateValues = false, nil }),
-			code:   "RESOURCE_LIFECYCLE_INCOMPLETE", message: "api.getFromList is only for existing resources",
-		},
 		// Without updateIDInBody, Update must take the id in its path. This Update has none.
 		"update has the id neither in the body nor in the path": {
 			policy: listPolicy(func(p *Policy) { p.UpdateIDInBody, p.UpdateIDOutsideWrapper = false, false }),
@@ -615,15 +603,26 @@ func TestMemberThingBuilds(t *testing.T) {
 	if !r.Create.BodyItems || !r.Update.BodyItems || r.Create.Response.Result == nil || !r.Update.Response.Items || !r.Get.Response.Items || len(r.CreateValues) != 1 || len(r.ListFilters) != 1 || len(r.GetQuery) != 1 {
 		t.Fatalf("resource: %+v", r)
 	}
-	// The resource of the golden contract is new nowhere: without Existing, no key applies.
+}
+
+// The keys that state how a batch API reads and writes are facts about the API, so a new resource
+// uses them too: the same contract builds with and without Existing, and the model reads the same
+// bodies, results, delete, and List.
+func TestMemberThingBuildsAsNewResource(t *testing.T) {
+	released := buildMember(t, memberSource(t), memberPolicy())
 	p := memberPolicy()
 	p.Existing = false
-	doc, err := Load([]byte(memberSource(t)))
-	if err != nil {
-		t.Fatal(err)
+	created := buildMember(t, memberSource(t), p)
+	if !created.GetFromList || created.ID() != released.ID() || created.Delete.Method != released.Delete.Method {
+		t.Fatalf("identity: %+v", created)
 	}
-	if _, err := BuildWithPolicy(doc, "Member", OperationIDs{}, p); err == nil {
-		t.Fatal("a new resource builds with the keys of a released one")
+	if !created.Create.BodyItems || !created.Update.BodyItems || created.Create.Response.Result == nil || !created.Update.Response.Items ||
+		!created.Get.Response.Items || len(created.CreateValues) != 1 || len(created.ListFilters) != 1 || len(created.GetQuery) != 1 ||
+		len(created.DeleteValues) != 1 {
+		t.Fatalf("resource: %+v", created)
+	}
+	if created.Update.Response.Field != released.Update.Response.Field || created.Create.Response.Result.Items != released.Create.Response.Result.Items {
+		t.Fatalf("responses: update %+v, create result %+v", created.Update.Response, created.Create.Response.Result)
 	}
 }
 

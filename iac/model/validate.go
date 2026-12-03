@@ -676,8 +676,8 @@ func unsupportedIDTypeIssue(location string, t *Type) issue.Issue {
 }
 
 func responseWrapperIssues(p Policy, name string, ops map[verb]foundOp) issue.Report {
-	if p.Existing {
-		return nil // a released API can wrap the resource in one response property
+	if p.wrapsResponses() {
+		return nil // a released API, or a batch or List API, can wrap the resource in one response property
 	}
 	var report issue.Report
 	for _, role := range []verb{opCreate, opGet, opUpdate} {
@@ -1343,6 +1343,12 @@ func fieldTypeIssues(p Policy, name, field, location string, gp, cp, up *base.Sc
 				Remediation: "Delete only the key releasedLimits.",
 			}}
 		}
+		withoutLimits(get)
+		for i := range requests {
+			withoutLimits(requests[i])
+		}
+	} else if p.releasedLimitsKind() && limitsDiffer(location, get, requests) {
+		// As in Build: the kind states it for every field, for the fields whose limits differ.
 		withoutLimits(get)
 		for i := range requests {
 			withoutLimits(requests[i])

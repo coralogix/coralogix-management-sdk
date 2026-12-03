@@ -913,7 +913,7 @@ func sameIDWrapper(a, b *Type) bool {
 // too.
 func (r *Resource) wrapperKeys(s *base.Schema, arrays bool) []string {
 	keys := propertyNames(s)
-	if len(keys) == 1 || !r.Policy.Existing {
+	if len(keys) == 1 || !r.Policy.wrapsResponses() {
 		return keys
 	}
 	return slices.DeleteFunc(keys, func(key string) bool {
@@ -1442,6 +1442,12 @@ func (r *Resource) resourceField(name string, createBody, updateBody, getSchema 
 		// The field keeps its released behavior: its schemas carry different limits, and the
 		// released resource enforces none — it sends what the configuration holds and stores
 		// what the response echoes. The merge then compares the types without the limits.
+		withoutLimits(f.Type)
+		for i := range requests {
+			withoutLimits(requests[i])
+		}
+	} else if r.Policy.releasedLimitsKind() && limitsDiffer(fieldLocation(r.Name, name), f.Type, requests) {
+		// The kind states it for every field: the same behavior, for the fields whose limits differ.
 		withoutLimits(f.Type)
 		for i := range requests {
 			withoutLimits(requests[i])

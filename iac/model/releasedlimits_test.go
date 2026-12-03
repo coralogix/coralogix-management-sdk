@@ -87,3 +87,44 @@ func TestMemberReleasedLimitsUnusedIsReported(t *testing.T) {
 		t.Fatalf("unused releasedLimits = %v, want OVERRIDE_UNUSED for loginModes", issues)
 	}
 }
+
+// The kind-level form states releasedLimits for every top-level field whose limits differ, so a new
+// field with different limits needs no new line. It covers loginModes and login, and a field whose
+// schemas agree is left alone.
+func TestMemberReleasedLimitsKindLevel(t *testing.T) {
+	drifted := memberSource(t, memberLimitsLostEdits,
+		[]string{
+			"        login: {type: string, minLength: 0}\n        loginModes:",
+			"        login: {type: string, minLength: 0, maxLength: 100}\n        loginModes:",
+		})
+	p := memberPolicy()
+	p.ReleasedLimitsAll = true
+	buildMember(t, drifted, p)
+	// With no drift anywhere, the option does nothing and reports nothing.
+	buildMember(t, memberSource(t), p)
+}
+
+// A field line keeps its own unused check under the kind-level form: the kind-level form cannot
+// hide a line that no longer has a reason.
+func TestMemberReleasedLimitsLineStaysCheckedUnderKindLevel(t *testing.T) {
+	p := memberPolicy()
+	p.ReleasedLimitsAll = true
+	p.ReleasedLimits = []string{"Member.loginModes"}
+	doc, err := Load([]byte(memberSource(t)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	issues := ValidateWithPolicy(doc, "Member", OperationIDs{}, p)
+	if !slices.ContainsFunc(issues, func(i issue.Issue) bool {
+		return i.Code == "OVERRIDE_UNUSED" && strings.Contains(i.Message, "loginModes")
+	}) {
+		t.Fatalf("issues = %v, want OVERRIDE_UNUSED for loginModes", issues)
+	}
+}
+
+// Only a released resource has the option, as only a released resource has the field line.
+func TestMemberReleasedLimitsKindLevelIsForReleasedResources(t *testing.T) {
+	p := memberPolicy()
+	p.Existing, p.ReleasedLimitsAll = false, true
+	memberIssue(t, memberSource(t, memberLimitsLostEdits), p, "FIELD_TYPE_INCONSISTENT", "different limits")
+}
