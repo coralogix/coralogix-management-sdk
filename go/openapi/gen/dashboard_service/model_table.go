@@ -22,7 +22,7 @@ var _ MappedNullable = &Table{}
 
 // Table Visualization configuration for displaying query results as a structured table with columns, rules, and display settings.
 type Table struct {
-	// List of columns.
+	// List of columns. Each entry's keypath names a field the queries project. An empty list shows every projected field, and reads back as written rather than resolved to the current columns. In tables with more than one metrics query, list a query's value column by the key derived from `queryDefinitions[].name`, or by that query definition's `id` followed by `_value`, which survives a rename. A rule's scope takes the same key.
 	Columns []TableColumn `json:"columns,omitempty"`
 	// List of rules.
 	Rules []TableRule `json:"rules,omitempty"`

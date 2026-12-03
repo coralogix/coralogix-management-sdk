@@ -25,7 +25,7 @@ var _ MappedNullable = &DynamicQueryDefinition{}
 type DynamicQueryDefinition struct {
 	// Unique id of the query definition
 	Id string `json:"id" validate:"regexp=^[\\s\\S]*$"`
-	// Custom name of the query
+	// Custom name of the query. In tables with more than one metrics query, this name also forms the key of the query's value column: lowercased, with whitespace replaced by underscores, plus `_value`. For example, a `name` of \"Query A\" becomes `query_a_value`.
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Query object
 	Query DynamicQuery `json:"query"`

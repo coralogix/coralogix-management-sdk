@@ -343,7 +343,7 @@ func (r ApiDashboardsServiceCheckDashboardRequest) Execute() (*CheckDashboardRes
 /*
 DashboardsServiceCheckDashboard Validate a dashboard and return issues
 
-Checks a dashboard definition or an existing dashboard by id and returns validation issues without persisting changes.
+Checks a dashboard definition or an existing dashboard by id and returns validation issues without persisting changes. Create and replace don't run these query checks: they enforce the dashboard's schema and field rules, but a definition this endpoint rejects is still saved, and the widget then fails in the dashboard.
 
 Requires the following permissions:
 - `team-dashboards:Read`
@@ -488,7 +488,7 @@ func (r ApiDashboardsServiceCreateDashboardRequest) Execute() (*CreateDashboardR
 /*
 DashboardsServiceCreateDashboard Create a new dashboard
 
-Creates a new dashboard.
+Creates a new dashboard. Create and replace don't check your queries: they enforce the dashboard's schema and field rules, but they don't compile widget query text or resolve variable references. A definition that `POST /dashboards/check/v1` rejects for a broken query or an undefined variable is still saved, and the widget then fails in the dashboard. Call check first.
 
 Requires the following permissions:
 - `team-dashboards:Update`
@@ -1281,7 +1281,7 @@ func (r ApiDashboardsServiceReplaceDashboardRequest) Execute() (map[string]inter
 /*
 DashboardsServiceReplaceDashboard Replace a dashboard
 
-Replaces the dashboard definition, the access policy, or both. Sending `dashboard` requires `team-dashboards:Update`. Changing the access policy requires `team-dashboards:UpdateAccessPolicy` together with `team-dashboards:Update` on the same dashboard, or the break-glass `access-policies:UpdateAll`. Without that, an `accessPolicy` that differs from the stored policy is rejected with `403` and nothing in the request is stored; one equal to the stored policy is accepted and leaves it unchanged. Policies are compared as JSON, so formatting alone is not a change. A request that sends only `accessPolicy` creates no new dashboard version.
+Replaces the dashboard definition, the access policy, or both. Sending `dashboard` requires `team-dashboards:Update`. Changing the access policy requires `team-dashboards:UpdateAccessPolicy` together with `team-dashboards:Update` on the same dashboard, or the break-glass `access-policies:UpdateAll`. Without that, an `accessPolicy` that differs from the stored policy is rejected with `403` and nothing in the request is stored; one equal to the stored policy is accepted and leaves it unchanged. Policies are compared as JSON, so formatting alone is not a change. A request that sends only `accessPolicy` creates no new dashboard version. Create and replace don't check your queries: they enforce the dashboard's schema and field rules, but they don't compile widget query text or resolve variable references. A definition that `POST /dashboards/check/v1` rejects for a broken query or an undefined variable is still saved, and the widget then fails in the dashboard. Call check first.
 
 Requires the following permissions:
 - `team-dashboards:Update`
