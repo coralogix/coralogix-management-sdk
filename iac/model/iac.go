@@ -223,36 +223,40 @@ func iacHintIssues(r *Resource) issue.Report {
 	for _, f := range r.Fields {
 		subjects = append(subjects, iacSubject{f.Name, f.Type, []*Attrs{f.Get, f.Create, f.Update}})
 	}
-	return iacFieldIssues("components.schemas."+r.Name, subjects, armNames(r.Groups, false))
+	return iacFieldIssues(r.Policy, r.Name, "components.schemas."+r.Name, subjects, armNames(r.Groups, false))
 }
 
-func iacFieldIssues(location string, subjects []iacSubject, arms []string) issue.Report {
+// iacFieldIssues checks the hints of the fields of one component. The policy has already removed
+// the fields that it skips, so a hint can name a sibling that the contract has and the resource
+// does not: that name is not an error (see iacValueProblems).
+func iacFieldIssues(p Policy, component, location string, subjects []iacSubject, arms []string) issue.Report {
 	var report issue.Report
 	byName := make(map[string]iacSubject, len(subjects))
 	for _, s := range subjects {
 		byName[s.name] = s
 	}
+	skipped := func(name string) bool { return p.skips(component, name) }
 	for _, s := range subjects {
 		at := location + "." + s.name
-		report = append(report, iacOwnIssues(at, s, byName, slices.Contains(arms, s.name))...)
-		report = append(report, iacNestedIssues(at, s.typ)...)
+		report = append(report, iacOwnIssues(at, s, byName, skipped, slices.Contains(arms, s.name))...)
+		report = append(report, iacNestedIssues(p, at, s.typ)...)
 	}
 	return report
 }
 
-func iacNestedIssues(location string, t *Type) issue.Report {
+func iacNestedIssues(p Policy, location string, t *Type) issue.Report {
 	if t == nil {
 		return nil
 	}
 	switch t.Kind {
 	case List, Set, Map:
-		return iacNestedIssues(location+"[]", t.Elem)
+		return iacNestedIssues(p, location+"[]", t.Elem)
 	case Object, OneOf:
 		subjects := make([]iacSubject, 0, len(t.Fields))
 		for _, f := range t.Fields {
 			subjects = append(subjects, iacSubject{f.Name, f.Type, []*Attrs{&f.Attrs, f.Create, f.Update}})
 		}
-		return iacFieldIssues(location, subjects, armNames(t.Groups, t.Kind == OneOf, t.Fields...))
+		return iacFieldIssues(p, t.Schema, location, subjects, armNames(t.Groups, t.Kind == OneOf, t.Fields...))
 	}
 	return nil
 }
@@ -271,7 +275,7 @@ func armNames(groups []OneOfGroup, all bool, fields ...*Field) []string {
 	return out
 }
 
-func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject, isArm bool) issue.Report {
+func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject, skipped func(string) bool, isArm bool) issue.Report {
 	var found []*IaCHints
 	for _, a := range s.attrs {
 		if a != nil && a.IaC != nil {
@@ -301,7 +305,7 @@ func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject,
 	for _, found := range found {
 		problems = append(problems, found.problems...)
 	}
-	problems = append(problems, iacValueProblems(h, s, siblings, isArm)...)
+	problems = append(problems, iacValueProblems(h, s, siblings, skipped, isArm)...)
 	var report issue.Report
 	for _, p := range problems {
 		report = append(report, issue.Issue{Code: "IAC_HINT_INVALID", Location: location, Message: p.message, Remediation: p.fix})
@@ -309,7 +313,10 @@ func iacOwnIssues(location string, s iacSubject, siblings map[string]iacSubject,
 	return report
 }
 
-func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject, isArm bool) []iacProblem {
+// iacValueProblems checks the values and the sibling names of one hint. skipped reports whether the
+// policy removed a sibling: a hint names a field of the contract, and a resource that does not
+// show that field cannot set it, so the name is valid and the hint has nothing to check there.
+func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject, skipped func(string) bool, isArm bool) []iacProblem {
 	var out []iacProblem
 	for i, example := range h.Examples {
 		if i < 2 && s.attrs[1+i] == nil && s.attrs[2-i] != nil {
@@ -328,6 +335,8 @@ func iacValueProblems(h *IaCHints, s iacSubject, siblings map[string]iacSubject,
 		switch {
 		case name == s.name:
 			out = append(out, iacProblem{fmt.Sprintf("%s names the field itself.", key), "Name another field of the same message."})
+		case !ok && skipped(name):
+			// The resource skips the sibling, so no config sets it and its type is gone.
 		case !ok:
 			out = append(out, iacProblem{fmt.Sprintf("%s: %q is not a sibling field.", key, name),
 				"Use the proto name (snake_case) of a field in the same message. The JSON names of the siblings are: " + strings.Join(sortedNames(siblings), ", ") + "."})

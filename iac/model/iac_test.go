@@ -287,6 +287,60 @@ func TestIaCArmFixedOnAnArmIsValid(t *testing.T) {
 	}
 }
 
+// iacArmRequiresKind gives IacSource a string discriminator kind, and makes the logs arm require
+// kind == "logs", the shape of an arm that needs the discriminator value of its arm.
+func iacArmRequiresKind(t *testing.T, field string) []byte {
+	t.Helper()
+	return iacSpec(t,
+		"x-coralogix-iac: {armFixed: true}\n        metrics:",
+		"x-coralogix-iac:\n            armFixed: true\n            requires: [{field: "+field+", equals: \"logs\"}]\n        kind: {type: string, x-coralogix-presence: true}\n        metrics:")
+}
+
+func iacPolicyReport(t *testing.T, spec []byte, p Policy) issue.Report {
+	t.Helper()
+	doc, err := Load(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ValidateWithPolicy(doc, "IacThing", OperationIDs{}, p)
+}
+
+func TestIaCHintMayNameASiblingThatThePolicySkips(t *testing.T) {
+	// A knob is a fact of the contract. A resource that skips the named sibling cannot set it, so
+	// the knob does not apply there, and the name is still valid.
+	tests := []struct {
+		name string
+		spec []byte
+		skip []string
+	}{
+		{"an arm requires a skipped discriminator", iacArmRequiresKind(t, "kind"), []string{"IacSource.kind"}},
+		{"top-level knobs name a skipped field", iacSpec(t), []string{"IacThing.note"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if report := iacPolicyReport(t, test.spec, Policy{Skip: test.skip}); len(report) != 0 {
+				t.Fatalf("report = %v, want none", report)
+			}
+		})
+	}
+}
+
+func TestIaCHintStillRejectsAStrangerWhenThePolicySkips(t *testing.T) {
+	report := iacPolicyReport(t, iacArmRequiresKind(t, "kinds"), Policy{Skip: []string{"IacSource.kind"}})
+	i := slices.IndexFunc(report, func(item issue.Issue) bool {
+		return item.Code == "IAC_HINT_INVALID" && strings.Contains(item.Message, `"kinds" is not a sibling field`) && strings.Contains(item.Location, "source.logs")
+	})
+	if i < 0 {
+		t.Fatalf("report = %v, want IAC_HINT_INVALID for \"kinds\" at source.logs", report)
+	}
+}
+
+func TestIaCArmRequiresADiscriminatorSibling(t *testing.T) {
+	if report := iacReport(t, iacArmRequiresKind(t, "kind")); len(report) != 0 {
+		t.Fatalf("report = %v, want none", report)
+	}
+}
+
 func TestIaCUnknownKeyIsIgnored(t *testing.T) {
 	// An older reader works with a newer fork: a key that it does not know is not an error.
 	spec := iacSpec(t, `conflictsWith: [note]`, "conflictsWith: [note]\n            futureKnob: 7")
