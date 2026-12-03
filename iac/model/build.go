@@ -98,6 +98,7 @@ func build(doc *v3.Document, name string, ids OperationIDs, policy Policy) (r *R
 		return nil, nil, err
 	}
 	policy.CreateUnwrapped = policy.unwrappedCreate(ops)
+	policy = policy.withBodyMask(ops)
 	// The write of an overwrite resource replaces every item, also when it is a POST. An Update
 	// that the policy states as a POST is no replace: the model records the method and that the
 	// call has no update mask, and the tool decides which fields to send.
@@ -1264,9 +1265,6 @@ func checkNoUpdateMask(what, bodyMask string, params []*v3.Parameter) error {
 // The generated update sets it to the same changed-field mask a query
 // parameter would send.
 func (r *Resource) readBodyUpdateMask(body *base.Schema, name string, params []*v3.Parameter) error {
-	if !r.Policy.Existing {
-		return errors.New("api.updateMaskInBody is only for a released resource")
-	}
 	if len(params) != 0 {
 		return fmt.Errorf("update parameters: %s is both a body property and a parameter", params[0].Name)
 	}
