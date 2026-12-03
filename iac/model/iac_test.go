@@ -287,6 +287,47 @@ func TestIaCArmFixedOnAnArmIsValid(t *testing.T) {
 	}
 }
 
+// iacColorWithShade gives IacColor a second field, shade, and names it in the map example of colors
+// and in the object that value_requires pins, as key.
+func iacColorWithShade(t *testing.T, key string) []byte {
+	t.Helper()
+	return iacSpec(t,
+		"color: {type: string, minLength: 1, x-coralogix-presence: true}",
+		"color: {type: string, minLength: 1, x-coralogix-presence: true}\n        shade: {type: string, x-coralogix-presence: true}",
+		`{"cpu": {"color": "#ff0000"}}`, `{"cpu": {"color": "#ff0000", "`+key+`": "dark"}}`,
+		`{"mem": {"color": "#112233"}}}`, `{"mem": {"color": "#112233", "`+key+`": "dark"}}}`)
+}
+
+func TestIaCValueMayNameAFieldThatThePolicySkips(t *testing.T) {
+	// An example and an equals value are values of the contract. A key that names a field that the
+	// policy skips is valid: the resource does not show the field, so it cannot set it.
+	tests := []struct {
+		name string
+		spec []byte
+		skip []string
+	}{
+		{"map example and value_requires equals name a skipped nested field", iacColorWithShade(t, "shade"), []string{"IacColor.shade"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if report := iacPolicyReport(t, test.spec, Policy{Skip: test.skip}); len(report) != 0 {
+				t.Fatalf("report = %v, want none", report)
+			}
+		})
+	}
+}
+
+func TestIaCValueStillRejectsAStrangerKeyWhenThePolicySkips(t *testing.T) {
+	report := iacPolicyReport(t, iacColorWithShade(t, "shades"), Policy{Skip: []string{"IacColor.shade"}})
+	for _, location := range []string{"IacThing.colors", "IacThing.mode"} {
+		if !slices.ContainsFunc(report, func(item issue.Issue) bool {
+			return item.Code == "IAC_HINT_INVALID" && strings.Contains(item.Message, `the key "shades", which is not a field`) && strings.Contains(item.Location, location)
+		}) {
+			t.Errorf("report = %v, want IAC_HINT_INVALID for the key \"shades\" at %s", report, location)
+		}
+	}
+}
+
 // iacArmRequiresKind gives IacSource a string discriminator kind, and makes the logs arm require
 // kind == "logs", the shape of an arm that needs the discriminator value of its arm.
 func iacArmRequiresKind(t *testing.T, field string) []byte {
@@ -506,21 +547,21 @@ func TestIaCExampleForARequestWithoutTheField(t *testing.T) {
 func TestIaCExampleKeepsToWhatTheModelKnows(t *testing.T) {
 	str := &Type{Kind: String}
 	renamed := &Type{Kind: Object, Fields: []*Field{{Name: "policyName", Type: str, Create: &Attrs{Required: true}, RequestPath: []string{"policy", "name"}}}}
-	if got := iacValueProblemsOf(renamed, map[string]any{"name": "x"}, "e", false); len(got) != 0 {
+	if got := iacValueProblemsOf(Policy{}, renamed, map[string]any{"name": "x"}, "e", false); len(got) != 0 {
 		t.Errorf("renamed field: problems = %v, want none", got)
 	}
 	plain := &Type{Kind: Object, Fields: []*Field{{Name: "policyName", Type: str, Create: &Attrs{}}}}
-	if got := iacValueProblemsOf(plain, map[string]any{"name": "x"}, "e", false); len(got) != 1 {
+	if got := iacValueProblemsOf(Policy{}, plain, map[string]any{"name": "x"}, "e", false); len(got) != 1 {
 		t.Errorf("unknown key: problems = %v, want one", got)
 	}
 	// A set that the API holds as a map is written as a map.
 	object := &Type{Kind: Object, Fields: []*Field{{Name: "a", Type: str, Create: &Attrs{}}}}
 	set := &Type{Kind: Set, WireKind: Map, Elem: object}
-	if got := iacValueProblemsOf(set, map[string]any{"k": map[string]any{"a": "x"}}, "e", false); len(got) != 0 {
+	if got := iacValueProblemsOf(Policy{}, set, map[string]any{"k": map[string]any{"a": "x"}}, "e", false); len(got) != 0 {
 		t.Errorf("set held as a map: problems = %v, want none", got)
 	}
 	set.WireKind = List
-	if got := iacValueProblemsOf(set, map[string]any{"k": map[string]any{"a": "x"}}, "e", false); len(got) != 1 {
+	if got := iacValueProblemsOf(Policy{}, set, map[string]any{"k": map[string]any{"a": "x"}}, "e", false); len(got) != 1 {
 		t.Errorf("set held as a list: problems = %v, want one (not a list)", got)
 	}
 }
