@@ -24527,12 +24527,20 @@ components:
           allOf:
             - $ref: '#/components/schemas/PermanentAccess'
           description: Permanent access configuration - user has indefinite access
+          x-coralogix-iac:
+            requires:
+              - equals: permanent
+                field: accessType
         temporaryAccess:
           allOf:
             - $ref: '#/components/schemas/TemporaryAccess'
           description: >-
             Temporary access configuration - user access expires at a specified
             time
+          x-coralogix-iac:
+            requires:
+              - equals: temporary
+                field: accessType
       description: >-
         Defines the access duration for a user. Can be either permanent
         (indefinite) or temporary (expires at a specific time).
@@ -38708,6 +38716,15 @@ components:
           x-coralogix-presence: true
         standard:
           $ref: '#/components/schemas/FormatStandard'
+        timezone:
+          description: >-
+            IANA time zone name, for example Europe/London, applied when the
+            timestamp has no zone of its own. Empty means UTC.
+          maxLength: 64
+          minLength: 0
+          pattern: ^[A-Za-z0-9_+/-]*$
+          type: string
+          x-coralogix-presence: true
       description: >-
         Extract timestamp parameters. Sets the log timestamp from the source
         field.
@@ -40088,7 +40105,12 @@ components:
         - UNIT_NANOSECONDS
         - UNIT_DATETIME_ISO
       type: string
-      description: Unit.
+      description: >-
+        Type of unit the gauge applies to query results.
+
+
+        You must provide a concrete value. Setting `UNIT_UNSPECIFIED` results in
+        an error.
     GcsConfig:
       title: GCS Configuration
       type: object
@@ -64542,7 +64564,10 @@ components:
         - UNIT_PERCENT
         - UNIT_DATETIME_ISO
       type: string
-      description: Unit.
+      description: |-
+        Type of unit in which to return query results.
+
+        Set `UNIT_CUSTOM` to use the widget's `customUnit` string.
     events.v3.FilterMatcher:
       enum:
         - FILTER_MATCHER_TEXT_OR_UNSPECIFIED
@@ -66347,7 +66372,13 @@ components:
         unit:
           allOf:
             - $ref: '#/components/schemas/Gauge.Unit'
-          description: Unit of the value - one from a predefined list, or 'custom'
+          description: >-
+            Unit of the value - one from a predefined list, or 'custom'. You
+            must provide a concrete value. Omitting this field or setting
+            `UNIT_UNSPECIFIED` produces an error.
+
+
+            To set a plain number without specifying a unit, set `UNIT_NUMBER`.
           examples:
             - '3'
       description: Gauge.

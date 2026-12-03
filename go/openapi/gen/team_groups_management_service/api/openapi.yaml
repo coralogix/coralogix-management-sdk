@@ -726,7 +726,15 @@
                 "$ref": "#/components/schemas/PermanentAccess"
               }
             ],
-            "description": "Permanent access configuration - user has indefinite access"
+            "description": "Permanent access configuration - user has indefinite access",
+            "x-coralogix-iac": {
+              "requires": [
+                {
+                  "equals": "permanent",
+                  "field": "accessType"
+                }
+              ]
+            }
           },
           "temporaryAccess": {
             "allOf": [
@@ -734,7 +742,15 @@
                 "$ref": "#/components/schemas/TemporaryAccess"
               }
             ],
-            "description": "Temporary access configuration - user access expires at a specified time"
+            "description": "Temporary access configuration - user access expires at a specified time",
+            "x-coralogix-iac": {
+              "requires": [
+                {
+                  "equals": "temporary",
+                  "field": "accessType"
+                }
+              ]
+            }
           }
         },
         "description": "Defines the access duration for a user. Can be either permanent (indefinite) or temporary (expires at a specific time).",

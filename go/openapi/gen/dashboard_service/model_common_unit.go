@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// CommonUnit Unit.
+// CommonUnit Type of unit in which to return query results.  Set `UNIT_CUSTOM` to use the widget's `customUnit` string.
 type CommonUnit string
 
 // List of common.Unit

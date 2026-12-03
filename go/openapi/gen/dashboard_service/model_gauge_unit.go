@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// GaugeUnit Unit.
+// GaugeUnit Type of unit the gauge applies to query results.  You must provide a concrete value. Setting `UNIT_UNSPECIFIED` results in an error.
 type GaugeUnit string
 
 // List of Gauge.Unit

@@ -4564,7 +4564,7 @@
           "UNIT_DATETIME_ISO"
         ],
         "type": "string",
-        "description": "Unit."
+        "description": "Type of unit the gauge applies to query results.\n\nYou must provide a concrete value. Setting `UNIT_UNSPECIFIED` results in an error."
       },
       "Geomap": {
         "type": "object",
@@ -15598,7 +15598,7 @@
           "UNIT_DATETIME_ISO"
         ],
         "type": "string",
-        "description": "Unit."
+        "description": "Type of unit in which to return query results.\n\nSet `UNIT_CUSTOM` to use the widget's `customUnit` string."
       },
       "events.v3.FilterMatcher": {
         "enum": [
@@ -15885,7 +15885,7 @@
                 "$ref": "#/components/schemas/Gauge.Unit"
               }
             ],
-            "description": "Unit of the value - one from a predefined list, or 'custom'",
+            "description": "Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.\n\nTo set a plain number without specifying a unit, set `UNIT_NUMBER`.",
             "examples": [
               "3"
             ]
