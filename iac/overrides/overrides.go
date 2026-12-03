@@ -174,6 +174,10 @@ type Overwrite struct {
 	// of the Get response, with the same shape. Create and Update then take the state from the
 	// write response, with no Get.
 	WriteReturnsResource bool `yaml:"writeReturnsResource"`
+	// DeleteMakesNoCall says that a tool makes no API call on Delete: the API cannot remove the
+	// items, so they keep their last values. The write then sends each field of its body as the
+	// resource holds it, and Delete sends none, so a field of the write need not be a list or a map.
+	DeleteMakesNoCall bool `yaml:"deleteMakesNoCall"`
 }
 
 // Field is the part of a field line that describes the API. A tool embeds it in its own
@@ -454,6 +458,7 @@ func (e Exceptions) APIPolicy() model.Policy {
 		p.Overwrite = true
 		p.GetQuery = maps.Clone(e.API.Overwrite.GetQuery)
 		p.WriteReturnsResource = e.API.Overwrite.WriteReturnsResource
+		p.DeleteMakesNoCall = e.API.Overwrite.DeleteMakesNoCall
 	}
 	if e.API.Operations != nil {
 		p.Operations = model.OperationIDs{
