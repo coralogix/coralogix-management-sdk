@@ -34,16 +34,16 @@ type GlobalRouter struct {
 	EntityLabels map[string]string `json:"entityLabels,omitempty"`
 	// Deprecated
 	EntityType *NotificationCenterEntityType `json:"entityType,omitempty"`
-	// The fallback destinations to be used if no rule matches. Deprecated: use fallbackTargets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the targets.
+	// The fallback destinations to be used if no rule matches. Deprecated: use fallbackTargets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the targets. Omitted in the `BASIC` List view.
 	Fallback []RoutingTarget `json:"fallback,omitempty"`
-	// The fallback targets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the fallback targets.
+	// The fallback targets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the fallback targets. Omitted in the `BASIC` List view.
 	FallbackTargets []FallbackTarget `json:"fallbackTargets,omitempty"`
 	// Unique identifier.
 	Id *string `json:"id,omitempty" validate:"regexp=^[a-zA-Z0-9][a-zA-Z0-9_-]*$"`
 	// Display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
 	RoutingLabels *RoutingLabels `json:"routingLabels,omitempty"`
-	// List of rules.
+	// List of rules. Omitted in the `BASIC` List view.
 	Rules []RoutingRule `json:"rules,omitempty"`
 	// Timestamp of the last update. Set by the server; a value sent by the client is ignored.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`

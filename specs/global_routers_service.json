@@ -505,7 +505,7 @@
             "items": {
               "$ref": "#/components/schemas/RoutingTarget"
             },
-            "description": "The fallback destinations to be used if no rule matches. Deprecated: use fallbackTargets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the targets.",
+            "description": "The fallback destinations to be used if no rule matches. Deprecated: use fallbackTargets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the targets. Omitted in the `BASIC` List view.",
             "deprecated": true
           },
           "fallbackTargets": {
@@ -515,7 +515,7 @@
             "items": {
               "$ref": "#/components/schemas/FallbackTarget"
             },
-            "description": "The fallback targets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the fallback targets."
+            "description": "The fallback targets. A router cannot set both fallback and fallbackTargets. The server does not keep the order of the fallback targets. Omitted in the `BASIC` List view."
           },
           "id": {
             "description": "Unique identifier.",
@@ -548,7 +548,7 @@
             "items": {
               "$ref": "#/components/schemas/RoutingRule"
             },
-            "description": "List of rules."
+            "description": "List of rules. Omitted in the `BASIC` List view."
           },
           "updateTime": {
             "description": "Timestamp of the last update. Set by the server; a value sent by the client is ignored.",
