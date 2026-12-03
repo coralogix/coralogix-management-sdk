@@ -58,7 +58,7 @@ type WidgetsGauge struct {
 	ThresholdType *ThresholdType `json:"thresholdType,omitempty"`
 	// List of value thresholds, each with a certain color and an optional name label
 	Thresholds []GaugeThreshold `json:"thresholds,omitempty"`
-	// Unit of the value - one from a predefined list, or 'custom'
+	// Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.  To set a plain number without specifying a unit, set `UNIT_NUMBER`.
 	Unit *GaugeUnit `json:"unit,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

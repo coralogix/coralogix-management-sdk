@@ -930,6 +930,14 @@
           },
           "standard": {
             "$ref": "#/components/schemas/FormatStandard"
+          },
+          "timezone": {
+            "description": "IANA time zone name, for example Europe/London, applied when the timestamp has no zone of its own. Empty means UTC.",
+            "maxLength": 64,
+            "minLength": 0,
+            "pattern": "^[A-Za-z0-9_+/-]*$",
+            "type": "string",
+            "x-coralogix-presence": true
           }
         },
         "description": "Extract timestamp parameters. Sets the log timestamp from the source field."

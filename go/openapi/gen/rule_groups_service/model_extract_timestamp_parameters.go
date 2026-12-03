@@ -26,6 +26,8 @@ type ExtractTimestampParameters struct {
 	// The time format, in the syntax that `standard` names. The service accepts an empty string, for example with a standard that has no format.
 	Format string `json:"format"`
 	Standard *FormatStandard `json:"standard,omitempty"`
+	// IANA time zone name, for example Europe/London, applied when the timestamp has no zone of its own. Empty means UTC.
+	Timezone *string `json:"timezone,omitempty" validate:"regexp=^[A-Za-z0-9_+\\/-]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -106,6 +108,38 @@ func (o *ExtractTimestampParameters) SetStandard(v FormatStandard) {
 	o.Standard = &v
 }
 
+// GetTimezone returns the Timezone field value if set, zero value otherwise.
+func (o *ExtractTimestampParameters) GetTimezone() string {
+	if o == nil || IsNil(o.Timezone) {
+		var ret string
+		return ret
+	}
+	return *o.Timezone
+}
+
+// GetTimezoneOk returns a tuple with the Timezone field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ExtractTimestampParameters) GetTimezoneOk() (*string, bool) {
+	if o == nil || IsNil(o.Timezone) {
+		return nil, false
+	}
+	return o.Timezone, true
+}
+
+// HasTimezone returns a boolean if a field has been set.
+func (o *ExtractTimestampParameters) HasTimezone() bool {
+	if o != nil && !IsNil(o.Timezone) {
+		return true
+	}
+
+	return false
+}
+
+// SetTimezone gets a reference to the given string and assigns it to the Timezone field.
+func (o *ExtractTimestampParameters) SetTimezone(v string) {
+	o.Timezone = &v
+}
+
 func (o ExtractTimestampParameters) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -119,6 +153,9 @@ func (o ExtractTimestampParameters) ToMap() (map[string]interface{}, error) {
 	toSerialize["format"] = o.Format
 	if !IsNil(o.Standard) {
 		toSerialize["standard"] = o.Standard
+	}
+	if !IsNil(o.Timezone) {
+		toSerialize["timezone"] = o.Timezone
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -166,6 +203,7 @@ func (o *ExtractTimestampParameters) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "format")
 		delete(additionalProperties, "standard")
+		delete(additionalProperties, "timezone")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}
