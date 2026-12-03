@@ -34,7 +34,7 @@
                 "description": "Request for creating a comment on a case.",
                 "properties": {
                   "attachments": {
-                    "description": "Attachments to the comment",
+                    "description": "Attachments to the comment. Required when text is empty or omitted.",
                     "items": {
                       "$ref": "#/components/schemas/CommentAttachment"
                     },
@@ -43,25 +43,21 @@
                     "type": "array"
                   },
                   "text": {
-                    "description": "Comment text to update. Leading and trailing whitespace is trimmed before the length limits are applied.",
+                    "description": "Comment text. May be empty or omitted when attachments are present. Leading and trailing whitespace is trimmed before the length limits are applied.",
                     "examples": [
                       "This is updated text"
                     ],
                     "maxLength": 10000,
-                    "minLength": 1,
-                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "minLength": 0,
+                    "pattern": "^[\\s\\S]*$",
                     "type": "string"
                   }
                 },
-                "required": [
-                  "text"
-                ],
                 "title": "Create comment event request",
                 "type": "object"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -518,7 +514,7 @@
                 "description": "Request for updating a comment on a case event.",
                 "properties": {
                   "attachments": {
-                    "description": "Attachments to the comment",
+                    "description": "Attachments to the comment. Required when text is empty or omitted.",
                     "items": {
                       "$ref": "#/components/schemas/CommentAttachment"
                     },
@@ -538,25 +534,21 @@
                     "x-coralogix-presence": true
                   },
                   "text": {
-                    "description": "Comment text to update. Leading and trailing whitespace is trimmed before the length limits are applied.",
+                    "description": "Comment text to update. May be empty or omitted when attachments are present. Leading and trailing whitespace is trimmed before the length limits are applied.",
                     "examples": [
                       "This is updated text"
                     ],
                     "maxLength": 10000,
-                    "minLength": 1,
-                    "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
+                    "minLength": 0,
+                    "pattern": "^[\\s\\S]*$",
                     "type": "string"
                   }
                 },
-                "required": [
-                  "text"
-                ],
                 "title": "Update comment event request",
                 "type": "object"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {

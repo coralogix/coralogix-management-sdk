@@ -86,9 +86,6 @@ func (a *CaseEventsServiceAPIService) CaseEventsServiceCreateCommentExecute(r Ap
 	if strlen(r.caseId) > 64 {
 		return localVarReturnValue, nil, reportError("caseId must have less than 64 elements")
 	}
-	if r.createCommentEventRequest == nil {
-		return localVarReturnValue, nil, reportError("createCommentEventRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -964,9 +961,6 @@ func (a *CaseEventsServiceAPIService) CaseEventsServiceUpdateCommentExecute(r Ap
 	}
 	if strlen(r.eventId) > 36 {
 		return localVarReturnValue, nil, reportError("eventId must have less than 36 elements")
-	}
-	if r.updateCommentEventRequest == nil {
-		return localVarReturnValue, nil, reportError("updateCommentEventRequest is required and must be specified")
 	}
 
 	// to determine the Content-Type header
