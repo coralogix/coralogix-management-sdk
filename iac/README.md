@@ -227,7 +227,7 @@ A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. T
 
 - an example does not fit the type of the field: a wrong JSON kind, a value that is not in the enum (or is its zero value), a number that breaks the limits, a string that breaks `minLength`, `maxLength`, or `pattern`, an object key that is not a field, a required field that is missing, or two arms of one oneOf;
 - `requires.equals` does not fit the type of the required field;
-- a name in `conflictsWith` or `requires` is not a sibling field, or is the field itself;
+- a name in `conflictsWith` or `requires` is not a sibling field, or is the field itself. A sibling that a `skip` line of the policy removes is still a sibling: the hint states a fact of the contract, and a resource that skips the field cannot set it, so the hint does not apply there;
 - `armFixed` is on a field that is not an arm;
 - `valueRequires` is on a field that is not an enum, or an entry names a value that is not in the enum (or is its zero value) or names a value twice, sets both or neither of `requires` and `untestable`, or has a `requires` that breaks the rules of `requires` above;
 - a key has the wrong shape (for example `requiredByApi: maybe`);
