@@ -24,8 +24,9 @@ var _ MappedNullable = &Connector{}
 
 // Connector A connector configuration for sending notifications
 type Connector struct {
-	// The config overrides.
+	// The config overrides. Omitted in the `BASIC` List view.
 	ConfigOverrides []EntityTypeConfigOverrides `json:"configOverrides,omitempty"`
+	// The connector config. Omitted in the `BASIC` List view.
 	ConnectorConfig *ConnectorConfig `json:"connectorConfig,omitempty"`
 	// The create time. Set by the server; a value sent by the client is ignored.
 	CreateTime *time.Time `json:"createTime,omitempty"`
@@ -37,7 +38,7 @@ type Connector struct {
 	Id *string `json:"id,omitempty" validate:"regexp=^[a-zA-Z0-9][a-zA-Z0-9_-]*$"`
 	// Display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]+$"`
-	// Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored.
+	// Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored. Omitted in the `BASIC` List view.
 	ResolvedConnectorConfig *ConnectorConfig `json:"resolvedConnectorConfig,omitempty"`
 	// Team identifier. Set by the server; a value sent by the client is ignored.
 	TeamId *int64 `json:"teamId,omitempty"`

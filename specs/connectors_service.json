@@ -774,10 +774,15 @@
             "items": {
               "$ref": "#/components/schemas/EntityTypeConfigOverrides"
             },
-            "description": "The config overrides."
+            "description": "The config overrides. Omitted in the `BASIC` List view."
           },
           "connectorConfig": {
-            "$ref": "#/components/schemas/ConnectorConfig"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectorConfig"
+              }
+            ],
+            "description": "The connector config. Omitted in the `BASIC` List view."
           },
           "createTime": {
             "description": "The create time. Set by the server; a value sent by the client is ignored.",
@@ -832,7 +837,7 @@
                 "$ref": "#/components/schemas/ConnectorConfig"
               }
             ],
-            "description": "Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored.",
+            "description": "Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored. Omitted in the `BASIC` List view.",
             "readOnly": true
           },
           "teamId": {
@@ -961,10 +966,15 @@
             "items": {
               "$ref": "#/components/schemas/EntityTypeConfigOverrides"
             },
-            "description": "The config overrides."
+            "description": "The config overrides. Omitted in the `BASIC` List view."
           },
           "connectorConfig": {
-            "$ref": "#/components/schemas/ConnectorConfig"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectorConfig"
+              }
+            ],
+            "description": "The connector config. Omitted in the `BASIC` List view."
           },
           "createTime": {
             "description": "The create time. Set by the server; a value sent by the client is ignored.",
@@ -1011,7 +1021,7 @@
                 "$ref": "#/components/schemas/ConnectorConfig"
               }
             ],
-            "description": "Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored.",
+            "description": "Read-only full effective config, including backend auto-resolved fields. Set by the server; a value sent by the client is ignored. Omitted in the `BASIC` List view.",
             "readOnly": true
           },
           "teamId": {
