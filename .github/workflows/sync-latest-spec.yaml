@@ -266,6 +266,13 @@ jobs:
             | grep -vE '^(openapi\.yaml|specs/.+|go/openapi/gen/.+)$' || true)
           [ -z "$other" ] || hold "files outside the generated paths: $(tr '\n' ' ' <<<"$other")"
 
+          # CodeQL analyzes a language only when the PR changes it, so a sync that touches no Go
+          # file (specs and openapi.yaml only) has no "Analyze (go)" check. Wait for it only when
+          # a .go file changed.
+          changed=$(cut -f2 <<<"$files")
+          required="[Go SDK - Linux] Format, Lint, Test"
+          if grep -q '\.go$' <<<"$changed"; then required="$required"$'\n'"Analyze (go)"; fi
+
           # Wait for the checks of this commit. Sentinels: the checks that must have reported
           # before "every check passed" means anything, since a check that hasn't started yet is
           # not in the list.
@@ -288,9 +295,9 @@ jobs:
             run_names=$(cut -f1 <<<"$runs")
             status_names=$(cut -f1 <<<"$statuses")
             waiting=""
-            for name in "[Go SDK - Linux] Format, Lint, Test" "Analyze (go)"; do
+            while IFS= read -r name; do
               grep -qxF "$name" <<<"$run_names" || waiting="$waiting $name"
-            done
+            done <<<"$required"
             grep -qxF "ticket-id-validator" <<<"$status_names" || waiting="$waiting ticket-id-validator"
             if [ -z "$pending" ] && [ -z "$waiting" ]; then break; fi
             if [ "$SECONDS" -ge "$deadline" ]; then
