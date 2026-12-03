@@ -13,7 +13,6 @@ package case_events_service
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -23,12 +22,12 @@ var _ MappedNullable = &UpdateCommentEventRequest{}
 
 // UpdateCommentEventRequest Request for updating a comment on a case event.
 type UpdateCommentEventRequest struct {
-	// Attachments to the comment
+	// Attachments to the comment. Required when text is empty or omitted.
 	Attachments []CommentAttachment `json:"attachments,omitempty"`
 	// ID of the case to which the event belongs. Accepts either the case UUID (the `id` field on a case) or the readable identifier (the `readable_id` field, e.g. `CASE-123`). When provided, the server will verify that the event belongs to this case and return an error if it does not. Providing case_id will be required in the future.
 	CaseId *string `json:"caseId,omitempty" validate:"regexp=^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Z]+-[0-9]+)$"`
-	// Comment text to update. Leading and trailing whitespace is trimmed before the length limits are applied.
-	Text string `json:"text" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
+	// Comment text to update. May be empty or omitted when attachments are present. Leading and trailing whitespace is trimmed before the length limits are applied.
+	Text *string `json:"text,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -39,9 +38,8 @@ type _UpdateCommentEventRequest UpdateCommentEventRequest
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewUpdateCommentEventRequest(text string) *UpdateCommentEventRequest {
+func NewUpdateCommentEventRequest() *UpdateCommentEventRequest {
 	this := UpdateCommentEventRequest{}
-	this.Text = text
 	return &this
 }
 
@@ -117,28 +115,36 @@ func (o *UpdateCommentEventRequest) SetCaseId(v string) {
 	o.CaseId = &v
 }
 
-// GetText returns the Text field value
+// GetText returns the Text field value if set, zero value otherwise.
 func (o *UpdateCommentEventRequest) GetText() string {
-	if o == nil {
+	if o == nil || IsNil(o.Text) {
 		var ret string
 		return ret
 	}
-
-	return o.Text
+	return *o.Text
 }
 
-// GetTextOk returns a tuple with the Text field value
+// GetTextOk returns a tuple with the Text field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateCommentEventRequest) GetTextOk() (*string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Text) {
 		return nil, false
 	}
-	return &o.Text, true
+	return o.Text, true
 }
 
-// SetText sets field value
+// HasText returns a boolean if a field has been set.
+func (o *UpdateCommentEventRequest) HasText() bool {
+	if o != nil && !IsNil(o.Text) {
+		return true
+	}
+
+	return false
+}
+
+// SetText gets a reference to the given string and assigns it to the Text field.
 func (o *UpdateCommentEventRequest) SetText(v string) {
-	o.Text = v
+	o.Text = &v
 }
 
 func (o UpdateCommentEventRequest) MarshalJSON() ([]byte, error) {
@@ -157,7 +163,9 @@ func (o UpdateCommentEventRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CaseId) {
 		toSerialize["caseId"] = o.CaseId
 	}
-	toSerialize["text"] = o.Text
+	if !IsNil(o.Text) {
+		toSerialize["text"] = o.Text
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -167,27 +175,6 @@ func (o UpdateCommentEventRequest) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *UpdateCommentEventRequest) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"text",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varUpdateCommentEventRequest := _UpdateCommentEventRequest{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
