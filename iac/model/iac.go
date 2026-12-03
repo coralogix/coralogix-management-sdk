@@ -62,11 +62,16 @@ type IaCHints struct {
 }
 
 // IaCRequires says that a field needs the sibling field Field, and its value Equals when
-// HasEquals is true.
+// HasEquals is true, or one of the values EqualsAny. A requires sets at most one of the two.
+//
+// EqualsAny lists the values that the API accepts next to the field. A value that it does not list is
+// one that a test must not combine with the field, so a new value of the sibling is never combined
+// with the field until the list names it.
 type IaCRequires struct {
 	Field     string
 	Equals    any
 	HasEquals bool
+	EqualsAny []any
 }
 
 // IaCValueRequires is what a config needs when an enum field has Value. A value has Requires or
@@ -181,6 +186,16 @@ func iacRequire(n *yaml.Node, at string, bad func(message, fix string)) IaCRequi
 				continue
 			}
 			r.HasEquals = true
+		case "equalsAny":
+			r.EqualsAny = []any{} // present, also when the list is empty
+			iacList(n.Content[i+1], at+".equalsAny", bad, func(item *yaml.Node, itemAt string) {
+				var v any
+				if err := item.Decode(&v); err != nil {
+					bad(itemAt+" is not a JSON value.", "Write each value as JSON, for example '\"apm\"'.")
+					return
+				}
+				r.EqualsAny = append(r.EqualsAny, v)
+			})
 		}
 	}
 	return r
@@ -350,14 +365,7 @@ func iacValueProblems(p Policy, component string, h *IaCHints, s iacSubject, sib
 		sibling(fmt.Sprintf("conflicts_with[%d]", i), name)
 	}
 	for i, req := range h.Requires {
-		key := fmt.Sprintf("requires[%d]", i)
-		t, ok := sibling(key+".field", req.Field)
-		if !ok || !req.HasEquals {
-			continue
-		}
-		for _, message := range iacValueProblemsOf(p, t, req.Equals, key+".equals", false) {
-			out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
-		}
+		out = append(out, iacRequiresProblems(p, fmt.Sprintf("requires[%d]", i), req, sibling)...)
 	}
 	out = append(out, iacValueRequiresProblems(p, h, s, sibling)...)
 	if h.ArmFixed && !isArm {
@@ -404,15 +412,43 @@ func iacValueRequiresProblems(p Policy, h *IaCHints, s iacSubject, sibling func(
 			out = append(out, iacProblem{key + " sets neither requires nor untestable.", "Set requires, or untestable with the reason."})
 		}
 		for j, req := range entry.Requires {
-			at := fmt.Sprintf("%s.requires[%d]", key, j)
-			t, ok := sibling(at+".field", req.Field)
-			if !ok || !req.HasEquals {
-				continue
-			}
-			for _, message := range iacValueProblemsOf(p, t, req.Equals, at+".equals", false) {
-				out = append(out, iacProblem{message, "Change equals to a value that field " + req.Field + " accepts, written as JSON."})
-			}
+			out = append(out, iacRequiresProblems(p, fmt.Sprintf("%s.requires[%d]", key, j), req, sibling)...)
 		}
+	}
+	return out
+}
+
+// iacRequiresProblems checks one requires entry: it names a sibling field that a request sends, sets
+// at most one of equals and equals_any, and its values fit the type of the sibling. equals_any lists
+// two or more different values: with one value it is equals.
+func iacRequiresProblems(p Policy, key string, req IaCRequires, sibling func(key, name string) (*Type, bool)) []iacProblem {
+	var out []iacProblem
+	t, ok := sibling(key+".field", req.Field)
+	fit := func(v any, at string) {
+		if !ok {
+			return
+		}
+		for _, message := range iacValueProblemsOf(p, t, v, at, false) {
+			out = append(out, iacProblem{message, "Change " + at + " to a value that field " + req.Field + " accepts, written as JSON."})
+		}
+	}
+	if req.HasEquals && req.EqualsAny != nil {
+		out = append(out, iacProblem{key + " sets both equals and equals_any.", "Keep equals for one value, or equals_any for two or more."})
+	}
+	if req.HasEquals {
+		fit(req.Equals, key+".equals")
+	}
+	if req.EqualsAny != nil && len(req.EqualsAny) < 2 {
+		out = append(out, iacProblem{fmt.Sprintf("%s.equals_any has %d value(s), want two or more.", key, len(req.EqualsAny)),
+			"Write one value as equals, or list every value that the API accepts in equals_any."})
+	}
+	for i, v := range req.EqualsAny {
+		at := fmt.Sprintf("%s.equals_any[%d]", key, i)
+		if slices.IndexFunc(req.EqualsAny[:i], func(w any) bool { return reflect.DeepEqual(v, w) }) >= 0 {
+			out = append(out, iacProblem{at + " repeats a value.", "List each value once."})
+			continue
+		}
+		fit(v, at)
 	}
 	return out
 }
