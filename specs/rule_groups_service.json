@@ -937,6 +937,20 @@
             "minLength": 0,
             "pattern": "^[A-Za-z0-9_+/-]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "Europe/London"
+              ],
+              "requires": [
+                {
+                  "equalsAny": [
+                    "FORMAT_STANDARD_JAVASDF",
+                    "FORMAT_STANDARD_GOLANG"
+                  ],
+                  "field": "standard"
+                }
+              ]
+            },
             "x-coralogix-presence": true
           }
         },
