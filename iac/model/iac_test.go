@@ -230,8 +230,11 @@ func TestIaCHintMistakesAreReported(t *testing.T) {
 		{"value_requires names the enum zero value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_UNSPECIFIED, untestable: "needs a licence"}`, "zero value", "IacThing.mode"},
 		{"value_requires repeats a value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_FAST, untestable: "needs a licence"}`, `"IAC_MODE_FAST" appears twice`, "IacThing.mode"},
 		{"value_requires has an empty value", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: "", untestable: "needs a licence"}`, "value_requires[1].value is empty", "IacThing.mode"},
-		{"value_requires sets both requires and untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, untestable: "needs a licence", requires: [{field: note}]}`, "sets both requires and untestable", "IacThing.mode"},
-		{"value_requires sets neither requires nor untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE}`, "sets neither requires nor untestable", "IacThing.mode"},
+		{"value_requires sets both requires and untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, untestable: "needs a licence", requires: [{field: note}]}`, "sets more than one of requires, untestable, and needs_nothing", "IacThing.mode"},
+		{"value_requires sets needs_nothing and untestable", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, untestable: "needs a licence", needsNothing: true}`, "sets more than one of requires, untestable, and needs_nothing", "IacThing.mode"},
+		{"value_requires sets no form", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE}`, "sets none of requires, untestable, and needs_nothing", "IacThing.mode"},
+		{"value_requires needs_nothing is not a bool", `{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, needsNothing: maybe}`, `needsNothing is "maybe", want true or false`, "IacThing.mode"},
+		{"untestable next to another knob", `requiredByApi: true`, "requiredByApi: true\n            untestable: needs a real account", "untestable is set next to another knob", "IacThing.name"},
 		{"value_requires names a stranger", `{field: note, equals: "fast note"}`, `{field: nope, equals: "fast note"}`, `"nope" is not a sibling field`, "IacThing.mode"},
 		{"value_requires names a field that no request sends", `{field: note, equals: "fast note"}`, `{field: id}`, `"id" is not sent by any request`, "IacThing.mode"},
 		{"value_requires equals does not fit the sibling", `{field: note, equals: "fast note"}`, `{field: note, equals: 5}`, "want a string", "IacThing.mode"},
@@ -615,5 +618,31 @@ func TestIaCRequiresEqualsAnyIsRead(t *testing.T) {
 	want := []IaCRequires{{Field: "mode", EqualsAny: []any{"IAC_MODE_FAST", "IAC_MODE_SAFE"}}, {Field: "name"}}
 	if got := iacField(t, r, "priority").IaC().Requires; !reflect.DeepEqual(got, want) {
 		t.Fatalf("priority requires = %+v, want %+v", got, want)
+	}
+}
+
+func TestIaCNeedsNothingAndUntestableAreRead(t *testing.T) {
+	spec := iacSpec(t,
+		`{value: IAC_MODE_SAFE, untestable: "needs a licence"}`, `{value: IAC_MODE_SAFE, needsNothing: true}`,
+		`note: {type: string, x-coralogix-presence: true}`,
+		`note: {type: string, x-coralogix-presence: true, x-coralogix-iac: {untestable: needs a real account}}`,
+		`x-coralogix-iac: {examples: ["first note", "second note"]}`, `x-coralogix-iac: {untestable: needs a real account}`)
+	if report := iacReport(t, spec); len(report) != 0 {
+		t.Fatalf("issues = %v, want none", report)
+	}
+	doc, err := Load(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Build(doc, "IacThing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mode := iacField(t, r, "mode").IaC()
+	if got := mode.ValueRequires[1]; got.Value != "IAC_MODE_SAFE" || !got.NeedsNothing || got.Untestable != "" || len(got.Requires) != 0 {
+		t.Errorf("mode value_requires[1] = %+v, want IAC_MODE_SAFE that needs nothing", got)
+	}
+	if note := iacField(t, r, "note").IaC(); note == nil || note.Untestable != "needs a real account" {
+		t.Errorf("note hints = %+v, want untestable", note)
 	}
 }
