@@ -23,12 +23,12 @@ var _ MappedNullable = &UpdateCaseSettingsLinkingRule{}
 
 // UpdateCaseSettingsLinkingRule Automatic case-linking rule for an update request. matchLabels conditions are AND-evaluated.
 type UpdateCaseSettingsLinkingRule struct {
-	// Enable or disable this rule.
-	Enabled bool `json:"enabled"`
+	// Enable or disable this rule. An omitted value is false.
+	Enabled *bool `json:"enabled,omitempty"`
 	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty.
 	MatchLabels []UpdateCaseSettingsLinkingLabelRule `json:"matchLabels"`
-	// When true, newly linked child cases are automatically muted.
-	MuteChildCases bool `json:"muteChildCases"`
+	// When true, newly linked child cases are automatically muted. An omitted value is false.
+	MuteChildCases *bool `json:"muteChildCases,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -39,11 +39,9 @@ type _UpdateCaseSettingsLinkingRule UpdateCaseSettingsLinkingRule
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewUpdateCaseSettingsLinkingRule(enabled bool, matchLabels []UpdateCaseSettingsLinkingLabelRule, muteChildCases bool) *UpdateCaseSettingsLinkingRule {
+func NewUpdateCaseSettingsLinkingRule(matchLabels []UpdateCaseSettingsLinkingLabelRule) *UpdateCaseSettingsLinkingRule {
 	this := UpdateCaseSettingsLinkingRule{}
-	this.Enabled = enabled
 	this.MatchLabels = matchLabels
-	this.MuteChildCases = muteChildCases
 	return &this
 }
 
@@ -55,28 +53,36 @@ func NewUpdateCaseSettingsLinkingRuleWithDefaults() *UpdateCaseSettingsLinkingRu
 	return &this
 }
 
-// GetEnabled returns the Enabled field value
+// GetEnabled returns the Enabled field value if set, zero value otherwise.
 func (o *UpdateCaseSettingsLinkingRule) GetEnabled() bool {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		var ret bool
 		return ret
 	}
-
-	return o.Enabled
+	return *o.Enabled
 }
 
-// GetEnabledOk returns a tuple with the Enabled field value
+// GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateCaseSettingsLinkingRule) GetEnabledOk() (*bool, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		return nil, false
 	}
-	return &o.Enabled, true
+	return o.Enabled, true
 }
 
-// SetEnabled sets field value
+// HasEnabled returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsLinkingRule) HasEnabled() bool {
+	if o != nil && !IsNil(o.Enabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnabled gets a reference to the given bool and assigns it to the Enabled field.
 func (o *UpdateCaseSettingsLinkingRule) SetEnabled(v bool) {
-	o.Enabled = v
+	o.Enabled = &v
 }
 
 // GetMatchLabels returns the MatchLabels field value
@@ -103,28 +109,36 @@ func (o *UpdateCaseSettingsLinkingRule) SetMatchLabels(v []UpdateCaseSettingsLin
 	o.MatchLabels = v
 }
 
-// GetMuteChildCases returns the MuteChildCases field value
+// GetMuteChildCases returns the MuteChildCases field value if set, zero value otherwise.
 func (o *UpdateCaseSettingsLinkingRule) GetMuteChildCases() bool {
-	if o == nil {
+	if o == nil || IsNil(o.MuteChildCases) {
 		var ret bool
 		return ret
 	}
-
-	return o.MuteChildCases
+	return *o.MuteChildCases
 }
 
-// GetMuteChildCasesOk returns a tuple with the MuteChildCases field value
+// GetMuteChildCasesOk returns a tuple with the MuteChildCases field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateCaseSettingsLinkingRule) GetMuteChildCasesOk() (*bool, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.MuteChildCases) {
 		return nil, false
 	}
-	return &o.MuteChildCases, true
+	return o.MuteChildCases, true
 }
 
-// SetMuteChildCases sets field value
+// HasMuteChildCases returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsLinkingRule) HasMuteChildCases() bool {
+	if o != nil && !IsNil(o.MuteChildCases) {
+		return true
+	}
+
+	return false
+}
+
+// SetMuteChildCases gets a reference to the given bool and assigns it to the MuteChildCases field.
 func (o *UpdateCaseSettingsLinkingRule) SetMuteChildCases(v bool) {
-	o.MuteChildCases = v
+	o.MuteChildCases = &v
 }
 
 func (o UpdateCaseSettingsLinkingRule) MarshalJSON() ([]byte, error) {
@@ -137,9 +151,13 @@ func (o UpdateCaseSettingsLinkingRule) MarshalJSON() ([]byte, error) {
 
 func (o UpdateCaseSettingsLinkingRule) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["enabled"] = o.Enabled
+	if !IsNil(o.Enabled) {
+		toSerialize["enabled"] = o.Enabled
+	}
 	toSerialize["matchLabels"] = o.MatchLabels
-	toSerialize["muteChildCases"] = o.MuteChildCases
+	if !IsNil(o.MuteChildCases) {
+		toSerialize["muteChildCases"] = o.MuteChildCases
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -153,9 +171,7 @@ func (o *UpdateCaseSettingsLinkingRule) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"enabled",
 		"matchLabels",
-		"muteChildCases",
 	}
 
 	allProperties := make(map[string]interface{})

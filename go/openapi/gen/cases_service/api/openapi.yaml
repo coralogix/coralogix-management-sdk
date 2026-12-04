@@ -1096,6 +1096,15 @@
                           }
                         ]
                       },
+                      "priorityEscalationSettings": {
+                        "enabled": false,
+                        "rules": []
+                      },
+                      "priorityUpdatesSettings": {
+                        "allowedUpdates": [
+                          "CASE_PRIORITY_UPDATE_SETTING_ESCALATION"
+                        ]
+                      },
                       "resolutionCodes": {
                         "customCodes": [],
                         "defaultCodes": [
@@ -1107,6 +1116,7 @@
                         ],
                         "enforcement": "RESOLUTION_CODE_ENFORCEMENT_MANDATORY"
                       },
+                      "resolutionSnoozePeriod": "600s",
                       "suppressionPeriod": "3600s"
                     }
                   }
@@ -4290,13 +4300,13 @@
         "type": "object",
         "properties": {
           "postResolutionPeriod": {
-            "description": "Period after which resolved cases are automatically closed.",
+            "description": "Period after which resolved cases are automatically closed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected. At most 90 days (7776000s).",
             "examples": [
               "3600s"
             ],
             "maxLength": 30,
             "minLength": 2,
-            "pattern": "^[\\s\\S]*$",
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
             "type": "string",
             "x-coralogix-presence": true
           }
@@ -4312,11 +4322,13 @@
             "description": "Enable/disable automatic resolution"
           },
           "inactivePeriod": {
-            "description": "Period of inactivity after which cases are automatically resolved.",
+            "description": "Period of inactivity after which cases are automatically resolved. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.",
             "examples": [
               "3600s"
             ],
-            "minLength": 0,
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
             "type": "string",
             "x-coralogix-presence": true
           }
@@ -5457,6 +5469,17 @@
       },
       "CaseLifecycle": {
         "title": "Case lifecycle settings",
+        "required": [
+          "suppressionPeriod",
+          "resolutionSnoozePeriod",
+          "autoResolve",
+          "alertSuppressionStrategy",
+          "kpi",
+          "autoClose",
+          "resolutionCodes",
+          "priorityEscalationSettings",
+          "priorityUpdatesSettings"
+        ],
         "type": "object",
         "properties": {
           "alertSuppressionStrategy": {
@@ -5508,7 +5531,7 @@
                 "$ref": "#/components/schemas/PriorityEscalationSettings"
               }
             ],
-            "description": "Configuration for automatic priority escalation of unacknowledged cases. Omitted when not configured, either never set or cleared; otherwise returned as last written. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale."
+            "description": "Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated. Always present in responses. On update, omitting this field resets the stored configuration to that default; when present it replaces the stored configuration wholesale."
           },
           "priorityUpdatesSettings": {
             "allOf": [
@@ -5527,20 +5550,24 @@
             "description": "Configuration for resolution codes available when resolving or closing a case. On update, omitting this field clears the stored configuration and reads then surface the system defaults; when present it replaces the stored configuration wholesale."
           },
           "resolutionSnoozePeriod": {
-            "description": "Period after resolution during which new cases are snoozed.",
+            "description": "Period after resolution during which new cases are snoozed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.",
             "examples": [
               "600s"
             ],
-            "minLength": 0,
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
             "type": "string",
             "x-coralogix-presence": true
           },
           "suppressionPeriod": {
-            "description": "Default period during which duplicate or related cases are suppressed.",
+            "description": "Default period during which duplicate or related cases are suppressed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.",
             "examples": [
               "3600s"
             ],
-            "minLength": 0,
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
             "type": "string",
             "x-coralogix-presence": true
           }
@@ -5805,7 +5832,6 @@
       "CaseReactivationSettings": {
         "title": "Case reactivation settings",
         "required": [
-          "enabled",
           "duration",
           "mode"
         ],
@@ -6305,9 +6331,8 @@
       "CustomResolutionCode": {
         "title": "Custom resolution code",
         "required": [
-          "label",
-          "enabled",
-          "order"
+          "id",
+          "label"
         ],
         "type": "object",
         "properties": {
@@ -6320,7 +6345,8 @@
             "minLength": 36,
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
             "type": "string",
-            "description": "Unique identifier of the custom resolution code. Generated by the backend when the code is first created; omit or send empty on create, echo the server-assigned value on subsequent updates.",
+            "description": "Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id.",
+            "readOnly": true,
             "examples": [
               "3f166e9f-3c88-4af2-b52e-138f339dab3e"
             ]
@@ -6409,9 +6435,7 @@
       "DefaultResolutionCode": {
         "title": "Default resolution code",
         "required": [
-          "kind",
-          "enabled",
-          "order"
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -7455,15 +7479,17 @@
             ],
             "description": "Case priority level for which this threshold applies.",
             "examples": [
-              "P1"
+              "CASE_PRIORITY_P1"
             ]
           },
           "threshold": {
-            "description": "Elapsed time after which the KPI is considered breached.",
+            "description": "Elapsed time after which the KPI is considered breached. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.",
             "examples": [
               "300s"
             ],
-            "minLength": 0,
+            "maxLength": 30,
+            "minLength": 2,
+            "pattern": "^[0-9]+(\\.[0-9]{1,9})?s$",
             "type": "string",
             "x-coralogix-presence": true
           },
@@ -7475,7 +7501,7 @@
             ],
             "description": "Type of KPI this threshold applies to (acknowledgement or resolution).",
             "examples": [
-              "KPI_TYPE_ACKNOWLEDGEMENT"
+              "KPI_TYPE_TIME_TO_ACKNOWLEDGE"
             ]
           }
         },
@@ -8460,7 +8486,7 @@
                 "$ref": "#/components/schemas/CasePriority"
               }
             ],
-            "description": "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+            "description": "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.",
             "examples": [
               "CASE_PRIORITY_P2"
             ]
@@ -9041,8 +9067,7 @@
         "title": "Resolution code settings",
         "required": [
           "enforcement",
-          "defaultCodes",
-          "customCodes"
+          "defaultCodes"
         ],
         "type": "object",
         "properties": {

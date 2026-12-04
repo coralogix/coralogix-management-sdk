@@ -26,8 +26,8 @@ type KPISettings struct {
 	Enabled *bool `json:"enabled,omitempty"`
 	// Case priority level for which this threshold applies.
 	Priority *CasePriority `json:"priority,omitempty"`
-	// Elapsed time after which the KPI is considered breached.
-	Threshold *string `json:"threshold,omitempty"`
+	// Elapsed time after which the KPI is considered breached. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
+	Threshold *string `json:"threshold,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	// Type of KPI this threshold applies to (acknowledgement or resolution).
 	Type *KPIType `json:"type,omitempty"`
 	AdditionalProperties map[string]interface{}

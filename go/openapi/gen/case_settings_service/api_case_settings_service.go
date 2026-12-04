@@ -34,14 +34,14 @@ func (r ApiCaseSettingsServiceCreateCaseSettingsRequest) CreateCaseSettingsReque
 	return r
 }
 
-func (r ApiCaseSettingsServiceCreateCaseSettingsRequest) Execute() (*CreateCaseSettingsResponse, *http.Response, error) {
+func (r ApiCaseSettingsServiceCreateCaseSettingsRequest) Execute() (*CaseSettings, *http.Response, error) {
 	return r.ApiService.CaseSettingsServiceCreateCaseSettingsExecute(r)
 }
 
 /*
 CaseSettingsServiceCreateCaseSettings Create a case settings team configuration
 
-Create a new case settings team configuration with an optional display name and settings.
+Create a new case settings team configuration with an optional display name and settings. A team has at most one configuration: when one exists, the request is rejected with 400 and a message that names the existing configuration; update that configuration instead.
 
 Requires the following permissions:
 - `case-config:Update`
@@ -57,13 +57,13 @@ func (a *CaseSettingsServiceAPIService) CaseSettingsServiceCreateCaseSettings(ct
 }
 
 // Execute executes the request
-//  @return CreateCaseSettingsResponse
-func (a *CaseSettingsServiceAPIService) CaseSettingsServiceCreateCaseSettingsExecute(r ApiCaseSettingsServiceCreateCaseSettingsRequest) (*CreateCaseSettingsResponse, *http.Response, error) {
+//  @return CaseSettings
+func (a *CaseSettingsServiceAPIService) CaseSettingsServiceCreateCaseSettingsExecute(r ApiCaseSettingsServiceCreateCaseSettingsRequest) (*CaseSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *CreateCaseSettingsResponse
+		localVarReturnValue  *CaseSettings
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "CaseSettingsServiceAPIService.CaseSettingsServiceCreateCaseSettings")
@@ -154,17 +154,6 @@ func (a *CaseSettingsServiceAPIService) CaseSettingsServiceCreateCaseSettingsExe
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 409 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -203,7 +192,7 @@ func (r ApiCaseSettingsServiceDeleteCaseSettingsRequest) Execute() (map[string]i
 /*
 CaseSettingsServiceDeleteCaseSettings Delete a case settings team configuration
 
-Delete a case settings team configuration by its identifier.
+Delete a case settings team configuration by its identifier. Deleting an identifier that does not exist is not an error: the request is answered with 200.
 
 Requires the following permissions:
 - `case-config:Update`
@@ -320,17 +309,6 @@ func (a *CaseSettingsServiceAPIService) CaseSettingsServiceDeleteCaseSettingsExe
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 404 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -368,7 +346,7 @@ func (r ApiCaseSettingsServiceGetActiveCaseSettingsRequest) Execute() (*GetActiv
 /*
 CaseSettingsServiceGetActiveCaseSettings Get the active case settings team configuration
 
-Retrieve the currently active case settings team configuration (after any org- or user-level precedence resolution).
+Retrieve the currently active case settings team configuration (after any org- or user-level precedence resolution). A team has at most one configuration, and this call returns it: the same one that a second create reports in its 400. It answers 404 when the team has none.
 
 Requires the following permissions:
 - `case-config:Read`
@@ -507,7 +485,7 @@ type ApiCaseSettingsServiceGetCaseSettingsRequest struct {
 	id string
 }
 
-func (r ApiCaseSettingsServiceGetCaseSettingsRequest) Execute() (*GetCaseSettingsResponse, *http.Response, error) {
+func (r ApiCaseSettingsServiceGetCaseSettingsRequest) Execute() (*CaseSettings, *http.Response, error) {
 	return r.ApiService.CaseSettingsServiceGetCaseSettingsExecute(r)
 }
 
@@ -532,13 +510,13 @@ func (a *CaseSettingsServiceAPIService) CaseSettingsServiceGetCaseSettings(ctx c
 }
 
 // Execute executes the request
-//  @return GetCaseSettingsResponse
-func (a *CaseSettingsServiceAPIService) CaseSettingsServiceGetCaseSettingsExecute(r ApiCaseSettingsServiceGetCaseSettingsRequest) (*GetCaseSettingsResponse, *http.Response, error) {
+//  @return CaseSettings
+func (a *CaseSettingsServiceAPIService) CaseSettingsServiceGetCaseSettingsExecute(r ApiCaseSettingsServiceGetCaseSettingsRequest) (*CaseSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *GetCaseSettingsResponse
+		localVarReturnValue  *CaseSettings
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "CaseSettingsServiceAPIService.CaseSettingsServiceGetCaseSettings")
@@ -966,7 +944,7 @@ func (r ApiCaseSettingsServiceUpdateCaseSettingsRequest) UpdateCaseSettingsReque
 	return r
 }
 
-func (r ApiCaseSettingsServiceUpdateCaseSettingsRequest) Execute() (*UpdateCaseSettingsResponse, *http.Response, error) {
+func (r ApiCaseSettingsServiceUpdateCaseSettingsRequest) Execute() (*CaseSettings, *http.Response, error) {
 	return r.ApiService.CaseSettingsServiceUpdateCaseSettingsExecute(r)
 }
 
@@ -991,13 +969,13 @@ func (a *CaseSettingsServiceAPIService) CaseSettingsServiceUpdateCaseSettings(ct
 }
 
 // Execute executes the request
-//  @return UpdateCaseSettingsResponse
-func (a *CaseSettingsServiceAPIService) CaseSettingsServiceUpdateCaseSettingsExecute(r ApiCaseSettingsServiceUpdateCaseSettingsRequest) (*UpdateCaseSettingsResponse, *http.Response, error) {
+//  @return CaseSettings
+func (a *CaseSettingsServiceAPIService) CaseSettingsServiceUpdateCaseSettingsExecute(r ApiCaseSettingsServiceUpdateCaseSettingsRequest) (*CaseSettings, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *UpdateCaseSettingsResponse
+		localVarReturnValue  *CaseSettings
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "CaseSettingsServiceAPIService.CaseSettingsServiceUpdateCaseSettings")

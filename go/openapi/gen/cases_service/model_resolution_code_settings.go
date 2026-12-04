@@ -24,7 +24,7 @@ var _ MappedNullable = &ResolutionCodeSettings{}
 // ResolutionCodeSettings Configures which resolution codes are available when resolving or closing a case. Ordering is explicit via the order field on each code.
 type ResolutionCodeSettings struct {
 	// User-defined resolution codes and their enablement state.
-	CustomCodes []CustomResolutionCode `json:"customCodes"`
+	CustomCodes []CustomResolutionCode `json:"customCodes,omitempty"`
 	// Built-in resolution codes and their enablement state.
 	DefaultCodes []DefaultResolutionCode `json:"defaultCodes"`
 	// Enforcement policy for resolution codes.
@@ -39,9 +39,8 @@ type _ResolutionCodeSettings ResolutionCodeSettings
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewResolutionCodeSettings(customCodes []CustomResolutionCode, defaultCodes []DefaultResolutionCode, enforcement ResolutionCodeEnforcement) *ResolutionCodeSettings {
+func NewResolutionCodeSettings(defaultCodes []DefaultResolutionCode, enforcement ResolutionCodeEnforcement) *ResolutionCodeSettings {
 	this := ResolutionCodeSettings{}
-	this.CustomCodes = customCodes
 	this.DefaultCodes = defaultCodes
 	this.Enforcement = enforcement
 	return &this
@@ -55,26 +54,34 @@ func NewResolutionCodeSettingsWithDefaults() *ResolutionCodeSettings {
 	return &this
 }
 
-// GetCustomCodes returns the CustomCodes field value
+// GetCustomCodes returns the CustomCodes field value if set, zero value otherwise.
 func (o *ResolutionCodeSettings) GetCustomCodes() []CustomResolutionCode {
-	if o == nil {
+	if o == nil || IsNil(o.CustomCodes) {
 		var ret []CustomResolutionCode
 		return ret
 	}
-
 	return o.CustomCodes
 }
 
-// GetCustomCodesOk returns a tuple with the CustomCodes field value
+// GetCustomCodesOk returns a tuple with the CustomCodes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ResolutionCodeSettings) GetCustomCodesOk() ([]CustomResolutionCode, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.CustomCodes) {
 		return nil, false
 	}
 	return o.CustomCodes, true
 }
 
-// SetCustomCodes sets field value
+// HasCustomCodes returns a boolean if a field has been set.
+func (o *ResolutionCodeSettings) HasCustomCodes() bool {
+	if o != nil && !IsNil(o.CustomCodes) {
+		return true
+	}
+
+	return false
+}
+
+// SetCustomCodes gets a reference to the given []CustomResolutionCode and assigns it to the CustomCodes field.
 func (o *ResolutionCodeSettings) SetCustomCodes(v []CustomResolutionCode) {
 	o.CustomCodes = v
 }
@@ -137,7 +144,9 @@ func (o ResolutionCodeSettings) MarshalJSON() ([]byte, error) {
 
 func (o ResolutionCodeSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["customCodes"] = o.CustomCodes
+	if !IsNil(o.CustomCodes) {
+		toSerialize["customCodes"] = o.CustomCodes
+	}
 	toSerialize["defaultCodes"] = o.DefaultCodes
 	toSerialize["enforcement"] = o.Enforcement
 
@@ -153,7 +162,6 @@ func (o *ResolutionCodeSettings) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"customCodes",
 		"defaultCodes",
 		"enforcement",
 	}

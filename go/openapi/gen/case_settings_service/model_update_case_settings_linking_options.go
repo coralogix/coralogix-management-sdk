@@ -13,7 +13,6 @@ package case_settings_service
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -24,7 +23,7 @@ var _ MappedNullable = &UpdateCaseSettingsLinkingOptions{}
 // UpdateCaseSettingsLinkingOptions Automatic case-linking configuration for an update request. Rules are OR-evaluated. Supplying an empty rules list removes all automatic case-linking rules.
 type UpdateCaseSettingsLinkingOptions struct {
 	// Linking rules. OR-evaluated; a case is linked when any rule matches. An empty list removes all automatic case-linking rules.
-	Rules []UpdateCaseSettingsLinkingRule `json:"rules"`
+	Rules []UpdateCaseSettingsLinkingRule `json:"rules,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -35,9 +34,8 @@ type _UpdateCaseSettingsLinkingOptions UpdateCaseSettingsLinkingOptions
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewUpdateCaseSettingsLinkingOptions(rules []UpdateCaseSettingsLinkingRule) *UpdateCaseSettingsLinkingOptions {
+func NewUpdateCaseSettingsLinkingOptions() *UpdateCaseSettingsLinkingOptions {
 	this := UpdateCaseSettingsLinkingOptions{}
-	this.Rules = rules
 	return &this
 }
 
@@ -49,26 +47,34 @@ func NewUpdateCaseSettingsLinkingOptionsWithDefaults() *UpdateCaseSettingsLinkin
 	return &this
 }
 
-// GetRules returns the Rules field value
+// GetRules returns the Rules field value if set, zero value otherwise.
 func (o *UpdateCaseSettingsLinkingOptions) GetRules() []UpdateCaseSettingsLinkingRule {
-	if o == nil {
+	if o == nil || IsNil(o.Rules) {
 		var ret []UpdateCaseSettingsLinkingRule
 		return ret
 	}
-
 	return o.Rules
 }
 
-// GetRulesOk returns a tuple with the Rules field value
+// GetRulesOk returns a tuple with the Rules field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateCaseSettingsLinkingOptions) GetRulesOk() ([]UpdateCaseSettingsLinkingRule, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Rules) {
 		return nil, false
 	}
 	return o.Rules, true
 }
 
-// SetRules sets field value
+// HasRules returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsLinkingOptions) HasRules() bool {
+	if o != nil && !IsNil(o.Rules) {
+		return true
+	}
+
+	return false
+}
+
+// SetRules gets a reference to the given []UpdateCaseSettingsLinkingRule and assigns it to the Rules field.
 func (o *UpdateCaseSettingsLinkingOptions) SetRules(v []UpdateCaseSettingsLinkingRule) {
 	o.Rules = v
 }
@@ -83,7 +89,9 @@ func (o UpdateCaseSettingsLinkingOptions) MarshalJSON() ([]byte, error) {
 
 func (o UpdateCaseSettingsLinkingOptions) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["rules"] = o.Rules
+	if !IsNil(o.Rules) {
+		toSerialize["rules"] = o.Rules
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -93,27 +101,6 @@ func (o UpdateCaseSettingsLinkingOptions) ToMap() (map[string]interface{}, error
 }
 
 func (o *UpdateCaseSettingsLinkingOptions) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"rules",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varUpdateCaseSettingsLinkingOptions := _UpdateCaseSettingsLinkingOptions{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

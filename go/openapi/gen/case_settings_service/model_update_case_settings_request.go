@@ -22,8 +22,8 @@ var _ MappedNullable = &UpdateCaseSettingsRequest{}
 
 // UpdateCaseSettingsRequest Request to update an existing case settings team configuration.
 type UpdateCaseSettingsRequest struct {
-	// Case lifecycle settings to apply
-	CaseLifecycle *CaseLifecycle `json:"caseLifecycle,omitempty"`
+	// Case lifecycle settings to apply. Without updateMask, send all 4 fields that a create request requires: suppressionPeriod, resolutionSnoozePeriod, autoResolve and alertSuppressionStrategy. The same applies when updateMask names caseLifecycle.
+	CaseLifecycle *UpdateCaseSettingsCaseLifecycle `json:"caseLifecycle,omitempty"`
 	// Configuration for automatic case linking rules to apply. Omit to leave existing rules unchanged. Supplying rules: [] removes all automatic case-linking rules.
 	CaseLinkingOptions *UpdateCaseSettingsLinkingOptions `json:"caseLinkingOptions,omitempty"`
 	// New configuration settings to apply
@@ -58,9 +58,9 @@ func NewUpdateCaseSettingsRequestWithDefaults() *UpdateCaseSettingsRequest {
 }
 
 // GetCaseLifecycle returns the CaseLifecycle field value if set, zero value otherwise.
-func (o *UpdateCaseSettingsRequest) GetCaseLifecycle() CaseLifecycle {
+func (o *UpdateCaseSettingsRequest) GetCaseLifecycle() UpdateCaseSettingsCaseLifecycle {
 	if o == nil || IsNil(o.CaseLifecycle) {
-		var ret CaseLifecycle
+		var ret UpdateCaseSettingsCaseLifecycle
 		return ret
 	}
 	return *o.CaseLifecycle
@@ -68,7 +68,7 @@ func (o *UpdateCaseSettingsRequest) GetCaseLifecycle() CaseLifecycle {
 
 // GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *UpdateCaseSettingsRequest) GetCaseLifecycleOk() (*CaseLifecycle, bool) {
+func (o *UpdateCaseSettingsRequest) GetCaseLifecycleOk() (*UpdateCaseSettingsCaseLifecycle, bool) {
 	if o == nil || IsNil(o.CaseLifecycle) {
 		return nil, false
 	}
@@ -84,8 +84,8 @@ func (o *UpdateCaseSettingsRequest) HasCaseLifecycle() bool {
 	return false
 }
 
-// SetCaseLifecycle gets a reference to the given CaseLifecycle and assigns it to the CaseLifecycle field.
-func (o *UpdateCaseSettingsRequest) SetCaseLifecycle(v CaseLifecycle) {
+// SetCaseLifecycle gets a reference to the given UpdateCaseSettingsCaseLifecycle and assigns it to the CaseLifecycle field.
+func (o *UpdateCaseSettingsRequest) SetCaseLifecycle(v UpdateCaseSettingsCaseLifecycle) {
 	o.CaseLifecycle = &v
 }
 

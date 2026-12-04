@@ -23,11 +23,11 @@ var _ MappedNullable = &LinkingRule{}
 
 // LinkingRule A single auto-linking rule. matchLabels conditions are AND-evaluated. Rules in CaseLinkingOptions are OR-evaluated.
 type LinkingRule struct {
-	// Enable or disable this rule.
+	// Enable or disable this rule. An omitted value is false.
 	Enabled bool `json:"enabled"`
 	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty.
 	MatchLabels []LinkingLabelRule `json:"matchLabels"`
-	// When true, newly linked child cases are automatically muted.
+	// When true, newly linked child cases are automatically muted. An omitted value is false.
 	MuteChildCases bool `json:"muteChildCases"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

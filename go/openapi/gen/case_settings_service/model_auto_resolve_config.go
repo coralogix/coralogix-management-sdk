@@ -24,8 +24,8 @@ var _ MappedNullable = &AutoResolveConfig{}
 type AutoResolveConfig struct {
 	// Enable/disable automatic resolution
 	Enabled *bool `json:"enabled,omitempty"`
-	// Period of inactivity after which cases are automatically resolved.
-	InactivePeriod *string `json:"inactivePeriod,omitempty"`
+	// Period of inactivity after which cases are automatically resolved. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
+	InactivePeriod *string `json:"inactivePeriod,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }

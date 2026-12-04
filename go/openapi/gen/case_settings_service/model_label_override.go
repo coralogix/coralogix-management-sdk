@@ -28,7 +28,7 @@ type LabelOverride struct {
 	// Unique identifier of the label override.
 	Id string `json:"id" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// The label that a case must have for this override to apply.
-	Label V1KeyValue `json:"label"`
+	Label LabelOverrideLabel `json:"label"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -39,7 +39,7 @@ type _LabelOverride LabelOverride
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewLabelOverride(caseLifecycle CaseLifecycleOverride, id string, label V1KeyValue) *LabelOverride {
+func NewLabelOverride(caseLifecycle CaseLifecycleOverride, id string, label LabelOverrideLabel) *LabelOverride {
 	this := LabelOverride{}
 	this.CaseLifecycle = caseLifecycle
 	this.Id = id
@@ -104,9 +104,9 @@ func (o *LabelOverride) SetId(v string) {
 }
 
 // GetLabel returns the Label field value
-func (o *LabelOverride) GetLabel() V1KeyValue {
+func (o *LabelOverride) GetLabel() LabelOverrideLabel {
 	if o == nil {
-		var ret V1KeyValue
+		var ret LabelOverrideLabel
 		return ret
 	}
 
@@ -115,7 +115,7 @@ func (o *LabelOverride) GetLabel() V1KeyValue {
 
 // GetLabelOk returns a tuple with the Label field value
 // and a boolean to check if the value has been set.
-func (o *LabelOverride) GetLabelOk() (*V1KeyValue, bool) {
+func (o *LabelOverride) GetLabelOk() (*LabelOverrideLabel, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -123,7 +123,7 @@ func (o *LabelOverride) GetLabelOk() (*V1KeyValue, bool) {
 }
 
 // SetLabel sets field value
-func (o *LabelOverride) SetLabel(v V1KeyValue) {
+func (o *LabelOverride) SetLabel(v LabelOverrideLabel) {
 	o.Label = v
 }
 
