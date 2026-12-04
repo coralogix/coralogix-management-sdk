@@ -56,7 +56,6 @@ type IaCHints struct {
 	// ValueRequires are facts for single values of an enum field: the sibling fields that a config
 	// must set when the field has the value, or that the value cannot be tested.
 	ValueRequires []IaCValueRequires
-
 	// problems are the mistakes that the reader found. Validate reports them.
 	problems []iacProblem
 }
@@ -74,12 +73,14 @@ type IaCRequires struct {
 	EqualsAny []any
 }
 
-// IaCValueRequires is what a config needs when an enum field has Value. A value has Requires or
-// Untestable. Untestable is the reason that no test can use the value.
+// IaCValueRequires is what a config needs when an enum field has Value. A value has exactly one of
+// Requires, Untestable, and NeedsNothing. Untestable is the reason that no test can use the value.
+// NeedsNothing says that a test can use the value with no other field set for it.
 type IaCValueRequires struct {
-	Value      string
-	Requires   []IaCRequires
-	Untestable string
+	Value        string
+	Requires     []IaCRequires
+	Untestable   string
+	NeedsNothing bool
 }
 
 type iacProblem struct{ message, fix string }
@@ -214,6 +215,8 @@ func iacValueRequire(n *yaml.Node, at string, bad func(message, fix string)) IaC
 			v.Value = value.Value
 		case "untestable":
 			v.Untestable = value.Value
+		case "needsNothing":
+			v.NeedsNothing = iacBool(value, at+".needsNothing", bad)
 		case "requires":
 			iacList(value, at+".requires", bad, func(r *yaml.Node, rat string) {
 				v.Requires = append(v.Requires, iacRequire(r, rat, bad))
@@ -374,6 +377,16 @@ func iacValueProblems(p Policy, component string, h *IaCHints, s iacSubject, sib
 	return out
 }
 
+func countTrue(conditions ...bool) int {
+	n := 0
+	for _, c := range conditions {
+		if c {
+			n++
+		}
+	}
+	return n
+}
+
 // iacValueRequiresProblems checks the value_requires entries of an enum field: each names a value of
 // the enum once, has requires or untestable, and its requires name sibling fields that the requests
 // send, with values that fit the types of those fields.
@@ -405,11 +418,12 @@ func iacValueRequiresProblems(p Policy, h *IaCHints, s iacSubject, sibling func(
 			out = append(out, iacProblem{fmt.Sprintf("%s.value %q appears twice.", key, entry.Value), "Give each value one entry."})
 		}
 		seen[entry.Value] = true
-		switch {
-		case len(entry.Requires) > 0 && entry.Untestable != "":
-			out = append(out, iacProblem{key + " sets both requires and untestable.", "Set one of them."})
-		case len(entry.Requires) == 0 && entry.Untestable == "":
-			out = append(out, iacProblem{key + " sets neither requires nor untestable.", "Set requires, or untestable with the reason."})
+		switch forms := countTrue(len(entry.Requires) > 0, entry.Untestable != "", entry.NeedsNothing); {
+		case forms > 1:
+			out = append(out, iacProblem{key + " sets more than one of requires, untestable, and needs_nothing.", "Set one of them."})
+		case forms == 0:
+			out = append(out, iacProblem{key + " sets none of requires, untestable, and needs_nothing.",
+				"Set requires, untestable with the reason, or needs_nothing."})
 		}
 		for j, req := range entry.Requires {
 			out = append(out, iacRequiresProblems(p, fmt.Sprintf("%s.requires[%d]", key, j), req, sibling)...)
