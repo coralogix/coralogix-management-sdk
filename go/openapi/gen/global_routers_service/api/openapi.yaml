@@ -659,14 +659,19 @@
         "type": "object",
         "properties": {
           "condition": {
+            "description": "Condition.",
+            "examples": [
+              "alertDef.priority == 'P3'"
+            ],
             "maxLength": 20000,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Condition.",
-            "examples": [
-              "alertDef.priority == 'P3'"
-            ]
+            "x-coralogix-iac": {
+              "examples": [
+                "alertDef.priority == \"P1\""
+              ]
+            }
           },
           "customDetails": {
             "type": "object",

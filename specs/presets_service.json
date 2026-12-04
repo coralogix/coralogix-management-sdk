@@ -639,11 +639,16 @@
         "type": "object",
         "properties": {
           "entitySubType": {
+            "description": "The entity sub type.",
             "maxLength": 100,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The entity sub type."
+            "x-coralogix-iac": {
+              "examples": [
+                "logsImmediateResolved"
+              ]
+            }
           }
         },
         "description": "Match entity type and sub type condition."
@@ -1051,14 +1056,19 @@
         "type": "object",
         "properties": {
           "fieldName": {
+            "description": "The field name.",
+            "examples": [
+              "title"
+            ],
             "maxLength": 256,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The field name.",
-            "examples": [
-              "title"
-            ]
+            "x-coralogix-iac": {
+              "examples": [
+                "body"
+              ]
+            }
           },
           "template": {
             "maxLength": 20000,

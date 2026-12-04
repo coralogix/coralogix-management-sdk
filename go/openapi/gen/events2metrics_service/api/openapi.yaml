@@ -71,7 +71,7 @@
                   "createTime": {
                     "description": "RFC3339 timestamp of when this E2M was created.",
                     "examples": [
-                      "2022-06-30T12:30:00.000Z"
+                      "2022-06-30T12:30:00Z"
                     ],
                     "minLength": 0,
                     "type": "string",
@@ -159,7 +159,7 @@
                   "updateTime": {
                     "description": "RFC3339 timestamp of when this E2M was last updated.",
                     "examples": [
-                      "2022-06-30T12:30:00.000Z"
+                      "2022-06-30T12:30:00Z"
                     ],
                     "minLength": 0,
                     "type": "string",
@@ -587,6 +587,11 @@
                   "minLength": 0,
                   "pattern": "^[\\s\\S]*$",
                   "type": "string",
+                  "x-coralogix-iac": {
+                    "examples": [
+                      "remote_addr_enriched:/.*/"
+                    ]
+                  },
                   "x-coralogix-presence": true
                 },
                 "severityFilters": {
@@ -869,7 +874,7 @@
           "createTime": {
             "description": "RFC3339 timestamp of when this E2M was created.",
             "examples": [
-              "2022-06-30T12:30:00.000Z"
+              "2022-06-30T12:30:00Z"
             ],
             "minLength": 0,
             "type": "string",
@@ -957,7 +962,7 @@
           "updateTime": {
             "description": "RFC3339 timestamp of when this E2M was last updated.",
             "examples": [
-              "2022-06-30T12:30:00.000Z"
+              "2022-06-30T12:30:00Z"
             ],
             "minLength": 0,
             "type": "string",
@@ -1747,6 +1752,11 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "remote_addr_enriched:/.*/"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "severityFilters": {

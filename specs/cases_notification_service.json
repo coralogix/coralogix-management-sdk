@@ -516,7 +516,7 @@
           "timestamp": {
             "description": "When the notification was triggered",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,

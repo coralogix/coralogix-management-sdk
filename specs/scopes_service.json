@@ -636,12 +636,18 @@
         "type": "object",
         "properties": {
           "defaultExpression": {
-            "minLength": 1,
-            "type": "string",
             "description": "Default expression with a version tag, for example `<v1>true` or `<v1>false`.",
             "examples": [
               "<v1>true"
-            ]
+            ],
+            "minLength": 1,
+            "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "<v1>true",
+                "<v1>false"
+              ]
+            }
           },
           "description": {
             "description": "Human-readable description.",

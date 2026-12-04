@@ -1005,6 +1005,11 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "<v1> $d.severity == 'ERROR'"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "id": {

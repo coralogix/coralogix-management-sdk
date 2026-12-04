@@ -174,14 +174,14 @@
                         }
                       ],
                       "range": {
-                        "end": "2026-06-02T00:00:00.000Z",
-                        "start": "2026-06-01T00:00:00.000Z"
+                        "end": "2026-06-02T00:00:00Z",
+                        "start": "2026-06-01T00:00:00Z"
                       }
                     }
                   ],
                   "queryRange": {
-                    "end": "2026-06-08T00:00:00.000Z",
-                    "start": "2026-06-01T00:00:00.000Z"
+                    "end": "2026-06-08T00:00:00Z",
+                    "start": "2026-06-01T00:00:00Z"
                   }
                 },
                 "schema": {
@@ -878,7 +878,7 @@
           "end": {
             "description": "Exclusive end of the timestamp range, as a UTC timestamp string later than `start`.",
             "examples": [
-              "2026-06-08T00:00:00.000Z"
+              "2026-06-08T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 32,
@@ -889,7 +889,7 @@
           "start": {
             "description": "Inclusive start of the timestamp range, as a UTC timestamp string.",
             "examples": [
-              "2026-06-01T00:00:00.000Z"
+              "2026-06-01T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 32,

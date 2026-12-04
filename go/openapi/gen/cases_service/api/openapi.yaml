@@ -695,7 +695,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -807,7 +807,7 @@
                   "cases": {
                     "3f166e9f-3c88-4af2-b52e-138f339dab3e": {
                       "category": "CASE_CATEGORY_AVAILABILITY",
-                      "createTime": "2025-09-22T10:30:00.000Z",
+                      "createTime": "2025-09-22T10:30:00Z",
                       "groupings": [],
                       "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                       "impactedEntities": [],
@@ -819,7 +819,7 @@
                     },
                     "CASE-123": {
                       "category": "CASE_CATEGORY_SECURITY",
-                      "createTime": "2025-09-22T11:05:00.000Z",
+                      "createTime": "2025-09-22T11:05:00Z",
                       "groupings": [],
                       "id": "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
                       "impactedEntities": [],
@@ -1202,7 +1202,7 @@
                                 "alertId": "f56645c5-9cd4-4b9f-961f-4f852d8835a0",
                                 "casesOpened": [
                                   {
-                                    "createdAt": "2025-09-20T08:15:00.000Z",
+                                    "createdAt": "2025-09-20T08:15:00Z",
                                     "id": "0e96222e-bb1e-4c52-8ef2-e96a38c6136b"
                                   }
                                 ],
@@ -1223,7 +1223,7 @@
                             ]
                           }
                         },
-                        "generatedAt": "2025-09-22T10:30:00.000Z"
+                        "generatedAt": "2025-09-22T10:30:00Z"
                       }
                     }
                   }
@@ -1412,7 +1412,7 @@
                             "alertIndicators": []
                           },
                           "category": "CASE_CATEGORY_AVAILABILITY",
-                          "createTime": "2025-09-22T10:45:00.000Z",
+                          "createTime": "2025-09-22T10:45:00Z",
                           "groupings": [],
                           "id": "0e96222e-bb1e-4c52-8ef2-e96a38c6136b",
                           "impactedEntities": [],
@@ -1427,7 +1427,7 @@
                             "alertIndicators": []
                           },
                           "category": "CASE_CATEGORY_AVAILABILITY",
-                          "createTime": "2025-09-22T10:50:00.000Z",
+                          "createTime": "2025-09-22T10:50:00Z",
                           "groupings": [],
                           "id": "f1a2b3c4-d5e6-4a7b-8c9d-0e1f2a3b4c5d",
                           "impactedEntities": [],
@@ -1567,7 +1567,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -1594,7 +1594,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -1707,7 +1707,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -2343,7 +2343,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -2439,7 +2439,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -2544,7 +2544,7 @@
                 "example": {
                   "case": {
                     "category": "CASE_CATEGORY_AVAILABILITY",
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "groupings": [],
                     "id": "3f166e9f-3c88-4af2-b52e-138f339dab3e",
                     "impactedEntities": [],
@@ -3649,7 +3649,7 @@
           "resolveTime": {
             "description": "When present, timestamp when the alert resolved.",
             "examples": [
-              "2025-09-22T11:05:00.000Z"
+              "2025-09-22T11:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -3687,7 +3687,7 @@
           "triggerTime": {
             "description": "Timestamp when the alert triggered.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -3997,7 +3997,7 @@
           "suppressedTime": {
             "description": "Timestamp when the alert got suppressed.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -4359,7 +4359,7 @@
           "breachedAt": {
             "description": "When the KPI breach occurred",
             "examples": [
-              "2025-09-22T11:00:00.000Z"
+              "2025-09-22T11:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -4381,7 +4381,7 @@
           "createdAt": {
             "description": "When the breached KPI record was created",
             "examples": [
-              "2025-09-22T11:00:00.000Z"
+              "2025-09-22T11:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -4604,7 +4604,7 @@
           "resetTime": {
             "description": "When the capacity limit is expected to reset, if known.",
             "examples": [
-              "2025-10-01T00:00:00.000Z"
+              "2025-10-01T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -4684,7 +4684,7 @@
           "createTime": {
             "description": "When the case was created",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -5340,7 +5340,7 @@
           "generatedAt": {
             "description": "When the insights were generated.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -6363,7 +6363,7 @@
           "from": {
             "description": "Timestamp marking the start of the date range",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -6385,7 +6385,7 @@
           "to": {
             "description": "Timestamp marking the end of the date range",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -6543,7 +6543,7 @@
           "attemptedAt": {
             "description": "When the delivery was attempted.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -6848,7 +6848,7 @@
           "lastResolvedAt": {
             "description": "When present, timestamp when the indicator last resolved.",
             "examples": [
-              "2025-09-22T11:05:00.000Z"
+              "2025-09-22T11:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -6859,7 +6859,7 @@
           "lastTriggeredAt": {
             "description": "Timestamp when the indicator last triggered.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -7091,7 +7091,7 @@
           "handledAt": {
             "description": "When the user handled the case.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -7405,7 +7405,7 @@
                 {
                   "kpi_type": "KPI_TYPE_TIME_TO_ACKNOWLEDGE",
                   "case_priority": "CASE_PRIORITY_P1",
-                  "resolution_breached_at": "2025-09-22T11:00:00.000Z"
+                  "resolution_breached_at": "2025-09-22T11:00:00Z"
                 }
               ]
             ]
@@ -7859,7 +7859,7 @@
           "completedAt": {
             "description": "When the analysis attempt completed.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -7991,7 +7991,7 @@
           "generatedAt": {
             "description": "Timestamp when the analysis was generated.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8059,7 +8059,7 @@
           "generatedAt": {
             "description": "Timestamp when the analysis was generated.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8133,7 +8133,7 @@
           "createdAt": {
             "description": "When the analysis request was created.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8162,7 +8162,7 @@
           "updatedAt": {
             "description": "When the analysis request was last updated.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8204,7 +8204,7 @@
           "createdAt": {
             "description": "When the case was created.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8314,7 +8314,7 @@
           "resolvedAt": {
             "description": "When the episode was resolved.",
             "examples": [
-              "2025-09-22T11:15:00.000Z"
+              "2025-09-22T11:15:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8333,7 +8333,7 @@
           "startedAt": {
             "description": "When the episode started.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8539,7 +8539,7 @@
           "createdAt": {
             "description": "Timestamp when the alert was first observed.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8605,7 +8605,7 @@
           "updatedAt": {
             "description": "Timestamp when the alert was last updated.",
             "examples": [
-              "2025-09-22T11:05:00.000Z"
+              "2025-09-22T11:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8682,7 +8682,7 @@
           "receivedAt": {
             "description": "Timestamp when the alert group was first received.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8711,7 +8711,7 @@
           "updatedAt": {
             "description": "Timestamp when the alert group was last updated.",
             "examples": [
-              "2025-09-22T11:05:00.000Z"
+              "2025-09-22T11:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -8749,7 +8749,7 @@
           "startedAt": {
             "description": "ISO-8601 timestamp of when the alert episode began (the `startsAt` field from Prometheus AlertManager).",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9101,7 +9101,7 @@
           "resolveTime": {
             "description": "Timestamp when the case was resolved",
             "examples": [
-              "2025-09-22T11:15:00.000Z"
+              "2025-09-22T11:15:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9149,7 +9149,7 @@
           "resolvedAt": {
             "description": "Timestamp when the alert was resolved.",
             "examples": [
-              "2025-09-22T11:05:00.000Z"
+              "2025-09-22T11:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9160,7 +9160,7 @@
           "triggeredAt": {
             "description": "Timestamp when the alert was originally triggered.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9312,7 +9312,7 @@
           "snoozedUntil": {
             "description": "When the current suppression window of the rule ends. Omitted for rules that are always active or when the rule could not be resolved.",
             "examples": [
-              "2025-09-22T18:00:00.000Z"
+              "2025-09-22T18:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9363,7 +9363,7 @@
           "suppressedTime": {
             "description": "When the alert got suppressed.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -9421,7 +9421,7 @@
           "triggeredAt": {
             "description": "Timestamp when the alert was triggered.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,

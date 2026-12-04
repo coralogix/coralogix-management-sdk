@@ -1070,6 +1070,11 @@
             "description": "ISO 8601 date after which the recurring rule stops being applied.",
             "minLength": 0,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "2031-01-01T00:00:00.000"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "timeframe": {
@@ -1146,14 +1151,24 @@
             "$ref": "#/components/schemas/v1.Duration"
           },
           "endTime": {
+            "description": "End time.",
             "minLength": 0,
             "type": "string",
-            "description": "End time."
+            "x-coralogix-iac": {
+              "examples": [
+                "2030-01-02T00:00:00.000"
+              ]
+            }
           },
           "startTime": {
+            "description": "Start time.",
             "minLength": 0,
             "type": "string",
-            "description": "Start time."
+            "x-coralogix-iac": {
+              "examples": [
+                "2030-01-01T00:00:00.000"
+              ]
+            }
           },
           "submittedStartTime": {
             "description": "The start time as submitted in the request, before the service normalized it to the next valid occurrence. Populated only in create and update responses; ignored in requests and omitted from read responses.",
@@ -1165,9 +1180,15 @@
             "x-coralogix-presence": true
           },
           "timezone": {
+            "description": "Timezone.",
             "minLength": 1,
             "type": "string",
-            "description": "Timezone."
+            "x-coralogix-iac": {
+              "examples": [
+                "UTC+0",
+                "Asia/Jerusalem"
+              ]
+            }
           }
         },
         "description": "Timeframe."
@@ -1275,9 +1296,14 @@
             "$ref": "#/components/schemas/AlertUniqueIds"
           },
           "whatExpression": {
+            "description": "Dataprime expression that filters the alerts by group-by values.",
             "minLength": 1,
             "type": "string",
-            "description": "Dataprime expression that filters the alerts by group-by values."
+            "x-coralogix-iac": {
+              "examples": [
+                "source logs | filter true"
+              ]
+            }
           }
         },
         "description": "Alert scheduler rule protobuf.v1.filter."

@@ -1371,7 +1371,7 @@
           "expireAt": {
             "description": "Timestamp when the user's temporary access will expire. After this time, the user will no longer be able to access the system.",
             "examples": [
-              "2021-01-01T00:00:00.000Z"
+              "2021-01-01T00:00:00Z"
             ],
             "format": "date-time",
             "minLength": 0,

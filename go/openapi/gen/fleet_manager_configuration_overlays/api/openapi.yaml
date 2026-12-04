@@ -83,13 +83,13 @@
                         "configuration": "service:\n  telemetry:\n    logs:\n      level: debug\n",
                         "targets": [
                           {
-                            "createdAt": "2026-09-28T10:05:00.000Z",
+                            "createdAt": "2026-09-28T10:05:00Z",
                             "id": "01975ed5-2a10-7c44-9b1e-5d2c8a7f3003",
                             "overlayConfigurationFamilyId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1011",
                             "overlayRemoteConfigurationId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1012",
                             "sourceConfigurationFamilyId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60",
                             "sourceRemoteConfigurationId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61",
-                            "updatedAt": "2026-09-28T10:05:00.000Z"
+                            "updatedAt": "2026-09-28T10:05:00Z"
                           }
                         ]
                       },
@@ -101,19 +101,19 @@
                       "priorityOrder": 100,
                       "schedules": [
                         {
-                          "createdAt": "2026-09-28T10:05:00.000Z",
+                          "createdAt": "2026-09-28T10:05:00Z",
                           "description": "Weekend debug logging",
                           "duration": "7200s",
                           "id": "01975ed5-2a12-7b03-8c04-0d0e0f101213",
-                          "nextActivation": "2026-10-31T22:00:00.000Z",
+                          "nextActivation": "2026-10-31T22:00:00Z",
                           "recurrence": {
                             "every": 1,
                             "unit": "CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS"
                           },
-                          "startAt": "2026-10-31T22:00:00.000Z",
+                          "startAt": "2026-10-31T22:00:00Z",
                           "state": "CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED",
                           "timeZone": "Europe/Berlin",
-                          "updatedAt": "2026-09-28T10:05:00.000Z"
+                          "updatedAt": "2026-09-28T10:05:00Z"
                         }
                       ],
                       "tags": [
@@ -283,7 +283,7 @@
                   "priorityOrder": 100,
                   "schedules": [
                     {
-                      "createdAt": "2026-09-28T10:00:00.000Z",
+                      "createdAt": "2026-09-28T10:00:00Z",
                       "description": "Weekend debug logging",
                       "duration": "7200s",
                       "id": "01975ed6-3b20-7d55-8c2f-6e3d9b8a4004",
@@ -291,10 +291,10 @@
                         "every": 1,
                         "unit": "CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS"
                       },
-                      "startAt": "2026-10-31T22:00:00.000Z",
+                      "startAt": "2026-10-31T22:00:00Z",
                       "state": "CONFIGURATION_OVERLAY_SCHEDULE_STATE_PAUSED",
                       "timeZone": "Europe/Berlin",
-                      "updatedAt": "2026-09-28T10:00:00.000Z"
+                      "updatedAt": "2026-09-28T10:00:00Z"
                     }
                   ],
                   "tags": [
@@ -391,13 +391,13 @@
                     "configuration": "service:\n  telemetry:\n    logs:\n      level: debug\n",
                     "targets": [
                       {
-                        "createdAt": "2026-09-28T10:05:00.000Z",
+                        "createdAt": "2026-09-28T10:05:00Z",
                         "id": "01975ed5-2a10-7c44-9b1e-5d2c8a7f3003",
                         "overlayConfigurationFamilyId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1011",
                         "overlayRemoteConfigurationId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1012",
                         "sourceConfigurationFamilyId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60",
                         "sourceRemoteConfigurationId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61",
-                        "updatedAt": "2026-09-28T10:05:00.000Z"
+                        "updatedAt": "2026-09-28T10:05:00Z"
                       }
                     ]
                   },
@@ -409,19 +409,19 @@
                   "priorityOrder": 100,
                   "schedules": [
                     {
-                      "createdAt": "2026-09-28T10:05:00.000Z",
+                      "createdAt": "2026-09-28T10:05:00Z",
                       "description": "Weekend debug logging",
                       "duration": "7200s",
                       "id": "01975ed5-2a12-7b03-8c04-0d0e0f101213",
-                      "nextActivation": "2026-10-31T22:00:00.000Z",
+                      "nextActivation": "2026-10-31T22:00:00Z",
                       "recurrence": {
                         "every": 1,
                         "unit": "CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS"
                       },
-                      "startAt": "2026-10-31T22:00:00.000Z",
+                      "startAt": "2026-10-31T22:00:00Z",
                       "state": "CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED",
                       "timeZone": "Europe/Berlin",
-                      "updatedAt": "2026-09-28T10:05:00.000Z"
+                      "updatedAt": "2026-09-28T10:05:00Z"
                     }
                   ],
                   "tags": [
@@ -611,13 +611,13 @@
                     "configuration": "service:\n  telemetry:\n    logs:\n      level: debug\n",
                     "targets": [
                       {
-                        "createdAt": "2026-09-28T10:05:00.000Z",
+                        "createdAt": "2026-09-28T10:05:00Z",
                         "id": "01975ed5-2a10-7c44-9b1e-5d2c8a7f3003",
                         "overlayConfigurationFamilyId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1011",
                         "overlayRemoteConfigurationId": "01975ed5-2a11-7a01-8b02-0c0d0e0f1012",
                         "sourceConfigurationFamilyId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60",
                         "sourceRemoteConfigurationId": "01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61",
-                        "updatedAt": "2026-09-28T10:05:00.000Z"
+                        "updatedAt": "2026-09-28T10:05:00Z"
                       }
                     ]
                   },
@@ -629,19 +629,19 @@
                   "priorityOrder": 100,
                   "schedules": [
                     {
-                      "createdAt": "2026-09-28T10:05:00.000Z",
+                      "createdAt": "2026-09-28T10:05:00Z",
                       "description": "Weekend debug logging",
                       "duration": "7200s",
                       "id": "01975ed5-2a12-7b03-8c04-0d0e0f101213",
-                      "nextActivation": "2026-10-31T22:00:00.000Z",
+                      "nextActivation": "2026-10-31T22:00:00Z",
                       "recurrence": {
                         "every": 1,
                         "unit": "CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS"
                       },
-                      "startAt": "2026-10-31T22:00:00.000Z",
+                      "startAt": "2026-10-31T22:00:00Z",
                       "state": "CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED",
                       "timeZone": "Europe/Berlin",
-                      "updatedAt": "2026-09-28T10:05:00.000Z"
+                      "updatedAt": "2026-09-28T10:05:00Z"
                     }
                   ],
                   "tags": [
@@ -1040,7 +1040,7 @@
           "createdAt": {
             "description": "Time when this schedule was created.",
             "examples": [
-              "2026-09-28T10:05:00.000Z"
+              "2026-09-28T10:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1083,7 +1083,7 @@
           "nextActivation": {
             "description": "Start of the next window. Set only while the schedule is enabled and has a window left.",
             "examples": [
-              "2026-10-31T22:00:00.000Z"
+              "2026-10-31T22:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1102,7 +1102,7 @@
           "startAt": {
             "description": "Start of the first window.",
             "examples": [
-              "2026-10-31T22:00:00.000Z"
+              "2026-10-31T22:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1121,7 +1121,7 @@
           "terminationDate": {
             "description": "End of a recurring schedule: no window starts at or after it, and a running window ends at it.",
             "examples": [
-              "2026-12-31T23:00:00.000Z"
+              "2026-12-31T23:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1143,7 +1143,7 @@
           "updatedAt": {
             "description": "Time when this schedule was last updated.",
             "examples": [
-              "2026-09-28T10:05:00.000Z"
+              "2026-09-28T10:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1194,7 +1194,7 @@
           "startAt": {
             "description": "Start of the first window. A new schedule needs a window that starts in the future and before terminationDate.",
             "examples": [
-              "2027-01-02T22:00:00.000Z"
+              "2027-01-02T22:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1205,7 +1205,7 @@
           "terminationDate": {
             "description": "End of a recurring schedule: no window starts at or after it, and a running window ends at it. Must be in the future when set or changed. Rejected for a one-off schedule.",
             "examples": [
-              "2027-06-30T23:00:00.000Z"
+              "2027-06-30T23:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1309,7 +1309,7 @@
           "startAt": {
             "description": "Start of the first window. A new schedule needs a window that starts in the future and before terminationDate.",
             "examples": [
-              "2027-01-02T22:00:00.000Z"
+              "2027-01-02T22:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1320,7 +1320,7 @@
           "terminationDate": {
             "description": "End of a recurring schedule: no window starts at or after it, and a running window ends at it. Must be in the future when set or changed. Rejected for a one-off schedule.",
             "examples": [
-              "2027-06-30T23:00:00.000Z"
+              "2027-06-30T23:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1369,7 +1369,7 @@
           "createdAt": {
             "description": "Time when this overlay target was created.",
             "examples": [
-              "2026-09-28T10:05:00.000Z"
+              "2026-09-28T10:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1427,7 +1427,7 @@
           "updatedAt": {
             "description": "Time when this overlay target was last updated.",
             "examples": [
-              "2026-09-28T10:05:00.000Z"
+              "2026-09-28T10:05:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
