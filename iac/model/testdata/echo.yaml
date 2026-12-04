@@ -1,0 +1,108 @@
+# A new resource whose list items have a server-assigned id that Create cannot send and that Update
+# echoes back to keep the item, as the contract of a settings API can have it.
+# - slots[].id: only the Update item and the response have it. The response requires it, and the
+#   Update item lists it as optional.
+openapi: 3.1.0
+info: {title: echo, version: 1.0.0}
+paths:
+  /widgets:
+    post:
+      tags: [Widgets Service]
+      operationId: WidgetsService_CreateWidget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: CreateWidgetRequest
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, x-coralogix-presence: true}
+                slots:
+                  type: array
+                  items: {$ref: '#/components/schemas/CreateSlot'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Widget'}
+  /widgets/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Widgets Service]
+      operationId: WidgetsService_GetWidget
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Widget'}
+    patch:
+      tags: [Widgets Service]
+      operationId: WidgetsService_UpdateWidget
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)*(,[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)*)*$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: UpdateWidgetRequest
+              type: object
+              required: []
+              properties:
+                name: {type: string, minLength: 1, x-coralogix-presence: true}
+                slots:
+                  type: array
+                  items: {$ref: '#/components/schemas/UpdateSlot'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Widget'}
+    delete:
+      tags: [Widgets Service]
+      operationId: WidgetsService_DeleteWidget
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object, required: []}
+components:
+  schemas:
+    Widget:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, readOnly: true, x-coralogix-presence: true}
+        name: {type: string, minLength: 1, x-coralogix-presence: true}
+        slots:
+          type: array
+          items: {$ref: '#/components/schemas/Slot'}
+    Slot:
+      type: object
+      required: [id, label]
+      properties:
+        id: {type: string, x-coralogix-presence: true}
+        label: {type: string, minLength: 1, x-coralogix-presence: true}
+    CreateSlot:
+      type: object
+      required: [label]
+      properties:
+        label: {type: string, minLength: 1, x-coralogix-presence: true}
+    UpdateSlot:
+      type: object
+      required: [label]
+      properties:
+        id: {type: string, x-coralogix-presence: true}
+        label: {type: string, minLength: 1, x-coralogix-presence: true}

@@ -263,6 +263,19 @@ types:
       teamId: {skip: true}   # Create and Update have it, Get does not
 ```
 
+## An item id that only Update sends
+
+A list or set item can have a server-assigned id that Create cannot send and that Update takes back, so that the server keeps the item instead of replacing it. The Create item has no `id`. The Update item has an optional `id`, and the response item requires it. `Field.Behavior` is `model.EchoOnUpdate` for it, and `Field.EchoesOnUpdate()` reports it. A tool keeps the value in state, sends it only in the Update request, and never takes it from the configuration: the attribute is computed.
+
+The contract has the shape when all of these hold:
+
+- the field is a direct field of the item of a list or set, not of a map value, of an object inside an item, or of a oneOf arm;
+- its type is a string or an integer;
+- the response requires it, and the Update item does not;
+- Create does not have it. A Create that also has the field makes it a normal field.
+
+Any other field that only Update and the response have is refused with `FIELD_ECHO_ON_UPDATE_UNSUPPORTED`, and the message says which condition fails. A top-level field with that location is still `FIELD_LIFECYCLE_UNSUPPORTED`. `Validate` reports the code from the same check that `Build` makes, so the eligibility check and generation agree. Existing behaviors do not change: only a contract that this section's shape describes was refused before.
+
 ## A collection resource
 
 Some released APIs have no item lifecycle. One write replaces every item of a kind, and one Get lists the items of every kind. The resource is then the list: the response component of Get, with one list field. `api.overwrite` describes it.
