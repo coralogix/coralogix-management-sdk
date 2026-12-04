@@ -91,7 +91,7 @@ An `Update` that is a `PATCH` has a required `updateMask` (or `update_mask`) que
 
 For a new resource, the contract states where the mask is: a `PATCH` Update with no mask query parameter and an optional `updateMask` string property in a request body reads as a body mask, with no overrides file. This sets `Policy.UpdateMaskInBody`, which `Resource.Policy` records. A mask that is also a query parameter stays the query mask's contract, so the body property is still an error (`update body: ... must be a query parameter`). A `PUT` replaces the resource and has no mask, so the inference never applies to it.
 
-A released resource (`Policy.Existing`) does not infer it: it states a body mask with `api.updateMaskInBody`, as before.
+A released resource (`Policy.Existing`) does not infer it: it states a body mask with `api.updateMaskInBody`, as before. `Policy{Existing: true, UpdateMaskInBody: true}` builds and validates. A tool that builds a released resource without knowing where the mask is gets an `*model.UpdateMaskInBodyError` (match it with `errors.As`, not the message) when the Update body has a mask property and the operation has no mask parameter, and can build again with `UpdateMaskInBody` set. `model.UpdateMaskRule(pattern)` is the one decision on which mask paths the pattern accepts, and whether it accepts dotted paths.
 
 The facade puts the mask in the body when a named body would break the gRPC clients. A full replace (`PUT`) and an Update by `POST` have no mask.
 

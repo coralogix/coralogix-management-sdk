@@ -1240,6 +1240,9 @@ func (r *Resource) checkUpdateMask(updateBody *base.Schema, update foundOp) erro
 		return checkNoUpdateMask("a full replace (PUT)", bodyMask, params)
 	}
 	if bodyMask != "" {
+		if len(params) == 0 {
+			return &UpdateMaskInBodyError{Property: bodyMask}
+		}
 		return fmt.Errorf("update body: %s must be a query parameter, not a body property", bodyMask)
 	}
 	if len(params) == 0 {
@@ -1249,6 +1252,20 @@ func (r *Resource) checkUpdateMask(updateBody *base.Schema, update foundOp) erro
 		return fmt.Errorf("update parameters: %d %s or %s parameters, want 1", len(params), updateMaskField, updateMaskProtoField)
 	}
 	return r.readUpdateMask(params[0])
+}
+
+// UpdateMaskInBodyError is the error of a build whose policy has the update mask in the query,
+// while the Update body has a mask property and the operation has no mask parameter, so the
+// contract can only mean a body mask. It
+// tells a tool that builds a released resource without knowing where the mask is that the policy
+// needs UpdateMaskInBody (api.updateMaskInBody). Use errors.As, not the message. A new resource
+// never gets it: the model reads the body mask from the contract.
+type UpdateMaskInBodyError struct {
+	Property string // the body property, updateMask or update_mask
+}
+
+func (e *UpdateMaskInBodyError) Error() string {
+	return fmt.Sprintf("update body: %s must be a query parameter, not a body property", e.Property)
 }
 
 func checkNoUpdateMask(what, bodyMask string, params []*v3.Parameter) error {
