@@ -97,6 +97,7 @@ func build(doc *v3.Document, name string, ids OperationIDs, policy Policy) (r *R
 	if err != nil {
 		return nil, nil, err
 	}
+	policy = policy.inferBodyMask(ops)
 	policy.CreateUnwrapped = policy.unwrappedCreate(ops)
 	// The write of an overwrite resource replaces every item, also when it is a POST. An Update
 	// that the policy states as a POST is no replace: the model records the method and that the
@@ -1264,9 +1265,6 @@ func checkNoUpdateMask(what, bodyMask string, params []*v3.Parameter) error {
 // The generated update sets it to the same changed-field mask a query
 // parameter would send.
 func (r *Resource) readBodyUpdateMask(body *base.Schema, name string, params []*v3.Parameter) error {
-	if !r.Policy.Existing {
-		return errors.New("api.updateMaskInBody is only for a released resource")
-	}
 	if len(params) != 0 {
 		return fmt.Errorf("update parameters: %s is both a body property and a parameter", params[0].Name)
 	}
@@ -2305,4 +2303,21 @@ func numberRangeProblem(s *base.Schema, value float64) string {
 		return "is not below the exclusive maximum"
 	}
 	return ""
+}
+
+// inferBodyMask reads a PATCH update mask that is an optional body property as the contract's own
+// statement that the mask is in the body, for a new resource that has no overrides file. A released
+// resource states it with api.updateMaskInBody, so an existing policy is not changed. A mask that
+// is also a query parameter is left for checkUpdateMask to report.
+func (p Policy) inferBodyMask(ops map[verb]foundOp) Policy {
+	update := ops[opUpdate]
+	if p.Existing || p.UpdateMaskInBody || update.method != "PATCH" || len(maskParameters(update)) != 0 {
+		return p
+	}
+	s, err := schemaOf(p.requestBody(update.op))
+	if err != nil || maskProperty(s) == "" {
+		return p
+	}
+	p.UpdateMaskInBody = true
+	return p
 }

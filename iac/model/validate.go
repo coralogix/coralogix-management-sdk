@@ -41,6 +41,7 @@ func ValidateWithPolicy(doc *v3.Document, name string, ids OperationIDs, p Polic
 	var report issue.Report
 	ops, opIssues := validateOperations(doc, name, ids, p)
 	report = append(report, opIssues...)
+	p = p.inferBodyMask(ops)
 
 	t, surveyIssues := SurveyWithPolicy(doc, name, p)
 	for _, err := range surveyIssues {
@@ -338,6 +339,7 @@ func RequestOnlyFields(doc *v3.Document, name string, ids OperationIDs, p Policy
 	if len(ops) != len(verbs) {
 		return nil, fmt.Errorf("%s: %w", name, report)
 	}
+	p = p.inferBodyMask(ops)
 	create, update, get, report, ok := contractSchemas(p, name, ops)
 	if !ok && len(report) != 0 {
 		return nil, fmt.Errorf("%s: %w", name, report)

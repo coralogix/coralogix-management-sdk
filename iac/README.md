@@ -85,6 +85,14 @@ SettingsService_UpdateSettings  PATCH /v1/settings   returns SettingsThing   -> 
 
 The fallback never runs for a resource that the suffix search already resolves.
 
+## Update mask
+
+An `Update` that is a `PATCH` has a required `updateMask` (or `update_mask`) query parameter, or an optional `updateMask` string property in the JSON body. The model sets `Resource.UpdateMask` to its name, and `Resource.MaskInBody` when it is a body property. The generated update sends the same changed-field mask either way, and the mask is no resource field.
+
+For a new resource, the contract states where the mask is: a `PATCH` Update with no mask query parameter and an optional `updateMask` string property in a request body reads as a body mask, with no overrides file. This sets `Policy.UpdateMaskInBody`, which `Resource.Policy` records. A mask that is also a query parameter stays the query mask's contract, so the body property is still an error (`update body: ... must be a query parameter`). A `PUT` replaces the resource and has no mask, so the inference never applies to it.
+
+A released resource (`Policy.Existing`) does not infer it: it states a body mask with `api.updateMaskInBody`, as before.
+
 ## List
 
 `Resource.List` describes the operation that lists the resources. The model records facts. The tool decides what to generate from them.

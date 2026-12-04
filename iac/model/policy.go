@@ -180,7 +180,8 @@ type Policy struct {
 	// UpdateMaskInBody: PATCH updateMask is an optional property of the JSON
 	// body, not a query parameter. The generated update sets it to the same
 	// changed-field mask a query parameter would send. A full replace (PUT)
-	// has no mask, so the key is an error there.
+	// has no mask, so the key is an error there. A new resource does not need it: a PATCH Update
+	// with no mask parameter and an optional mask property in its body is read as a body mask.
 	UpdateMaskInBody bool
 	// EnumAnyPrefix lists the enum components whose business values do not use
 	// the prefix of the zero value (ENTITY_TYPE_UNSPECIFIED, ALERTS).
