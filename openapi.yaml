@@ -33466,9 +33466,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EntityTypeConfigOverrides'
-          description: The config overrides.
+          description: The config overrides. Omitted in the `BASIC` List view.
         connectorConfig:
-          $ref: '#/components/schemas/ConnectorConfig'
+          allOf:
+            - $ref: '#/components/schemas/ConnectorConfig'
+          description: The connector config. Omitted in the `BASIC` List view.
         createTime:
           description: >-
             The create time. Set by the server; a value sent by the client is
@@ -33513,6 +33515,7 @@ components:
           description: >-
             Read-only full effective config, including backend auto-resolved
             fields. Set by the server; a value sent by the client is ignored.
+            Omitted in the `BASIC` List view.
           readOnly: true
         teamId:
           description: >-
@@ -33705,9 +33708,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EntityTypeConfigOverrides'
-          description: The config overrides.
+          description: The config overrides. Omitted in the `BASIC` List view.
         connectorConfig:
-          $ref: '#/components/schemas/ConnectorConfig'
+          allOf:
+            - $ref: '#/components/schemas/ConnectorConfig'
+          description: The connector config. Omitted in the `BASIC` List view.
         createTime:
           description: >-
             The create time. Set by the server; a value sent by the client is
@@ -33748,6 +33753,7 @@ components:
           description: >-
             Read-only full effective config, including backend auto-resolved
             fields. Set by the server; a value sent by the client is ignored.
+            Omitted in the `BASIC` List view.
           readOnly: true
         teamId:
           description: >-
@@ -38743,6 +38749,14 @@ components:
           minLength: 0
           pattern: ^[A-Za-z0-9_+/-]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - Europe/London
+            requires:
+              - equalsAny:
+                  - FORMAT_STANDARD_JAVASDF
+                  - FORMAT_STANDARD_GOLANG
+                field: standard
           x-coralogix-presence: true
       description: >-
         Extract timestamp parameters. Sets the log timestamp from the source
@@ -42387,6 +42401,7 @@ components:
             The fallback destinations to be used if no rule matches. Deprecated:
             use fallbackTargets. A router cannot set both fallback and
             fallbackTargets. The server does not keep the order of the targets.
+            Omitted in the `BASIC` List view.
           deprecated: true
         fallbackTargets:
           maxItems: 10
@@ -42397,7 +42412,7 @@ components:
           description: >-
             The fallback targets. A router cannot set both fallback and
             fallbackTargets. The server does not keep the order of the fallback
-            targets.
+            targets. Omitted in the `BASIC` List view.
         id:
           description: Unique identifier.
           examples:
@@ -42423,7 +42438,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoutingRule'
-          description: List of rules.
+          description: List of rules. Omitted in the `BASIC` List view.
         updateTime:
           description: >-
             Timestamp of the last update. Set by the server; a value sent by the

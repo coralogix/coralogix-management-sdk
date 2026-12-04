@@ -240,6 +240,13 @@ func TestIaCHintMistakesAreReported(t *testing.T) {
               - value: IAC_MODE_FAST`, `valueRequires: nope
             ignored:
               - value: IAC_MODE_FAST`, "valueRequires is not a list", "IacThing.mode"},
+		{"requires equals_any is not an enum value", `equals: "IAC_MODE_FAST"`, `equalsAny: ["IAC_MODE_FAST", "IAC_MODE_NOPE"]`, `requires[0].equals_any[1] is "IAC_MODE_NOPE", which is not a value`, "IacThing.priority"},
+		{"requires equals_any has one value", `equals: "IAC_MODE_FAST"`, `equalsAny: ["IAC_MODE_FAST"]`, "equals_any has 1 value(s), want two or more", "IacThing.priority"},
+		{"requires equals_any is empty", `equals: "IAC_MODE_FAST"`, `equalsAny: []`, "equals_any has 0 value(s), want two or more", "IacThing.priority"},
+		{"requires equals_any repeats a value", `equals: "IAC_MODE_FAST"`, `equalsAny: ["IAC_MODE_FAST", "IAC_MODE_FAST"]`, "equals_any[1] repeats a value", "IacThing.priority"},
+		{"requires sets both equals and equals_any", `equals: "IAC_MODE_FAST"`, `equals: "IAC_MODE_FAST", equalsAny: ["IAC_MODE_FAST", "IAC_MODE_SAFE"]`, "sets both equals and equals_any", "IacThing.priority"},
+		{"requires equals_any is not a list", `equals: "IAC_MODE_FAST"`, `equalsAny: "IAC_MODE_FAST"`, "equalsAny is not a list", "IacThing.priority"},
+		{"value_requires equals_any does not fit the sibling", `{field: note, equals: "fast note"}`, `{field: note, equalsAny: ["fast note", 5]}`, "equals_any[1] is a number, want a string", "IacThing.mode"},
 		{"arm_fixed on a plain field", `conflictsWith: [note]`, "conflictsWith: [note]\n            armFixed: true", "not a oneOf arm", "IacThing.priority"},
 		{"required_by_api is not a bool", `requiredByApi: true`, `requiredByApi: maybe`, `"maybe", want true or false`, "IacThing.name"},
 		{"examples is not a list", `examples: ["alpha", "beta"]`, `examples: alpha`, "examples is not a list", "IacThing.name"},
@@ -587,5 +594,26 @@ func TestIaCValueRequiresChangeNoType(t *testing.T) {
 	mode := iacField(t, r, "mode")
 	if mode.Type.Kind != Enum || !slices.Equal(mode.Type.Values, []string{"IAC_MODE_FAST", "IAC_MODE_SAFE"}) {
 		t.Fatalf("mode type = %+v, want the enum with its two values", mode.Type)
+	}
+}
+
+// equals_any lists the values of the sibling that the API accepts next to the field. The reader keeps
+// them as JSON values, and a valid list reports nothing.
+func TestIaCRequiresEqualsAnyIsRead(t *testing.T) {
+	spec := iacSpec(t, `equals: "IAC_MODE_FAST"`, `equalsAny: ["IAC_MODE_FAST", "IAC_MODE_SAFE"]`)
+	if report := iacReport(t, spec); len(report) != 0 {
+		t.Fatalf("report = %v, want none", report)
+	}
+	doc, err := Load(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := Build(doc, "IacThing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []IaCRequires{{Field: "mode", EqualsAny: []any{"IAC_MODE_FAST", "IAC_MODE_SAFE"}}, {Field: "name"}}
+	if got := iacField(t, r, "priority").IaC().Requires; !reflect.DeepEqual(got, want) {
+		t.Fatalf("priority requires = %+v, want %+v", got, want)
 	}
 }
