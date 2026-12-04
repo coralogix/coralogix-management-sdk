@@ -82,7 +82,7 @@
                       "family": {
                         "active": true,
                         "id": "01975ed4-9c1b-7c2a-9e5f-526614174001",
-                        "lastActivatedAt": "2026-10-08T09:41:01.000Z",
+                        "lastActivatedAt": "2026-10-08T09:41:01Z",
                         "raw": {
                           "remoteConfigurations": [
                             {
@@ -91,12 +91,12 @@
                                   "service.name": "checkout"
                                 }
                               },
-                              "createdAt": "2026-10-08T09:41:01.000Z",
+                              "createdAt": "2026-10-08T09:41:01Z",
                               "hash": "3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
                               "id": "01975ed4-9c1c-7d3b-af60-626614174002",
                               "name": "traces",
                               "rawConfiguration": "exporters:\n  debug: {}\nreceivers:\n  otlp:\n    protocols:\n      grpc: {}\nservice:\n  pipelines:\n    traces:\n      exporters:\n      - debug\n      receivers:\n      - otlp",
-                              "updatedAt": "2026-10-08T09:41:01.000Z"
+                              "updatedAt": "2026-10-08T09:41:01Z"
                             }
                           ]
                         },
@@ -245,7 +245,7 @@
                   "family": {
                     "active": true,
                     "id": "01975ed4-9c1b-7c2a-9e5f-526614174001",
-                    "lastActivatedAt": "2026-10-08T09:41:01.000Z",
+                    "lastActivatedAt": "2026-10-08T09:41:01Z",
                     "raw": {
                       "remoteConfigurations": [
                         {
@@ -254,12 +254,12 @@
                               "service.name": "checkout"
                             }
                           },
-                          "createdAt": "2026-10-08T09:41:01.000Z",
+                          "createdAt": "2026-10-08T09:41:01Z",
                           "hash": "3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
                           "id": "01975ed4-9c1c-7d3b-af60-626614174002",
                           "name": "traces",
                           "rawConfiguration": "exporters:\n  debug: {}\nreceivers:\n  otlp:\n    protocols:\n      grpc: {}\nservice:\n  pipelines:\n    traces:\n      exporters:\n      - debug\n      receivers:\n      - otlp",
-                          "updatedAt": "2026-10-08T09:41:01.000Z"
+                          "updatedAt": "2026-10-08T09:41:01Z"
                         }
                       ]
                     },
@@ -359,7 +359,7 @@
                   "family": {
                     "active": true,
                     "id": "01975ed4-9c1b-7c2a-9e5f-526614174001",
-                    "lastActivatedAt": "2026-10-08T09:41:01.000Z",
+                    "lastActivatedAt": "2026-10-08T09:41:01Z",
                     "raw": {
                       "remoteConfigurations": [
                         {
@@ -368,12 +368,12 @@
                               "service.name": "checkout"
                             }
                           },
-                          "createdAt": "2026-10-08T09:41:01.000Z",
+                          "createdAt": "2026-10-08T09:41:01Z",
                           "hash": "3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
                           "id": "01975ed4-9c1c-7d3b-af60-626614174002",
                           "name": "traces",
                           "rawConfiguration": "exporters:\n  debug: {}\nreceivers:\n  otlp:\n    protocols:\n      grpc: {}\nservice:\n  pipelines:\n    traces:\n      exporters:\n      - debug\n      receivers:\n      - otlp",
-                          "updatedAt": "2026-10-08T09:41:01.000Z"
+                          "updatedAt": "2026-10-08T09:41:01Z"
                         }
                       ]
                     },
@@ -549,7 +549,7 @@
                   "family": {
                     "active": true,
                     "id": "01975ed4-9c1b-7c2a-9e5f-526614174001",
-                    "lastActivatedAt": "2026-10-08T09:41:01.000Z",
+                    "lastActivatedAt": "2026-10-08T09:41:01Z",
                     "raw": {
                       "remoteConfigurations": [
                         {
@@ -558,12 +558,12 @@
                               "service.name": "checkout"
                             }
                           },
-                          "createdAt": "2026-10-08T09:41:01.000Z",
+                          "createdAt": "2026-10-08T09:41:01Z",
                           "hash": "3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c",
                           "id": "01975ed4-9c1c-7d3b-af60-626614174002",
                           "name": "traces",
                           "rawConfiguration": "exporters:\n  debug: {}\nreceivers:\n  otlp:\n    protocols:\n      grpc: {}\nservice:\n  pipelines:\n    traces:\n      exporters:\n      - debug\n      receivers:\n      - otlp",
-                          "updatedAt": "2026-10-08T09:41:01.000Z"
+                          "updatedAt": "2026-10-08T09:41:01Z"
                         }
                       ]
                     },
@@ -855,7 +855,7 @@
           "lastActivatedAt": {
             "description": "Time when this family was last activated.",
             "examples": [
-              "2026-10-08T09:41:01.000Z"
+              "2026-10-08T09:41:01Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1330,11 +1330,16 @@
             "description": "Configuration template type: CHART_NAME_OTEL_INTEGRATION for Kubernetes, CHART_NAME_OTEL_ECS_EC2 for ECS on EC2, or CHART_NAME_OTEL_LINUX_STANDALONE, CHART_NAME_OTEL_WINDOWS_STANDALONE, or CHART_NAME_OTEL_MACOS_STANDALONE for hosts."
           },
           "chartVersion": {
+            "description": "Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected.",
             "maxLength": 256,
             "minLength": 5,
             "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
             "type": "string",
-            "description": "Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected."
+            "x-coralogix-iac": {
+              "examples": [
+                "0.0.353"
+              ]
+            }
           },
           "collectorVersion": {
             "maxLength": 256,
@@ -1347,11 +1352,16 @@
             ]
           },
           "integrationVersion": {
+            "description": "Version of the observability features format used for this configuration family.",
             "maxLength": 256,
             "minLength": 5,
             "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
             "type": "string",
-            "description": "Version of the observability features format used for this configuration family."
+            "x-coralogix-iac": {
+              "examples": [
+                "0.9.0"
+              ]
+            }
           },
           "metadata": {
             "maxProperties": 64,
@@ -1618,7 +1628,7 @@
           "createdAt": {
             "description": "Time when this remote configuration was created.",
             "examples": [
-              "2026-10-08T09:41:01.000Z"
+              "2026-10-08T09:41:01Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1669,7 +1679,7 @@
           "updatedAt": {
             "description": "Time when this remote configuration was last updated.",
             "examples": [
-              "2026-10-08T09:41:01.000Z"
+              "2026-10-08T09:41:01Z"
             ],
             "format": "date-time",
             "maxLength": 64,

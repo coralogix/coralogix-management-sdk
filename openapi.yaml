@@ -3262,11 +3262,11 @@ paths:
                 aiApplications:
                   - application: checkout
                     companyId: '12345'
-                    createdAt: '2026-06-02T15:30:00.000Z'
+                    createdAt: '2026-06-02T15:30:00Z'
                     guardrailsIntegrated: true
                     id: 175677d1-fc90-4a89-9e35-0590b188ebb2
                     subsystem: api
-                    updatedAt: '2026-06-02T15:35:00.000Z'
+                    updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/ListAiApplicationsResponse'
           description: ''
@@ -3297,11 +3297,11 @@ paths:
                 aiApplication:
                   application: checkout
                   companyId: '12345'
-                  createdAt: '2026-06-02T15:30:00.000Z'
+                  createdAt: '2026-06-02T15:30:00Z'
                   guardrailsIntegrated: true
                   id: 175677d1-fc90-4a89-9e35-0590b188ebb2
                   subsystem: api
-                  updatedAt: '2026-06-02T15:35:00.000Z'
+                  updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/GetAiApplicationByIdResponse'
           description: ''
@@ -3826,14 +3826,14 @@ paths:
                       competition:
                         competitors:
                           - Acme
-                    createdAt: '2026-06-02T15:30:00.000Z'
+                    createdAt: '2026-06-02T15:30:00Z'
                     createdBy: 7b1c0e2a-3d4f-5a6b-8c9d-0e1f2a3b4c5d
                     id: 9d4f7c1a-2b3e-4f5a-8c1d-6e2f9a0b1c2d
                     isEnabled: true
                     subsystem: api
                     target: RESPONSE
                     threshold: 0.7
-                    updatedAt: '2026-06-02T15:35:00.000Z'
+                    updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/ListAiEvaluationsResponse'
           description: ''
@@ -3903,14 +3903,14 @@ paths:
                     competition:
                       competitors:
                         - Acme
-                  createdAt: '2026-06-02T15:30:00.000Z'
+                  createdAt: '2026-06-02T15:30:00Z'
                   createdBy: 7b1c0e2a-3d4f-5a6b-8c9d-0e1f2a3b4c5d
                   id: 9d4f7c1a-2b3e-4f5a-8c1d-6e2f9a0b1c2d
                   isEnabled: true
                   subsystem: api
                   target: RESPONSE
                   threshold: 0.7
-                  updatedAt: '2026-06-02T15:35:00.000Z'
+                  updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/CreateAiEvaluationResponse'
           description: ''
@@ -3925,14 +3925,14 @@ paths:
                     competition:
                       competitors:
                         - Acme
-                  createdAt: '2026-06-02T15:30:00.000Z'
+                  createdAt: '2026-06-02T15:30:00Z'
                   createdBy: 7b1c0e2a-3d4f-5a6b-8c9d-0e1f2a3b4c5d
                   id: 9d4f7c1a-2b3e-4f5a-8c1d-6e2f9a0b1c2d
                   isEnabled: true
                   subsystem: api
                   target: RESPONSE
                   threshold: 0.7
-                  updatedAt: '2026-06-02T15:35:00.000Z'
+                  updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/CreateAiEvaluationResponse'
           description: AI evaluation created
@@ -3967,14 +3967,14 @@ paths:
                     competition:
                       competitors:
                         - Acme
-                  createdAt: '2026-06-02T15:30:00.000Z'
+                  createdAt: '2026-06-02T15:30:00Z'
                   createdBy: 7b1c0e2a-3d4f-5a6b-8c9d-0e1f2a3b4c5d
                   id: 9d4f7c1a-2b3e-4f5a-8c1d-6e2f9a0b1c2d
                   isEnabled: true
                   subsystem: api
                   target: RESPONSE
                   threshold: 0.7
-                  updatedAt: '2026-06-02T15:35:00.000Z'
+                  updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/GetAiEvaluationResponse'
           description: ''
@@ -4091,14 +4091,14 @@ paths:
                     competition:
                       competitors:
                         - Acme
-                  createdAt: '2026-06-02T15:30:00.000Z'
+                  createdAt: '2026-06-02T15:30:00Z'
                   createdBy: 7b1c0e2a-3d4f-5a6b-8c9d-0e1f2a3b4c5d
                   id: 9d4f7c1a-2b3e-4f5a-8c1d-6e2f9a0b1c2d
                   isEnabled: true
                   subsystem: api
                   target: RESPONSE
                   threshold: 0.7
-                  updatedAt: '2026-06-02T15:35:00.000Z'
+                  updatedAt: '2026-06-02T15:35:00Z'
               schema:
                 $ref: '#/components/schemas/UpdateAiEvaluationResponse'
           description: ''
@@ -4609,9 +4609,9 @@ paths:
                       priority: ALERT_DEF_PRIORITY_P2
                       type: ALERT_DEF_TYPE_LOGS_THRESHOLD
                     alertVersionId: 223e4567-e89b-12d3-a456-426614174000
-                    createdTime: '2026-07-01T08:30:00.000Z'
+                    createdTime: '2026-07-01T08:30:00Z'
                     id: 123e4567-e89b-12d3-a456-426614174000
-                    updatedTime: '2026-07-01T08:30:00.000Z'
+                    updatedTime: '2026-07-01T08:30:00Z'
                 failedToCreateAlertDefs:
                   - index: 1
                     reason: Alert definition name must not be empty.
@@ -7129,7 +7129,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -7222,7 +7222,7 @@ paths:
                 cases:
                   3f166e9f-3c88-4af2-b52e-138f339dab3e:
                     category: CASE_CATEGORY_AVAILABILITY
-                    createTime: '2025-09-22T10:30:00.000Z'
+                    createTime: '2025-09-22T10:30:00Z'
                     groupings: []
                     id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                     impactedEntities: []
@@ -7233,7 +7233,7 @@ paths:
                     title: Database outage investigation
                   CASE-123:
                     category: CASE_CATEGORY_SECURITY
-                    createTime: '2025-09-22T11:05:00.000Z'
+                    createTime: '2025-09-22T11:05:00Z'
                     groupings: []
                     id: a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d
                     impactedEntities: []
@@ -7735,7 +7735,7 @@ paths:
                           alertsHistory:
                             - alertId: f56645c5-9cd4-4b9f-961f-4f852d8835a0
                               casesOpened:
-                                - createdAt: '2025-09-20T08:15:00.000Z'
+                                - createdAt: '2025-09-20T08:15:00Z'
                                   id: 0e96222e-bb1e-4c52-8ef2-e96a38c6136b
                               correlationId: payments-high-latency
                               hasMoreCasesOpened: false
@@ -7745,7 +7745,7 @@ paths:
                         missingRouting:
                           missingLabelKeys:
                             - team
-                      generatedAt: '2025-09-22T10:30:00.000Z'
+                      generatedAt: '2025-09-22T10:30:00Z'
               schema:
                 $ref: '#/components/schemas/GetCaseInsightsResponse'
           description: ''
@@ -7876,7 +7876,7 @@ paths:
                       - caseIndicators:
                           alertIndicators: []
                         category: CASE_CATEGORY_AVAILABILITY
-                        createTime: '2025-09-22T10:45:00.000Z'
+                        createTime: '2025-09-22T10:45:00Z'
                         groupings: []
                         id: 0e96222e-bb1e-4c52-8ef2-e96a38c6136b
                         impactedEntities: []
@@ -7888,7 +7888,7 @@ paths:
                       - caseIndicators:
                           alertIndicators: []
                         category: CASE_CATEGORY_AVAILABILITY
-                        createTime: '2025-09-22T10:50:00.000Z'
+                        createTime: '2025-09-22T10:50:00Z'
                         groupings: []
                         id: f1a2b3c4-d5e6-4a7b-8c9d-0e1f2a3b4c5d
                         impactedEntities: []
@@ -7991,7 +7991,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -8011,7 +8011,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -8089,7 +8089,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -8957,7 +8957,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -9030,7 +9030,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -9109,7 +9109,7 @@ paths:
               example:
                 case:
                   category: CASE_CATEGORY_AVAILABILITY
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   groupings: []
                   id: 3f166e9f-3c88-4af2-b52e-138f339dab3e
                   impactedEntities: []
@@ -11438,11 +11438,11 @@ paths:
                             measuredUnit: MEASUREMENT_UNIT_BYTES
                             measuredValue: '1073741824'
                     range:
-                      end: '2026-06-02T00:00:00.000Z'
-                      start: '2026-06-01T00:00:00.000Z'
+                      end: '2026-06-02T00:00:00Z'
+                      start: '2026-06-01T00:00:00Z'
                 queryRange:
-                  end: '2026-06-08T00:00:00.000Z'
-                  start: '2026-06-01T00:00:00.000Z'
+                  end: '2026-06-08T00:00:00Z'
+                  start: '2026-06-01T00:00:00Z'
               schema:
                 $ref: '#/components/schemas/DataUsageResponse'
           description: ''
@@ -13079,7 +13079,7 @@ paths:
                 createTime:
                   description: RFC3339 timestamp of when this E2M was created.
                   examples:
-                    - '2022-06-30T12:30:00.000Z'
+                    - '2022-06-30T12:30:00Z'
                   minLength: 0
                   type: string
                   x-coralogix-presence: true
@@ -13151,7 +13151,7 @@ paths:
                 updateTime:
                   description: RFC3339 timestamp of when this E2M was last updated.
                   examples:
-                    - '2022-06-30T12:30:00.000Z'
+                    - '2022-06-30T12:30:00Z'
                   minLength: 0
                   type: string
                   x-coralogix-presence: true
@@ -13467,6 +13467,9 @@ paths:
                 minLength: 0
                 pattern: ^[\s\S]*$
                 type: string
+                x-coralogix-iac:
+                  examples:
+                    - remote_addr_enriched:/.*/
                 x-coralogix-presence: true
               severityFilters:
                 description: The severity filters.
@@ -13631,13 +13634,13 @@ paths:
                     family:
                       active: true
                       id: 01975ed4-9c1b-7c2a-9e5f-526614174001
-                      lastActivatedAt: '2026-10-08T09:41:01.000Z'
+                      lastActivatedAt: '2026-10-08T09:41:01Z'
                       raw:
                         remoteConfigurations:
                           - agentSelector:
                               attributes:
                                 service.name: checkout
-                            createdAt: '2026-10-08T09:41:01.000Z'
+                            createdAt: '2026-10-08T09:41:01Z'
                             hash: >-
                               3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c
                             id: 01975ed4-9c1c-7d3b-af60-626614174002
@@ -13656,7 +13659,7 @@ paths:
                                     - debug
                                     receivers:
                                     - otlp
-                            updatedAt: '2026-10-08T09:41:01.000Z'
+                            updatedAt: '2026-10-08T09:41:01Z'
                       version: '1'
                     id: 01975ed4-9c1a-7b3f-8d4e-426614174000
                     name: Production collectors
@@ -13774,13 +13777,13 @@ paths:
                 family:
                   active: true
                   id: 01975ed4-9c1b-7c2a-9e5f-526614174001
-                  lastActivatedAt: '2026-10-08T09:41:01.000Z'
+                  lastActivatedAt: '2026-10-08T09:41:01Z'
                   raw:
                     remoteConfigurations:
                       - agentSelector:
                           attributes:
                             service.name: checkout
-                        createdAt: '2026-10-08T09:41:01.000Z'
+                        createdAt: '2026-10-08T09:41:01Z'
                         hash: >-
                           3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c
                         id: 01975ed4-9c1c-7d3b-af60-626614174002
@@ -13799,7 +13802,7 @@ paths:
                                 - debug
                                 receivers:
                                 - otlp
-                        updatedAt: '2026-10-08T09:41:01.000Z'
+                        updatedAt: '2026-10-08T09:41:01Z'
                   version: '1'
                 id: 01975ed4-9c1a-7b3f-8d4e-426614174000
                 name: Production collectors
@@ -13874,13 +13877,13 @@ paths:
                 family:
                   active: true
                   id: 01975ed4-9c1b-7c2a-9e5f-526614174001
-                  lastActivatedAt: '2026-10-08T09:41:01.000Z'
+                  lastActivatedAt: '2026-10-08T09:41:01Z'
                   raw:
                     remoteConfigurations:
                       - agentSelector:
                           attributes:
                             service.name: checkout
-                        createdAt: '2026-10-08T09:41:01.000Z'
+                        createdAt: '2026-10-08T09:41:01Z'
                         hash: >-
                           3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c
                         id: 01975ed4-9c1c-7d3b-af60-626614174002
@@ -13899,7 +13902,7 @@ paths:
                                 - debug
                                 receivers:
                                 - otlp
-                        updatedAt: '2026-10-08T09:41:01.000Z'
+                        updatedAt: '2026-10-08T09:41:01Z'
                   version: '1'
                 id: 01975ed4-9c1a-7b3f-8d4e-426614174000
                 name: Production collectors
@@ -14066,13 +14069,13 @@ paths:
                 family:
                   active: true
                   id: 01975ed4-9c1b-7c2a-9e5f-526614174001
-                  lastActivatedAt: '2026-10-08T09:41:01.000Z'
+                  lastActivatedAt: '2026-10-08T09:41:01Z'
                   raw:
                     remoteConfigurations:
                       - agentSelector:
                           attributes:
                             service.name: checkout
-                        createdAt: '2026-10-08T09:41:01.000Z'
+                        createdAt: '2026-10-08T09:41:01Z'
                         hash: >-
                           3f2b8c1d9e7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c
                         id: 01975ed4-9c1c-7d3b-af60-626614174002
@@ -14091,7 +14094,7 @@ paths:
                                 - debug
                                 receivers:
                                 - otlp
-                        updatedAt: '2026-10-08T09:41:01.000Z'
+                        updatedAt: '2026-10-08T09:41:01Z'
                   version: '1'
                 id: 01975ed4-9c1a-7b3f-8d4e-426614174000
                 name: Production collectors
@@ -14265,13 +14268,13 @@ paths:
                             logs:
                               level: debug
                       targets:
-                        - createdAt: '2026-09-28T10:05:00.000Z'
+                        - createdAt: '2026-09-28T10:05:00Z'
                           id: 01975ed5-2a10-7c44-9b1e-5d2c8a7f3003
                           overlayConfigurationFamilyId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1011
                           overlayRemoteConfigurationId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1012
                           sourceConfigurationFamilyId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60
                           sourceRemoteConfigurationId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61
-                          updatedAt: '2026-09-28T10:05:00.000Z'
+                          updatedAt: '2026-09-28T10:05:00Z'
                     description: >-
                       Raises the Collector log level for selected remote
                       configurations.
@@ -14282,18 +14285,18 @@ paths:
                     parentVersionId: 01975ed4-9c1a-7b3f-8d4e-426614174001
                     priorityOrder: 100
                     schedules:
-                      - createdAt: '2026-09-28T10:05:00.000Z'
+                      - createdAt: '2026-09-28T10:05:00Z'
                         description: Weekend debug logging
                         duration: 7200s
                         id: 01975ed5-2a12-7b03-8c04-0d0e0f101213
-                        nextActivation: '2026-10-31T22:00:00.000Z'
+                        nextActivation: '2026-10-31T22:00:00Z'
                         recurrence:
                           every: 1
                           unit: CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS
-                        startAt: '2026-10-31T22:00:00.000Z'
+                        startAt: '2026-10-31T22:00:00Z'
                         state: CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED
                         timeZone: Europe/Berlin
-                        updatedAt: '2026-09-28T10:05:00.000Z'
+                        updatedAt: '2026-09-28T10:05:00Z'
                     tags:
                       - production
                     version: '2'
@@ -14442,17 +14445,17 @@ paths:
                   b5f7c570911aabc9ec165e379267fdaedf4426d9ca22d27773ce01b8be91fb4b
                 priorityOrder: 100
                 schedules:
-                  - createdAt: '2026-09-28T10:00:00.000Z'
+                  - createdAt: '2026-09-28T10:00:00Z'
                     description: Weekend debug logging
                     duration: 7200s
                     id: 01975ed6-3b20-7d55-8c2f-6e3d9b8a4004
                     recurrence:
                       every: 1
                       unit: CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS
-                    startAt: '2026-10-31T22:00:00.000Z'
+                    startAt: '2026-10-31T22:00:00Z'
                     state: CONFIGURATION_OVERLAY_SCHEDULE_STATE_PAUSED
                     timeZone: Europe/Berlin
-                    updatedAt: '2026-09-28T10:00:00.000Z'
+                    updatedAt: '2026-09-28T10:00:00Z'
                 tags:
                   - production
                 version: '1'
@@ -14525,13 +14528,13 @@ paths:
                         logs:
                           level: debug
                   targets:
-                    - createdAt: '2026-09-28T10:05:00.000Z'
+                    - createdAt: '2026-09-28T10:05:00Z'
                       id: 01975ed5-2a10-7c44-9b1e-5d2c8a7f3003
                       overlayConfigurationFamilyId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1011
                       overlayRemoteConfigurationId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1012
                       sourceConfigurationFamilyId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60
                       sourceRemoteConfigurationId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61
-                      updatedAt: '2026-09-28T10:05:00.000Z'
+                      updatedAt: '2026-09-28T10:05:00Z'
                 description: >-
                   Raises the Collector log level for selected remote
                   configurations.
@@ -14542,18 +14545,18 @@ paths:
                 parentVersionId: 01975ed4-9c1a-7b3f-8d4e-426614174001
                 priorityOrder: 100
                 schedules:
-                  - createdAt: '2026-09-28T10:05:00.000Z'
+                  - createdAt: '2026-09-28T10:05:00Z'
                     description: Weekend debug logging
                     duration: 7200s
                     id: 01975ed5-2a12-7b03-8c04-0d0e0f101213
-                    nextActivation: '2026-10-31T22:00:00.000Z'
+                    nextActivation: '2026-10-31T22:00:00Z'
                     recurrence:
                       every: 1
                       unit: CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS
-                    startAt: '2026-10-31T22:00:00.000Z'
+                    startAt: '2026-10-31T22:00:00Z'
                     state: CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED
                     timeZone: Europe/Berlin
-                    updatedAt: '2026-09-28T10:05:00.000Z'
+                    updatedAt: '2026-09-28T10:05:00Z'
                 tags:
                   - production
                 version: '2'
@@ -14743,13 +14746,13 @@ paths:
                         logs:
                           level: debug
                   targets:
-                    - createdAt: '2026-09-28T10:05:00.000Z'
+                    - createdAt: '2026-09-28T10:05:00Z'
                       id: 01975ed5-2a10-7c44-9b1e-5d2c8a7f3003
                       overlayConfigurationFamilyId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1011
                       overlayRemoteConfigurationId: 01975ed5-2a11-7a01-8b02-0c0d0e0f1012
                       sourceConfigurationFamilyId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e60
                       sourceRemoteConfigurationId: 01975e90-1b2c-7d3e-8f40-1a2b3c4d5e61
-                      updatedAt: '2026-09-28T10:05:00.000Z'
+                      updatedAt: '2026-09-28T10:05:00Z'
                 description: Updated overlay description.
                 id: 01975ed4-9c1a-7b3f-8d4e-426614174000
                 name: Debug logging overlay
@@ -14758,18 +14761,18 @@ paths:
                 parentVersionId: 01975ed4-9c1a-7b3f-8d4e-426614174001
                 priorityOrder: 100
                 schedules:
-                  - createdAt: '2026-09-28T10:05:00.000Z'
+                  - createdAt: '2026-09-28T10:05:00Z'
                     description: Weekend debug logging
                     duration: 7200s
                     id: 01975ed5-2a12-7b03-8c04-0d0e0f101213
-                    nextActivation: '2026-10-31T22:00:00.000Z'
+                    nextActivation: '2026-10-31T22:00:00Z'
                     recurrence:
                       every: 1
                       unit: CONFIGURATION_OVERLAY_SCHEDULE_RECURRENCE_UNIT_WEEKS
-                    startAt: '2026-10-31T22:00:00.000Z'
+                    startAt: '2026-10-31T22:00:00Z'
                     state: CONFIGURATION_OVERLAY_SCHEDULE_STATE_ENABLED
                     timeZone: Europe/Berlin
-                    updatedAt: '2026-09-28T10:05:00.000Z'
+                    updatedAt: '2026-09-28T10:05:00Z'
                 tags:
                   - production
                 version: '2'
@@ -19235,13 +19238,13 @@ paths:
                         value: slack-prod
                       - fieldName: channel
                         value: prod-alerts
-                  createTime: '2025-09-22T10:30:00.000Z'
+                  createTime: '2025-09-22T10:30:00Z'
                   description: Connector for team notifications
                   id: a16e24c8-4db2-4abf-ba3c-c9e1fc35a3b9
                   name: My Slack Connector
                   teamId: 12345
                   type: SLACK
-                  updateTime: '2025-09-22T10:30:00.000Z'
+                  updateTime: '2025-09-22T10:30:00Z'
               schema:
                 $ref: '#/components/schemas/GetConnectorSummaryResponse'
           description: ''
@@ -20864,7 +20867,7 @@ paths:
               example:
                 funnels:
                   - appName: web-shop
-                    createdAt: '2026-11-16T10:00:00.000Z'
+                    createdAt: '2026-11-16T10:00:00Z'
                     definition:
                       conversionWindow: 3600s
                       mode: FUNNEL_MODE_USERS
@@ -20897,7 +20900,7 @@ paths:
                     owner: dana@example.com
                     timeRange:
                       relativeMinutes: '1440'
-                    updatedAt: '2026-11-16T10:00:00.000Z'
+                    updatedAt: '2026-11-16T10:00:00Z'
                     version: 1
                 nextPageToken: ''
                 totalSize: 1
@@ -21004,7 +21007,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 definition:
                   conversionWindow: 3600s
                   mode: FUNNEL_MODE_USERS
@@ -21037,7 +21040,7 @@ paths:
                 owner: dana@example.com
                 timeRange:
                   relativeMinutes: '1440'
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
               schema:
                 allOf:
@@ -21091,7 +21094,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 definition:
                   conversionWindow: 3600s
                   mode: FUNNEL_MODE_USERS
@@ -21124,7 +21127,7 @@ paths:
                 owner: dana@example.com
                 timeRange:
                   relativeMinutes: '1440'
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
               schema:
                 allOf:
@@ -21315,7 +21318,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 definition:
                   conversionWindow: 3600s
                   mode: FUNNEL_MODE_USERS
@@ -21348,7 +21351,7 @@ paths:
                 owner: dana@example.com
                 timeRange:
                   relativeMinutes: '1440'
-                updatedAt: '2026-11-16T11:00:00.000Z'
+                updatedAt: '2026-11-16T11:00:00Z'
                 version: 2
               schema:
                 allOf:
@@ -21487,7 +21490,7 @@ paths:
                 heatmaps:
                   - actionNameFilter: ACTION_NAME_FILTER_ALL_CLICKS
                     appName: web-shop
-                    createdAt: '2026-11-16T10:00:00.000Z'
+                    createdAt: '2026-11-16T10:00:00Z'
                     filters: []
                     id: '43'
                     mode: HEATMAP_MODE_CLICK_MAP
@@ -21496,7 +21499,7 @@ paths:
                     snapshotId: 5f0c6a2e-1b7d-4c3a-9e8f-2a1b3c4d5e6f
                     timeRange:
                       calendar: CALENDAR_WINDOW_TODAY
-                    updatedAt: '2026-11-16T10:00:00.000Z'
+                    updatedAt: '2026-11-16T10:00:00Z'
                     version: 1
                     viewName: /checkout
                 nextPageToken: ''
@@ -21623,7 +21626,7 @@ paths:
               example:
                 actionNameFilter: ACTION_NAME_FILTER_ALL_CLICKS
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 filters: []
                 id: '43'
                 mode: HEATMAP_MODE_CLICK_MAP
@@ -21632,7 +21635,7 @@ paths:
                 snapshotId: 5f0c6a2e-1b7d-4c3a-9e8f-2a1b3c4d5e6f
                 timeRange:
                   calendar: CALENDAR_WINDOW_TODAY
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
                 viewName: /checkout
               schema:
@@ -21688,7 +21691,7 @@ paths:
               example:
                 actionNameFilter: ACTION_NAME_FILTER_ALL_CLICKS
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 filters: []
                 id: '43'
                 mode: HEATMAP_MODE_CLICK_MAP
@@ -21697,7 +21700,7 @@ paths:
                 snapshotId: 5f0c6a2e-1b7d-4c3a-9e8f-2a1b3c4d5e6f
                 timeRange:
                   calendar: CALENDAR_WINDOW_TODAY
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
                 viewName: /checkout
               schema:
@@ -21905,7 +21908,7 @@ paths:
               example:
                 actionNameFilter: ACTION_NAME_FILTER_ALL_CLICKS
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 filters: []
                 id: '43'
                 mode: HEATMAP_MODE_CLICK_MAP
@@ -21914,7 +21917,7 @@ paths:
                 snapshotId: 5f0c6a2e-1b7d-4c3a-9e8f-2a1b3c4d5e6f
                 timeRange:
                   calendar: CALENDAR_WINDOW_TODAY
-                updatedAt: '2026-11-16T11:00:00.000Z'
+                updatedAt: '2026-11-16T11:00:00Z'
                 version: 2
                 viewName: /checkout
               schema:
@@ -22054,7 +22057,7 @@ paths:
                 nextPageToken: ''
                 pathways:
                   - appName: web-shop
-                    createdAt: '2026-11-16T10:00:00.000Z'
+                    createdAt: '2026-11-16T10:00:00Z'
                     direction: PATHWAY_DIRECTION_AFTER
                     filters: []
                     id: '44'
@@ -22066,7 +22069,7 @@ paths:
                         fromTimestampMs: '1763251200000'
                         toTimestampMs: '1763337600000'
                     topN: 20
-                    updatedAt: '2026-11-16T10:00:00.000Z'
+                    updatedAt: '2026-11-16T10:00:00Z'
                     version: 1
                     view: /cart
                 totalSize: 1
@@ -22191,7 +22194,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 direction: PATHWAY_DIRECTION_AFTER
                 filters: []
                 id: '44'
@@ -22203,7 +22206,7 @@ paths:
                     fromTimestampMs: '1763251200000'
                     toTimestampMs: '1763337600000'
                 topN: 20
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
                 view: /cart
               schema:
@@ -22258,7 +22261,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 direction: PATHWAY_DIRECTION_AFTER
                 filters: []
                 id: '44'
@@ -22270,7 +22273,7 @@ paths:
                     fromTimestampMs: '1763251200000'
                     toTimestampMs: '1763337600000'
                 topN: 20
-                updatedAt: '2026-11-16T10:00:00.000Z'
+                updatedAt: '2026-11-16T10:00:00Z'
                 version: 1
                 view: /cart
               schema:
@@ -22479,7 +22482,7 @@ paths:
             application/json:
               example:
                 appName: web-shop
-                createdAt: '2026-11-16T10:00:00.000Z'
+                createdAt: '2026-11-16T10:00:00Z'
                 direction: PATHWAY_DIRECTION_AFTER
                 filters: []
                 id: '44'
@@ -22491,7 +22494,7 @@ paths:
                     fromTimestampMs: '1763251200000'
                     toTimestampMs: '1763337600000'
                 topN: 20
-                updatedAt: '2026-11-16T11:00:00.000Z'
+                updatedAt: '2026-11-16T11:00:00Z'
                 version: 2
                 view: /cart
               schema:
@@ -23323,6 +23326,9 @@ paths:
                     - 99.999
                   format: float
                   type: number
+                  x-coralogix-iac:
+                    examples:
+                      - 99.5
                 type:
                   deprecated: true
                   description: >-
@@ -23580,6 +23586,9 @@ paths:
                     - 99.999
                   format: float
                   type: number
+                  x-coralogix-iac:
+                    examples:
+                      - 99.5
                 type:
                   deprecated: true
                   description: >-
@@ -23970,9 +23979,9 @@ paths:
           content:
             application/json:
               example:
-                computedAt: '2026-06-30T12:30:00.000Z'
-                effectiveFrom: '2026-06-01T00:00:00.000Z'
-                effectiveTo: '2026-06-30T12:30:00.000Z'
+                computedAt: '2026-06-30T12:30:00Z'
+                effectiveFrom: '2026-06-01T00:00:00Z'
+                effectiveTo: '2026-06-30T12:30:00Z'
                 effectiveWindowCompleteData: true
                 lowestCompliance: 0.995
                 lowestRemainingErrorBudget: 0.42
@@ -24196,6 +24205,9 @@ paths:
                     - 99.999
                   format: float
                   type: number
+                  x-coralogix-iac:
+                    examples:
+                      - 99.5
                 type:
                   deprecated: true
                   description: >-
@@ -25200,7 +25212,7 @@ components:
         createdTime:
           description: The time when the alert definition was created
           examples:
-            - '2023-10-01T12:00:00.000Z'
+            - '2023-10-01T12:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -25220,7 +25232,7 @@ components:
         lastTriggeredTime:
           description: The last time the alert definition was triggered
           examples:
-            - '2023-10-01T12:00:00.000Z'
+            - '2023-10-01T12:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -25237,7 +25249,7 @@ components:
         updatedTime:
           description: The time when the alert definition was last updated
           examples:
-            - '2023-10-01T12:00:00.000Z'
+            - '2023-10-01T12:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -25365,11 +25377,14 @@ components:
       type: object
       properties:
         query:
+          description: The enrichment query string
           maxLength: 65535
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: The enrichment query string
+          x-coralogix-iac:
+            examples:
+              - source logs | limit 1
         type:
           allOf:
             - $ref: '#/components/schemas/AlertDefCaseEnrichmentQueryType'
@@ -25683,6 +25698,10 @@ components:
           maximum: 10080
           minimum: 1
           type: integer
+          x-coralogix-iac:
+            examples:
+              - 10
+              - 20
           x-coralogix-presence: true
         notifyOn:
           allOf:
@@ -26307,6 +26326,10 @@ components:
           maximum: 10080
           minimum: 1
           type: integer
+          x-coralogix-iac:
+            examples:
+              - 10
+              - 20
           x-coralogix-presence: true
         notifyOn:
           allOf:
@@ -26742,7 +26765,7 @@ components:
         resolveTime:
           description: When present, timestamp when the alert resolved.
           examples:
-            - '2025-09-22T11:05:00.000Z'
+            - '2025-09-22T11:05:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -26772,7 +26795,7 @@ components:
         triggerTime:
           description: Timestamp when the alert triggered.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -27100,7 +27123,7 @@ components:
         snoozedUntil:
           description: Timestamp until which the alert is snoozed
           examples:
-            - '2024-06-01T12:00:00.000Z'
+            - '2024-06-01T12:00:00Z'
           format: date-time
           maxLength: 40
           minLength: 20
@@ -27143,7 +27166,7 @@ components:
         suppressedTime:
           description: Timestamp when the alert got suppressed.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -29518,6 +29541,9 @@ components:
             Whether the logs that the rule blocks are kept as low-priority logs
             instead of being dropped.
           type: boolean
+          x-coralogix-iac:
+            examples:
+              - false
           x-coralogix-presence: true
         rule:
           description: >-
@@ -29583,7 +29609,7 @@ components:
         breachedAt:
           description: When the KPI breach occurred
           examples:
-            - '2025-09-22T11:00:00.000Z'
+            - '2025-09-22T11:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -29598,7 +29624,7 @@ components:
         createdAt:
           description: When the breached KPI record was created
           examples:
-            - '2025-09-22T11:00:00.000Z'
+            - '2025-09-22T11:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -29998,7 +30024,7 @@ components:
         resetTime:
           description: When the capacity limit is expected to reset, if known.
           examples:
-            - '2025-10-01T00:00:00.000Z'
+            - '2025-10-01T00:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -30060,7 +30086,7 @@ components:
         createTime:
           description: When the case was created
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -30367,7 +30393,7 @@ components:
         createTime:
           description: Server-side insertion time
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           minLength: 0
           type: string
@@ -30388,7 +30414,7 @@ components:
         eventTime:
           description: Logical occurrence time of the event
           examples:
-            - '2025-09-22T10:29:45.000Z'
+            - '2025-09-22T10:29:45Z'
           format: date-time
           minLength: 0
           type: string
@@ -30640,7 +30666,7 @@ components:
         from:
           description: Inclusive lower bound.
           examples:
-            - '2025-09-22T10:00:00.000Z'
+            - '2025-09-22T10:00:00Z'
           format: date-time
           maxLength: 40
           minLength: 20
@@ -30649,7 +30675,7 @@ components:
         to:
           description: Exclusive upper bound.
           examples:
-            - '2025-09-22T12:00:00.000Z'
+            - '2025-09-22T12:00:00Z'
           format: date-time
           maxLength: 40
           minLength: 20
@@ -30902,7 +30928,7 @@ components:
         generatedAt:
           description: When the insights were generated.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -31763,7 +31789,7 @@ components:
         createTime:
           description: Timestamp when the team configuration was created
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -32606,7 +32632,7 @@ components:
         lastActivatedAt:
           description: Time when this family was last activated.
           examples:
-            - '2026-10-08T09:41:01.000Z'
+            - '2026-10-08T09:41:01Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33012,7 +33038,7 @@ components:
         createdAt:
           description: Time when this schedule was created.
           examples:
-            - '2026-09-28T10:05:00.000Z'
+            - '2026-09-28T10:05:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33052,7 +33078,7 @@ components:
             Start of the next window. Set only while the schedule is enabled and
             has a window left.
           examples:
-            - '2026-10-31T22:00:00.000Z'
+            - '2026-10-31T22:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33065,7 +33091,7 @@ components:
         startAt:
           description: Start of the first window.
           examples:
-            - '2026-10-31T22:00:00.000Z'
+            - '2026-10-31T22:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33080,7 +33106,7 @@ components:
             End of a recurring schedule: no window starts at or after it, and a
             running window ends at it.
           examples:
-            - '2026-12-31T23:00:00.000Z'
+            - '2026-12-31T23:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33098,7 +33124,7 @@ components:
         updatedAt:
           description: Time when this schedule was last updated.
           examples:
-            - '2026-09-28T10:05:00.000Z'
+            - '2026-09-28T10:05:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33142,7 +33168,7 @@ components:
             Start of the first window. A new schedule needs a window that starts
             in the future and before terminationDate.
           examples:
-            - '2027-01-02T22:00:00.000Z'
+            - '2027-01-02T22:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33154,7 +33180,7 @@ components:
             running window ends at it. Must be in the future when set or
             changed. Rejected for a one-off schedule.
           examples:
-            - '2027-06-30T23:00:00.000Z'
+            - '2027-06-30T23:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33242,7 +33268,7 @@ components:
             Start of the first window. A new schedule needs a window that starts
             in the future and before terminationDate.
           examples:
-            - '2027-01-02T22:00:00.000Z'
+            - '2027-01-02T22:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33254,7 +33280,7 @@ components:
             running window ends at it. Must be in the future when set or
             changed. Rejected for a one-off schedule.
           examples:
-            - '2027-06-30T23:00:00.000Z'
+            - '2027-06-30T23:00:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33330,7 +33356,7 @@ components:
         createdAt:
           description: Time when this overlay target was created.
           examples:
-            - '2026-09-28T10:05:00.000Z'
+            - '2026-09-28T10:05:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -33388,7 +33414,7 @@ components:
         updatedAt:
           description: Time when this overlay target was last updated.
           examples:
-            - '2026-09-28T10:05:00.000Z'
+            - '2026-09-28T10:05:00Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -35350,12 +35376,18 @@ components:
           description: The parent role id.
           format: int64
         parentRoleName:
+          description: The parent role name.
           minLength: 0
           type: string
-          description: The parent role name.
+          x-coralogix-iac:
+            examples:
+              - Standard User
         permissions:
-          minItems: 0
-          type: array
+          description: >-
+            List of permissions. The get operation returns the permissions that
+            the role owns, in the case that they were written in. The list
+            operation returns them together with the permissions of the parent
+            role.
           items:
             minLength: 0
             type: string
@@ -35364,11 +35396,13 @@ components:
               that the role owns, in the case that they were written in. The
               list operation returns them together with the permissions of the
               parent role.
-          description: >-
-            List of permissions. The get operation returns the permissions that
-            the role owns, in the case that they were written in. The list
-            operation returns them together with the permissions of the parent
-            role.
+          minItems: 0
+          type: array
+          x-coralogix-iac:
+            examples:
+              - - spans.events2metrics:UpdateConfig
+              - - spans.events2metrics:UpdateConfig
+                - spans.events2metrics:ReadConfig
         roleId:
           minimum: 0
           type: integer
@@ -35528,7 +35562,7 @@ components:
         cxEventTimestamp:
           description: The cx event timestamp.
           examples:
-            - '2024-05-05T00:00:00.000Z'
+            - '2024-05-05T00:00:00Z'
           format: date-time
           minLength: 0
           type: string
@@ -36405,7 +36439,7 @@ components:
         from:
           description: Timestamp marking the start of the date range
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -36423,7 +36457,7 @@ components:
         to:
           description: Timestamp marking the end of the date range
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -36912,7 +36946,7 @@ components:
         attemptedAt:
           description: When the delivery was attempted.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -37377,7 +37411,7 @@ components:
         createTime:
           description: RFC3339 timestamp of when this E2M was created.
           examples:
-            - '2022-06-30T12:30:00.000Z'
+            - '2022-06-30T12:30:00Z'
           minLength: 0
           type: string
           x-coralogix-presence: true
@@ -37449,7 +37483,7 @@ components:
         updateTime:
           description: RFC3339 timestamp of when this E2M was last updated.
           examples:
-            - '2022-06-30T12:30:00.000Z'
+            - '2022-06-30T12:30:00Z'
           minLength: 0
           type: string
           x-coralogix-presence: true
@@ -40215,7 +40249,7 @@ components:
         lastResolvedAt:
           description: When present, timestamp when the indicator last resolved.
           examples:
-            - '2025-09-22T11:05:00.000Z'
+            - '2025-09-22T11:05:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -40224,7 +40258,7 @@ components:
         lastTriggeredAt:
           description: Timestamp when the indicator last triggered.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -42556,7 +42590,7 @@ components:
         handledAt:
           description: When the user handled the case.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -44232,7 +44266,7 @@ components:
         closedAt:
           description: The closed at.
           examples:
-            - '2024-01-01T00:00:00.000Z'
+            - '2024-01-01T00:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -44247,7 +44281,7 @@ components:
         createdAt:
           description: Creation timestamp.
           examples:
-            - '2024-01-01T00:00:00.000Z'
+            - '2024-01-01T00:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -44308,7 +44342,7 @@ components:
         lastStateUpdateTime:
           description: The last state update time.
           examples:
-            - '2024-01-01T00:00:00.000Z'
+            - '2024-01-01T00:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -46224,6 +46258,12 @@ components:
             `text` or start with `text.`.
           minLength: 0
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
+            requires:
+              - equals: DESTINATION_FIELD_TEXT
+                field: destinationFieldType
           x-coralogix-presence: true
         destinationFieldType:
           $ref: '#/components/schemas/DestinationField'
@@ -46250,6 +46290,9 @@ components:
           description: The field that receives the result. Must not be empty.
           minLength: 1
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
           x-coralogix-presence: true
         escapedValue:
           description: >-
@@ -46280,6 +46323,9 @@ components:
           description: The field that receives the result. Must not be empty.
           minLength: 1
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
           x-coralogix-presence: true
       description: >-
         Json stringify parameters. Writes the source field as a JSON string to
@@ -46324,7 +46370,7 @@ components:
           examples:
             - - kpi_type: KPI_TYPE_TIME_TO_ACKNOWLEDGE
                 case_priority: CASE_PRIORITY_P1
-                resolution_breached_at: '2025-09-22T11:00:00.000Z'
+                resolution_breached_at: '2025-09-22T11:00:00Z'
       description: >-
         Current or final KPI breach timestamps for the case. A value is present
         only when the KPI has been breached.
@@ -46460,8 +46506,10 @@ components:
       type: object
       properties:
         permissions:
-          minItems: 0
-          type: array
+          description: >-
+            Permissions that the key has besides its presets. Empty when the key
+            has none. A permission that a preset also holds is listed here when
+            the request named it.
           items:
             minLength: 0
             type: string
@@ -46469,18 +46517,25 @@ components:
               Permissions that the key has besides its presets. Empty when the
               key has none. A permission that a preset also holds is listed here
               when the request named it.
-          description: >-
-            Permissions that the key has besides its presets. Empty when the key
-            has none. A permission that a preset also holds is listed here when
-            the request named it.
-        presets:
           minItems: 0
           type: array
-          items:
-            $ref: '#/components/schemas/PresetInfo'
+          x-coralogix-iac:
+            examples:
+              - - livetail:Read
+              - - serverless:Read
+        presets:
           description: >-
             Presets of the key, each with the permissions that it stands for.
             Empty when the key has no preset.
+          items:
+            $ref: '#/components/schemas/PresetInfo'
+          minItems: 0
+          type: array
+          x-coralogix-iac:
+            examples:
+              - - APM
+              - - APM
+                - Alerts
       description: This data structure represents the permissions on an API key.
       externalDocs:
         description: Find out more about api keys
@@ -48123,7 +48178,7 @@ components:
         logTimestamp:
           description: Timestamp when the log entry was created
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           minLength: 0
           type: string
@@ -49431,11 +49486,14 @@ components:
       type: object
       properties:
         entitySubType:
+          description: The entity sub type.
           maxLength: 100
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: The entity sub type.
+          x-coralogix-iac:
+            examples:
+              - logsImmediateResolved
       description: Match entity type and sub type condition.
     MatchEntityTypeCondition:
       type: object
@@ -50669,6 +50727,9 @@ components:
           format: int32
           minimum: 60
           type: integer
+          x-coralogix-iac:
+            examples:
+              - 60
           x-coralogix-presence: true
         state:
           allOf:
@@ -50803,7 +50864,7 @@ components:
         timestamp:
           description: When the notification was triggered
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51074,7 +51135,7 @@ components:
         completedAt:
           description: When the analysis attempt completed.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51161,7 +51222,7 @@ components:
         generatedAt:
           description: Timestamp when the analysis was generated.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51215,7 +51276,7 @@ components:
         generatedAt:
           description: Timestamp when the analysis was generated.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51274,7 +51335,7 @@ components:
         createdAt:
           description: When the analysis request was created.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51295,7 +51356,7 @@ components:
         updatedAt:
           description: When the analysis request was last updated.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51343,7 +51404,7 @@ components:
         createdAt:
           description: When the case was created.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -51431,14 +51492,17 @@ components:
           type: integer
           x-coralogix-presence: true
         expr:
-          maxLength: 10000
-          minLength: 1
-          pattern: ^[\s\S]*$
-          type: string
           description: >-
             The PromQL expression to evaluate. Every evaluation cycle evaluates
             it at the current time and records the result as a new set of time
             series with the metric name of `record`.
+          maxLength: 10000
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          x-coralogix-iac:
+            examples:
+              - vector(1)
         labels:
           type: object
           additionalProperties:
@@ -51457,13 +51521,16 @@ components:
           type: string
           x-coralogix-presence: true
         record:
+          description: >-
+            The name of the time series to output to. Must be a valid metric
+            name.
           maxLength: 4096
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: >-
-            The name of the time series to output to. Must be a valid metric
-            name.
+          x-coralogix-iac:
+            examples:
+              - tf_acc:record
       description: A recording rule as returned by the API.
       externalDocs:
         description: Find out more about recording rules
@@ -52159,6 +52226,9 @@ components:
             source field.
           minLength: 0
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
           x-coralogix-presence: true
         rule:
           description: >-
@@ -52631,7 +52701,7 @@ components:
         createdAt:
           description: Timestamp (RFC 3339) when the policy was created.
           examples:
-            - '2021-01-01T00:00:00.000Z'
+            - '2021-01-01T00:00:00Z'
           maxLength: 64
           minLength: 0
           pattern: ^[\s\S]*$
@@ -52748,7 +52818,7 @@ components:
         updatedAt:
           description: Timestamp (RFC 3339) when the policy was last updated.
           examples:
-            - '2021-01-01T00:00:00.000Z'
+            - '2021-01-01T00:00:00Z'
           maxLength: 64
           minLength: 0
           pattern: ^[\s\S]*$
@@ -52950,16 +53020,19 @@ components:
             CHART_NAME_OTEL_WINDOWS_STANDALONE, or
             CHART_NAME_OTEL_MACOS_STANDALONE for hosts.
         chartVersion:
-          maxLength: 256
-          minLength: 5
-          pattern: >-
-            ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$
-          type: string
           description: >-
             Configuration template version. It determines the OTel Collector
             version, the generated collector configuration, and which
             integrationVersion values are supported. Unsupported versions are
             rejected.
+          maxLength: 256
+          minLength: 5
+          pattern: >-
+            ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$
+          type: string
+          x-coralogix-iac:
+            examples:
+              - 0.0.353
         collectorVersion:
           maxLength: 256
           minLength: 5
@@ -52972,14 +53045,17 @@ components:
           examples:
             - 0.160.0
         integrationVersion:
+          description: >-
+            Version of the observability features format used for this
+            configuration family.
           maxLength: 256
           minLength: 5
           pattern: >-
             ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$
           type: string
-          description: >-
-            Version of the observability features format used for this
-            configuration family.
+          x-coralogix-iac:
+            examples:
+              - 0.9.0
         metadata:
           maxProperties: 64
           type: object
@@ -53304,7 +53380,7 @@ components:
         resolvedAt:
           description: When the episode was resolved.
           examples:
-            - '2025-09-22T11:15:00.000Z'
+            - '2025-09-22T11:15:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53317,7 +53393,7 @@ components:
         startedAt:
           description: When the episode started.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53573,7 +53649,7 @@ components:
         createdAt:
           description: Timestamp when the alert was first observed.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53620,7 +53696,7 @@ components:
         updatedAt:
           description: Timestamp when the alert was last updated.
           examples:
-            - '2025-09-22T11:05:00.000Z'
+            - '2025-09-22T11:05:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53679,7 +53755,7 @@ components:
         receivedAt:
           description: Timestamp when the alert group was first received.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53700,7 +53776,7 @@ components:
         updatedAt:
           description: Timestamp when the alert group was last updated.
           examples:
-            - '2025-09-22T11:05:00.000Z'
+            - '2025-09-22T11:05:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -53753,7 +53829,7 @@ components:
             ISO-8601 timestamp of when the alert episode began (the `startsAt`
             field from Prometheus AlertManager).
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -54828,16 +54904,19 @@ components:
           type: string
           x-coralogix-presence: true
         seconds:
-          maximum: 4294967295
-          minimum: 0
-          type: integer
           description: >-
             Length of the quick time range, in seconds. The service stores the
             nearest of 60, 120, 300, 900, 1800, 3600, 7200, 21600, 43200, 86400,
             172800, 259200, 432000, and 604800.
-          format: int64
           examples:
             - 3600
+          format: int64
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          x-coralogix-iac:
+            examples:
+              - 3600
       description: Quick time selection.
     QuotaAllocationEntityTypeRule:
       title: Quota allocation entity type rule
@@ -54849,14 +54928,17 @@ components:
       type: object
       properties:
         allocation:
-          minimum: 0
-          type: number
           description: >-
             The allocation. A percentage allocation (the default type) is
             between 0 and 100, and the percentages of the enabled rules must sum
             to at most 100. A locked units allocation is a non-negative number
             of units.
           format: float
+          minimum: 0
+          type: number
+          x-coralogix-iac:
+            examples:
+              - 10
         allocationType:
           allOf:
             - $ref: '#/components/schemas/QuotaAllocationType'
@@ -54878,9 +54960,12 @@ components:
           type: boolean
           description: Whether this resource is enabled.
         entityType:
+          description: The entity type.
           minLength: 1
           type: string
-          description: The entity type.
+          x-coralogix-iac:
+            examples:
+              - logs
       description: Defines quota allocation rule for a specific entity type
     QuotaAllocationEntityTypeRuleSet:
       title: Quota allocation entity type rule set
@@ -55157,6 +55242,9 @@ components:
           description: ISO 8601 date after which the recurring rule stops being applied.
           minLength: 0
           type: string
+          x-coralogix-iac:
+            examples:
+              - '2031-01-01T00:00:00.000'
           x-coralogix-presence: true
         timeframe:
           $ref: '#/components/schemas/Timeframe'
@@ -55343,7 +55431,7 @@ components:
         createdAt:
           description: Time when this remote configuration was created.
           examples:
-            - '2026-10-08T09:41:01.000Z'
+            - '2026-10-08T09:41:01Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -55398,7 +55486,7 @@ components:
         updatedAt:
           description: Time when this remote configuration was last updated.
           examples:
-            - '2026-10-08T09:41:01.000Z'
+            - '2026-10-08T09:41:01Z'
           format: date-time
           maxLength: 64
           minLength: 0
@@ -55712,6 +55800,9 @@ components:
             source field.
           minLength: 0
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
           x-coralogix-presence: true
         replaceNewVal:
           description: >-
@@ -55976,7 +56067,7 @@ components:
         resolveTime:
           description: Timestamp when the case was resolved
           examples:
-            - '2025-09-22T11:15:00.000Z'
+            - '2025-09-22T11:15:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -56092,7 +56183,7 @@ components:
         resolvedAt:
           description: Timestamp when the alert was resolved.
           examples:
-            - '2025-09-22T11:05:00.000Z'
+            - '2025-09-22T11:05:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -56101,7 +56192,7 @@ components:
         triggeredAt:
           description: Timestamp when the alert was originally triggered.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -56435,13 +56526,16 @@ components:
       type: object
       properties:
         condition:
+          description: Condition.
+          examples:
+            - alertDef.priority == 'P3'
           maxLength: 20000
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: Condition.
-          examples:
-            - alertDef.priority == 'P3'
+          x-coralogix-iac:
+            examples:
+              - alertDef.priority == "P1"
         customDetails:
           type: object
           additionalProperties:
@@ -58189,13 +58283,16 @@ components:
           readOnly: true
           x-coralogix-presence: true
         targetThresholdPercentage:
-          type: number
           description: >-
             Target compliance percentage threshold for the SLO (e.g., 99.9 for
             three nines).
-          format: float
           examples:
             - 99.999
+          format: float
+          type: number
+          x-coralogix-iac:
+            examples:
+              - 99.5
         type:
           deprecated: true
           description: >-
@@ -58322,15 +58419,6 @@ components:
       type: object
       properties:
         labelKeys:
-          minItems: 0
-          type: array
-          items:
-            minLength: 0
-            type: string
-            description: >-
-              Metric label names to use as sources (label-driven). Actual values
-              come from series at query time. Empty if not using label-driven
-              for this dimension.
           description: >-
             Metric label names to use as sources (label-driven). Actual values
             come from series at query time. Empty if not using label-driven for
@@ -58338,6 +58426,18 @@ components:
           examples:
             - - deployment_environment
               - k8s_namespace
+          items:
+            minLength: 0
+            type: string
+            description: >-
+              Metric label names to use as sources (label-driven). Actual values
+              come from series at query time. Empty if not using label-driven
+              for this dimension.
+          minItems: 0
+          type: array
+          x-coralogix-iac:
+            examples:
+              - - service_name
         resolvedValues:
           minItems: 0
           type: array
@@ -59485,7 +59585,7 @@ components:
             When the current suppression window of the rule ends. Omitted for
             rules that are always active or when the rule could not be resolved.
           examples:
-            - '2025-09-22T18:00:00.000Z'
+            - '2025-09-22T18:00:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -59528,7 +59628,7 @@ components:
         suppressedTime:
           description: When the alert got suppressed.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -59852,17 +59952,23 @@ components:
       type: object
       properties:
         fieldName:
+          description: The field name.
           maxLength: 256
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: The field name.
+          x-coralogix-iac:
+            examples:
+              - url
         template:
+          description: Template.
           maxLength: 20000
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
-          description: Template.
+          x-coralogix-iac:
+            examples:
+              - https://httpbin.org/post
       description: A templated connector configuration field
     TemporaryAccess:
       title: TemporaryAccess
@@ -59873,7 +59979,7 @@ components:
             Timestamp when the user's temporary access will expire. After this
             time, the user will no longer be able to access the system.
           examples:
-            - '2021-01-01T00:00:00.000Z'
+            - '2021-01-01T00:00:00Z'
           format: date-time
           minLength: 0
           type: string
@@ -60897,13 +61003,19 @@ components:
         duration:
           $ref: '#/components/schemas/v1.Duration'
         endTime:
-          minLength: 0
-          type: string
           description: End time.
-        startTime:
           minLength: 0
           type: string
+          x-coralogix-iac:
+            examples:
+              - '2030-01-02T00:00:00.000'
+        startTime:
           description: Start time.
+          minLength: 0
+          type: string
+          x-coralogix-iac:
+            examples:
+              - '2030-01-01T00:00:00.000'
         submittedStartTime:
           description: >-
             The start time as submitted in the request, before the service
@@ -60917,9 +61029,13 @@ components:
           type: string
           x-coralogix-presence: true
         timezone:
+          description: Timezone.
           minLength: 1
           type: string
-          description: Timezone.
+          x-coralogix-iac:
+            examples:
+              - UTC+0
+              - Asia/Jerusalem
       description: Timeframe.
     TimeframeType:
       enum:
@@ -61166,6 +61282,9 @@ components:
           format: double
           minimum: 0
           type: number
+          x-coralogix-iac:
+            examples:
+              - 1
           x-coralogix-presence: true
         timeWindow:
           allOf:
@@ -61252,7 +61371,7 @@ components:
         triggeredAt:
           description: Timestamp when the alert was triggered.
           examples:
-            - '2025-09-22T10:30:00.000Z'
+            - '2025-09-22T10:30:00Z'
           format: date-time
           maxLength: 30
           minLength: 20
@@ -62297,13 +62416,16 @@ components:
       type: object
       properties:
         dailyQuotaPercentage:
+          description: The daily quota percentage. Must be between 0 and 100.
+          examples:
+            - 80
+          format: double
           maximum: 100
           minimum: 0
           type: number
-          description: The daily quota percentage. Must be between 0 and 100.
-          format: double
-          examples:
-            - 80
+          x-coralogix-iac:
+            examples:
+              - 50
         priority:
           allOf:
             - $ref: '#/components/schemas/quota.v1.Priority'
@@ -62320,7 +62442,7 @@ components:
             Exclusive end of the timestamp range, as a UTC timestamp string
             later than `start`.
           examples:
-            - '2026-06-08T00:00:00.000Z'
+            - '2026-06-08T00:00:00Z'
           format: date-time
           maxLength: 32
           minLength: 0
@@ -62329,7 +62451,7 @@ components:
         start:
           description: Inclusive start of the timestamp range, as a UTC timestamp string.
           examples:
-            - '2026-06-01T00:00:00.000Z'
+            - '2026-06-01T00:00:00Z'
           format: date-time
           maxLength: 32
           minLength: 0
@@ -64312,9 +64434,12 @@ components:
         alertUniqueIds:
           $ref: '#/components/schemas/AlertUniqueIds'
         whatExpression:
+          description: Dataprime expression that filters the alerts by group-by values.
           minLength: 1
           type: string
-          description: Dataprime expression that filters the alerts by group-by values.
+          x-coralogix-iac:
+            examples:
+              - source logs | filter true
       description: Alert scheduler rule protobuf.v1.filter.
     alerts.v3.FilterMatcher:
       enum:
@@ -64888,13 +65013,16 @@ components:
       type: object
       properties:
         fieldName:
+          description: The field name.
+          examples:
+            - title
           maxLength: 256
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: The field name.
-          examples:
-            - title
+          x-coralogix-iac:
+            examples:
+              - body
         template:
           maxLength: 20000
           minLength: 0
@@ -65062,6 +65190,9 @@ components:
             deletes its source field must read a `text.<field>` path.
           minLength: 1
           type: string
+          x-coralogix-iac:
+            examples:
+              - text
           x-coralogix-presence: true
       description: A parsing rule. Get returns every field.
     scopes.v1.Filter:
@@ -65434,13 +65565,17 @@ components:
       type: object
       properties:
         defaultExpression:
-          minLength: 1
-          type: string
           description: >-
             Default expression with a version tag, for example `<v1>true` or
             `<v1>false`.
           examples:
             - <v1>true
+          minLength: 1
+          type: string
+          x-coralogix-iac:
+            examples:
+              - <v1>true
+              - <v1>false
         description:
           description: Human-readable description.
           examples:
@@ -65622,6 +65757,9 @@ components:
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - <v1> $d.severity == 'ERROR'
           x-coralogix-presence: true
         id:
           description: Unique identifier.
@@ -65777,6 +65915,9 @@ components:
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - remote_addr_enriched:/.*/
           x-coralogix-presence: true
         severityFilters:
           maxItems: 7

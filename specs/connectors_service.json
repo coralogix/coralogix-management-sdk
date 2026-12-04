@@ -469,13 +469,13 @@
                         }
                       ]
                     },
-                    "createTime": "2025-09-22T10:30:00.000Z",
+                    "createTime": "2025-09-22T10:30:00Z",
                     "description": "Connector for team notifications",
                     "id": "a16e24c8-4db2-4abf-ba3c-c9e1fc35a3b9",
                     "name": "My Slack Connector",
                     "teamId": 12345,
                     "type": "SLACK",
-                    "updateTime": "2025-09-22T10:30:00.000Z"
+                    "updateTime": "2025-09-22T10:30:00Z"
                   }
                 },
                 "schema": {
@@ -1471,18 +1471,28 @@
         "type": "object",
         "properties": {
           "fieldName": {
+            "description": "The field name.",
             "maxLength": 256,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The field name."
+            "x-coralogix-iac": {
+              "examples": [
+                "url"
+              ]
+            }
           },
           "template": {
+            "description": "Template.",
             "maxLength": 20000,
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Template."
+            "x-coralogix-iac": {
+              "examples": [
+                "https://httpbin.org/post"
+              ]
+            }
           }
         },
         "description": "A templated connector configuration field"

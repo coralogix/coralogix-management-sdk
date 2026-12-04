@@ -636,11 +636,16 @@
             "x-coralogix-presence": true
           },
           "expr": {
+            "description": "The PromQL expression to evaluate. Every evaluation cycle evaluates it at the current time and records the result as a new set of time series with the metric name of `record`.",
             "maxLength": 10000,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The PromQL expression to evaluate. Every evaluation cycle evaluates it at the current time and records the result as a new set of time series with the metric name of `record`."
+            "x-coralogix-iac": {
+              "examples": [
+                "vector(1)"
+              ]
+            }
           },
           "labels": {
             "type": "object",
@@ -661,11 +666,16 @@
             "x-coralogix-presence": true
           },
           "record": {
+            "description": "The name of the time series to output to. Must be a valid metric name.",
             "maxLength": 4096,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The name of the time series to output to. Must be a valid metric name."
+            "x-coralogix-iac": {
+              "examples": [
+                "tf_acc:record"
+              ]
+            }
           }
         },
         "description": "A recording rule as returned by the API.",

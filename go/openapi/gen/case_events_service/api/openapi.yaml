@@ -863,7 +863,7 @@
           "snoozedUntil": {
             "description": "Timestamp until which the alert is snoozed",
             "examples": [
-              "2024-06-01T12:00:00.000Z"
+              "2024-06-01T12:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 40,
@@ -991,7 +991,7 @@
           "createTime": {
             "description": "Server-side insertion time",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "minLength": 0,
@@ -1019,7 +1019,7 @@
           "eventTime": {
             "description": "Logical occurrence time of the event",
             "examples": [
-              "2025-09-22T10:29:45.000Z"
+              "2025-09-22T10:29:45Z"
             ],
             "format": "date-time",
             "minLength": 0,
@@ -1496,7 +1496,7 @@
           "from": {
             "description": "Inclusive lower bound.",
             "examples": [
-              "2025-09-22T10:00:00.000Z"
+              "2025-09-22T10:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 40,
@@ -1507,7 +1507,7 @@
           "to": {
             "description": "Exclusive upper bound.",
             "examples": [
-              "2025-09-22T12:00:00.000Z"
+              "2025-09-22T12:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 40,
@@ -2605,7 +2605,7 @@
           "logTimestamp": {
             "description": "Timestamp when the log entry was created",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "minLength": 0,
@@ -3229,7 +3229,7 @@
           "snoozedUntil": {
             "description": "When the current suppression window of the rule ends. Omitted for rules that are always active or when the rule could not be resolved.",
             "examples": [
-              "2025-09-22T18:00:00.000Z"
+              "2025-09-22T18:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -3280,7 +3280,7 @@
           "suppressedTime": {
             "description": "When the alert got suppressed.",
             "examples": [
-              "2025-09-22T10:30:00.000Z"
+              "2025-09-22T10:30:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,

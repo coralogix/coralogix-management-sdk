@@ -2627,7 +2627,7 @@
           "closedAt": {
             "description": "The closed at.",
             "examples": [
-              "2024-01-01T00:00:00.000Z"
+              "2024-01-01T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -2646,7 +2646,7 @@
           "createdAt": {
             "description": "Creation timestamp.",
             "examples": [
-              "2024-01-01T00:00:00.000Z"
+              "2024-01-01T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,
@@ -2721,7 +2721,7 @@
           "lastStateUpdateTime": {
             "description": "The last state update time.",
             "examples": [
-              "2024-01-01T00:00:00.000Z"
+              "2024-01-01T00:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 30,

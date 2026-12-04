@@ -64,7 +64,7 @@
                   "funnels": [
                     {
                       "appName": "web-shop",
-                      "createdAt": "2026-11-16T10:00:00.000Z",
+                      "createdAt": "2026-11-16T10:00:00Z",
                       "definition": {
                         "conversionWindow": "3600s",
                         "mode": "FUNNEL_MODE_USERS",
@@ -118,7 +118,7 @@
                       "timeRange": {
                         "relativeMinutes": "1440"
                       },
-                      "updatedAt": "2026-11-16T10:00:00.000Z",
+                      "updatedAt": "2026-11-16T10:00:00Z",
                       "version": 1
                     }
                   ],
@@ -257,7 +257,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "definition": {
                     "conversionWindow": "3600s",
                     "mode": "FUNNEL_MODE_USERS",
@@ -311,7 +311,7 @@
                   "timeRange": {
                     "relativeMinutes": "1440"
                   },
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1
                 },
                 "schema": {
@@ -386,7 +386,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "definition": {
                     "conversionWindow": "3600s",
                     "mode": "FUNNEL_MODE_USERS",
@@ -440,7 +440,7 @@
                   "timeRange": {
                     "relativeMinutes": "1440"
                   },
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1
                 },
                 "schema": {
@@ -666,7 +666,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "definition": {
                     "conversionWindow": "3600s",
                     "mode": "FUNNEL_MODE_USERS",
@@ -720,7 +720,7 @@
                   "timeRange": {
                     "relativeMinutes": "1440"
                   },
-                  "updatedAt": "2026-11-16T11:00:00.000Z",
+                  "updatedAt": "2026-11-16T11:00:00Z",
                   "version": 2
                 },
                 "schema": {

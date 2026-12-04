@@ -2090,7 +2090,7 @@
           "createdAt": {
             "description": "Timestamp (RFC 3339) when the policy was created.",
             "examples": [
-              "2021-01-01T00:00:00.000Z"
+              "2021-01-01T00:00:00Z"
             ],
             "maxLength": 64,
             "minLength": 0,
@@ -2213,7 +2213,7 @@
           "updatedAt": {
             "description": "Timestamp (RFC 3339) when the policy was last updated.",
             "examples": [
-              "2021-01-01T00:00:00.000Z"
+              "2021-01-01T00:00:00Z"
             ],
             "maxLength": 64,
             "minLength": 0,
@@ -2545,14 +2545,19 @@
         "type": "object",
         "properties": {
           "dailyQuotaPercentage": {
+            "description": "The daily quota percentage. Must be between 0 and 100.",
+            "examples": [
+              80
+            ],
+            "format": "double",
             "maximum": 100,
             "minimum": 0,
             "type": "number",
-            "description": "The daily quota percentage. Must be between 0 and 100.",
-            "format": "double",
-            "examples": [
-              80
-            ]
+            "x-coralogix-iac": {
+              "examples": [
+                50
+              ]
+            }
           },
           "priority": {
             "allOf": [

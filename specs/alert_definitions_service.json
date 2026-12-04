@@ -591,9 +591,9 @@
                         "type": "ALERT_DEF_TYPE_LOGS_THRESHOLD"
                       },
                       "alertVersionId": "223e4567-e89b-12d3-a456-426614174000",
-                      "createdTime": "2026-07-01T08:30:00.000Z",
+                      "createdTime": "2026-07-01T08:30:00Z",
                       "id": "123e4567-e89b-12d3-a456-426614174000",
-                      "updatedTime": "2026-07-01T08:30:00.000Z"
+                      "updatedTime": "2026-07-01T08:30:00Z"
                     }
                   ],
                   "failedToCreateAlertDefs": [
@@ -1267,7 +1267,7 @@
           "createdTime": {
             "description": "The time when the alert definition was created",
             "examples": [
-              "2023-10-01T12:00:00.000Z"
+              "2023-10-01T12:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1290,7 +1290,7 @@
           "lastTriggeredTime": {
             "description": "The last time the alert definition was triggered",
             "examples": [
-              "2023-10-01T12:00:00.000Z"
+              "2023-10-01T12:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1314,7 +1314,7 @@
           "updatedTime": {
             "description": "The time when the alert definition was last updated",
             "examples": [
-              "2023-10-01T12:00:00.000Z"
+              "2023-10-01T12:00:00Z"
             ],
             "format": "date-time",
             "maxLength": 64,
@@ -1422,11 +1422,16 @@
         "type": "object",
         "properties": {
           "query": {
+            "description": "The enrichment query string",
             "maxLength": 65535,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "The enrichment query string"
+            "x-coralogix-iac": {
+              "examples": [
+                "source logs | limit 1"
+              ]
+            }
           },
           "type": {
             "allOf": [
@@ -1789,6 +1794,12 @@
             "maximum": 10080,
             "minimum": 1,
             "type": "integer",
+            "x-coralogix-iac": {
+              "examples": [
+                10,
+                20
+              ]
+            },
             "x-coralogix-presence": true
           },
           "notifyOn": {
@@ -2687,6 +2698,12 @@
             "maximum": 10080,
             "minimum": 1,
             "type": "integer",
+            "x-coralogix-iac": {
+              "examples": [
+                10,
+                20
+              ]
+            },
             "x-coralogix-presence": true
           },
           "notifyOn": {
@@ -5511,6 +5528,11 @@
             "format": "int32",
             "minimum": 60,
             "type": "integer",
+            "x-coralogix-iac": {
+              "examples": [
+                60
+              ]
+            },
             "x-coralogix-presence": true
           },
           "state": {
@@ -6131,6 +6153,11 @@
             "format": "double",
             "minimum": 0,
             "type": "number",
+            "x-coralogix-iac": {
+              "examples": [
+                1
+              ]
+            },
             "x-coralogix-presence": true
           },
           "timeWindow": {
