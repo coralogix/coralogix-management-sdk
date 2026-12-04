@@ -85,6 +85,16 @@ SettingsService_UpdateSettings  PATCH /v1/settings   returns SettingsThing   -> 
 
 The fallback never runs for a resource that the suffix search already resolves.
 
+## Update mask
+
+An `Update` that is a `PATCH` has a required `updateMask` (or `update_mask`) query parameter, or an optional `updateMask` string property in the JSON body. The model sets `Resource.UpdateMask` to its name, and `Resource.MaskInBody` when it is a body property. The generated update sends the same changed-field mask either way, and the mask is no resource field.
+
+For a new resource, the contract states where the mask is: a `PATCH` Update with no mask query parameter and an optional `updateMask` string property in a request body reads as a body mask, with no overrides file. This sets `Policy.UpdateMaskInBody`, which `Resource.Policy` records. A mask that is also a query parameter stays the query mask's contract, so the body property is still an error (`update body: ... must be a query parameter`). A `PUT` replaces the resource and has no mask, so the inference never applies to it.
+
+A released resource (`Policy.Existing`) does not infer it: it states a body mask with `api.updateMaskInBody`, as before.
+
+The facade puts the mask in the body when a named body would break the gRPC clients. A full replace (`PUT`) and an Update by `POST` have no mask.
+
 ## List
 
 `Resource.List` describes the operation that lists the resources. The model records facts. The tool decides what to generate from them.
@@ -265,8 +275,6 @@ Some released APIs have no item lifecycle. One write replaces every item of a ki
 An overwrite resource is a singleton: no call takes an id. Each field that the write sends is a list or a map, because Delete sends it empty (unless `api.overwrite.deleteMakesNoCall` states that Delete makes no call), and the list takes the item limits of the write: Get lists the items of every resource that its query can select. A required list that accepts `[]` is the contract here, not an issue.
 
 When the write of one kind sends one arm of a `oneOf` of the Get item as a plain field, it always selects that arm. The other arms are not in the request, so they are computed. A tool can leave them out of the resource.
-
-An Update that is a `PATCH` can carry its mask as an optional string property of the JSON body (`updateMask` or `update_mask`) and have no query parameter of that name. The facade does this when a named body would break the gRPC clients. A new resource needs no key for it: the model reads the contract and sets `Policy.UpdateMaskInBody` itself, so `Resource.MaskInBody` is true and the mask is not a field of the resource. A released resource states the same with `api.updateMaskInBody`. A mask in the body and a query parameter of the same name stay an error: the contract must say the mask once. A full replace (`PUT`) and an Update by `POST` have no mask.
 
 A released resource can use other HTTP methods than the model expects: a Create that is a `PUT` of the collection, and an Update that is a `POST` of the resource. `Policy.CreateMethod` (`"PUT"`) and `Policy.UpdateMethod` (`"POST"`) state them, as `api.methods` does in a behavior-overrides file. Only these two values differ from the default, so any other value is an error. A POST Update has no update mask, and the model does not call it a replace: `Resource.UpdateMethod` is `POST`, `Resource.Replace` is false, and `Resource.UpdateMask` is empty. The API does not say that a field that the body omits is cleared, so a tool decides which fields to send. Without the policy, the model refuses both methods (`OPERATION_METHOD_INCOMPATIBLE`).
 
