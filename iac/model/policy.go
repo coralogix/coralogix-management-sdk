@@ -279,6 +279,27 @@ func (p Policy) unwrappedCreate(ops map[verb]foundOp) bool {
 	return !has(opCreate) && has(opUpdate)
 }
 
+// withBodyMask reads an update mask that a PATCH Update has as a JSON body property, and no query
+// parameter of that name, as UpdateMaskInBody. The contract says it, so a new resource needs no
+// key: the facade keeps the mask in the body, because a named body would break gRPC clients.
+// A released resource states it with api.updateMaskInBody. A full replace, an Update by POST and
+// an overwrite have no mask, so the check that follows reports the property as before.
+func (p Policy) withBodyMask(ops map[verb]foundOp) Policy {
+	update, ok := ops[opUpdate]
+	if !ok || p.UpdateMaskInBody || p.Existing || p.Overwrite || update.op == nil || update.method != "PATCH" || p.UpdateMethod != "" {
+		return p
+	}
+	if len(maskParameters(update)) != 0 {
+		return p
+	}
+	s, err := schemaOf(p.requestBody(update.op))
+	if err != nil || maskProperty(s) == "" {
+		return p
+	}
+	p.UpdateMaskInBody = true
+	return p
+}
+
 // requestBody returns the schema that holds the resource in a Create or Update
 // body. With a request wrapper it is the wrapper property.
 func (p Policy) requestBody(op *v3.Operation) *base.SchemaProxy {

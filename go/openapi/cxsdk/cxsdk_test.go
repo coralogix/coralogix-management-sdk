@@ -94,6 +94,14 @@ func TestClientSetProductAnalytics(t *testing.T) {
 	}
 }
 
+func TestClientSetCaseSettings(t *testing.T) {
+	clientSet := NewClientSet(NewConfigBuilder().WithURL("https://example.test").Build())
+
+	if clientSet.CaseSettings() == nil {
+		t.Error("CaseSettings() returned nil")
+	}
+}
+
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) {

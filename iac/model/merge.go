@@ -388,21 +388,27 @@ func recordUpdateRule(get, update *Type) {
 // update tell whether the Create and the Update requests send the value of t. folded tells that
 // the Create request sends t as the object that a createAs line folds from flat fields.
 func classifyFields(location string, t *Type, create, update, folded bool) error {
+	return classifyFieldsIn(location, t, create, update, folded, false)
+}
+
+// classifyFieldsIn is classifyFields that also knows whether t is the item of a list or set, which
+// is the only place where a field can be an EchoOnUpdate field.
+func classifyFieldsIn(location string, t *Type, create, update, folded, item bool) error {
 	if t == nil {
 		return nil
 	}
 	switch t.Kind {
 	case List, Set:
-		return classifyFields(location+"[]", t.Elem, create, update, folded)
+		return classifyFieldsIn(location+"[]", t.Elem, create, update, folded, true)
 	case Map:
-		return classifyFields(location+"{}", t.Elem, create, update, folded)
+		return classifyFieldsIn(location+"{}", t.Elem, create, update, folded, false)
 	case Object, OneOf:
 	default:
 		return nil
 	}
 	for _, f := range t.Fields {
 		at := location + "." + f.Name
-		if err := classifyField(at, f, create, update, folded); err != nil {
+		if err := classifyFieldIn(at, t, f, create, update, folded, item); err != nil {
 			return err
 		}
 		// A property that the fold leaves to the server is a computed value, as one that only Get has.
@@ -417,6 +423,12 @@ func classifyFields(location string, t *Type, create, update, folded bool) error
 // classifyField sets the Behavior of f, a field of an object that the
 // Create and the Update requests send when create and update are true. folded is as in classifyFields.
 func classifyField(at string, f *Field, create, update, folded bool) error {
+	return classifyFieldIn(at, nil, f, create, update, folded, false)
+}
+
+// classifyFieldIn is classifyField for a field of parent, which is the item of a list or set
+// when item is true.
+func classifyFieldIn(at string, parent *Type, f *Field, create, update, folded, item bool) error {
 	inCreate, inUpdate := create && f.Create != nil, update && f.Update != nil
 	switch {
 	case !create && !update:
@@ -434,6 +446,20 @@ func classifyField(at string, f *Field, create, update, folded bool) error {
 		// A createAs line sends only some properties of the parent at create, as flat fields. The
 		// user cannot set another property then, so the server sets it. Update and Get have it.
 		f.Behavior = Computed
+		return nil
+	}
+	if !inCreate && inUpdate {
+		// Only Update sends the field, and Get returns it: the lifecycle of an item id that the
+		// server assigns and that Update echoes back to keep the item.
+		if reason := echoOnUpdateRefusal(parent, f, item); reason != "" {
+			return &contractError{
+				code:        "FIELD_ECHO_ON_UPDATE_UNSUPPORTED",
+				location:    at,
+				message:     "The field is in the Update request and the response but not in the Create request, and it cannot be echoed on update: " + reason + ".",
+				remediation: "Make the field a required string or integer in the response and an optional property in the Update item, as the id of a list or set item, or put it in the Create request as well.",
+			}
+		}
+		f.Behavior = EchoOnUpdate
 		return nil
 	}
 	behavior, err := Classify(inCreate, inUpdate, true)
@@ -577,4 +603,24 @@ func matchingGroup(groups []OneOfGroup, g OneOfGroup) OneOfGroup {
 
 func samePointer[T comparable](a, b *T) bool {
 	return a == nil && b == nil || a != nil && b != nil && *a == *b
+}
+
+// echoOnUpdateRefusal returns why f, a field of parent that only the Update request and the
+// response have, is no EchoOnUpdate field, or "" when it is one. item tells that parent is the item
+// of a list or set. It is the one rule for the build and for the eligibility check, which reads the
+// build error.
+func echoOnUpdateRefusal(parent *Type, f *Field, item bool) string {
+	switch {
+	case !item:
+		return "it is not a field of a list or set item"
+	case parent.Kind == OneOf || inGroup(parent.Groups, f.Name):
+		return "it is an arm of a oneOf"
+	case f.Type.Kind != String && f.Type.Kind != Integer:
+		return fmt.Sprintf("its type is %s, not a string or an integer", f.Type.Kind)
+	case !f.Attrs.Required:
+		return "the response does not require it"
+	case f.Update.Required:
+		return "the Update request requires it"
+	}
+	return ""
 }

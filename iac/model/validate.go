@@ -53,6 +53,7 @@ func ValidateWithPolicy(doc *v3.Document, name string, ids OperationIDs, p Polic
 		report = append(report, nestedShapeIssues(p, name, t)...)
 	}
 	if len(ops) == len(verbs) {
+		p = p.withBodyMask(ops)
 		report = append(report, requestSchemaSeparationIssues(p, name, ops)...)
 		report = append(report, validateFieldContracts(p, name, ops)...)
 		report = append(report, responseWrapperIssues(p, name, ops)...)
@@ -338,6 +339,7 @@ func RequestOnlyFields(doc *v3.Document, name string, ids OperationIDs, p Policy
 	if len(ops) != len(verbs) {
 		return nil, fmt.Errorf("%s: %w", name, report)
 	}
+	p = p.withBodyMask(ops)
 	create, update, get, report, ok := contractSchemas(p, name, ops)
 	if !ok && len(report) != 0 {
 		return nil, fmt.Errorf("%s: %w", name, report)

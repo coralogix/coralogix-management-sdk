@@ -85,6 +85,16 @@ SettingsService_UpdateSettings  PATCH /v1/settings   returns SettingsThing   -> 
 
 The fallback never runs for a resource that the suffix search already resolves.
 
+## Update mask
+
+An `Update` that is a `PATCH` has a required `updateMask` (or `update_mask`) query parameter, or an optional `updateMask` string property in the JSON body. The model sets `Resource.UpdateMask` to its name, and `Resource.MaskInBody` when it is a body property. The generated update sends the same changed-field mask either way, and the mask is no resource field.
+
+For a new resource, the contract states where the mask is: a `PATCH` Update with no mask query parameter and an optional `updateMask` string property in a request body reads as a body mask, with no overrides file. This sets `Policy.UpdateMaskInBody`, which `Resource.Policy` records. A mask that is also a query parameter stays the query mask's contract, so the body property is still an error (`update body: ... must be a query parameter`). A `PUT` replaces the resource and has no mask, so the inference never applies to it.
+
+A released resource (`Policy.Existing`) does not infer it: it states a body mask with `api.updateMaskInBody`, as before. `Policy{Existing: true, UpdateMaskInBody: true}` builds and validates. A tool that builds a released resource without knowing where the mask is gets an `*model.UpdateMaskInBodyError` (match it with `errors.As`, not the message) when the Update body has a mask property and the operation has no mask parameter, and can build again with `UpdateMaskInBody` set. `model.UpdateMaskRule(pattern)` is the one decision on which mask paths the pattern accepts, and whether it accepts dotted paths.
+
+The facade puts the mask in the body when a named body would break the gRPC clients. A full replace (`PUT`) and an Update by `POST` have no mask.
+
 ## List
 
 `Resource.List` describes the operation that lists the resources. The model records facts. The tool decides what to generate from them.
@@ -252,6 +262,19 @@ types:
     fields:
       teamId: {skip: true}   # Create and Update have it, Get does not
 ```
+
+## An item id that only Update sends
+
+A list or set item can have a server-assigned id that Create cannot send and that Update takes back, so that the server keeps the item instead of replacing it. The Create item has no `id`. The Update item has an optional `id`, and the response item requires it. `Field.Behavior` is `model.EchoOnUpdate` for it, and `Field.EchoesOnUpdate()` reports it. A tool keeps the value in state, sends it only in the Update request, and never takes it from the configuration: the attribute is computed.
+
+The contract has the shape when all of these hold:
+
+- the field is a direct field of the item of a list or set, not of a map value, of an object inside an item, or of a oneOf arm;
+- its type is a string or an integer;
+- the response requires it, and the Update item does not;
+- Create does not have it. A Create that also has the field makes it a normal field.
+
+Any other field that only Update and the response have is refused with `FIELD_ECHO_ON_UPDATE_UNSUPPORTED`, and the message says which condition fails. A top-level field with that location is still `FIELD_LIFECYCLE_UNSUPPORTED`. `Validate` reports the code from the same check that `Build` makes, so the eligibility check and generation agree. Existing behaviors do not change: only a contract that this section's shape describes was refused before.
 
 ## A collection resource
 

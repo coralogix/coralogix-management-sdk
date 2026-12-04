@@ -21,6 +21,7 @@ import (
 	alerts "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
 	alertscheduler "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_scheduler_rule_service"
 	apikeys "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/api_keys_service"
+	casesettings "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/case_settings_service"
 	connectors "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/connectors_service"
 	customEnrichments "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/custom_enrichments_service"
 	dashboardfolders "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/dashboard_folders_service"
@@ -70,6 +71,7 @@ type ClientSet struct {
 	archiveLogs              *targets.TargetServiceAPIService
 	archiveMetrics           *archivemetrics.MetricsDataArchiveServiceAPIService
 	archiveRetentions        *archiveretention.RetentionsServiceAPIService
+	caseSettings             *casesettings.CaseSettingsServiceAPIService
 	connectors               *connectors.ConnectorsServiceAPIService
 	configGroups             *configgroups.FleetManagerConfigurationGroupsAPIService
 	ipAccess                 *ipaccess.IPAccessServiceAPIService
@@ -141,6 +143,11 @@ func (c *ClientSet) ArchiveMetrics() *archivemetrics.MetricsDataArchiveServiceAP
 // ArchiveRetentions returns the RetentionsServiceAPIService client.
 func (c *ClientSet) ArchiveRetentions() *archiveretention.RetentionsServiceAPIService {
 	return c.archiveRetentions
+}
+
+// CaseSettings returns the CaseSettingsServiceAPIService client.
+func (c *ClientSet) CaseSettings() *casesettings.CaseSettingsServiceAPIService {
+	return c.caseSettings
 }
 
 // APIKeys returns the APIKeysServiceAPIService client.
@@ -315,6 +322,7 @@ func NewClientSet(c *Config) *ClientSet {
 		archiveMetrics:           NewArchiveMetricsClient(c),
 		archiveLogs:              NewArchiveLogsClient(c),
 		archiveRetentions:        NewArchiveRetentionsClient(c),
+		caseSettings:             NewCaseSettingsClient(c),
 		ipAccess:                 NewIPAccessClient(c),
 		connectors:               NewConnectorsClient(c),
 		configGroups:             NewConfigGroupsClient(c),
@@ -386,6 +394,19 @@ func NewAIEvaluationsClient(c *Config) *aievaluations.AIEvaluationsServiceAPISer
 		cfg.AddDefaultHeader(k, v)
 	}
 	return aievaluations.NewAPIClient(cfg).AIEvaluationsServiceAPI
+}
+
+// NewCaseSettingsClient builds a new CaseSettingsServiceAPIService from CallPropertiesCreator.
+func NewCaseSettingsClient(c *Config) *casesettings.CaseSettingsServiceAPIService {
+	cfg := casesettings.NewConfiguration()
+	if c.httpClient != nil {
+		cfg.HTTPClient = c.httpClient
+	}
+	cfg.Servers = casesettings.ServerConfigurations{{URL: c.url}}
+	for k, v := range c.headers {
+		cfg.AddDefaultHeader(k, v)
+	}
+	return casesettings.NewAPIClient(cfg).CaseSettingsServiceAPI
 }
 
 // NewAlertsClient builds a new AlertDefinitionsServiceAPIService from CallPropertiesCreator.
