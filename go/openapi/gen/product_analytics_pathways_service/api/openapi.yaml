@@ -65,7 +65,7 @@
                   "pathways": [
                     {
                       "appName": "web-shop",
-                      "createdAt": "2026-11-16T10:00:00.000Z",
+                      "createdAt": "2026-11-16T10:00:00Z",
                       "direction": "PATHWAY_DIRECTION_AFTER",
                       "filters": [],
                       "id": "44",
@@ -79,7 +79,7 @@
                         }
                       },
                       "topN": 20,
-                      "updatedAt": "2026-11-16T10:00:00.000Z",
+                      "updatedAt": "2026-11-16T10:00:00Z",
                       "version": 1,
                       "view": "/cart"
                     }
@@ -234,7 +234,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "direction": "PATHWAY_DIRECTION_AFTER",
                   "filters": [],
                   "id": "44",
@@ -248,7 +248,7 @@
                     }
                   },
                   "topN": 20,
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1,
                   "view": "/cart"
                 },
@@ -324,7 +324,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "direction": "PATHWAY_DIRECTION_AFTER",
                   "filters": [],
                   "id": "44",
@@ -338,7 +338,7 @@
                     }
                   },
                   "topN": 20,
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1,
                   "view": "/cart"
                 },
@@ -581,7 +581,7 @@
               "application/json": {
                 "example": {
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "direction": "PATHWAY_DIRECTION_AFTER",
                   "filters": [],
                   "id": "44",
@@ -595,7 +595,7 @@
                     }
                   },
                   "topN": 20,
-                  "updatedAt": "2026-11-16T11:00:00.000Z",
+                  "updatedAt": "2026-11-16T11:00:00Z",
                   "version": 2,
                   "view": "/cart"
                 },

@@ -738,6 +738,11 @@
           "keepBlockedLogs": {
             "description": "Whether the logs that the rule blocks are kept as low-priority logs instead of being dropped.",
             "type": "boolean",
+            "x-coralogix-iac": {
+              "examples": [
+                false
+              ]
+            },
             "x-coralogix-presence": true
           },
           "rule": {
@@ -1149,6 +1154,17 @@
             "description": "The destination path in the log text. Required when `destinationFieldType` is `DESTINATION_FIELD_TEXT`: it must be `text` or start with `text.`.",
             "minLength": 0,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ],
+              "requires": [
+                {
+                  "equals": "DESTINATION_FIELD_TEXT",
+                  "field": "destinationFieldType"
+                }
+              ]
+            },
             "x-coralogix-presence": true
           },
           "destinationFieldType": {
@@ -1180,6 +1196,11 @@
             "description": "The field that receives the result. Must not be empty.",
             "minLength": 1,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "escapedValue": {
@@ -1211,6 +1232,11 @@
             "description": "The field that receives the result. Must not be empty.",
             "minLength": 1,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ]
+            },
             "x-coralogix-presence": true
           }
         },
@@ -1257,6 +1283,11 @@
             "description": "The field that receives the result. An empty string writes to the source field.",
             "minLength": 0,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "rule": {
@@ -1299,6 +1330,11 @@
             "description": "The field that receives the result. An empty string writes to the source field.",
             "minLength": 0,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "replaceNewVal": {
@@ -1691,6 +1727,11 @@
             "description": "The field the rule reads: `text`, a `text.<field>` path, or one of `applicationName`, `subsystemName`, `computerName`, `category`, `className`, `methodName`, `threadId`, and `severity`. A rule that deletes its source field must read a `text.<field>` path.",
             "minLength": 1,
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "text"
+              ]
+            },
             "x-coralogix-presence": true
           }
         },

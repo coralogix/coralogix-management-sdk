@@ -464,10 +464,15 @@
         "type": "object",
         "properties": {
           "allocation": {
+            "description": "The allocation. A percentage allocation (the default type) is between 0 and 100, and the percentages of the enabled rules must sum to at most 100. A locked units allocation is a non-negative number of units.",
+            "format": "float",
             "minimum": 0,
             "type": "number",
-            "description": "The allocation. A percentage allocation (the default type) is between 0 and 100, and the percentages of the enabled rules must sum to at most 100. A locked units allocation is a non-negative number of units.",
-            "format": "float"
+            "x-coralogix-iac": {
+              "examples": [
+                10
+              ]
+            }
           },
           "allocationType": {
             "allOf": [
@@ -491,9 +496,14 @@
             "description": "Whether this resource is enabled."
           },
           "entityType": {
+            "description": "The entity type.",
             "minLength": 1,
             "type": "string",
-            "description": "The entity type."
+            "x-coralogix-iac": {
+              "examples": [
+                "logs"
+              ]
+            }
           }
         },
         "description": "Defines quota allocation rule for a specific entity type"

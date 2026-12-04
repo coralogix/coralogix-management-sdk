@@ -899,22 +899,43 @@
         "type": "object",
         "properties": {
           "permissions": {
-            "minItems": 0,
-            "type": "array",
+            "description": "Permissions that the key has besides its presets. Empty when the key has none. A permission that a preset also holds is listed here when the request named it.",
             "items": {
               "minLength": 0,
               "type": "string",
               "description": "Permissions that the key has besides its presets. Empty when the key has none. A permission that a preset also holds is listed here when the request named it."
             },
-            "description": "Permissions that the key has besides its presets. Empty when the key has none. A permission that a preset also holds is listed here when the request named it."
-          },
-          "presets": {
             "minItems": 0,
             "type": "array",
+            "x-coralogix-iac": {
+              "examples": [
+                [
+                  "livetail:Read"
+                ],
+                [
+                  "serverless:Read"
+                ]
+              ]
+            }
+          },
+          "presets": {
+            "description": "Presets of the key, each with the permissions that it stands for. Empty when the key has no preset.",
             "items": {
               "$ref": "#/components/schemas/PresetInfo"
             },
-            "description": "Presets of the key, each with the permissions that it stands for. Empty when the key has no preset."
+            "minItems": 0,
+            "type": "array",
+            "x-coralogix-iac": {
+              "examples": [
+                [
+                  "APM"
+                ],
+                [
+                  "APM",
+                  "Alerts"
+                ]
+              ]
+            }
           }
         },
         "description": "This data structure represents the permissions on an API key.",

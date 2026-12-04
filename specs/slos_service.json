@@ -528,7 +528,12 @@
                       99.999
                     ],
                     "format": "float",
-                    "type": "number"
+                    "type": "number",
+                    "x-coralogix-iac": {
+                      "examples": [
+                        99.5
+                      ]
+                    }
                   },
                   "type": {
                     "deprecated": true,
@@ -838,7 +843,12 @@
                       99.999
                     ],
                     "format": "float",
-                    "type": "number"
+                    "type": "number",
+                    "x-coralogix-iac": {
+                      "examples": [
+                        99.5
+                      ]
+                    }
                   },
                   "type": {
                     "deprecated": true,
@@ -1277,9 +1287,9 @@
             "content": {
               "application/json": {
                 "example": {
-                  "computedAt": "2026-06-30T12:30:00.000Z",
-                  "effectiveFrom": "2026-06-01T00:00:00.000Z",
-                  "effectiveTo": "2026-06-30T12:30:00.000Z",
+                  "computedAt": "2026-06-30T12:30:00Z",
+                  "effectiveFrom": "2026-06-01T00:00:00Z",
+                  "effectiveTo": "2026-06-30T12:30:00Z",
                   "effectiveWindowCompleteData": true,
                   "lowestCompliance": 0.995,
                   "lowestRemainingErrorBudget": 0.42
@@ -1546,7 +1556,12 @@
                       99.999
                     ],
                     "format": "float",
-                    "type": "number"
+                    "type": "number",
+                    "x-coralogix-iac": {
+                      "examples": [
+                        99.5
+                      ]
+                    }
                   },
                   "type": {
                     "deprecated": true,
@@ -2998,12 +3013,17 @@
             "x-coralogix-presence": true
           },
           "targetThresholdPercentage": {
-            "type": "number",
             "description": "Target compliance percentage threshold for the SLO (e.g., 99.9 for three nines).",
-            "format": "float",
             "examples": [
               99.999
-            ]
+            ],
+            "format": "float",
+            "type": "number",
+            "x-coralogix-iac": {
+              "examples": [
+                99.5
+              ]
+            }
           },
           "type": {
             "deprecated": true,
@@ -3173,20 +3193,27 @@
         "type": "object",
         "properties": {
           "labelKeys": {
-            "minItems": 0,
-            "type": "array",
-            "items": {
-              "minLength": 0,
-              "type": "string",
-              "description": "Metric label names to use as sources (label-driven). Actual values come from series at query time. Empty if not using label-driven for this dimension."
-            },
             "description": "Metric label names to use as sources (label-driven). Actual values come from series at query time. Empty if not using label-driven for this dimension.",
             "examples": [
               [
                 "deployment_environment",
                 "k8s_namespace"
               ]
-            ]
+            ],
+            "items": {
+              "minLength": 0,
+              "type": "string",
+              "description": "Metric label names to use as sources (label-driven). Actual values come from series at query time. Empty if not using label-driven for this dimension."
+            },
+            "minItems": 0,
+            "type": "array",
+            "x-coralogix-iac": {
+              "examples": [
+                [
+                  "service_name"
+                ]
+              ]
+            }
           },
           "resolvedValues": {
             "minItems": 0,

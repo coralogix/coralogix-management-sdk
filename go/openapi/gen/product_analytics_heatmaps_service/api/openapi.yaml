@@ -65,7 +65,7 @@
                     {
                       "actionNameFilter": "ACTION_NAME_FILTER_ALL_CLICKS",
                       "appName": "web-shop",
-                      "createdAt": "2026-11-16T10:00:00.000Z",
+                      "createdAt": "2026-11-16T10:00:00Z",
                       "filters": [],
                       "id": "43",
                       "mode": "HEATMAP_MODE_CLICK_MAP",
@@ -75,7 +75,7 @@
                       "timeRange": {
                         "calendar": "CALENDAR_WINDOW_TODAY"
                       },
-                      "updatedAt": "2026-11-16T10:00:00.000Z",
+                      "updatedAt": "2026-11-16T10:00:00Z",
                       "version": 1,
                       "viewName": "/checkout"
                     }
@@ -233,7 +233,7 @@
                 "example": {
                   "actionNameFilter": "ACTION_NAME_FILTER_ALL_CLICKS",
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "filters": [],
                   "id": "43",
                   "mode": "HEATMAP_MODE_CLICK_MAP",
@@ -243,7 +243,7 @@
                   "timeRange": {
                     "calendar": "CALENDAR_WINDOW_TODAY"
                   },
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1,
                   "viewName": "/checkout"
                 },
@@ -320,7 +320,7 @@
                 "example": {
                   "actionNameFilter": "ACTION_NAME_FILTER_ALL_CLICKS",
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "filters": [],
                   "id": "43",
                   "mode": "HEATMAP_MODE_CLICK_MAP",
@@ -330,7 +330,7 @@
                   "timeRange": {
                     "calendar": "CALENDAR_WINDOW_TODAY"
                   },
-                  "updatedAt": "2026-11-16T10:00:00.000Z",
+                  "updatedAt": "2026-11-16T10:00:00Z",
                   "version": 1,
                   "viewName": "/checkout"
                 },
@@ -574,7 +574,7 @@
                 "example": {
                   "actionNameFilter": "ACTION_NAME_FILTER_ALL_CLICKS",
                   "appName": "web-shop",
-                  "createdAt": "2026-11-16T10:00:00.000Z",
+                  "createdAt": "2026-11-16T10:00:00Z",
                   "filters": [],
                   "id": "43",
                   "mode": "HEATMAP_MODE_CLICK_MAP",
@@ -584,7 +584,7 @@
                   "timeRange": {
                     "calendar": "CALENDAR_WINDOW_TODAY"
                   },
-                  "updatedAt": "2026-11-16T11:00:00.000Z",
+                  "updatedAt": "2026-11-16T11:00:00Z",
                   "version": 2,
                   "viewName": "/checkout"
                 },

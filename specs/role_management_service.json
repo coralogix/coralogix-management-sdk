@@ -521,19 +521,35 @@
             "format": "int64"
           },
           "parentRoleName": {
+            "description": "The parent role name.",
             "minLength": 0,
             "type": "string",
-            "description": "The parent role name."
+            "x-coralogix-iac": {
+              "examples": [
+                "Standard User"
+              ]
+            }
           },
           "permissions": {
-            "minItems": 0,
-            "type": "array",
+            "description": "List of permissions. The get operation returns the permissions that the role owns, in the case that they were written in. The list operation returns them together with the permissions of the parent role.",
             "items": {
               "minLength": 0,
               "type": "string",
               "description": "List of permissions. The get operation returns the permissions that the role owns, in the case that they were written in. The list operation returns them together with the permissions of the parent role."
             },
-            "description": "List of permissions. The get operation returns the permissions that the role owns, in the case that they were written in. The list operation returns them together with the permissions of the parent role."
+            "minItems": 0,
+            "type": "array",
+            "x-coralogix-iac": {
+              "examples": [
+                [
+                  "spans.events2metrics:UpdateConfig"
+                ],
+                [
+                  "spans.events2metrics:UpdateConfig",
+                  "spans.events2metrics:ReadConfig"
+                ]
+              ]
+            }
           },
           "roleId": {
             "minimum": 0,
