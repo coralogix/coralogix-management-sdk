@@ -26,7 +26,7 @@ type CreateCaseSettingsLinkingLabelRule struct {
 	// Label key to match on.
 	LabelKey string `json:"labelKey" validate:"regexp=^[\\s\\S]*$"`
 	// Accepted label values. OR-evaluated; an empty list matches any case that has labelKey present.
-	Values []string `json:"values"`
+	Values []string `json:"values,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -37,10 +37,9 @@ type _CreateCaseSettingsLinkingLabelRule CreateCaseSettingsLinkingLabelRule
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCreateCaseSettingsLinkingLabelRule(labelKey string, values []string) *CreateCaseSettingsLinkingLabelRule {
+func NewCreateCaseSettingsLinkingLabelRule(labelKey string) *CreateCaseSettingsLinkingLabelRule {
 	this := CreateCaseSettingsLinkingLabelRule{}
 	this.LabelKey = labelKey
-	this.Values = values
 	return &this
 }
 
@@ -76,26 +75,34 @@ func (o *CreateCaseSettingsLinkingLabelRule) SetLabelKey(v string) {
 	o.LabelKey = v
 }
 
-// GetValues returns the Values field value
+// GetValues returns the Values field value if set, zero value otherwise.
 func (o *CreateCaseSettingsLinkingLabelRule) GetValues() []string {
-	if o == nil {
+	if o == nil || IsNil(o.Values) {
 		var ret []string
 		return ret
 	}
-
 	return o.Values
 }
 
-// GetValuesOk returns a tuple with the Values field value
+// GetValuesOk returns a tuple with the Values field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsLinkingLabelRule) GetValuesOk() ([]string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Values) {
 		return nil, false
 	}
 	return o.Values, true
 }
 
-// SetValues sets field value
+// HasValues returns a boolean if a field has been set.
+func (o *CreateCaseSettingsLinkingLabelRule) HasValues() bool {
+	if o != nil && !IsNil(o.Values) {
+		return true
+	}
+
+	return false
+}
+
+// SetValues gets a reference to the given []string and assigns it to the Values field.
 func (o *CreateCaseSettingsLinkingLabelRule) SetValues(v []string) {
 	o.Values = v
 }
@@ -111,7 +118,9 @@ func (o CreateCaseSettingsLinkingLabelRule) MarshalJSON() ([]byte, error) {
 func (o CreateCaseSettingsLinkingLabelRule) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["labelKey"] = o.LabelKey
-	toSerialize["values"] = o.Values
+	if !IsNil(o.Values) {
+		toSerialize["values"] = o.Values
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -126,7 +135,6 @@ func (o *CreateCaseSettingsLinkingLabelRule) UnmarshalJSON(data []byte) (err err
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"labelKey",
-		"values",
 	}
 
 	allProperties := make(map[string]interface{})

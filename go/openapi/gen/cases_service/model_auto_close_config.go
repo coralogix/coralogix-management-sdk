@@ -23,8 +23,8 @@ var _ MappedNullable = &AutoCloseConfig{}
 
 // AutoCloseConfig Configuration for automatically closing cases after a certain period past resolution.
 type AutoCloseConfig struct {
-	// Period after which resolved cases are automatically closed.
-	PostResolutionPeriod string `json:"postResolutionPeriod" validate:"regexp=^[\\s\\S]*$"`
+	// Period after which resolved cases are automatically closed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected. At most 90 days (7776000s).
+	PostResolutionPeriod string `json:"postResolutionPeriod" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }

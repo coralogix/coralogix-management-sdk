@@ -38,9 +38,9 @@ type CaseLifecycleOverride struct {
 	PriorityUpdatesSettings *CasePriorityUpdatesSettings `json:"priorityUpdatesSettings,omitempty"`
 	// Whether a resolution code is required when resolving or closing a case. The available codes stay those of the team configuration. RESOLUTION_CODE_ENFORCEMENT_MANDATORY needs at least one enabled code in the team configuration, else it returns 400. RESOLUTION_CODE_ENFORCEMENT_UNSPECIFIED returns 400; omit the field to keep the value of the team configuration.
 	ResolutionCodeEnforcement *ResolutionCodeEnforcement `json:"resolutionCodeEnforcement,omitempty"`
-	// Period after resolution during which new cases are snoozed.
+	// Period after resolution during which new cases are snoozed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	ResolutionSnoozePeriod *string `json:"resolutionSnoozePeriod,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
-	// Period during which duplicate or related cases are suppressed.
+	// Period during which duplicate or related cases are suppressed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	SuppressionPeriod *string `json:"suppressionPeriod,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

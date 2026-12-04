@@ -27,7 +27,7 @@ type PriorityEscalationRule struct {
 	FromPriority CasePriority `json:"fromPriority"`
 	// Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
 	Period string `json:"period" validate:"regexp=^[1-9][0-9]{0,10}s$"`
-	// Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.
+	// Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
 	ToPriority CasePriority `json:"toPriority"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

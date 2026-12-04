@@ -26,7 +26,7 @@ type CaseReactivationSettings struct {
 	// Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.
 	Duration string `json:"duration" validate:"regexp=^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$"`
 	// Enable or disable automatic case reactivation.
-	Enabled bool `json:"enabled"`
+	Enabled *bool `json:"enabled,omitempty"`
 	Mode CaseReactivationMode `json:"mode"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
@@ -38,10 +38,9 @@ type _CaseReactivationSettings CaseReactivationSettings
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCaseReactivationSettings(duration string, enabled bool, mode CaseReactivationMode) *CaseReactivationSettings {
+func NewCaseReactivationSettings(duration string, mode CaseReactivationMode) *CaseReactivationSettings {
 	this := CaseReactivationSettings{}
 	this.Duration = duration
-	this.Enabled = enabled
 	this.Mode = mode
 	return &this
 }
@@ -78,28 +77,36 @@ func (o *CaseReactivationSettings) SetDuration(v string) {
 	o.Duration = v
 }
 
-// GetEnabled returns the Enabled field value
+// GetEnabled returns the Enabled field value if set, zero value otherwise.
 func (o *CaseReactivationSettings) GetEnabled() bool {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		var ret bool
 		return ret
 	}
-
-	return o.Enabled
+	return *o.Enabled
 }
 
-// GetEnabledOk returns a tuple with the Enabled field value
+// GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CaseReactivationSettings) GetEnabledOk() (*bool, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		return nil, false
 	}
-	return &o.Enabled, true
+	return o.Enabled, true
 }
 
-// SetEnabled sets field value
+// HasEnabled returns a boolean if a field has been set.
+func (o *CaseReactivationSettings) HasEnabled() bool {
+	if o != nil && !IsNil(o.Enabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnabled gets a reference to the given bool and assigns it to the Enabled field.
 func (o *CaseReactivationSettings) SetEnabled(v bool) {
-	o.Enabled = v
+	o.Enabled = &v
 }
 
 // GetMode returns the Mode field value
@@ -137,7 +144,9 @@ func (o CaseReactivationSettings) MarshalJSON() ([]byte, error) {
 func (o CaseReactivationSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["duration"] = o.Duration
-	toSerialize["enabled"] = o.Enabled
+	if !IsNil(o.Enabled) {
+		toSerialize["enabled"] = o.Enabled
+	}
 	toSerialize["mode"] = o.Mode
 
 	for key, value := range o.AdditionalProperties {
@@ -153,7 +162,6 @@ func (o *CaseReactivationSettings) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"duration",
-		"enabled",
 		"mode",
 	}
 

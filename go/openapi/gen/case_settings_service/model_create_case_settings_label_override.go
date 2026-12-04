@@ -26,7 +26,7 @@ type CreateCaseSettingsLabelOverride struct {
 	// The case lifecycle settings that this override changes. At least one field must be set.
 	CaseLifecycle CaseLifecycleOverride `json:"caseLifecycle"`
 	// The label that a case must have for this override to apply. The match is exact and case-sensitive.
-	Label V1KeyValue `json:"label"`
+	Label LabelOverrideLabel `json:"label"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -37,7 +37,7 @@ type _CreateCaseSettingsLabelOverride CreateCaseSettingsLabelOverride
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCreateCaseSettingsLabelOverride(caseLifecycle CaseLifecycleOverride, label V1KeyValue) *CreateCaseSettingsLabelOverride {
+func NewCreateCaseSettingsLabelOverride(caseLifecycle CaseLifecycleOverride, label LabelOverrideLabel) *CreateCaseSettingsLabelOverride {
 	this := CreateCaseSettingsLabelOverride{}
 	this.CaseLifecycle = caseLifecycle
 	this.Label = label
@@ -77,9 +77,9 @@ func (o *CreateCaseSettingsLabelOverride) SetCaseLifecycle(v CaseLifecycleOverri
 }
 
 // GetLabel returns the Label field value
-func (o *CreateCaseSettingsLabelOverride) GetLabel() V1KeyValue {
+func (o *CreateCaseSettingsLabelOverride) GetLabel() LabelOverrideLabel {
 	if o == nil {
-		var ret V1KeyValue
+		var ret LabelOverrideLabel
 		return ret
 	}
 
@@ -88,7 +88,7 @@ func (o *CreateCaseSettingsLabelOverride) GetLabel() V1KeyValue {
 
 // GetLabelOk returns a tuple with the Label field value
 // and a boolean to check if the value has been set.
-func (o *CreateCaseSettingsLabelOverride) GetLabelOk() (*V1KeyValue, bool) {
+func (o *CreateCaseSettingsLabelOverride) GetLabelOk() (*LabelOverrideLabel, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -96,7 +96,7 @@ func (o *CreateCaseSettingsLabelOverride) GetLabelOk() (*V1KeyValue, bool) {
 }
 
 // SetLabel sets field value
-func (o *CreateCaseSettingsLabelOverride) SetLabel(v V1KeyValue) {
+func (o *CreateCaseSettingsLabelOverride) SetLabel(v LabelOverrideLabel) {
 	o.Label = v
 }
 

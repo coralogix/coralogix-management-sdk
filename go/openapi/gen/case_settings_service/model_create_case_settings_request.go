@@ -24,7 +24,7 @@ var _ MappedNullable = &CreateCaseSettingsRequest{}
 // CreateCaseSettingsRequest Request to create a new case settings team configuration.
 type CreateCaseSettingsRequest struct {
 	// Case lifecycle settings for the team
-	CaseLifecycle CaseLifecycle `json:"caseLifecycle"`
+	CaseLifecycle CreateCaseSettingsCaseLifecycle `json:"caseLifecycle"`
 	// Configuration for automatic case linking rules. Omit to create the team configuration with no automatic case-linking rules. Supplying rules: [] has the same effect.
 	CaseLinkingOptions *CreateCaseSettingsLinkingOptions `json:"caseLinkingOptions,omitempty"`
 	// Configuration settings
@@ -43,7 +43,7 @@ type _CreateCaseSettingsRequest CreateCaseSettingsRequest
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCreateCaseSettingsRequest(caseLifecycle CaseLifecycle, globalIndicatorSettings GlobalIndicatorSettings) *CreateCaseSettingsRequest {
+func NewCreateCaseSettingsRequest(caseLifecycle CreateCaseSettingsCaseLifecycle, globalIndicatorSettings GlobalIndicatorSettings) *CreateCaseSettingsRequest {
 	this := CreateCaseSettingsRequest{}
 	this.CaseLifecycle = caseLifecycle
 	this.GlobalIndicatorSettings = globalIndicatorSettings
@@ -59,9 +59,9 @@ func NewCreateCaseSettingsRequestWithDefaults() *CreateCaseSettingsRequest {
 }
 
 // GetCaseLifecycle returns the CaseLifecycle field value
-func (o *CreateCaseSettingsRequest) GetCaseLifecycle() CaseLifecycle {
+func (o *CreateCaseSettingsRequest) GetCaseLifecycle() CreateCaseSettingsCaseLifecycle {
 	if o == nil {
-		var ret CaseLifecycle
+		var ret CreateCaseSettingsCaseLifecycle
 		return ret
 	}
 
@@ -70,7 +70,7 @@ func (o *CreateCaseSettingsRequest) GetCaseLifecycle() CaseLifecycle {
 
 // GetCaseLifecycleOk returns a tuple with the CaseLifecycle field value
 // and a boolean to check if the value has been set.
-func (o *CreateCaseSettingsRequest) GetCaseLifecycleOk() (*CaseLifecycle, bool) {
+func (o *CreateCaseSettingsRequest) GetCaseLifecycleOk() (*CreateCaseSettingsCaseLifecycle, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -78,7 +78,7 @@ func (o *CreateCaseSettingsRequest) GetCaseLifecycleOk() (*CaseLifecycle, bool) 
 }
 
 // SetCaseLifecycle sets field value
-func (o *CreateCaseSettingsRequest) SetCaseLifecycle(v CaseLifecycle) {
+func (o *CreateCaseSettingsRequest) SetCaseLifecycle(v CreateCaseSettingsCaseLifecycle) {
 	o.CaseLifecycle = v
 }
 

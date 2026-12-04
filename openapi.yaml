@@ -6480,7 +6480,9 @@ paths:
     post:
       description: >-
         Create a new case settings team configuration with an optional display
-        name and settings.
+        name and settings. A team has at most one configuration: when one
+        exists, the request is rejected with 400 and a message that names the
+        existing configuration; update that configuration instead.
 
 
         Requires the following permissions:
@@ -6495,7 +6497,7 @@ paths:
               properties:
                 caseLifecycle:
                   allOf:
-                    - $ref: '#/components/schemas/CaseLifecycle'
+                    - $ref: '#/components/schemas/CreateCaseSettingsCaseLifecycle'
                   description: Case lifecycle settings for the team
                 caseLinkingOptions:
                   allOf:
@@ -6537,7 +6539,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CreateCaseSettingsResponse'
+                allOf:
+                  - $ref: '#/components/schemas/CaseSettings'
+                description: The created case settings team configuration
           description: ''
         '400':
           content:
@@ -6557,12 +6561,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Forbidden
-        '409':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Conflict
         '500':
           content:
             application/json:
@@ -6600,7 +6598,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GetCaseSettingsResponse'
+                allOf:
+                  - $ref: '#/components/schemas/CaseSettings'
+                description: The requested case settings team configuration
           description: ''
         '400':
           content:
@@ -6638,10 +6638,14 @@ paths:
       x-coralogixPermissions:
         - case-config:Read
     delete:
-      description: |-
-        Delete a case settings team configuration by its identifier.
+      description: >-
+        Delete a case settings team configuration by its identifier. Deleting an
+        identifier that does not exist is not an error: the request is answered
+        with 200.
+
 
         Requires the following permissions:
+
         - `case-config:Update`
       operationId: CaseSettingsService_DeleteCaseSettings
       parameters:
@@ -6682,12 +6686,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Forbidden
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: Case settings not found
         '500':
           content:
             application/json:
@@ -6730,8 +6728,13 @@ paths:
               properties:
                 caseLifecycle:
                   allOf:
-                    - $ref: '#/components/schemas/CaseLifecycle'
-                  description: Case lifecycle settings to apply
+                    - $ref: '#/components/schemas/UpdateCaseSettingsCaseLifecycle'
+                  description: >-
+                    Case lifecycle settings to apply. Without updateMask, send
+                    all 4 fields that a create request requires:
+                    suppressionPeriod, resolutionSnoozePeriod, autoResolve and
+                    alertSuppressionStrategy. The same applies when updateMask
+                    names caseLifecycle.
                 caseLinkingOptions:
                   allOf:
                     - $ref: '#/components/schemas/UpdateCaseSettingsLinkingOptions'
@@ -6789,7 +6792,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateCaseSettingsResponse'
+                allOf:
+                  - $ref: '#/components/schemas/CaseSettings'
+                description: The updated case settings team configuration
           description: ''
         '400':
           content:
@@ -6830,7 +6835,9 @@ paths:
     get:
       description: >-
         Retrieve the currently active case settings team configuration (after
-        any org- or user-level precedence resolution).
+        any org- or user-level precedence resolution). A team has at most one
+        configuration, and this call returns it: the same one that a second
+        create reports in its 400. It answers 404 when the team has none.
 
 
         Requires the following permissions:
@@ -7528,6 +7535,12 @@ paths:
                           priority: CASE_PRIORITY_P1
                           threshold: 900s
                           type: KPI_TYPE_TIME_TO_ACKNOWLEDGE
+                    priorityEscalationSettings:
+                      enabled: false
+                      rules: []
+                    priorityUpdatesSettings:
+                      allowedUpdates:
+                        - CASE_PRIORITY_UPDATE_SETTING_ESCALATION
                     resolutionCodes:
                       customCodes: []
                       defaultCodes:
@@ -7535,6 +7548,7 @@ paths:
                           kind: SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE
                           order: 1
                       enforcement: RESOLUTION_CODE_ENFORCEMENT_MANDATORY
+                    resolutionSnoozePeriod: 600s
                     suppressionPeriod: 3600s
               schema:
                 $ref: '#/components/schemas/GetCaseEffectiveSettingsResponse'
@@ -28767,12 +28781,15 @@ components:
       type: object
       properties:
         postResolutionPeriod:
-          description: Period after which resolved cases are automatically closed.
+          description: >-
+            Period after which resolved cases are automatically closed. A number
+            of seconds with the suffix s, for example 300s or 1.5s; units such
+            as 5m or 1h are rejected. At most 90 days (7776000s).
           examples:
             - 3600s
           maxLength: 30
           minLength: 2
-          pattern: ^[\s\S]*$
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
           type: string
           x-coralogix-presence: true
       description: >-
@@ -28833,10 +28850,15 @@ components:
           type: boolean
           description: Enable/disable automatic resolution
         inactivePeriod:
-          description: Period of inactivity after which cases are automatically resolved.
+          description: >-
+            Period of inactivity after which cases are automatically resolved. A
+            number of seconds with the suffix s, for example 300s or 1.5s; units
+            such as 5m or 1h are rejected.
           examples:
             - 3600s
-          minLength: 0
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
           type: string
           x-coralogix-presence: true
       description: >-
@@ -31003,6 +31025,16 @@ components:
       description: Filters applied against Case's labels when queries/filters counted
     CaseLifecycle:
       title: Case lifecycle settings
+      required:
+        - suppressionPeriod
+        - resolutionSnoozePeriod
+        - autoResolve
+        - alertSuppressionStrategy
+        - kpi
+        - autoClose
+        - resolutionCodes
+        - priorityEscalationSettings
+        - priorityUpdatesSettings
       type: object
       properties:
         alertSuppressionStrategy:
@@ -31040,10 +31072,11 @@ components:
             - $ref: '#/components/schemas/PriorityEscalationSettings'
           description: >-
             Configuration for automatic priority escalation of unacknowledged
-            cases. Omitted when not configured, either never set or cleared;
-            otherwise returned as last written. On update, omitting this field
-            clears the stored configuration; when present it replaces the stored
-            configuration wholesale.
+            cases. Optional in requests: when it is omitted, the system stores
+            the default {enabled: false}, so no case is escalated. Always
+            present in responses. On update, omitting this field resets the
+            stored configuration to that default; when present it replaces the
+            stored configuration wholesale.
         priorityUpdatesSettings:
           allOf:
             - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
@@ -31068,19 +31101,27 @@ components:
             configuration and reads then surface the system defaults; when
             present it replaces the stored configuration wholesale.
         resolutionSnoozePeriod:
-          description: Period after resolution during which new cases are snoozed.
+          description: >-
+            Period after resolution during which new cases are snoozed. A number
+            of seconds with the suffix s, for example 300s or 1.5s; units such
+            as 5m or 1h are rejected.
           examples:
             - 600s
-          minLength: 0
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
           type: string
           x-coralogix-presence: true
         suppressionPeriod:
           description: >-
             Default period during which duplicate or related cases are
-            suppressed.
+            suppressed. A number of seconds with the suffix s, for example 300s
+            or 1.5s; units such as 5m or 1h are rejected.
           examples:
             - 3600s
-          minLength: 0
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
           type: string
           x-coralogix-presence: true
       description: >-
@@ -31144,7 +31185,10 @@ components:
             - RESOLUTION_CODE_ENFORCEMENT_MANDATORY
           x-coralogix-presence: true
         resolutionSnoozePeriod:
-          description: Period after resolution during which new cases are snoozed.
+          description: >-
+            Period after resolution during which new cases are snoozed. A number
+            of seconds with the suffix s, for example 300s or 1.5s; units such
+            as 5m or 1h are rejected.
           examples:
             - 600s
           maxLength: 30
@@ -31153,7 +31197,10 @@ components:
           type: string
           x-coralogix-presence: true
         suppressionPeriod:
-          description: Period during which duplicate or related cases are suppressed.
+          description: >-
+            Period during which duplicate or related cases are suppressed. A
+            number of seconds with the suffix s, for example 300s or 1.5s; units
+            such as 5m or 1h are rejected.
           examples:
             - 3600s
           maxLength: 30
@@ -31537,7 +31584,6 @@ components:
     CaseReactivationSettings:
       title: Case reactivation settings
       required:
-        - enabled
         - duration
         - mode
       type: object
@@ -34249,6 +34295,149 @@ components:
             - $ref: '#/components/schemas/Case'
           description: The created case
       description: Response containing the created case
+    CreateCaseSettingsAutoResolveConfig:
+      title: Create case settings auto resolve config
+      required:
+        - enabled
+        - inactivePeriod
+      type: object
+      properties:
+        enabled:
+          description: >-
+            Enable/disable automatic resolution. The server reads an omitted
+            value as false.
+          type: boolean
+          x-coralogix-presence: true
+        inactivePeriod:
+          description: >-
+            Period of inactivity after which cases are automatically resolved. A
+            number of seconds with the suffix s, for example 300s or 1.5s; units
+            such as 5m or 1h are rejected.
+          examples:
+            - 3600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+      description: >-
+        Configuration for automatically resolving cases after a certain period
+        of inactivity, in a create request. Both fields must be sent.
+    CreateCaseSettingsCaseLifecycle:
+      title: Create case settings case lifecycle
+      required:
+        - suppressionPeriod
+        - resolutionSnoozePeriod
+        - autoResolve
+        - alertSuppressionStrategy
+      type: object
+      properties:
+        alertSuppressionStrategy:
+          allOf:
+            - $ref: '#/components/schemas/AlertSuppressionStrategy'
+          description: Configuration for how cases process suppressed alerts.
+          examples:
+            - ALERT_SUPPRESSION_STRATEGY_IGNORE
+        autoClose:
+          allOf:
+            - $ref: '#/components/schemas/AutoCloseConfig'
+          description: >-
+            Configuration for automatically closing resolved cases after a
+            certain period. If not defined, it will fallback to auto closure
+            after 1 week.
+        autoResolve:
+          allOf:
+            - $ref: '#/components/schemas/CreateCaseSettingsAutoResolveConfig'
+          description: Configuration for inactive cases resolution.
+        caseReactivationSettings:
+          allOf:
+            - $ref: '#/components/schemas/CaseReactivationSettings'
+          description: Configuration for automatic case reactivation.
+        kpi:
+          allOf:
+            - $ref: '#/components/schemas/CaseKPIs'
+          description: >-
+            KPI thresholds for acknowledgement and resolution, grouped by case
+            priority.
+        priorityEscalationSettings:
+          allOf:
+            - $ref: '#/components/schemas/PriorityEscalationSettings'
+          description: >-
+            Configuration for automatic priority escalation of unacknowledged
+            cases. Optional in requests: when it is omitted, the system stores
+            the default {enabled: false}, so no case is escalated.
+        priorityUpdatesSettings:
+          allOf:
+            - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
+          description: >-
+            Configuration for case priority changes driven by indicator updates.
+            New setting, optional in requests: when it is omitted, the system
+            applies the default {allowedUpdates:
+            [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are
+            allowed. When it is provided, allowedUpdates must not be null;
+            omitting it is equivalent to an empty list, which is accepted and
+            means no priority update results in a priority change.
+        resolutionCodes:
+          allOf:
+            - $ref: '#/components/schemas/CreateCaseSettingsResolutionCodeSettings'
+          description: >-
+            Configuration for resolution codes available when resolving or
+            closing a case.
+        resolutionSnoozePeriod:
+          description: >-
+            Period after resolution during which new cases are snoozed. A number
+            of seconds with the suffix s, for example 300s or 1.5s; units such
+            as 5m or 1h are rejected.
+          examples:
+            - 600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+        suppressionPeriod:
+          description: >-
+            Default period during which duplicate or related cases are
+            suppressed. A number of seconds with the suffix s, for example 300s
+            or 1.5s; units such as 5m or 1h are rejected.
+          examples:
+            - 3600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+      description: >-
+        Case lifecycle settings in a create request. The suppression period, the
+        resolution snooze period, the auto resolve configuration and the alert
+        suppression strategy must be sent: a create request without one of them
+        returns 400.
+    CreateCaseSettingsCustomResolutionCode:
+      title: Create case settings custom resolution code
+      required:
+        - label
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether this resolution code is available for selection.
+        label:
+          maxLength: 100
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: Label of the custom resolution code.
+        order:
+          maximum: 100
+          minimum: 0
+          type: integer
+          description: >-
+            Display order within the custom codes list. Non-negative and unique
+            within the list.
+          format: int32
+      description: >-
+        A user-defined resolution code in a create request. The server assigns
+        its id.
     CreateCaseSettingsLabelOverride:
       title: Create case settings label override
       required:
@@ -34264,7 +34453,7 @@ components:
             field must be set.
         label:
           allOf:
-            - $ref: '#/components/schemas/v1.KeyValue'
+            - $ref: '#/components/schemas/LabelOverrideLabel'
           description: >-
             The label that a case must have for this override to apply. The
             match is exact and case-sensitive.
@@ -34289,7 +34478,6 @@ components:
       title: Create case settings linking label rule
       required:
         - labelKey
-        - values
       type: object
       properties:
         labelKey:
@@ -34316,8 +34504,6 @@ components:
       description: Label condition for an automatic case-linking rule in a create request.
     CreateCaseSettingsLinkingOptions:
       title: Create case settings linking options
-      required:
-        - rules
       type: object
       properties:
         rules:
@@ -34336,14 +34522,13 @@ components:
     CreateCaseSettingsLinkingRule:
       title: Create case settings linking rule
       required:
-        - enabled
-        - muteChildCases
         - matchLabels
       type: object
       properties:
         enabled:
           type: boolean
-          description: Enable or disable this rule.
+          description: Enable or disable this rule. An omitted value is false.
+          default: false
         matchLabels:
           maxItems: 100
           minItems: 1
@@ -34355,21 +34540,41 @@ components:
             AND-evaluated; must not be empty.
         muteChildCases:
           type: boolean
-          description: When true, newly linked child cases are automatically muted.
+          description: >-
+            When true, newly linked child cases are automatically muted. An
+            omitted value is false.
+          default: false
       description: >-
         Automatic case-linking rule for a create request. matchLabels conditions
         are AND-evaluated.
-    CreateCaseSettingsResponse:
-      title: Create case settings response
+    CreateCaseSettingsResolutionCodeSettings:
+      title: Create case settings resolution code settings
       required:
-        - caseSettings
+        - enforcement
       type: object
       properties:
-        caseSettings:
+        customCodes:
+          maxItems: 100
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateCaseSettingsCustomResolutionCode'
+          description: User-defined resolution codes and their enablement state.
+        defaultCodes:
+          maxItems: 100
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/DefaultResolutionCode'
+          description: Built-in resolution codes and their enablement state.
+        enforcement:
           allOf:
-            - $ref: '#/components/schemas/CaseSettings'
-          description: The created case settings team configuration
-      description: Response containing the newly created case settings team configuration.
+            - $ref: '#/components/schemas/ResolutionCodeEnforcement'
+          description: Enforcement policy for resolution codes.
+      description: >-
+        Resolution code settings in a create request. The enforcement must be
+        sent. The default codes and the custom codes are optional: the server
+        completes the default codes.
     CreateCommentResponse:
       title: Create comment event response
       required:
@@ -35319,9 +35524,8 @@ components:
     CustomResolutionCode:
       title: Custom resolution code
       required:
+        - id
         - label
-        - enabled
-        - order
       type: object
       properties:
         enabled:
@@ -35333,9 +35537,10 @@ components:
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
           type: string
           description: >-
-            Unique identifier of the custom resolution code. Generated by the
-            backend when the code is first created; omit or send empty on
-            create, echo the server-assigned value on subsequent updates.
+            Unique identifier of the custom resolution code. The server assigns
+            it, and every read returns it. An update request keeps the id of a
+            code when it sends that id.
+          readOnly: true
           examples:
             - 3f166e9f-3c88-4af2-b52e-138f339dab3e
         label:
@@ -36505,8 +36710,6 @@ components:
       title: Default resolution code
       required:
         - kind
-        - enabled
-        - order
       type: object
       properties:
         enabled:
@@ -41036,17 +41239,6 @@ components:
             - $ref: '#/components/schemas/Case'
           description: The requested case
       description: Response containing the requested case
-    GetCaseSettingsResponse:
-      title: Get case settings response
-      required:
-        - caseSettings
-      type: object
-      properties:
-        caseSettings:
-          allOf:
-            - $ref: '#/components/schemas/CaseSettings'
-          description: The requested case settings team configuration
-      description: Response containing the requested case settings team configuration.
     GetCompanyEnrichmentSettingsResponse:
       type: object
       properties:
@@ -46407,12 +46599,17 @@ components:
             - $ref: '#/components/schemas/CasePriority'
           description: Case priority level for which this threshold applies.
           examples:
-            - P1
+            - CASE_PRIORITY_P1
         threshold:
-          description: Elapsed time after which the KPI is considered breached.
+          description: >-
+            Elapsed time after which the KPI is considered breached. A number of
+            seconds with the suffix s, for example 300s or 1.5s; units such as
+            5m or 1h are rejected.
           examples:
             - 300s
-          minLength: 0
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
           type: string
           x-coralogix-presence: true
         type:
@@ -46422,7 +46619,7 @@ components:
             Type of KPI this threshold applies to (acknowledgement or
             resolution).
           examples:
-            - KPI_TYPE_ACKNOWLEDGEMENT
+            - KPI_TYPE_TIME_TO_ACKNOWLEDGE
       description: Single KPI breach threshold for a specific case priority.
     KPIType:
       enum:
@@ -46604,11 +46801,31 @@ components:
             - 0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10
         label:
           allOf:
-            - $ref: '#/components/schemas/v1.KeyValue'
+            - $ref: '#/components/schemas/LabelOverrideLabel'
           description: The label that a case must have for this override to apply.
       description: >-
         Case lifecycle settings for the cases whose creating indicator has one
         label. The label match is exact and case-sensitive.
+    LabelOverrideLabel:
+      title: Label override label
+      required:
+        - key
+        - value
+      type: object
+      properties:
+        key:
+          maxLength: 4096
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: Key of the label.
+        value:
+          maxLength: 4096
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: Value of the label.
+      description: 'The label that a label override matches: a key and a value.'
     LabelOverrideSettingSource:
       title: Label override setting source
       required:
@@ -47419,7 +47636,8 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Enable or disable this rule.
+          description: Enable or disable this rule. An omitted value is false.
+          default: false
         matchLabels:
           maxItems: 100
           minItems: 1
@@ -47431,7 +47649,10 @@ components:
             AND-evaluated; must not be empty.
         muteChildCases:
           type: boolean
-          description: When true, newly linked child cases are automatically muted.
+          description: >-
+            When true, newly linked child cases are automatically muted. An
+            omitted value is false.
+          default: false
       description: >-
         A single auto-linking rule. matchLabels conditions are AND-evaluated.
         Rules in CaseLinkingOptions are OR-evaluated.
@@ -53527,7 +53748,8 @@ components:
             - $ref: '#/components/schemas/CasePriority'
           description: >-
             Priority the case is raised to, for example CASE_PRIORITY_P2 when
-            fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority.
+            fromPriority is CASE_PRIORITY_P3. Must be more severe than
+            fromPriority: an equal or a less severe priority returns 400.
             CASE_PRIORITY_UNSPECIFIED is not accepted.
           examples:
             - CASE_PRIORITY_P2
@@ -56020,7 +56242,6 @@ components:
       required:
         - enforcement
         - defaultCodes
-        - customCodes
       type: object
       properties:
         customCodes:
@@ -61663,6 +61884,166 @@ components:
             - $ref: '#/components/schemas/Case'
           description: Updated case
       description: Response containing the updated case
+    UpdateCaseSettingsAutoResolveConfig:
+      title: Update case settings auto resolve config
+      type: object
+      properties:
+        enabled:
+          description: Enable/disable automatic resolution.
+          type: boolean
+          x-coralogix-presence: true
+        inactivePeriod:
+          description: >-
+            Period of inactivity after which cases are automatically resolved. A
+            number of seconds with the suffix s, for example 300s or 1.5s; units
+            such as 5m or 1h are rejected.
+          examples:
+            - 3600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+      description: >-
+        Configuration for automatically resolving cases after a certain period
+        of inactivity, in an update request. Both fields are optional.
+    UpdateCaseSettingsCaseLifecycle:
+      title: Update case settings case lifecycle
+      type: object
+      properties:
+        alertSuppressionStrategy:
+          allOf:
+            - $ref: '#/components/schemas/AlertSuppressionStrategy'
+          description: Configuration for how cases process suppressed alerts.
+          examples:
+            - ALERT_SUPPRESSION_STRATEGY_IGNORE
+        autoClose:
+          allOf:
+            - $ref: '#/components/schemas/AutoCloseConfig'
+          description: >-
+            Configuration for automatically closing resolved cases after a
+            certain period. If not defined, it will fallback to auto closure
+            after 1 week.
+        autoResolve:
+          allOf:
+            - $ref: '#/components/schemas/UpdateCaseSettingsAutoResolveConfig'
+          description: Configuration for inactive cases resolution.
+        caseReactivationSettings:
+          allOf:
+            - $ref: '#/components/schemas/CaseReactivationSettings'
+          description: >-
+            Configuration for automatic case reactivation. On update, omitting
+            this field clears the stored configuration; when present it replaces
+            the stored configuration wholesale.
+        kpi:
+          allOf:
+            - $ref: '#/components/schemas/CaseKPIs'
+          description: >-
+            KPI thresholds for acknowledgement and resolution, grouped by case
+            priority.
+        priorityEscalationSettings:
+          allOf:
+            - $ref: '#/components/schemas/PriorityEscalationSettings'
+          description: >-
+            Configuration for automatic priority escalation of unacknowledged
+            cases. Optional in requests: when it is omitted, the system stores
+            the default {enabled: false}, so no case is escalated. Always
+            present in responses. On update, omitting this field resets the
+            stored configuration to that default; when present it replaces the
+            stored configuration wholesale.
+        priorityUpdatesSettings:
+          allOf:
+            - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
+          description: >-
+            Configuration for case priority changes driven by indicator updates.
+            New setting, optional in requests: when it is omitted, the system
+            applies the default {allowedUpdates:
+            [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are
+            allowed. When it is provided, allowedUpdates must not be null;
+            omitting it is equivalent to an empty list, which is accepted and
+            means no priority update results in a priority change. Always
+            present in responses; reads surface the default when nothing is
+            stored. On update, omitting this field clears the stored
+            configuration; when present it replaces the stored configuration
+            wholesale.
+        resolutionCodes:
+          allOf:
+            - $ref: '#/components/schemas/UpdateCaseSettingsResolutionCodeSettings'
+          description: >-
+            Configuration for resolution codes available when resolving or
+            closing a case. On update, omitting this field clears the stored
+            configuration and reads then surface the system defaults; when
+            present it replaces the stored configuration wholesale.
+        resolutionSnoozePeriod:
+          description: >-
+            Period after resolution during which new cases are snoozed. A number
+            of seconds with the suffix s, for example 300s or 1.5s; units such
+            as 5m or 1h are rejected.
+          examples:
+            - 600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+        suppressionPeriod:
+          description: >-
+            Default period during which duplicate or related cases are
+            suppressed. A number of seconds with the suffix s, for example 300s
+            or 1.5s; units such as 5m or 1h are rejected.
+          examples:
+            - 3600s
+          maxLength: 30
+          minLength: 2
+          pattern: ^[0-9]+(\.[0-9]{1,9})?s$
+          type: string
+          x-coralogix-presence: true
+      description: >-
+        Case lifecycle settings in an update request. Every field is optional in
+        this schema. Without updateMask, or when updateMask names caseLifecycle,
+        send suppressionPeriod, resolutionSnoozePeriod, autoResolve and
+        alertSuppressionStrategy: the server rejects a request without one of
+        them with 400. When updateMask names fields inside caseLifecycle, send
+        only those fields.
+    UpdateCaseSettingsCustomResolutionCode:
+      title: Update case settings custom resolution code
+      required:
+        - label
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether this resolution code is available for selection.
+        id:
+          description: >-
+            Identifier of the custom resolution code. Send the id of a stored
+            code to keep it: its label, enabled state and order are updated. A
+            code without an id is new and gets a new id. A code that a request
+            leaves out is deleted. An id that is not a UUID returns 400, and so
+            do two codes with the same id. An id that no stored code has is kept
+            for a new code.
+          examples:
+            - 3f166e9f-3c88-4af2-b52e-138f339dab3e
+          maxLength: 36
+          minLength: 36
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+          type: string
+          x-coralogix-presence: true
+        label:
+          maxLength: 100
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: Label of the custom resolution code.
+        order:
+          maximum: 100
+          minimum: 0
+          type: integer
+          description: >-
+            Display order within the custom codes list. Non-negative and unique
+            within the list.
+          format: int32
+      description: A user-defined resolution code in an update request.
     UpdateCaseSettingsLabelOverride:
       title: Update case settings label override
       required:
@@ -61678,8 +62059,12 @@ components:
             field must be set.
         id:
           description: >-
-            Identifier of the label override, as a read returned it. Omit it for
-            a new override; the server then assigns an id.
+            Identifier of the label override. Send the id of a stored override
+            to keep it: its label and lifecycle settings are replaced by the
+            ones in the request. An override without an id is new and gets a new
+            id. An override that a request leaves out is deleted. An id that is
+            not a UUID returns 400, and so do two overrides with the same id. An
+            id that no stored override has is kept for a new override.
           examples:
             - 0b6f6c1e-4a52-4f1e-9f5e-2f7d7c1a9b10
           maxLength: 36
@@ -61689,7 +62074,7 @@ components:
           x-coralogix-presence: true
         label:
           allOf:
-            - $ref: '#/components/schemas/v1.KeyValue'
+            - $ref: '#/components/schemas/LabelOverrideLabel'
           description: >-
             The label that a case must have for this override to apply. The
             match is exact and case-sensitive.
@@ -61716,7 +62101,6 @@ components:
       title: Update case settings linking label rule
       required:
         - labelKey
-        - values
       type: object
       properties:
         labelKey:
@@ -61743,8 +62127,6 @@ components:
       description: Label condition for an automatic case-linking rule in an update request.
     UpdateCaseSettingsLinkingOptions:
       title: Update case settings linking options
-      required:
-        - rules
       type: object
       properties:
         rules:
@@ -61763,14 +62145,13 @@ components:
     UpdateCaseSettingsLinkingRule:
       title: Update case settings linking rule
       required:
-        - enabled
-        - muteChildCases
         - matchLabels
       type: object
       properties:
         enabled:
           type: boolean
-          description: Enable or disable this rule.
+          description: Enable or disable this rule. An omitted value is false.
+          default: false
         matchLabels:
           maxItems: 100
           minItems: 1
@@ -61782,21 +62163,41 @@ components:
             AND-evaluated; must not be empty.
         muteChildCases:
           type: boolean
-          description: When true, newly linked child cases are automatically muted.
+          description: >-
+            When true, newly linked child cases are automatically muted. An
+            omitted value is false.
+          default: false
       description: >-
         Automatic case-linking rule for an update request. matchLabels
         conditions are AND-evaluated.
-    UpdateCaseSettingsResponse:
-      title: Update case settings response
+    UpdateCaseSettingsResolutionCodeSettings:
+      title: Update case settings resolution code settings
       required:
-        - caseSettings
+        - enforcement
       type: object
       properties:
-        caseSettings:
+        customCodes:
+          maxItems: 100
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateCaseSettingsCustomResolutionCode'
+          description: User-defined resolution codes and their enablement state.
+        defaultCodes:
+          maxItems: 100
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/DefaultResolutionCode'
+          description: Built-in resolution codes and their enablement state.
+        enforcement:
           allOf:
-            - $ref: '#/components/schemas/CaseSettings'
-          description: The updated case settings team configuration
-      description: Response containing the updated case settings team configuration.
+            - $ref: '#/components/schemas/ResolutionCodeEnforcement'
+          description: Enforcement policy for resolution codes.
+      description: >-
+        Resolution code settings in an update request. The enforcement must be
+        sent. The default codes and the custom codes are optional: the server
+        completes the default codes.
     UpdateCommentResponse:
       title: Update comment event response
       required:

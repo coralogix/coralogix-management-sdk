@@ -24,11 +24,11 @@ var _ MappedNullable = &DefaultResolutionCode{}
 // DefaultResolutionCode A built-in resolution code with its enablement state and display order.
 type DefaultResolutionCode struct {
 	// Whether this resolution code is available for selection.
-	Enabled bool `json:"enabled"`
+	Enabled *bool `json:"enabled,omitempty"`
 	// The built-in system resolution code kind.
 	Kind SystemResolutionCodeKind `json:"kind"`
 	// Display order within the default codes list. Non-negative and unique within the list.
-	Order int32 `json:"order"`
+	Order *int32 `json:"order,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -39,11 +39,9 @@ type _DefaultResolutionCode DefaultResolutionCode
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewDefaultResolutionCode(enabled bool, kind SystemResolutionCodeKind, order int32) *DefaultResolutionCode {
+func NewDefaultResolutionCode(kind SystemResolutionCodeKind) *DefaultResolutionCode {
 	this := DefaultResolutionCode{}
-	this.Enabled = enabled
 	this.Kind = kind
-	this.Order = order
 	return &this
 }
 
@@ -55,28 +53,36 @@ func NewDefaultResolutionCodeWithDefaults() *DefaultResolutionCode {
 	return &this
 }
 
-// GetEnabled returns the Enabled field value
+// GetEnabled returns the Enabled field value if set, zero value otherwise.
 func (o *DefaultResolutionCode) GetEnabled() bool {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		var ret bool
 		return ret
 	}
-
-	return o.Enabled
+	return *o.Enabled
 }
 
-// GetEnabledOk returns a tuple with the Enabled field value
+// GetEnabledOk returns a tuple with the Enabled field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DefaultResolutionCode) GetEnabledOk() (*bool, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Enabled) {
 		return nil, false
 	}
-	return &o.Enabled, true
+	return o.Enabled, true
 }
 
-// SetEnabled sets field value
+// HasEnabled returns a boolean if a field has been set.
+func (o *DefaultResolutionCode) HasEnabled() bool {
+	if o != nil && !IsNil(o.Enabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnabled gets a reference to the given bool and assigns it to the Enabled field.
 func (o *DefaultResolutionCode) SetEnabled(v bool) {
-	o.Enabled = v
+	o.Enabled = &v
 }
 
 // GetKind returns the Kind field value
@@ -103,28 +109,36 @@ func (o *DefaultResolutionCode) SetKind(v SystemResolutionCodeKind) {
 	o.Kind = v
 }
 
-// GetOrder returns the Order field value
+// GetOrder returns the Order field value if set, zero value otherwise.
 func (o *DefaultResolutionCode) GetOrder() int32 {
-	if o == nil {
+	if o == nil || IsNil(o.Order) {
 		var ret int32
 		return ret
 	}
-
-	return o.Order
+	return *o.Order
 }
 
-// GetOrderOk returns a tuple with the Order field value
+// GetOrderOk returns a tuple with the Order field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *DefaultResolutionCode) GetOrderOk() (*int32, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Order) {
 		return nil, false
 	}
-	return &o.Order, true
+	return o.Order, true
 }
 
-// SetOrder sets field value
+// HasOrder returns a boolean if a field has been set.
+func (o *DefaultResolutionCode) HasOrder() bool {
+	if o != nil && !IsNil(o.Order) {
+		return true
+	}
+
+	return false
+}
+
+// SetOrder gets a reference to the given int32 and assigns it to the Order field.
 func (o *DefaultResolutionCode) SetOrder(v int32) {
-	o.Order = v
+	o.Order = &v
 }
 
 func (o DefaultResolutionCode) MarshalJSON() ([]byte, error) {
@@ -137,9 +151,13 @@ func (o DefaultResolutionCode) MarshalJSON() ([]byte, error) {
 
 func (o DefaultResolutionCode) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["enabled"] = o.Enabled
+	if !IsNil(o.Enabled) {
+		toSerialize["enabled"] = o.Enabled
+	}
 	toSerialize["kind"] = o.Kind
-	toSerialize["order"] = o.Order
+	if !IsNil(o.Order) {
+		toSerialize["order"] = o.Order
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -153,9 +171,7 @@ func (o *DefaultResolutionCode) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"enabled",
 		"kind",
-		"order",
 	}
 
 	allProperties := make(map[string]interface{})

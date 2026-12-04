@@ -25,10 +25,10 @@ var _ MappedNullable = &UpdateCaseSettingsLabelOverride{}
 type UpdateCaseSettingsLabelOverride struct {
 	// The case lifecycle settings that this override changes. At least one field must be set.
 	CaseLifecycle CaseLifecycleOverride `json:"caseLifecycle"`
-	// Identifier of the label override, as a read returned it. Omit it for a new override; the server then assigns an id.
+	// Identifier of the label override. Send the id of a stored override to keep it: its label and lifecycle settings are replaced by the ones in the request. An override without an id is new and gets a new id. An override that a request leaves out is deleted. An id that is not a UUID returns 400, and so do two overrides with the same id. An id that no stored override has is kept for a new override.
 	Id *string `json:"id,omitempty" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// The label that a case must have for this override to apply. The match is exact and case-sensitive.
-	Label V1KeyValue `json:"label"`
+	Label LabelOverrideLabel `json:"label"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -39,7 +39,7 @@ type _UpdateCaseSettingsLabelOverride UpdateCaseSettingsLabelOverride
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewUpdateCaseSettingsLabelOverride(caseLifecycle CaseLifecycleOverride, label V1KeyValue) *UpdateCaseSettingsLabelOverride {
+func NewUpdateCaseSettingsLabelOverride(caseLifecycle CaseLifecycleOverride, label LabelOverrideLabel) *UpdateCaseSettingsLabelOverride {
 	this := UpdateCaseSettingsLabelOverride{}
 	this.CaseLifecycle = caseLifecycle
 	this.Label = label
@@ -111,9 +111,9 @@ func (o *UpdateCaseSettingsLabelOverride) SetId(v string) {
 }
 
 // GetLabel returns the Label field value
-func (o *UpdateCaseSettingsLabelOverride) GetLabel() V1KeyValue {
+func (o *UpdateCaseSettingsLabelOverride) GetLabel() LabelOverrideLabel {
 	if o == nil {
-		var ret V1KeyValue
+		var ret LabelOverrideLabel
 		return ret
 	}
 
@@ -122,7 +122,7 @@ func (o *UpdateCaseSettingsLabelOverride) GetLabel() V1KeyValue {
 
 // GetLabelOk returns a tuple with the Label field value
 // and a boolean to check if the value has been set.
-func (o *UpdateCaseSettingsLabelOverride) GetLabelOk() (*V1KeyValue, bool) {
+func (o *UpdateCaseSettingsLabelOverride) GetLabelOk() (*LabelOverrideLabel, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -130,7 +130,7 @@ func (o *UpdateCaseSettingsLabelOverride) GetLabelOk() (*V1KeyValue, bool) {
 }
 
 // SetLabel sets field value
-func (o *UpdateCaseSettingsLabelOverride) SetLabel(v V1KeyValue) {
+func (o *UpdateCaseSettingsLabelOverride) SetLabel(v LabelOverrideLabel) {
 	o.Label = v
 }
 
