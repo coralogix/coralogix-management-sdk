@@ -279,6 +279,11 @@ const (
 	Normal    Behavior = "normal"    // Create, Update, Get
 	Immutable Behavior = "immutable" // Create, Get: a change needs a new resource
 	Computed  Behavior = "computed"  // Get only: read and store, never send
+	// EchoOnUpdate is a field of a list or set item that only the Update request and Get have: the
+	// server assigns it, the user cannot set it, and Update sends the value that state holds so that
+	// the server keeps the item. Create never sends it. It is a nested field only. See
+	// echoOnUpdateRefusal for the shape that has it.
+	EchoOnUpdate Behavior = "echo-on-update"
 )
 
 // ResourceField is a top-level field of the resource.
@@ -349,6 +354,10 @@ type Field struct {
 	// example disabled for enabled.
 	Negated bool
 }
+
+// EchoesOnUpdate reports whether the field has the EchoOnUpdate behavior: a tool reads the value
+// from state, and sends it in the Update request only. The attribute stays computed.
+func (f *Field) EchoesOnUpdate() bool { return f.Behavior == EchoOnUpdate }
 
 // Attrs are the facts about a field in one place (a request body or an object).
 type Attrs struct {

@@ -1791,9 +1791,9 @@ func TestNestedFieldContract(t *testing.T) {
 			updateItem, updateItem + "        extra:\n          type: string\n          x-coralogix-presence: true\n",
 			"FIELD_LIFECYCLE_UNSUPPORTED", "components.schemas.Thing.spec.items[].extra",
 		},
-		"Update field missing from Create": {
-			updateItem, updateItem + "        id:\n          type: string\n          x-coralogix-presence: true\n",
-			"FIELD_LIFECYCLE_UNSUPPORTED", "components.schemas.Thing.spec.items[].id",
+		"Update field missing from Create, required in Update": {
+			updateItem, strings.Replace(updateItem, "required: [name]", "required: [name, id]", 1) + "        id:\n          type: string\n          x-coralogix-presence: true\n",
+			"FIELD_ECHO_ON_UPDATE_UNSUPPORTED", "components.schemas.Thing.spec.items[].id",
 		},
 		"optional in Create, required in Update": {
 			"    ThingSpecUpdate:\n      type: object\n      required: []\n", "    ThingSpecUpdate:\n      type: object\n      required: [mode]\n",
