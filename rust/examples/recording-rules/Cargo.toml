@@ -4,15 +4,15 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "*"
+anyhow = "1.0.103"
 async-trait = "*"
 cx-sdk = { path = "../../cx-sdk" }
-http = "*"
+http = "1"
 prost = "0.12"
 prost-wkt = "0.5"
 prost-wkt-types = "0.5"
 serde_json = "*"
-time = "0.3.36"
-tokio = { version = "*", features = ["full"] }
-tonic = "*"
-chrono = "*"
+time = "0.3.47"
+tokio = { version = "1.54.1", features = ["full"] }
+tonic = "0.14.1"
+chrono = "0.4.20"

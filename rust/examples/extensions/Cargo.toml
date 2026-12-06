@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "*"
+anyhow = "1.0.103"
 cx-sdk = { path = "../../cx-sdk" }
 serde_json = "*"
-time = "0.3.36"
+time = "0.3.47"
 
-tokio = { version = "*", features = ["full"] }
-tonic = "*"
+tokio = { version = "1.54.1", features = ["full"] }
+tonic = "0.14.1"
 uuid = "*"

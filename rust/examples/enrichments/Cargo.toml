@@ -9,6 +9,6 @@ categories = ["asynchronous", "log"]
 authors = []
 
 [dependencies]
-anyhow = "*"
+anyhow = "1.0.103"
 cx-sdk = { path = "../../cx-sdk" }
-tokio = { version = "*", features = ["full"] }
+tokio = { version = "1.54.1", features = ["full"] }
