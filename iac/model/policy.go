@@ -70,6 +70,11 @@ type Policy struct {
 	// only the Update body has the RequestWrapper property. A service can take the resource
 	// directly in its Create request and wrapped in its Replace request.
 	CreateUnwrapped bool
+	// UpdateUnwrapped is set by Build, not by a file: the Update body is the resource itself, and
+	// only the Create body has the RequestWrapper property. An API that moves its Update from a PUT
+	// that wraps the resource to a PATCH that takes the fields (body: "thing" in the proto) keeps
+	// the wrapper in Create.
+	UpdateUnwrapped bool
 	// UpdateIDInBody means that Update has no id in its path. The id is a field of
 	// the resource in the body. Update uses the Create path, unless CustomMethods
 	// names a different path.
@@ -261,7 +266,7 @@ func (p Policy) unwraps(owner, field, component string) bool {
 // WrapperOf is the property that holds the resource in the Create body (create) or the Update
 // body: "" when that body is the resource itself.
 func (p Policy) WrapperOf(create bool) string {
-	if create && p.CreateUnwrapped {
+	if create && p.CreateUnwrapped || !create && p.UpdateUnwrapped {
 		return ""
 	}
 	return p.RequestWrapper
@@ -269,14 +274,18 @@ func (p Policy) WrapperOf(create bool) string {
 
 // unwrappedCreate reports whether only the Update body has the request wrapper property.
 func (p Policy) unwrappedCreate(ops map[verb]foundOp) bool {
-	if p.RequestWrapper == "" {
-		return false
-	}
-	has := func(v verb) bool {
-		s, err := schemaOf(p.bodyOf(ops[v].op))
-		return err == nil && propertyOf(s, p.RequestWrapper) != nil
-	}
-	return !has(opCreate) && has(opUpdate)
+	return p.RequestWrapper != "" && !p.hasWrapper(ops, opCreate) && p.hasWrapper(ops, opUpdate)
+}
+
+// unwrappedUpdate reports whether only the Create body has the request wrapper property.
+func (p Policy) unwrappedUpdate(ops map[verb]foundOp) bool {
+	return p.RequestWrapper != "" && p.hasWrapper(ops, opCreate) && !p.hasWrapper(ops, opUpdate)
+}
+
+// hasWrapper reports whether the body of the operation v has the request wrapper property.
+func (p Policy) hasWrapper(ops map[verb]foundOp, v verb) bool {
+	s, err := schemaOf(p.bodyOf(ops[v].op))
+	return err == nil && propertyOf(s, p.RequestWrapper) != nil
 }
 
 // withBodyMask reads an update mask that a PATCH Update has as a JSON body property, and no query

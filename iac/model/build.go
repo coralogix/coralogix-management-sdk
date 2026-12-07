@@ -103,6 +103,7 @@ func build(doc *v3.Document, name string, ids OperationIDs, policy Policy) (r *R
 		return nil, nil, err
 	}
 	policy.CreateUnwrapped = policy.unwrappedCreate(ops)
+	policy.UpdateUnwrapped = policy.unwrappedUpdate(ops)
 	policy = policy.withBodyMask(ops)
 	// The write of an overwrite resource replaces every item, also when it is a POST. An Update
 	// that the policy states as a POST is no replace: the model records the method and that the

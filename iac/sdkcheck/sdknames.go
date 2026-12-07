@@ -214,7 +214,7 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 		s.add(Ref{Path: "update.body." + r.UpdateMask, Kind: KindField, Owner: s.bodies["update"], Name: goFieldName(r.UpdateMask),
 			Want: "*string", WantValue: "string", Rule: RuleProperty})
 	}
-	if id := ServerSetBodyID(r); id != nil && r.Policy.RequestWrapper == "" {
+	if id := ServerSetBodyID(r); id != nil && r.Policy.WrapperOf(false) == "" {
 		// No Update field sends a server-set id, so Update sets this field of the body itself.
 		// An updateAs line gives the body its own name for the id. The path keeps the name of
 		// the resource field, so a tool finds the ref the same way with or without the line.
@@ -233,10 +233,27 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 		if err := s.wrappedBodyFields(r, wrapper, resource); err != nil {
 			return err
 		}
-		if !r.Policy.CreateUnwrapped {
-			return nil
+	}
+	if r.Policy.WrapperOf(true) == "" {
+		if err := s.createBodyFields(r); err != nil {
+			return err
 		}
 	}
+	if r.Policy.WrapperOf(false) != "" {
+		return nil // the Update body wraps the resource, whose fields the "fields" names cover
+	}
+	for _, f := range r.Fields {
+		if f.Update != nil {
+			if err := s.requestPathField(f, "update", s.bodies["update"], f.Type.UpdateType(), f.Update.Required); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// createBodyFields adds the SDK names of the fields of a Create body that is the resource itself.
+func (s *resolver) createBodyFields(r *model.Resource) error {
 	for _, f := range r.Fields {
 		if folds := r.CreateFolds(f); folds != nil {
 			// Create sends the properties of the object as top-level fields.
@@ -249,16 +266,6 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 		}
 		if f.Create != nil {
 			if err := s.requestPathField(f, "create", s.bodies["create"], f.Type.CreateType(), f.Create.Required); err != nil {
-				return err
-			}
-		}
-	}
-	if r.Policy.RequestWrapper != "" {
-		return nil // the Update body wraps the resource, whose fields the "fields" names cover
-	}
-	for _, f := range r.Fields {
-		if f.Update != nil {
-			if err := s.requestPathField(f, "update", s.bodies["update"], f.Type.UpdateType(), f.Update.Required); err != nil {
 				return err
 			}
 		}
