@@ -1,0 +1,80 @@
+# A released resource like the connectors after their Update moved to a PATCH. Create takes the
+# thing in a wrapper, and the PATCH takes the fields of the thing directly (body: "thing" in the
+# proto), with the id in the path and an update mask.
+openapi: 3.1.0
+info: {title: patch, version: 1.0.0}
+paths:
+  /patch/v1/things:
+    post:
+      tags: [Patch Things Service]
+      operationId: PatchThingsService_CreatePatchThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: CreatePatchThingBody
+              type: object
+              required: [thing]
+              properties:
+                thing: {$ref: '#/components/schemas/PatchThing'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PatchThing'}
+  /patch/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Patch Things Service]
+      operationId: PatchThingsService_GetPatchThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PatchThing'}
+    patch:
+      tags: [Patch Things Service]
+      operationId: PatchThingsService_UpdatePatchThing
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PatchThingUpdate'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PatchThing'}
+    delete:
+      tags: [Patch Things Service]
+      operationId: PatchThingsService_DeletePatchThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeletePatchThingResponse'}
+components:
+  schemas:
+    DeletePatchThingResponse:
+      type: object
+    PatchThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+    PatchThingUpdate:
+      type: object
+      properties:
+        name: {type: string, minLength: 1}
