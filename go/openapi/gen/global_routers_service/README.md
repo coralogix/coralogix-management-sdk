@@ -98,6 +98,7 @@ Class | Method | HTTP request | Description
  - [Filters](docs/Filters.md)
  - [GetGlobalRouterResponse](docs/GetGlobalRouterResponse.md)
  - [GlobalRouter](docs/GlobalRouter.md)
+ - [GlobalRouterView](docs/GlobalRouterView.md)
  - [GlobalRoutersServiceListGlobalRoutersSourceEntityLabelsParameterValue](docs/GlobalRoutersServiceListGlobalRoutersSourceEntityLabelsParameterValue.md)
  - [ListGlobalRoutersResponse](docs/ListGlobalRoutersResponse.md)
  - [MultipleValues](docs/MultipleValues.md)

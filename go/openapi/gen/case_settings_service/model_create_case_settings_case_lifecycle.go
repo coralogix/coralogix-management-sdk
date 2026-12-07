@@ -29,11 +29,11 @@ type CreateCaseSettingsCaseLifecycle struct {
 	AutoClose *AutoCloseConfig `json:"autoClose,omitempty"`
 	// Configuration for inactive cases resolution.
 	AutoResolve CreateCaseSettingsAutoResolveConfig `json:"autoResolve"`
-	// Configuration for automatic case reactivation.
+	// Configuration for automatic case reactivation. Optional; when it is sent, duration and mode are required (400 otherwise) and an omitted enabled is false.
 	CaseReactivationSettings *CaseReactivationSettings `json:"caseReactivationSettings,omitempty"`
 	// KPI thresholds for acknowledgement and resolution, grouped by case priority.
 	Kpi *CaseKPIs `json:"kpi,omitempty"`
-	// Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated.
+	// Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated. In each rule toPriority must be more severe than fromPriority, else the request returns 400.
 	PriorityEscalationSettings *PriorityEscalationSettings `json:"priorityEscalationSettings,omitempty"`
 	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change.
 	PriorityUpdatesSettings *CasePriorityUpdatesSettings `json:"priorityUpdatesSettings,omitempty"`

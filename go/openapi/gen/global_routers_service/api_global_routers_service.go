@@ -478,6 +478,7 @@ type ApiGlobalRoutersServiceListGlobalRoutersRequest struct {
 	ApiService *GlobalRoutersServiceAPIService
 	entityType *NotificationCenterEntityType
 	sourceEntityLabels *map[string]GlobalRoutersServiceListGlobalRoutersSourceEntityLabelsParameterValue
+	view *GlobalRouterView
 }
 
 // Deprecated. Filter routers by entity type.
@@ -489,6 +490,12 @@ func (r ApiGlobalRoutersServiceListGlobalRoutersRequest) EntityType(entityType N
 // Filter routers by source entity labels. Each entry restricts results to routers whose source entity has the matching label values. If empty, all routers are returned.
 func (r ApiGlobalRoutersServiceListGlobalRoutersRequest) SourceEntityLabels(sourceEntityLabels map[string]GlobalRoutersServiceListGlobalRoutersSourceEntityLabelsParameterValue) ApiGlobalRoutersServiceListGlobalRoutersRequest {
 	r.sourceEntityLabels = &sourceEntityLabels
+	return r
+}
+
+// Response view. BASIC returns id, name, description, entityLabels, routingLabels, disabled, createTime and updateTime, without rules, fallback or fallbackTargets. FULL returns the complete router. Omitted or unspecified keeps the full response.
+func (r ApiGlobalRoutersServiceListGlobalRoutersRequest) View(view GlobalRouterView) ApiGlobalRoutersServiceListGlobalRoutersRequest {
+	r.view = &view
 	return r
 }
 
@@ -539,6 +546,11 @@ func (a *GlobalRoutersServiceAPIService) GlobalRoutersServiceListGlobalRoutersEx
 	}
 	if r.sourceEntityLabels != nil {
 		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "source_entity_labels", r.sourceEntityLabels, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.view != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", ""); err != nil {
 			return localVarReturnValue, nil, err
 		}
 	}

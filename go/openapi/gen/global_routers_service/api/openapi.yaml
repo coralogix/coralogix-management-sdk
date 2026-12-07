@@ -51,6 +51,20 @@
               "description": "Filter routers by source entity labels. Each entry restricts results to routers whose source entity has the matching label values. If empty, all routers are returned.",
               "type": "object"
             }
+          },
+          {
+            "description": "Response view. BASIC returns id, name, description, entityLabels, routingLabels, disabled, createTime and updateTime, without rules, fallback or fallbackTargets. FULL returns the complete router. Omitted or unspecified keeps the full response.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/GlobalRouterView"
+                }
+              ],
+              "description": "Response view. BASIC returns id, name, description, entityLabels, routingLabels, disabled, createTime and updateTime, without rules, fallback or fallbackTargets. FULL returns the complete router. Omitted or unspecified keeps the full response."
+            }
           }
         ],
         "responses": {
@@ -564,6 +578,15 @@
           "description": "Find out more about notification center",
           "url": "https://coralogix.com/docs/user-guides/notification-center/introduction/welcome/"
         }
+      },
+      "GlobalRouterView": {
+        "enum": [
+          "GLOBAL_ROUTER_VIEW_UNSPECIFIED",
+          "GLOBAL_ROUTER_VIEW_BASIC",
+          "GLOBAL_ROUTER_VIEW_FULL"
+        ],
+        "type": "string",
+        "description": "Global router List view."
       },
       "ListGlobalRoutersResponse": {
         "title": "List Global Routers Response",

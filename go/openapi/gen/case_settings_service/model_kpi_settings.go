@@ -22,7 +22,7 @@ var _ MappedNullable = &KPISettings{}
 
 // KPISettings Single KPI breach threshold for a specific case priority.
 type KPISettings struct {
-	// Enable or disable this threshold entry.
+	// Enable or disable this threshold entry. An omitted value is false, not true.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Case priority level for which this threshold applies.
 	Priority *CasePriority `json:"priority,omitempty"`

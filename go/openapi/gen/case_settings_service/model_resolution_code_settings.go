@@ -23,9 +23,9 @@ var _ MappedNullable = &ResolutionCodeSettings{}
 
 // ResolutionCodeSettings Configures which resolution codes are available when resolving or closing a case. Ordering is explicit via the order field on each code.
 type ResolutionCodeSettings struct {
-	// User-defined resolution codes and their enablement state.
+	// User-defined resolution codes and their enablement state. The order values must be unique within the list: two codes with the same order, also two codes that omit it, return 400. A label that another code has, ignoring case, returns 400.
 	CustomCodes []CustomResolutionCode `json:"customCodes,omitempty"`
-	// Built-in resolution codes and their enablement state.
+	// Built-in resolution codes and their enablement state. The list may be partial or empty: each of the 10 kinds that it leaves out is added with enabled true and with the next orders after the highest order in the list, in the order of the kind enum (an empty list gives the 10 kinds the orders 0 to 9). Responses list all 10 kinds, also when the request listed fewer. A kind listed twice, or two codes with the same order, returns 400.
 	DefaultCodes []DefaultResolutionCode `json:"defaultCodes"`
 	// Enforcement policy for resolution codes.
 	Enforcement ResolutionCodeEnforcement `json:"enforcement"`

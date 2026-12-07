@@ -23,11 +23,11 @@ var _ MappedNullable = &DefaultResolutionCode{}
 
 // DefaultResolutionCode A built-in resolution code with its enablement state and display order.
 type DefaultResolutionCode struct {
-	// Whether this resolution code is available for selection.
+	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// The built-in system resolution code kind.
 	Kind SystemResolutionCodeKind `json:"kind"`
-	// Display order within the default codes list. Non-negative and unique within the list.
+	// Display order within the default codes list. Non-negative and unique within the list. An omitted value is 0, so two codes that omit it return 400.
 	Order *int32 `json:"order,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

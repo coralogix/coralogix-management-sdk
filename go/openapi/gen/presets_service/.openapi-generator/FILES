@@ -30,6 +30,7 @@ model_notification_center_message_config_field.go
 model_preset.go
 model_preset_summary.go
 model_preset_type.go
+model_preset_view.go
 model_replace_custom_preset_request.go
 model_replace_custom_preset_response.go
 model_v3_filter_operator.go

@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the CaseReactivationSettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CaseReactivationSettings{}
 
-// CaseReactivationSettings Configuration for automatic case reactivation. A resolved case is reactivated when a new matching signal arrives within the configured duration of the case's last resolution.
+// CaseReactivationSettings Configuration for automatic case reactivation. A resolved case is reactivated when a new matching signal arrives within the configured duration of the case's last resolution. When this object is sent in a create request, or in an update request that replaces caseLifecycle or the whole object, duration and mode must be sent: a request without one of them returns 400. An omitted enabled is false.
 type CaseReactivationSettings struct {
 	// Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.
 	Duration string `json:"duration" validate:"regexp=^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$"`
-	// Enable or disable automatic case reactivation.
+	// Enable or disable automatic case reactivation. An omitted value is false. Enabled settings need at least one label condition in the mode; disabled settings may have none, but still need duration and mode.
 	Enabled *bool `json:"enabled,omitempty"`
 	Mode CaseReactivationMode `json:"mode"`
 	AdditionalProperties map[string]interface{}

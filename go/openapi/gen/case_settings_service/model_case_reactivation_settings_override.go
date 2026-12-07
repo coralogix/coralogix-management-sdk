@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the CaseReactivationSettingsOverride type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CaseReactivationSettingsOverride{}
 
-// CaseReactivationSettingsOverride Case reactivation settings of a label override. They replace the case reactivation settings of the team configuration as a whole.
+// CaseReactivationSettingsOverride Case reactivation settings of a label override. They replace the case reactivation settings of the team configuration as a whole. A label override that has them must send enabled, duration and mode: a request without one of them returns 400.
 type CaseReactivationSettingsOverride struct {
 	// Window after a case's resolution during which a new matching signal reactivates it. Must be a whole number of seconds between 1 minute (60s) and 7 days (604800s), inclusive.
 	Duration string `json:"duration" validate:"regexp=^([6-9][0-9]|[1-9][0-9]{2,4}|[1-5][0-9]{5}|60([0-3][0-9]{3}|4[0-7][0-9]{2}|4800))s$"`

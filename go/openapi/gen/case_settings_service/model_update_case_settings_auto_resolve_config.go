@@ -22,7 +22,7 @@ var _ MappedNullable = &UpdateCaseSettingsAutoResolveConfig{}
 
 // UpdateCaseSettingsAutoResolveConfig Configuration for automatically resolving cases after a certain period of inactivity, in an update request. Both fields are optional.
 type UpdateCaseSettingsAutoResolveConfig struct {
-	// Enable/disable automatic resolution.
+	// Enable/disable automatic resolution. When the update replaces autoResolve and this field is omitted, the value is false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Period of inactivity after which cases are automatically resolved. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	InactivePeriod *string `json:"inactivePeriod,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`

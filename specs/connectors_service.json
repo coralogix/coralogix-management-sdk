@@ -39,6 +39,20 @@
               "description": "Filter connectors by the entity type they support.",
               "x-coralogix-presence": true
             }
+          },
+          {
+            "description": "Response view. BASIC returns each connector's id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector. Omitted or unspecified keeps the full response.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ConnectorView"
+                }
+              ],
+              "description": "Response view. BASIC returns each connector's id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector. Omitted or unspecified keeps the full response."
+            }
           }
         ],
         "responses": {
@@ -260,6 +274,20 @@
               ],
               "description": "Filter connector summaries by the entity type they support.",
               "x-coralogix-presence": true
+            }
+          },
+          {
+            "description": "Response view. BASIC returns each connector summary's id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector summary. Omitted or unspecified keeps the full response.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ConnectorView"
+                }
+              ],
+              "description": "Response view. BASIC returns each connector summary's id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector summary. Omitted or unspecified keeps the full response."
             }
           }
         ],
@@ -1073,6 +1101,15 @@
           "description": "Find out more about notification center",
           "url": "https://coralogix.com/docs/user-guides/notification-center/introduction/welcome/"
         }
+      },
+      "ConnectorView": {
+        "enum": [
+          "CONNECTOR_VIEW_UNSPECIFIED",
+          "CONNECTOR_VIEW_BASIC",
+          "CONNECTOR_VIEW_FULL"
+        ],
+        "type": "string",
+        "description": "Connector List view."
       },
       "CreateConnectorResponse": {
         "title": "Create Connector Response",

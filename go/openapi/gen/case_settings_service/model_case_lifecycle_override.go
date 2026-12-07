@@ -28,11 +28,11 @@ type CaseLifecycleOverride struct {
 	AutoClose *AutoCloseConfig `json:"autoClose,omitempty"`
 	// Configuration for inactive cases resolution.
 	AutoResolve *AutoResolveConfig `json:"autoResolve,omitempty"`
-	// Configuration for automatic case reactivation.
+	// Configuration for automatic case reactivation. When it is set, enabled, duration and mode are required.
 	CaseReactivationSettings *CaseReactivationSettingsOverride `json:"caseReactivationSettings,omitempty"`
 	// KPI thresholds. When set, they replace all KPI thresholds of the team configuration.
 	Kpi *CaseKPIs `json:"kpi,omitempty"`
-	// Configuration for automatic priority escalation of unacknowledged cases.
+	// Configuration for automatic priority escalation of unacknowledged cases. In each rule toPriority must be more severe than fromPriority, else the request returns 400.
 	PriorityEscalationSettings *PriorityEscalationSettings `json:"priorityEscalationSettings,omitempty"`
 	// Configuration for case priority changes driven by indicator updates.
 	PriorityUpdatesSettings *CasePriorityUpdatesSettings `json:"priorityUpdatesSettings,omitempty"`

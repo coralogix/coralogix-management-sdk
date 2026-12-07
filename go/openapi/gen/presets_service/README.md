@@ -115,6 +115,7 @@ Class | Method | HTTP request | Description
  - [Preset](docs/Preset.md)
  - [PresetSummary](docs/PresetSummary.md)
  - [PresetType](docs/PresetType.md)
+ - [PresetView](docs/PresetView.md)
  - [ReplaceCustomPresetRequest](docs/ReplaceCustomPresetRequest.md)
  - [ReplaceCustomPresetResponse](docs/ReplaceCustomPresetResponse.md)
  - [V3FilterOperator](docs/V3FilterOperator.md)

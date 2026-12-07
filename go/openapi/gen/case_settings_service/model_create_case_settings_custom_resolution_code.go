@@ -23,11 +23,11 @@ var _ MappedNullable = &CreateCaseSettingsCustomResolutionCode{}
 
 // CreateCaseSettingsCustomResolutionCode A user-defined resolution code in a create request. The server assigns its id.
 type CreateCaseSettingsCustomResolutionCode struct {
-	// Whether this resolution code is available for selection.
+	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Label of the custom resolution code.
 	Label string `json:"label" validate:"regexp=^[\\s\\S]*$"`
-	// Display order within the custom codes list. Non-negative and unique within the list.
+	// Display order within the custom codes list. Non-negative and unique within the list. An omitted value is 0, so two codes that omit it return 400.
 	Order *int32 `json:"order,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

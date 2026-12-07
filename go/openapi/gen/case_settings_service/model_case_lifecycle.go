@@ -29,15 +29,15 @@ type CaseLifecycle struct {
 	AutoClose AutoCloseConfig `json:"autoClose"`
 	// Configuration for inactive cases resolution.
 	AutoResolve AutoResolveConfig `json:"autoResolve"`
-	// Configuration for automatic case reactivation. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale.
+	// Configuration for automatic case reactivation. Omitted when none is stored.
 	CaseReactivationSettings *CaseReactivationSettings `json:"caseReactivationSettings,omitempty"`
 	// KPI thresholds for acknowledgement and resolution, grouped by case priority.
 	Kpi CaseKPIs `json:"kpi"`
-	// Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated. Always present in responses. On update, omitting this field resets the stored configuration to that default; when present it replaces the stored configuration wholesale.
+	// Configuration for automatic priority escalation of unacknowledged cases. Always present in responses: {enabled: false} when nothing is stored, so no case is escalated. A rule escalates to a more severe priority than its fromPriority.
 	PriorityEscalationSettings PriorityEscalationSettings `json:"priorityEscalationSettings"`
-	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; reads surface the default when nothing is stored. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale.
+	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; the default is returned when nothing is stored.
 	PriorityUpdatesSettings CasePriorityUpdatesSettings `json:"priorityUpdatesSettings"`
-	// Configuration for resolution codes available when resolving or closing a case. On update, omitting this field clears the stored configuration and reads then surface the system defaults; when present it replaces the stored configuration wholesale.
+	// Configuration for resolution codes available when resolving or closing a case. Always present in responses: the system defaults (enforcement optional, all 10 default codes enabled) when nothing is stored.
 	ResolutionCodes ResolutionCodeSettings `json:"resolutionCodes"`
 	// Period after resolution during which new cases are snoozed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	ResolutionSnoozePeriod string `json:"resolutionSnoozePeriod" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`

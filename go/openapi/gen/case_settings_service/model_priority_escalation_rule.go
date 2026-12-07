@@ -23,11 +23,11 @@ var _ MappedNullable = &PriorityEscalationRule{}
 
 // PriorityEscalationRule A single escalation step. A case at fromPriority that has remained unacknowledged for at least period is raised to toPriority.
 type PriorityEscalationRule struct {
-	// Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.
+	// Priority the case must currently have for this rule to apply. Priorities run from the most to the least severe: CASE_PRIORITY_P1, CASE_PRIORITY_P2, CASE_PRIORITY_P3, CASE_PRIORITY_P4, CASE_PRIORITY_P5. A rule raises the priority, so CASE_PRIORITY_P1 cannot be a fromPriority: no priority is more severe. CASE_PRIORITY_UNSPECIFIED is not accepted.
 	FromPriority CasePriority `json:"fromPriority"`
 	// Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
 	Period string `json:"period" validate:"regexp=^[1-9][0-9]{0,10}s$"`
-	// Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
+	// Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority, in the order CASE_PRIORITY_P1 (most severe), CASE_PRIORITY_P2, CASE_PRIORITY_P3, CASE_PRIORITY_P4, CASE_PRIORITY_P5 (least severe). An equal or a less severe priority returns 400, for example fromPriority CASE_PRIORITY_P1 with toPriority CASE_PRIORITY_P1. CASE_PRIORITY_UNSPECIFIED is not accepted.
 	ToPriority CasePriority `json:"toPriority"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

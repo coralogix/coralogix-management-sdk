@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the MatchLabelCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MatchLabelCondition{}
 
-// MatchLabelCondition Matches a case when the label key is present and its value equals any of the listed values (OR). An absent or empty values list checks only that the key exists, regardless of its value. The configured values list is preserved when reading settings; it is not expanded to observed label values.
+// MatchLabelCondition Matches a case when the label key is present and its value equals any of the listed values (OR). Each condition needs at least one value: a condition with an absent or empty values list returns 400, also when the settings are disabled. The configured values list is preserved when reading settings; it is not expanded to observed label values.
 type MatchLabelCondition struct {
 	// Label key to match.
 	Key string `json:"key" validate:"regexp=^[\\s\\S]*$"`
-	// Accepted label values, OR-evaluated for this key. An absent or empty list checks only that the key exists, regardless of its value.
+	// Accepted label values, OR-evaluated for this key. At least one value is required: an absent or empty list returns 400, also when the settings are disabled.
 	Values []string `json:"values,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

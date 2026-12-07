@@ -101,6 +101,7 @@ Class | Method | HTTP request | Description
  - [ConnectorConfig](docs/ConnectorConfig.md)
  - [ConnectorSummary](docs/ConnectorSummary.md)
  - [ConnectorTypeSummary](docs/ConnectorTypeSummary.md)
+ - [ConnectorView](docs/ConnectorView.md)
  - [CreateConnectorRequest](docs/CreateConnectorRequest.md)
  - [CreateConnectorResponse](docs/CreateConnectorResponse.md)
  - [Delivery](docs/Delivery.md)
