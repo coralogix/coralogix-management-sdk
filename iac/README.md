@@ -95,6 +95,12 @@ A released resource (`Policy.Existing`) does not infer it: it states a body mask
 
 The facade puts the mask in the body when a named body would break the gRPC clients. A full replace (`PUT`) and an Update by `POST` have no mask.
 
+## Validate only
+
+A `Create` or an `Update` can have the AIP-163 validate-only query parameter: an optional `boolean` named `validate_only` (or `validateOnly`). With `validate_only=true`, the API runs every check of the real call and stores nothing. The model sets `Resource.CreateValidateOnly` and `Resource.UpdateValidateOnly` when the operation has it. A resource that always exists has no own Create call, so `CreateValidateOnly` is the value of its Update. The SDK setter is `ValidateOnly(bool)` on the request builder (`create.validateOnly` and `update.validateOnly` in `sdkcheck.Names`). The parameter is no resource field.
+
+Any other shape of the parameter is `VALIDATE_ONLY_INVALID`: it is not in the query, it is not a boolean, it is required, or it appears under both names. Generation and the check reject the same contracts. A `Get` or a `Delete` ignores the parameter.
+
 ## List
 
 `Resource.List` describes the operation that lists the resources. The model records facts. The tool decides what to generate from them.

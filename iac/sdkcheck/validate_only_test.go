@@ -1,0 +1,81 @@
+// Copyright 2026 Coralogix Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package sdkcheck
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/coralogix/coralogix-management-sdk/iac/model"
+)
+
+// The validate-only setter has one name, ValidateOnly, for both parameter names. It is a method of
+// the request builder, like the update-mask setter, so a missing one is reported the same way.
+func TestNamesHaveTheValidateOnlySetter(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "model", "testdata", "openapi.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := strings.Replace(string(data), "      operationId: ThingsService_CreateThing\n",
+		"      operationId: ThingsService_CreateThing\n      parameters:\n        - name: validate_only\n          in: query\n          schema: {type: boolean}\n", 1)
+	spec = strings.Replace(spec, "        - name: updateMask\n",
+		"        - name: validateOnly\n          in: query\n          schema: {type: boolean}\n        - name: updateMask\n", 1)
+	if spec == string(data) {
+		t.Fatal("cannot add the parameters")
+	}
+	doc, err := model.Load([]byte(spec))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := model.Build(doc, "Thing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs, err := Names(r, "Things Service", "example.com/sdk", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]Ref{}
+	for _, ref := range refs {
+		got[ref.Path] = ref
+	}
+	for path, builder := range map[string]string{
+		"create.validateOnly": "ApiThingsServiceCreateThingRequest",
+		"update.validateOnly": "ApiThingsServiceUpdateThingRequest",
+	} {
+		ref, ok := got[path]
+		if !ok {
+			t.Fatalf("no ref %s", path)
+		}
+		want := Ref{Path: path, Kind: KindMethod, Pkg: ref.Pkg, Owner: builder, Name: "ValidateOnly",
+			Want: "func(validateOnly bool) " + builder, Rule: RuleParameter}
+		if ref != want {
+			t.Errorf("ref %s = %+v, want %+v", path, ref, want)
+		}
+		if mask := got["update.mask"]; ref.Kind != mask.Kind || ref.Rule != mask.Rule {
+			t.Errorf("ref %s is %s/%s, the mask setter is %s/%s", path, ref.Kind, ref.Rule, mask.Kind, mask.Rule)
+		}
+	}
+}
+
+func TestNamesWithoutValidateOnlyHaveNoSetter(t *testing.T) {
+	for _, ref := range thingNames(t, nil) {
+		if strings.HasSuffix(ref.Path, ".validateOnly") {
+			t.Errorf("ref %s: the contract has no validate-only parameter", ref.Path)
+		}
+	}
+}

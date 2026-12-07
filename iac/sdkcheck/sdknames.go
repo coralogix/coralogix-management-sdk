@@ -513,6 +513,12 @@ func (s *resolver) operation(r *model.Resource, name string, op model.Operation,
 		s.add(Ref{Path: path + ".mask", Kind: KindMethod, Owner: builder, Name: goFieldName(r.UpdateMask),
 			Want: "func(" + lowerFirst(goFieldName(r.UpdateMask)) + " string) " + builder, Rule: RuleParameter})
 	}
+	if name == "create" && r.CreateValidateOnly || name == "update" && r.UpdateValidateOnly {
+		// validate_only and validateOnly have one setter, ValidateOnly.
+		if err := s.querySetter(path+".validateOnly", builder, "validateOnly", &model.Type{Kind: model.Bool}); err != nil {
+			return err
+		}
+	}
 
 	switch {
 	case op.Body == "":

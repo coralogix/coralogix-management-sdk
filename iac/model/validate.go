@@ -223,7 +223,11 @@ func operationCandidateIssues(location string, role verb, candidate foundOp, p P
 			Remediation: remediation,
 		}}
 	}
-	return requiredParameterIssues(location, role, candidate, p)
+	report := requiredParameterIssues(location, role, candidate, p)
+	if err := validateOnlyIssue(location, role, candidate); err != nil {
+		report = append(report, err.issue())
+	}
+	return report
 }
 
 // deleteOverrideLocation is the line of the behavior-overrides file that names the Delete operation.
