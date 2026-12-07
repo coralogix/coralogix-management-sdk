@@ -23,7 +23,7 @@ var _ MappedNullable = &MatchLabels{}
 
 // MatchLabels Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21.
 type MatchLabels struct {
-	// Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and, when values are specified, its value to match any listed value. Must not be empty.
+	// Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions.
 	Labels []MatchLabelCondition `json:"labels"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -22,7 +22,7 @@ var _ MappedNullable = &IndicatorFilter{}
 
 // IndicatorFilter Object for filtering signals to be processed by the cases pipeline. The filters will be AND'ed together.
 type IndicatorFilter struct {
-	// Enable/disable this filter
+	// Enable/disable this filter. An omitted value is stored as false, and a response returns it as false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Selected entity labels for filtering
 	EntityLabels *EntityLabelFilter `json:"entityLabels,omitempty"`

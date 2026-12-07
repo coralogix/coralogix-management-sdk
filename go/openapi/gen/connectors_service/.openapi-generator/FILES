@@ -13,6 +13,7 @@ model_connector.go
 model_connector_config.go
 model_connector_summary.go
 model_connector_type_summary.go
+model_connector_view.go
 model_create_connector_request.go
 model_create_connector_response.go
 model_delivery.go

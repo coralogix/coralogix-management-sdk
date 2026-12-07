@@ -23,9 +23,9 @@ var _ MappedNullable = &CreateCaseSettingsResolutionCodeSettings{}
 
 // CreateCaseSettingsResolutionCodeSettings Resolution code settings in a create request. The enforcement must be sent. The default codes and the custom codes are optional: the server completes the default codes.
 type CreateCaseSettingsResolutionCodeSettings struct {
-	// User-defined resolution codes and their enablement state.
+	// User-defined resolution codes and their enablement state. The order values must be unique within the list: two codes with the same order, also two codes that omit it, return 400. A label that another code has, ignoring case, returns 400.
 	CustomCodes []CreateCaseSettingsCustomResolutionCode `json:"customCodes,omitempty"`
-	// Built-in resolution codes and their enablement state.
+	// Built-in resolution codes and their enablement state. The list may be partial or empty: each of the 10 kinds that it leaves out is added with enabled true and with the next orders after the highest order in the list, in the order of the kind enum (an empty list gives the 10 kinds the orders 0 to 9). Responses list all 10 kinds, also when the request listed fewer. A kind listed twice, or two codes with the same order, returns 400.
 	DefaultCodes []DefaultResolutionCode `json:"defaultCodes,omitempty"`
 	// Enforcement policy for resolution codes.
 	Enforcement ResolutionCodeEnforcement `json:"enforcement"`

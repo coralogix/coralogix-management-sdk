@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the PriorityEscalationSettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PriorityEscalationSettings{}
 
-// PriorityEscalationSettings Configuration for automatically raising the priority of unacknowledged cases after a period of time. An absent rules field is equivalent to an empty list.
+// PriorityEscalationSettings Configuration for automatically raising the priority of unacknowledged cases after a period of time. When the object is sent, enabled must be sent. An absent rules field is equivalent to an empty list. The rules are checked also when enabled is false: a rule whose toPriority is not more severe than its fromPriority, or two rules with the same fromPriority, returns 400.
 type PriorityEscalationSettings struct {
 	// Enable or disable priority escalation. When false, no rule is applied.
 	Enabled bool `json:"enabled"`
-	// Escalation rules. Each rule applies to cases at its fromPriority; at most one rule per fromPriority. An empty list means no escalation rule is configured.
+	// Escalation rules. Each rule applies to cases at its fromPriority; at most one rule per fromPriority. In each rule toPriority must be more severe than fromPriority (CASE_PRIORITY_P1 is the most severe, CASE_PRIORITY_P5 the least). An empty list means no escalation rule is configured.
 	Rules []PriorityEscalationRule `json:"rules,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

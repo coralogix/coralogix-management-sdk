@@ -36,7 +36,12 @@ tags:
   - name: Case Events service
     description: Manage case events, comments, and external thread synchronization.
   - name: Case Settings service
-    description: Manage case settings team configurations.
+    description: >-
+      Manage the case settings team configuration. A team has one configuration:
+      a create request answers 400 when the team already has one. Get, update
+      and delete need the configuration id; getActive finds the configuration
+      without an id and answers 404 when the team has none. Delete removes the
+      team configuration.
   - name: Cases notification service
     description: Track notification adjacent data for cases.
   - name: Cases service
@@ -6482,7 +6487,11 @@ paths:
         Create a new case settings team configuration with an optional display
         name and settings. A team has at most one configuration: when one
         exists, the request is rejected with 400 and a message that names the
-        existing configuration; update that configuration instead.
+        existing configuration; update that configuration instead. In
+        caseLifecycle, suppressionPeriod, resolutionSnoozePeriod, autoResolve
+        (enabled and inactivePeriod) and alertSuppressionStrategy are required.
+        Optional omitted values are stored as: enabled false, order 0, and the
+        defaults that each field describes.
 
 
         Requires the following permissions:
@@ -6574,10 +6583,14 @@ paths:
         - case-config:Update
   /cases/cases/case-settings/v1/configs/{id}:
     get:
-      description: |-
+      description: >-
         Retrieve a single case settings team configuration by its identifier.
+        The configuration is the response body, not wrapped (getActive wraps it
+        in caseSettings).
+
 
         Requires the following permissions:
+
         - `case-config:Read`
       operationId: CaseSettingsService_GetCaseSettings
       parameters:
@@ -6639,7 +6652,8 @@ paths:
         - case-config:Read
     delete:
       description: >-
-        Delete a case settings team configuration by its identifier. Deleting an
+        Delete the case settings team configuration with the given identifier.
+        The team then has no configuration until a new create. Deleting an
         identifier that does not exist is not an error: the request is answered
         with 200.
 
@@ -6700,7 +6714,8 @@ paths:
     patch:
       description: >-
         Update the display name and/or settings of an existing case settings
-        team configuration.
+        team configuration. The id is the id of the configuration (getActive
+        finds it).
 
 
         Requires the following permissions:
@@ -6834,10 +6849,12 @@ paths:
   /cases/cases/case-settings/v1/configs:getActive:
     get:
       description: >-
-        Retrieve the currently active case settings team configuration (after
-        any org- or user-level precedence resolution). A team has at most one
-        configuration, and this call returns it: the same one that a second
-        create reports in its 400. It answers 404 when the team has none.
+        Retrieve the case settings team configuration of the team, without its
+        id. A team has at most one configuration, and this call returns it: the
+        same one that a second create reports in its 400. Unlike Get by id,
+        which returns the configuration as the response body, this call returns
+        it wrapped: the body is {"caseSettings": {...}}. It answers 404 when the
+        team has none.
 
 
         Requires the following permissions:
@@ -18973,6 +18990,24 @@ paths:
               - $ref: '#/components/schemas/notification_center.EntityType'
             description: Filter connectors by the entity type they support.
             x-coralogix-presence: true
+        - description: >-
+            Response view. BASIC returns each connector's id, type, teamId,
+            name, description, createTime and updateTime, without
+            connectorConfig, configOverrides or resolvedConnectorConfig. FULL
+            returns the complete connector. Omitted or unspecified keeps the
+            full response.
+          in: query
+          name: view
+          required: false
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ConnectorView'
+            description: >-
+              Response view. BASIC returns each connector's id, type, teamId,
+              name, description, createTime and updateTime, without
+              connectorConfig, configOverrides or resolvedConnectorConfig. FULL
+              returns the complete connector. Omitted or unspecified keeps the
+              full response.
       responses:
         '200':
           content:
@@ -19123,6 +19158,24 @@ paths:
               - $ref: '#/components/schemas/notification_center.EntityType'
             description: Filter connector summaries by the entity type they support.
             x-coralogix-presence: true
+        - description: >-
+            Response view. BASIC returns each connector summary's id, type,
+            teamId, name, description, createTime and updateTime, without
+            connectorConfig, configOverrides or resolvedConnectorConfig. FULL
+            returns the complete connector summary. Omitted or unspecified keeps
+            the full response.
+          in: query
+          name: view
+          required: false
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ConnectorView'
+            description: >-
+              Response view. BASIC returns each connector summary's id, type,
+              teamId, name, description, createTime and updateTime, without
+              connectorConfig, configOverrides or resolvedConnectorConfig. FULL
+              returns the complete connector summary. Omitted or unspecified
+              keeps the full response.
       responses:
         '200':
           content:
@@ -19888,6 +19941,34 @@ paths:
             examples:
               - ALERTS
             x-coralogix-presence: true
+        - description: >-
+            Response view. Preset summaries hold only basic fields, so BASIC and
+            FULL return the same response. Omitted or unspecified keeps the full
+            response.
+          in: query
+          name: view
+          required: false
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/PresetView'
+            description: >-
+              Response view. Preset summaries hold only basic fields, so BASIC
+              and FULL return the same response. Omitted or unspecified keeps
+              the full response.
+        - description: >-
+            Filter preset summaries by preset type. SYSTEM returns system
+            presets only. CUSTOM returns custom presets only. Omitted or
+            PRESET_TYPE_UNSPECIFIED returns all presets.
+          in: query
+          name: preset_type
+          required: false
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/PresetType'
+            description: >-
+              Filter preset summaries by preset type. SYSTEM returns system
+              presets only. CUSTOM returns custom presets only. Omitted or
+              PRESET_TYPE_UNSPECIFIED returns all presets.
       responses:
         '200':
           content:
@@ -20041,6 +20122,22 @@ paths:
               results to routers whose source entity has the matching label
               values. If empty, all routers are returned.
             type: object
+        - description: >-
+            Response view. BASIC returns id, name, description, entityLabels,
+            routingLabels, disabled, createTime and updateTime, without rules,
+            fallback or fallbackTargets. FULL returns the complete router.
+            Omitted or unspecified keeps the full response.
+          in: query
+          name: view
+          required: false
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/GlobalRouterView'
+            description: >-
+              Response view. BASIC returns id, name, description, entityLabels,
+              routingLabels, disabled, createTime and updateTime, without rules,
+              fallback or fallbackTargets. FULL returns the complete router.
+              Omitted or unspecified keeps the full response.
       responses:
         '200':
           content:
@@ -28848,7 +28945,7 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Enable/disable automatic resolution
+          description: Enable/disable automatic resolution. An omitted value is false.
         inactivePeriod:
           description: >-
             Period of inactivity after which cases are automatically resolved. A
@@ -31058,9 +31155,8 @@ components:
           allOf:
             - $ref: '#/components/schemas/CaseReactivationSettings'
           description: >-
-            Configuration for automatic case reactivation. On update, omitting
-            this field clears the stored configuration; when present it replaces
-            the stored configuration wholesale.
+            Configuration for automatic case reactivation. Omitted when none is
+            stored.
         kpi:
           allOf:
             - $ref: '#/components/schemas/CaseKPIs'
@@ -31072,11 +31168,9 @@ components:
             - $ref: '#/components/schemas/PriorityEscalationSettings'
           description: >-
             Configuration for automatic priority escalation of unacknowledged
-            cases. Optional in requests: when it is omitted, the system stores
-            the default {enabled: false}, so no case is escalated. Always
-            present in responses. On update, omitting this field resets the
-            stored configuration to that default; when present it replaces the
-            stored configuration wholesale.
+            cases. Always present in responses: {enabled: false} when nothing is
+            stored, so no case is escalated. A rule escalates to a more severe
+            priority than its fromPriority.
         priorityUpdatesSettings:
           allOf:
             - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
@@ -31088,18 +31182,16 @@ components:
             allowed. When it is provided, allowedUpdates must not be null;
             omitting it is equivalent to an empty list, which is accepted and
             means no priority update results in a priority change. Always
-            present in responses; reads surface the default when nothing is
-            stored. On update, omitting this field clears the stored
-            configuration; when present it replaces the stored configuration
-            wholesale.
+            present in responses; the default is returned when nothing is
+            stored.
         resolutionCodes:
           allOf:
             - $ref: '#/components/schemas/ResolutionCodeSettings'
           description: >-
             Configuration for resolution codes available when resolving or
-            closing a case. On update, omitting this field clears the stored
-            configuration and reads then surface the system defaults; when
-            present it replaces the stored configuration wholesale.
+            closing a case. Always present in responses: the system defaults
+            (enforcement optional, all 10 default codes enabled) when nothing is
+            stored.
         resolutionSnoozePeriod:
           description: >-
             Period after resolution during which new cases are snoozed. A number
@@ -31154,7 +31246,9 @@ components:
         caseReactivationSettings:
           allOf:
             - $ref: '#/components/schemas/CaseReactivationSettingsOverride'
-          description: Configuration for automatic case reactivation.
+          description: >-
+            Configuration for automatic case reactivation. When it is set,
+            enabled, duration and mode are required.
         kpi:
           allOf:
             - $ref: '#/components/schemas/CaseKPIs'
@@ -31166,7 +31260,8 @@ components:
             - $ref: '#/components/schemas/PriorityEscalationSettings'
           description: >-
             Configuration for automatic priority escalation of unacknowledged
-            cases.
+            cases. In each rule toPriority must be more severe than
+            fromPriority, else the request returns 400.
         priorityUpdatesSettings:
           allOf:
             - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
@@ -31603,13 +31698,20 @@ components:
           x-coralogix-presence: true
         enabled:
           type: boolean
-          description: Enable or disable automatic case reactivation.
+          description: >-
+            Enable or disable automatic case reactivation. An omitted value is
+            false. Enabled settings need at least one label condition in the
+            mode; disabled settings may have none, but still need duration and
+            mode.
         mode:
           $ref: '#/components/schemas/CaseReactivationMode'
       description: >-
         Configuration for automatic case reactivation. A resolved case is
         reactivated when a new matching signal arrives within the configured
-        duration of the case's last resolution.
+        duration of the case's last resolution. When this object is sent in a
+        create request, or in an update request that replaces caseLifecycle or
+        the whole object, duration and mode must be sent: a request without one
+        of them returns 400. An omitted enabled is false.
     CaseReactivationSettingsOverride:
       title: Case reactivation settings override
       required:
@@ -31641,7 +31743,9 @@ components:
           $ref: '#/components/schemas/CaseReactivationMode'
       description: >-
         Case reactivation settings of a label override. They replace the case
-        reactivation settings of the team configuration as a whole.
+        reactivation settings of the team configuration as a whole. A label
+        override that has them must send enabled, duration and mode: a request
+        without one of them returns 400.
     CaseReference:
       title: Case reference
       required:
@@ -31877,7 +31981,14 @@ components:
           minLength: 20
           type: string
           x-coralogix-presence: true
-      description: Team-level configuration entity for case management.
+      description: >-
+        Team-level configuration entity for case management. A team has one
+        configuration: a create request answers 400 when the team already has
+        one, and the message names the existing configuration. Get, update and
+        delete need the configuration id (the id of the create response). The
+        getActive call finds the configuration without an id, and answers 404
+        when the team has none. Delete removes the configuration of the team;
+        the team then has no case settings configuration until a new create.
     CaseStatus:
       enum:
         - CASE_STATUS_UNSPECIFIED
@@ -33895,6 +34006,13 @@ components:
         description: Find out more about notification center
         url: >-
           https://coralogix.com/docs/user-guides/notification-center/introduction/welcome/
+    ConnectorView:
+      enum:
+        - CONNECTOR_VIEW_UNSPECIFIED
+        - CONNECTOR_VIEW_BASIC
+        - CONNECTOR_VIEW_FULL
+      type: string
+      description: Connector List view.
     Constant:
       type: object
       properties:
@@ -34352,7 +34470,10 @@ components:
         caseReactivationSettings:
           allOf:
             - $ref: '#/components/schemas/CaseReactivationSettings'
-          description: Configuration for automatic case reactivation.
+          description: >-
+            Configuration for automatic case reactivation. Optional; when it is
+            sent, duration and mode are required (400 otherwise) and an omitted
+            enabled is false.
         kpi:
           allOf:
             - $ref: '#/components/schemas/CaseKPIs'
@@ -34365,7 +34486,9 @@ components:
           description: >-
             Configuration for automatic priority escalation of unacknowledged
             cases. Optional in requests: when it is omitted, the system stores
-            the default {enabled: false}, so no case is escalated.
+            the default {enabled: false}, so no case is escalated. In each rule
+            toPriority must be more severe than fromPriority, else the request
+            returns 400.
         priorityUpdatesSettings:
           allOf:
             - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
@@ -34420,7 +34543,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Whether this resolution code is available for selection.
+          description: >-
+            Whether this resolution code is available for selection. An omitted
+            value is false.
         label:
           maxLength: 100
           minLength: 1
@@ -34433,7 +34558,8 @@ components:
           type: integer
           description: >-
             Display order within the custom codes list. Non-negative and unique
-            within the list.
+            within the list. An omitted value is 0, so two codes that omit it
+            return 400.
           format: int32
       description: >-
         A user-defined resolution code in a create request. The server assigns
@@ -34559,14 +34685,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CreateCaseSettingsCustomResolutionCode'
-          description: User-defined resolution codes and their enablement state.
+          description: >-
+            User-defined resolution codes and their enablement state. The order
+            values must be unique within the list: two codes with the same
+            order, also two codes that omit it, return 400. A label that another
+            code has, ignoring case, returns 400.
         defaultCodes:
           maxItems: 100
           minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/DefaultResolutionCode'
-          description: Built-in resolution codes and their enablement state.
+          description: >-
+            Built-in resolution codes and their enablement state. The list may
+            be partial or empty: each of the 10 kinds that it leaves out is
+            added with enabled true and with the next orders after the highest
+            order in the list, in the order of the kind enum (an empty list
+            gives the 10 kinds the orders 0 to 9). Responses list all 10 kinds,
+            also when the request listed fewer. A kind listed twice, or two
+            codes with the same order, returns 400.
         enforcement:
           allOf:
             - $ref: '#/components/schemas/ResolutionCodeEnforcement'
@@ -35530,7 +35667,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Whether this resolution code is available for selection.
+          description: >-
+            Whether this resolution code is available for selection. An omitted
+            value is false.
         id:
           maxLength: 36
           minLength: 36
@@ -35555,7 +35694,8 @@ components:
           type: integer
           description: >-
             Display order within the custom codes list. Non-negative and unique
-            within the list.
+            within the list. An omitted value is 0, so two codes that omit it
+            return 400.
           format: int32
       description: >-
         A user-defined resolution code with its enablement state and display
@@ -36714,7 +36854,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Whether this resolution code is available for selection.
+          description: >-
+            Whether this resolution code is available for selection. An omitted
+            value is false.
         kind:
           allOf:
             - $ref: '#/components/schemas/SystemResolutionCodeKind'
@@ -36725,7 +36867,8 @@ components:
           type: integer
           description: >-
             Display order within the default codes list. Non-negative and unique
-            within the list.
+            within the list. An omitted value is 0, so two codes that omit it
+            return 400.
           format: int32
       description: A built-in resolution code with its enablement state and display order.
     DeleteAccessPolicy:
@@ -40876,10 +41019,10 @@ components:
         caseSettings:
           allOf:
             - $ref: '#/components/schemas/CaseSettings'
-          description: The active case settings
+          description: The case settings team configuration of the team
       description: >-
-        Response containing the case settings team configuration currently
-        active for the caller.
+        Response containing the case settings team configuration of the team, in
+        the caseSettings property.
     GetAiApplicationByIdResponse:
       type: object
       properties:
@@ -42566,7 +42709,9 @@ components:
           type: boolean
           description: >-
             Enable/disable this setting. When this is disabled, no alerts will
-            be processed for cases.
+            be processed for cases. An omitted value is false, not true: a
+            request that omits it stores a configuration that processes no
+            alerts.
         filteringConditions:
           maxItems: 1000
           minItems: 0
@@ -42576,7 +42721,8 @@ components:
           description: >-
             Whitelist conditions for the alerts to be processed. Empty list
             means all alerts are processed. Filtering_condition evaluations will
-            be OR'ed together
+            be OR'ed together. Each condition has its own enabled flag: an
+            omitted value is false, and responses return it explicitly.
       description: >-
         Team-level indicator configuration options for case management,
         including case lifecycle and event filtering conditions.
@@ -42681,6 +42827,13 @@ components:
         description: Find out more about notification center
         url: >-
           https://coralogix.com/docs/user-guides/notification-center/introduction/welcome/
+    GlobalRouterView:
+      enum:
+        - GLOBAL_ROUTER_VIEW_UNSPECIFIED
+        - GLOBAL_ROUTER_VIEW_BASIC
+        - GLOBAL_ROUTER_VIEW_FULL
+      type: string
+      description: Global router List view.
     GoToDashboardTemplateAction:
       type: object
       properties:
@@ -45556,7 +45709,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Enable/disable this filter
+          description: >-
+            Enable/disable this filter. An omitted value is stored as false, and
+            a response returns it as false.
         entityLabels:
           allOf:
             - $ref: '#/components/schemas/EntityLabelFilter'
@@ -46591,7 +46746,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Enable or disable this threshold entry.
+          description: >-
+            Enable or disable this threshold entry. An omitted value is false,
+            not true.
           examples:
             - true
         priority:
@@ -49742,18 +49899,19 @@ components:
             pattern: ^[\s\S]*$
             type: string
             description: >-
-              Accepted label values, OR-evaluated for this key. An absent or
-              empty list checks only that the key exists, regardless of its
-              value.
+              Accepted label values, OR-evaluated for this key. At least one
+              value is required: an absent or empty list returns 400, also when
+              the settings are disabled.
           description: >-
-            Accepted label values, OR-evaluated for this key. An absent or empty
-            list checks only that the key exists, regardless of its value.
+            Accepted label values, OR-evaluated for this key. At least one value
+            is required: an absent or empty list returns 400, also when the
+            settings are disabled.
       description: >-
         Matches a case when the label key is present and its value equals any of
-        the listed values (OR). An absent or empty values list checks only that
-        the key exists, regardless of its value. The configured values list is
-        preserved when reading settings; it is not expanded to observed label
-        values.
+        the listed values (OR). Each condition needs at least one value: a
+        condition with an absent or empty values list returns 400, also when the
+        settings are disabled. The configured values list is preserved when
+        reading settings; it is not expanded to observed label values.
     MatchLabels:
       title: Match labels case reactivation mode
       required:
@@ -49768,8 +49926,10 @@ components:
             $ref: '#/components/schemas/MatchLabelCondition'
           description: >-
             Label conditions for the case, AND-evaluated; every condition must
-            match. Each condition requires its key to exist and, when values are
-            specified, its value to match any listed value. Must not be empty.
+            match. Each condition requires its key to exist and its value to
+            match any listed value, and needs at least one value. Must not be
+            empty when enabled is true; disabled settings may have no
+            conditions.
       description: >-
         Applies automatic case reactivation only when the case satisfies every
         listed label condition (AND). Values within each condition are
@@ -53563,6 +53723,13 @@ components:
         - CUSTOM
       type: string
       description: Preset type.
+    PresetView:
+      enum:
+        - PRESET_VIEW_UNSPECIFIED
+        - PRESET_VIEW_BASIC
+        - PRESET_VIEW_FULL
+      type: string
+      description: Preset List view.
     Presets:
       title: Presets
       type: object
@@ -53725,6 +53892,10 @@ components:
             - $ref: '#/components/schemas/CasePriority'
           description: >-
             Priority the case must currently have for this rule to apply.
+            Priorities run from the most to the least severe: CASE_PRIORITY_P1,
+            CASE_PRIORITY_P2, CASE_PRIORITY_P3, CASE_PRIORITY_P4,
+            CASE_PRIORITY_P5. A rule raises the priority, so CASE_PRIORITY_P1
+            cannot be a fromPriority: no priority is more severe.
             CASE_PRIORITY_UNSPECIFIED is not accepted.
           examples:
             - CASE_PRIORITY_P3
@@ -53749,8 +53920,12 @@ components:
           description: >-
             Priority the case is raised to, for example CASE_PRIORITY_P2 when
             fromPriority is CASE_PRIORITY_P3. Must be more severe than
-            fromPriority: an equal or a less severe priority returns 400.
-            CASE_PRIORITY_UNSPECIFIED is not accepted.
+            fromPriority, in the order CASE_PRIORITY_P1 (most severe),
+            CASE_PRIORITY_P2, CASE_PRIORITY_P3, CASE_PRIORITY_P4,
+            CASE_PRIORITY_P5 (least severe). An equal or a less severe priority
+            returns 400, for example fromPriority CASE_PRIORITY_P1 with
+            toPriority CASE_PRIORITY_P1. CASE_PRIORITY_UNSPECIFIED is not
+            accepted.
           examples:
             - CASE_PRIORITY_P2
       description: >-
@@ -53776,12 +53951,17 @@ components:
             $ref: '#/components/schemas/PriorityEscalationRule'
           description: >-
             Escalation rules. Each rule applies to cases at its fromPriority; at
-            most one rule per fromPriority. An empty list means no escalation
-            rule is configured.
+            most one rule per fromPriority. In each rule toPriority must be more
+            severe than fromPriority (CASE_PRIORITY_P1 is the most severe,
+            CASE_PRIORITY_P5 the least). An empty list means no escalation rule
+            is configured.
       description: >-
         Configuration for automatically raising the priority of unacknowledged
-        cases after a period of time. An absent rules field is equivalent to an
-        empty list.
+        cases after a period of time. When the object is sent, enabled must be
+        sent. An absent rules field is equivalent to an empty list. The rules
+        are checked also when enabled is false: a rule whose toPriority is not
+        more severe than its fromPriority, or two rules with the same
+        fromPriority, returns 400.
     PriorityOverride:
       type: object
       properties:
@@ -56250,14 +56430,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomResolutionCode'
-          description: User-defined resolution codes and their enablement state.
+          description: >-
+            User-defined resolution codes and their enablement state. The order
+            values must be unique within the list: two codes with the same
+            order, also two codes that omit it, return 400. A label that another
+            code has, ignoring case, returns 400.
         defaultCodes:
           maxItems: 100
           minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/DefaultResolutionCode'
-          description: Built-in resolution codes and their enablement state.
+          description: >-
+            Built-in resolution codes and their enablement state. The list may
+            be partial or empty: each of the 10 kinds that it leaves out is
+            added with enabled true and with the next orders after the highest
+            order in the list, in the order of the kind enum (an empty list
+            gives the 10 kinds the orders 0 to 9). Responses list all 10 kinds,
+            also when the request listed fewer. A kind listed twice, or two
+            codes with the same order, returns 400.
         enforcement:
           allOf:
             - $ref: '#/components/schemas/ResolutionCodeEnforcement'
@@ -61889,7 +62080,9 @@ components:
       type: object
       properties:
         enabled:
-          description: Enable/disable automatic resolution.
+          description: >-
+            Enable/disable automatic resolution. When the update replaces
+            autoResolve and this field is omitted, the value is false.
           type: boolean
           x-coralogix-presence: true
         inactivePeriod:
@@ -61932,9 +62125,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/CaseReactivationSettings'
           description: >-
-            Configuration for automatic case reactivation. On update, omitting
-            this field clears the stored configuration; when present it replaces
-            the stored configuration wholesale.
+            Configuration for automatic case reactivation. When the update
+            replaces caseLifecycle (no updateMask, or updateMask names
+            caseLifecycle), omitting this field clears the stored configuration;
+            when present it replaces the stored configuration wholesale and
+            needs duration and mode (400 otherwise); an omitted enabled is
+            false. With an updateMask path inside caseReactivationSettings, only
+            the named fields change and the others keep their stored value;
+            duration and mode cannot be cleared.
         kpi:
           allOf:
             - $ref: '#/components/schemas/CaseKPIs'
@@ -61948,9 +62146,13 @@ components:
             Configuration for automatic priority escalation of unacknowledged
             cases. Optional in requests: when it is omitted, the system stores
             the default {enabled: false}, so no case is escalated. Always
-            present in responses. On update, omitting this field resets the
-            stored configuration to that default; when present it replaces the
-            stored configuration wholesale.
+            present in responses. When the update replaces caseLifecycle (no
+            updateMask, or updateMask names caseLifecycle), omitting this field
+            resets the stored configuration to that default; with an updateMask
+            path inside caseLifecycle, the field changes only when the mask
+            names it. When present it replaces the stored configuration
+            wholesale. In each rule toPriority must be more severe than
+            fromPriority, else the request returns 400.
         priorityUpdatesSettings:
           allOf:
             - $ref: '#/components/schemas/CasePriorityUpdatesSettings'
@@ -62013,7 +62215,9 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Whether this resolution code is available for selection.
+          description: >-
+            Whether this resolution code is available for selection. An omitted
+            value is false.
         id:
           description: >-
             Identifier of the custom resolution code. Send the id of a stored
@@ -62041,7 +62245,8 @@ components:
           type: integer
           description: >-
             Display order within the custom codes list. Non-negative and unique
-            within the list.
+            within the list. An omitted value is 0, so two codes that omit it
+            return 400.
           format: int32
       description: A user-defined resolution code in an update request.
     UpdateCaseSettingsLabelOverride:
@@ -62182,14 +62387,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UpdateCaseSettingsCustomResolutionCode'
-          description: User-defined resolution codes and their enablement state.
+          description: >-
+            User-defined resolution codes and their enablement state. The order
+            values must be unique within the list: two codes with the same
+            order, also two codes that omit it, return 400. A label that another
+            code has, ignoring case, returns 400.
         defaultCodes:
           maxItems: 100
           minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/DefaultResolutionCode'
-          description: Built-in resolution codes and their enablement state.
+          description: >-
+            Built-in resolution codes and their enablement state. The list may
+            be partial or empty: each of the 10 kinds that it leaves out is
+            added with enabled true and with the next orders after the highest
+            order in the list, in the order of the kind enum (an empty list
+            gives the 10 kinds the orders 0 to 9). Responses list all 10 kinds,
+            also when the request listed fewer. A kind listed twice, or two
+            codes with the same order, returns 400.
         enforcement:
           allOf:
             - $ref: '#/components/schemas/ResolutionCodeEnforcement'

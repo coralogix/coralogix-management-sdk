@@ -21,9 +21,9 @@ var _ = bytes.MinRead
 // checks if the GetActiveCaseSettingsResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetActiveCaseSettingsResponse{}
 
-// GetActiveCaseSettingsResponse Response containing the case settings team configuration currently active for the caller.
+// GetActiveCaseSettingsResponse Response containing the case settings team configuration of the team, in the caseSettings property.
 type GetActiveCaseSettingsResponse struct {
-	// The active case settings
+	// The case settings team configuration of the team
 	CaseSettings CaseSettings `json:"caseSettings"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

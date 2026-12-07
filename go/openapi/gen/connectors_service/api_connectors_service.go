@@ -1303,6 +1303,7 @@ type ApiConnectorsServiceListConnectorSummariesRequest struct {
 	ApiService *ConnectorsServiceAPIService
 	connectorType *NotificationCenterConnectorType
 	supportedByEntityType *NotificationCenterEntityType
+	view *ConnectorView
 }
 
 // Filter connector summaries by their type.
@@ -1314,6 +1315,12 @@ func (r ApiConnectorsServiceListConnectorSummariesRequest) ConnectorType(connect
 // Filter connector summaries by the entity type they support.
 func (r ApiConnectorsServiceListConnectorSummariesRequest) SupportedByEntityType(supportedByEntityType NotificationCenterEntityType) ApiConnectorsServiceListConnectorSummariesRequest {
 	r.supportedByEntityType = &supportedByEntityType
+	return r
+}
+
+// Response view. BASIC returns each connector summary&#39;s id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector summary. Omitted or unspecified keeps the full response.
+func (r ApiConnectorsServiceListConnectorSummariesRequest) View(view ConnectorView) ApiConnectorsServiceListConnectorSummariesRequest {
+	r.view = &view
 	return r
 }
 
@@ -1364,6 +1371,11 @@ func (a *ConnectorsServiceAPIService) ConnectorsServiceListConnectorSummariesExe
 	}
 	if r.supportedByEntityType != nil {
 		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "supported_by_entity_type", r.supportedByEntityType, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.view != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", ""); err != nil {
 			return localVarReturnValue, nil, err
 		}
 	}
@@ -1426,6 +1438,7 @@ type ApiConnectorsServiceListConnectorsRequest struct {
 	ApiService *ConnectorsServiceAPIService
 	connectorType *NotificationCenterConnectorType
 	supportedByEntityType *NotificationCenterEntityType
+	view *ConnectorView
 }
 
 // Filter connectors by their type.
@@ -1437,6 +1450,12 @@ func (r ApiConnectorsServiceListConnectorsRequest) ConnectorType(connectorType N
 // Filter connectors by the entity type they support.
 func (r ApiConnectorsServiceListConnectorsRequest) SupportedByEntityType(supportedByEntityType NotificationCenterEntityType) ApiConnectorsServiceListConnectorsRequest {
 	r.supportedByEntityType = &supportedByEntityType
+	return r
+}
+
+// Response view. BASIC returns each connector&#39;s id, type, teamId, name, description, createTime and updateTime, without connectorConfig, configOverrides or resolvedConnectorConfig. FULL returns the complete connector. Omitted or unspecified keeps the full response.
+func (r ApiConnectorsServiceListConnectorsRequest) View(view ConnectorView) ApiConnectorsServiceListConnectorsRequest {
+	r.view = &view
 	return r
 }
 
@@ -1487,6 +1506,11 @@ func (a *ConnectorsServiceAPIService) ConnectorsServiceListConnectorsExecute(r A
 	}
 	if r.supportedByEntityType != nil {
 		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "supported_by_entity_type", r.supportedByEntityType, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.view != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", ""); err != nil {
 			return localVarReturnValue, nil, err
 		}
 	}

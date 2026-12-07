@@ -407,6 +407,34 @@
               ],
               "x-coralogix-presence": true
             }
+          },
+          {
+            "description": "Response view. Preset summaries hold only basic fields, so BASIC and FULL return the same response. Omitted or unspecified keeps the full response.",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PresetView"
+                }
+              ],
+              "description": "Response view. Preset summaries hold only basic fields, so BASIC and FULL return the same response. Omitted or unspecified keeps the full response."
+            }
+          },
+          {
+            "description": "Filter preset summaries by preset type. SYSTEM returns system presets only. CUSTOM returns custom presets only. Omitted or PRESET_TYPE_UNSPECIFIED returns all presets.",
+            "in": "query",
+            "name": "preset_type",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PresetType"
+                }
+              ],
+              "description": "Filter preset summaries by preset type. SYSTEM returns system presets only. CUSTOM returns custom presets only. Omitted or PRESET_TYPE_UNSPECIFIED returns all presets."
+            }
           }
         ],
         "responses": {
@@ -945,6 +973,15 @@
         ],
         "type": "string",
         "description": "Preset type."
+      },
+      "PresetView": {
+        "enum": [
+          "PRESET_VIEW_UNSPECIFIED",
+          "PRESET_VIEW_BASIC",
+          "PRESET_VIEW_FULL"
+        ],
+        "type": "string",
+        "description": "Preset List view."
       },
       "ReplaceCustomPresetResponse": {
         "title": "Replace Custom Preset Response",

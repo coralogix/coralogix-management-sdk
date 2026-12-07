@@ -23,13 +23,13 @@ var _ MappedNullable = &CustomResolutionCode{}
 
 // CustomResolutionCode A user-defined resolution code with its enablement state and display order.
 type CustomResolutionCode struct {
-	// Whether this resolution code is available for selection.
+	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id.
 	Id string `json:"id" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// Label of the custom resolution code.
 	Label string `json:"label" validate:"regexp=^[\\s\\S]*$"`
-	// Display order within the custom codes list. Non-negative and unique within the list.
+	// Display order within the custom codes list. Non-negative and unique within the list. An omitted value is 0, so two codes that omit it return 400.
 	Order *int32 `json:"order,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

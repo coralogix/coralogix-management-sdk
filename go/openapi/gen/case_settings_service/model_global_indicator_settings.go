@@ -22,9 +22,9 @@ var _ MappedNullable = &GlobalIndicatorSettings{}
 
 // GlobalIndicatorSettings Team-level indicator configuration options for case management, including case lifecycle and event filtering conditions.
 type GlobalIndicatorSettings struct {
-	// Enable/disable this setting. When this is disabled, no alerts will be processed for cases.
+	// Enable/disable this setting. When this is disabled, no alerts will be processed for cases. An omitted value is false, not true: a request that omits it stores a configuration that processes no alerts.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Whitelist conditions for the alerts to be processed. Empty list means all alerts are processed. Filtering_condition evaluations will be OR'ed together
+	// Whitelist conditions for the alerts to be processed. Empty list means all alerts are processed. Filtering_condition evaluations will be OR'ed together. Each condition has its own enabled flag: an omitted value is false, and responses return it explicitly.
 	FilteringConditions []IndicatorFilter `json:"filteringConditions,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

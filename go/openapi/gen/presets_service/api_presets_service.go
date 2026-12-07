@@ -721,6 +721,8 @@ type ApiPresetsServiceListPresetSummariesRequest struct {
 	ApiService *PresetsServiceAPIService
 	connectorType *NotificationCenterConnectorType
 	entityType *NotificationCenterEntityType
+	view *PresetView
+	presetType *PresetType
 }
 
 // Filter preset summaries by their connector type.
@@ -732,6 +734,18 @@ func (r ApiPresetsServiceListPresetSummariesRequest) ConnectorType(connectorType
 // Filter preset summaries by their entity type.
 func (r ApiPresetsServiceListPresetSummariesRequest) EntityType(entityType NotificationCenterEntityType) ApiPresetsServiceListPresetSummariesRequest {
 	r.entityType = &entityType
+	return r
+}
+
+// Response view. Preset summaries hold only basic fields, so BASIC and FULL return the same response. Omitted or unspecified keeps the full response.
+func (r ApiPresetsServiceListPresetSummariesRequest) View(view PresetView) ApiPresetsServiceListPresetSummariesRequest {
+	r.view = &view
+	return r
+}
+
+// Filter preset summaries by preset type. SYSTEM returns system presets only. CUSTOM returns custom presets only. Omitted or PRESET_TYPE_UNSPECIFIED returns all presets.
+func (r ApiPresetsServiceListPresetSummariesRequest) PresetType(presetType PresetType) ApiPresetsServiceListPresetSummariesRequest {
+	r.presetType = &presetType
 	return r
 }
 
@@ -782,6 +796,16 @@ func (a *PresetsServiceAPIService) PresetsServiceListPresetSummariesExecute(r Ap
 	}
 	if r.entityType != nil {
 		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "entity_type", r.entityType, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.view != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.presetType != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "preset_type", r.presetType, "form", ""); err != nil {
 			return localVarReturnValue, nil, err
 		}
 	}

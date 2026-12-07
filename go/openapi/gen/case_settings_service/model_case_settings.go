@@ -22,7 +22,7 @@ var _ = bytes.MinRead
 // checks if the CaseSettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CaseSettings{}
 
-// CaseSettings Team-level configuration entity for case management.
+// CaseSettings Team-level configuration entity for case management. A team has one configuration: a create request answers 400 when the team already has one, and the message names the existing configuration. Get, update and delete need the configuration id (the id of the create response). The getActive call finds the configuration without an id, and answers 404 when the team has none. Delete removes the configuration of the team; the team then has no case settings configuration until a new create.
 type CaseSettings struct {
 	// Case lifecycle settings for the team
 	CaseLifecycle CaseLifecycle `json:"caseLifecycle"`

@@ -16,6 +16,7 @@ model_filter_path_and_values.go
 model_filters.go
 model_get_global_router_response.go
 model_global_router.go
+model_global_router_view.go
 model_global_routers_service_list_global_routers_source_entity_labels_parameter_value.go
 model_list_global_routers_response.go
 model_multiple_values.go
