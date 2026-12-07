@@ -34647,8 +34647,6 @@ components:
         with no automatic case-linking rules.
     CreateCaseSettingsLinkingRule:
       title: Create case settings linking rule
-      required:
-        - matchLabels
       type: object
       properties:
         enabled:
@@ -34657,13 +34655,15 @@ components:
           default: false
         matchLabels:
           maxItems: 100
-          minItems: 1
+          minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/CreateCaseSettingsLinkingLabelRule'
           description: >-
             Label conditions that a case must satisfy for this rule to apply.
-            AND-evaluated; must not be empty.
+            AND-evaluated. Must not be empty when enabled is true: an empty or
+            omitted list returns 400 then. A disabled rule accepts an empty list
+            and an omitted matchLabels.
         muteChildCases:
           type: boolean
           description: >-
@@ -47788,7 +47788,6 @@ components:
       required:
         - enabled
         - muteChildCases
-        - matchLabels
       type: object
       properties:
         enabled:
@@ -47797,13 +47796,15 @@ components:
           default: false
         matchLabels:
           maxItems: 100
-          minItems: 1
+          minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/LinkingLabelRule'
           description: >-
             Label conditions that a case must satisfy for this rule to apply.
-            AND-evaluated; must not be empty.
+            AND-evaluated. Must not be empty when enabled is true: an empty or
+            omitted list returns 400 then. A disabled rule accepts an empty list
+            and an omitted matchLabels.
         muteChildCases:
           type: boolean
           description: >-
@@ -49914,13 +49915,11 @@ components:
         reading settings; it is not expanded to observed label values.
     MatchLabels:
       title: Match labels case reactivation mode
-      required:
-        - labels
       type: object
       properties:
         labels:
           maxItems: 100
-          minItems: 1
+          minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/MatchLabelCondition'
@@ -49928,14 +49927,16 @@ components:
             Label conditions for the case, AND-evaluated; every condition must
             match. Each condition requires its key to exist and its value to
             match any listed value, and needs at least one value. Must not be
-            empty when enabled is true; disabled settings may have no
-            conditions.
+            empty when enabled is true: an empty or omitted list returns 400
+            then. Disabled settings accept an empty list and an omitted labels.
       description: >-
         Applies automatic case reactivation only when the case satisfies every
         listed label condition (AND). Values within each condition are
         OR-evaluated. For example, conditions key1: [value11, value22] and key2:
         [value21] require key1 to have value equal to either value11 or value22
-        AND key2 to have value value21.
+        AND key2 to have value value21. Enabled settings need at least one
+        condition; disabled settings may send labels as an empty list or leave
+        it out.
     Max:
       type: object
       properties:
@@ -62349,8 +62350,6 @@ components:
         case-linking rules.
     UpdateCaseSettingsLinkingRule:
       title: Update case settings linking rule
-      required:
-        - matchLabels
       type: object
       properties:
         enabled:
@@ -62359,13 +62358,15 @@ components:
           default: false
         matchLabels:
           maxItems: 100
-          minItems: 1
+          minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/UpdateCaseSettingsLinkingLabelRule'
           description: >-
             Label conditions that a case must satisfy for this rule to apply.
-            AND-evaluated; must not be empty.
+            AND-evaluated. Must not be empty when enabled is true: an empty or
+            omitted list returns 400 then. A disabled rule accepts an empty list
+            and an omitted matchLabels.
         muteChildCases:
           type: boolean
           description: >-

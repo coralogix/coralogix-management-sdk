@@ -13,7 +13,6 @@ package cases_service
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -21,10 +20,10 @@ var _ = bytes.MinRead
 // checks if the MatchLabels type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MatchLabels{}
 
-// MatchLabels Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21.
+// MatchLabels Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21. Enabled settings need at least one condition; disabled settings may send labels as an empty list or leave it out.
 type MatchLabels struct {
-	// Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions.
-	Labels []MatchLabelCondition `json:"labels"`
+	// Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels.
+	Labels []MatchLabelCondition `json:"labels,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -35,9 +34,8 @@ type _MatchLabels MatchLabels
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewMatchLabels(labels []MatchLabelCondition) *MatchLabels {
+func NewMatchLabels() *MatchLabels {
 	this := MatchLabels{}
-	this.Labels = labels
 	return &this
 }
 
@@ -49,26 +47,34 @@ func NewMatchLabelsWithDefaults() *MatchLabels {
 	return &this
 }
 
-// GetLabels returns the Labels field value
+// GetLabels returns the Labels field value if set, zero value otherwise.
 func (o *MatchLabels) GetLabels() []MatchLabelCondition {
-	if o == nil {
+	if o == nil || IsNil(o.Labels) {
 		var ret []MatchLabelCondition
 		return ret
 	}
-
 	return o.Labels
 }
 
-// GetLabelsOk returns a tuple with the Labels field value
+// GetLabelsOk returns a tuple with the Labels field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *MatchLabels) GetLabelsOk() ([]MatchLabelCondition, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Labels) {
 		return nil, false
 	}
 	return o.Labels, true
 }
 
-// SetLabels sets field value
+// HasLabels returns a boolean if a field has been set.
+func (o *MatchLabels) HasLabels() bool {
+	if o != nil && !IsNil(o.Labels) {
+		return true
+	}
+
+	return false
+}
+
+// SetLabels gets a reference to the given []MatchLabelCondition and assigns it to the Labels field.
 func (o *MatchLabels) SetLabels(v []MatchLabelCondition) {
 	o.Labels = v
 }
@@ -83,7 +89,9 @@ func (o MatchLabels) MarshalJSON() ([]byte, error) {
 
 func (o MatchLabels) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["labels"] = o.Labels
+	if !IsNil(o.Labels) {
+		toSerialize["labels"] = o.Labels
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -93,27 +101,6 @@ func (o MatchLabels) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *MatchLabels) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"labels",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varMatchLabels := _MatchLabels{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

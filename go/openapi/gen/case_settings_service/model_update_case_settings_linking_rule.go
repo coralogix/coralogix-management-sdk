@@ -13,7 +13,6 @@ package case_settings_service
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -25,8 +24,8 @@ var _ MappedNullable = &UpdateCaseSettingsLinkingRule{}
 type UpdateCaseSettingsLinkingRule struct {
 	// Enable or disable this rule. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty.
-	MatchLabels []UpdateCaseSettingsLinkingLabelRule `json:"matchLabels"`
+	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated. Must not be empty when enabled is true: an empty or omitted list returns 400 then. A disabled rule accepts an empty list and an omitted matchLabels.
+	MatchLabels []UpdateCaseSettingsLinkingLabelRule `json:"matchLabels,omitempty"`
 	// When true, newly linked child cases are automatically muted. An omitted value is false.
 	MuteChildCases *bool `json:"muteChildCases,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -39,9 +38,8 @@ type _UpdateCaseSettingsLinkingRule UpdateCaseSettingsLinkingRule
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewUpdateCaseSettingsLinkingRule(matchLabels []UpdateCaseSettingsLinkingLabelRule) *UpdateCaseSettingsLinkingRule {
+func NewUpdateCaseSettingsLinkingRule() *UpdateCaseSettingsLinkingRule {
 	this := UpdateCaseSettingsLinkingRule{}
-	this.MatchLabels = matchLabels
 	return &this
 }
 
@@ -85,26 +83,34 @@ func (o *UpdateCaseSettingsLinkingRule) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetMatchLabels returns the MatchLabels field value
+// GetMatchLabels returns the MatchLabels field value if set, zero value otherwise.
 func (o *UpdateCaseSettingsLinkingRule) GetMatchLabels() []UpdateCaseSettingsLinkingLabelRule {
-	if o == nil {
+	if o == nil || IsNil(o.MatchLabels) {
 		var ret []UpdateCaseSettingsLinkingLabelRule
 		return ret
 	}
-
 	return o.MatchLabels
 }
 
-// GetMatchLabelsOk returns a tuple with the MatchLabels field value
+// GetMatchLabelsOk returns a tuple with the MatchLabels field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateCaseSettingsLinkingRule) GetMatchLabelsOk() ([]UpdateCaseSettingsLinkingLabelRule, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.MatchLabels) {
 		return nil, false
 	}
 	return o.MatchLabels, true
 }
 
-// SetMatchLabels sets field value
+// HasMatchLabels returns a boolean if a field has been set.
+func (o *UpdateCaseSettingsLinkingRule) HasMatchLabels() bool {
+	if o != nil && !IsNil(o.MatchLabels) {
+		return true
+	}
+
+	return false
+}
+
+// SetMatchLabels gets a reference to the given []UpdateCaseSettingsLinkingLabelRule and assigns it to the MatchLabels field.
 func (o *UpdateCaseSettingsLinkingRule) SetMatchLabels(v []UpdateCaseSettingsLinkingLabelRule) {
 	o.MatchLabels = v
 }
@@ -154,7 +160,9 @@ func (o UpdateCaseSettingsLinkingRule) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	toSerialize["matchLabels"] = o.MatchLabels
+	if !IsNil(o.MatchLabels) {
+		toSerialize["matchLabels"] = o.MatchLabels
+	}
 	if !IsNil(o.MuteChildCases) {
 		toSerialize["muteChildCases"] = o.MuteChildCases
 	}
@@ -167,27 +175,6 @@ func (o UpdateCaseSettingsLinkingRule) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *UpdateCaseSettingsLinkingRule) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"matchLabels",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varUpdateCaseSettingsLinkingRule := _UpdateCaseSettingsLinkingRule{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

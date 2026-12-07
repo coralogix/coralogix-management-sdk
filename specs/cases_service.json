@@ -7767,22 +7767,19 @@
       },
       "MatchLabels": {
         "title": "Match labels case reactivation mode",
-        "required": [
-          "labels"
-        ],
         "type": "object",
         "properties": {
           "labels": {
             "maxItems": 100,
-            "minItems": 1,
+            "minItems": 0,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MatchLabelCondition"
             },
-            "description": "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions."
+            "description": "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels."
           }
         },
-        "description": "Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21."
+        "description": "Applies automatic case reactivation only when the case satisfies every listed label condition (AND). Values within each condition are OR-evaluated. For example, conditions key1: [value11, value22] and key2: [value21] require key1 to have value equal to either value11 or value22 AND key2 to have value value21. Enabled settings need at least one condition; disabled settings may send labels as an empty list or leave it out."
       },
       "MetricLink": {
         "title": "Metric link",
