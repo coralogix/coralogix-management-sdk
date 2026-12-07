@@ -25,8 +25,8 @@ var _ MappedNullable = &LinkingRule{}
 type LinkingRule struct {
 	// Enable or disable this rule. An omitted value is false.
 	Enabled bool `json:"enabled"`
-	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty.
-	MatchLabels []LinkingLabelRule `json:"matchLabels"`
+	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated. Must not be empty when enabled is true: an empty or omitted list returns 400 then. A disabled rule accepts an empty list and an omitted matchLabels.
+	MatchLabels []LinkingLabelRule `json:"matchLabels,omitempty"`
 	// When true, newly linked child cases are automatically muted. An omitted value is false.
 	MuteChildCases bool `json:"muteChildCases"`
 	AdditionalProperties map[string]interface{}
@@ -39,10 +39,9 @@ type _LinkingRule LinkingRule
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewLinkingRule(enabled bool, matchLabels []LinkingLabelRule, muteChildCases bool) *LinkingRule {
+func NewLinkingRule(enabled bool, muteChildCases bool) *LinkingRule {
 	this := LinkingRule{}
 	this.Enabled = enabled
-	this.MatchLabels = matchLabels
 	this.MuteChildCases = muteChildCases
 	return &this
 }
@@ -79,26 +78,34 @@ func (o *LinkingRule) SetEnabled(v bool) {
 	o.Enabled = v
 }
 
-// GetMatchLabels returns the MatchLabels field value
+// GetMatchLabels returns the MatchLabels field value if set, zero value otherwise.
 func (o *LinkingRule) GetMatchLabels() []LinkingLabelRule {
-	if o == nil {
+	if o == nil || IsNil(o.MatchLabels) {
 		var ret []LinkingLabelRule
 		return ret
 	}
-
 	return o.MatchLabels
 }
 
-// GetMatchLabelsOk returns a tuple with the MatchLabels field value
+// GetMatchLabelsOk returns a tuple with the MatchLabels field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *LinkingRule) GetMatchLabelsOk() ([]LinkingLabelRule, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.MatchLabels) {
 		return nil, false
 	}
 	return o.MatchLabels, true
 }
 
-// SetMatchLabels sets field value
+// HasMatchLabels returns a boolean if a field has been set.
+func (o *LinkingRule) HasMatchLabels() bool {
+	if o != nil && !IsNil(o.MatchLabels) {
+		return true
+	}
+
+	return false
+}
+
+// SetMatchLabels gets a reference to the given []LinkingLabelRule and assigns it to the MatchLabels field.
 func (o *LinkingRule) SetMatchLabels(v []LinkingLabelRule) {
 	o.MatchLabels = v
 }
@@ -138,7 +145,9 @@ func (o LinkingRule) MarshalJSON() ([]byte, error) {
 func (o LinkingRule) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["enabled"] = o.Enabled
-	toSerialize["matchLabels"] = o.MatchLabels
+	if !IsNil(o.MatchLabels) {
+		toSerialize["matchLabels"] = o.MatchLabels
+	}
 	toSerialize["muteChildCases"] = o.MuteChildCases
 
 	for key, value := range o.AdditionalProperties {
@@ -154,7 +163,6 @@ func (o *LinkingRule) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"enabled",
-		"matchLabels",
 		"muteChildCases",
 	}
 
