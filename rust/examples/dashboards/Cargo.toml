@@ -9,11 +9,11 @@ categories = ["asynchronous", "log"]
 authors = []
 
 [dependencies]
-anyhow = "*"
+anyhow = "1.0.103"
 async-trait = "*"
 cx-sdk = { path = "../../cx-sdk" }
-http = "*"
+http = "1"
 serde_json = "*"
-tokio = { version = "*", features = ["full"] }
-tonic = "*"
+tokio = { version = "1.54.1", features = ["full"] }
+tonic = "0.14.1"
 uuid = { version = "*", features = ["serde", "v4"] }

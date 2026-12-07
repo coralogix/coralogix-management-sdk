@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "*"
+anyhow = "1.0.103"
 async-trait = "*"
 cx-sdk = { path = "../../cx-sdk" }
-http = "*"
-tokio = { version = "*", features = ["full"] }
-tonic = "*"
+http = "1"
+tokio = { version = "1.54.1", features = ["full"] }
+tonic = "0.14.1"
 uuid = { version = "*", features = ["v4"] }
