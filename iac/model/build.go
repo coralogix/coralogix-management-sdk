@@ -42,6 +42,11 @@ const (
 	updateMaskProtoField = "update_mask"
 	extPresence          = "x-coralogix-presence"
 	extCollection        = "x-coralogix-collection"
+
+	// validateOnlyField and validateOnlyProtoField are the names of the AIP-163 validate-only query
+	// parameter of Create and Update, as for the update mask.
+	validateOnlyField      = "validateOnly"
+	validateOnlyProtoField = "validate_only"
 )
 
 // Load parses an OpenAPI 3 document.
@@ -107,6 +112,7 @@ func build(doc *v3.Document, name string, ids OperationIDs, policy Policy) (r *R
 	if err := r.readCreateValues(ops[opCreate]); err != nil {
 		return nil, nil, err
 	}
+	r.readValidateOnly(ops)
 	if err := r.readOperations(ops); err != nil {
 		return nil, nil, err
 	}
@@ -274,6 +280,9 @@ func findOperations(doc *v3.Document, name string, ids OperationIDs, p Policy) (
 		if params := unsupportedRequiredParameters(v, f, p); len(params) != 0 {
 			return nil, fmt.Errorf("%s: required %s parameter %q is not supported", v, params[0].In, params[0].Name)
 		}
+		if err := validateOnlyIssue("paths."+strings.ToLower(string(v)), v, f); err != nil {
+			return nil, err
+		}
 	}
 	return found, nil
 }
@@ -286,6 +295,9 @@ func unsupportedRequiredParameters(role verb, op foundOp, policy Policy) []*v3.P
 		}
 		if role == opUpdate && p.In == "query" && isUpdateMaskName(p.Name) {
 			continue
+		}
+		if isWriteRole(role) && isValidateOnlyName(p.Name) {
+			continue // validateOnlyIssue reports a required one as VALIDATE_ONLY_INVALID.
 		}
 		if _, sent := policy.GetQuery[p.Name]; role == opGet && p.In == "query" && sent {
 			continue
@@ -1324,6 +1336,75 @@ func (r *Resource) readUpdateMask(mask *v3.Parameter) error {
 func isUpdateMaskName(name string) bool {
 	return name == updateMaskField || name == updateMaskProtoField
 }
+
+// readValidateOnly records whether Create and Update have the validate-only query parameter.
+// findOperations has checked its shape.
+func (r *Resource) readValidateOnly(ops map[verb]foundOp) {
+	r.CreateValidateOnly = len(validateOnlyParameters(ops[opCreate])) != 0
+	r.UpdateValidateOnly = len(validateOnlyParameters(ops[opUpdate])) != 0
+}
+
+// validateOnlyIssue checks the AIP-163 validate-only parameter of a Create or Update operation. It
+// is nil when the operation has no such parameter, or one optional boolean query parameter. Any
+// other shape is VALIDATE_ONLY_INVALID: a tool cannot send it as a dry-run flag, and a required
+// one would turn every write into a dry run. Generation (findOperations) and the check
+// (operationCandidateIssues) both call it, so they accept the same contracts.
+func validateOnlyIssue(location string, role verb, op foundOp) *contractError {
+	if !isWriteRole(role) {
+		return nil // only a write has a dry run; another operation ignores the parameter
+	}
+	params := validateOnlyParameters(op)
+	if len(params) == 0 {
+		return nil
+	}
+	p := params[0]
+	invalid := func(problem string) *contractError {
+		return &contractError{
+			code:        "VALIDATE_ONLY_INVALID",
+			location:    fmt.Sprintf("%s.%s.parameters.%s.%s", location, op.op.OperationId, p.In, p.Name),
+			message:     fmt.Sprintf("The validate-only parameter %q %s. It must be one optional boolean query parameter.", p.Name, problem),
+			remediation: "Declare validate_only as an optional bool field of the request, outside the JSON body.",
+		}
+	}
+	if len(params) > 1 {
+		return invalid(fmt.Sprintf("appears %d times", len(params)))
+	}
+	if p.In != "query" {
+		return invalid(fmt.Sprintf("is in %q", p.In))
+	}
+	if p.Required != nil && *p.Required {
+		return invalid("is required")
+	}
+	if p.Schema == nil {
+		return invalid("has no schema")
+	}
+	if s, err := schemaOf(p.Schema); err != nil || !slices.Equal(s.Type, []string{"boolean"}) {
+		return invalid("is not a boolean")
+	}
+	return nil
+}
+
+// validateOnlyParameters returns the validate-only parameters of op, under either name.
+func validateOnlyParameters(op foundOp) []*v3.Parameter {
+	if op.op == nil {
+		return nil
+	}
+	var params []*v3.Parameter
+	for _, p := range slices.Concat(op.item.Parameters, op.op.Parameters) {
+		if isValidateOnlyName(p.Name) {
+			params = append(params, p)
+		}
+	}
+	return params
+}
+
+func isValidateOnlyName(name string) bool {
+	return name == validateOnlyField || name == validateOnlyProtoField
+}
+
+// isWriteRole reports whether the role writes the resource: Create, or Update (which also
+// stands for Replace).
+func isWriteRole(role verb) bool { return role == opCreate || role == opUpdate }
 
 // maskProperty returns the name of the update mask property of s, or "".
 func maskProperty(s *base.Schema) string {

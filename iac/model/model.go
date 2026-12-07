@@ -95,6 +95,14 @@ type Resource struct {
 	// create-only optional string with this name and another meaning is the key too, so name it
 	// differently.
 	CreateRequestID string
+	// CreateValidateOnly is true when the Create call has the AIP-163 validate-only query parameter:
+	// an optional boolean named validate_only or validateOnly. With it set to true, the API runs
+	// every check of the real call and stores nothing. A tool can send it to check a request
+	// before it writes. The SDK setter is ValidateOnly. For a resource that always exists, Create
+	// is the Update call, so it has the same value as UpdateValidateOnly.
+	CreateValidateOnly bool
+	// UpdateValidateOnly is CreateValidateOnly for the Update call (PATCH, PUT, or POST).
+	UpdateValidateOnly bool
 	// Replace is true when Update is a full replace (PUT, E11): the body has
 	// every Update field, and the server clears a field that the body does
 	// not have. It has no update mask. False: PATCH with an update mask, or an Update by POST
