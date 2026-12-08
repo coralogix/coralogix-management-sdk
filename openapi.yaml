@@ -27454,6 +27454,7 @@ components:
       type: object
       properties:
         countThreshold:
+          default: 0
           description: >-
             The number of result rows meeting the rule that the alert's operator
             compares against. With the default operator the rule triggers when
