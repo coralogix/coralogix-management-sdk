@@ -51,7 +51,7 @@ type Slo struct {
 	// Deprecated: use `sliDefinition.requestBased.custom` instead, which takes the same `goodEvents` and `totalEvents` queries.
 	// Deprecated
 	RequestBasedMetricSli *RequestBasedMetricSli `json:"requestBasedMetricSli,omitempty"`
-	// Revision of the SLO. Set by the server; a value sent by the client is ignored.
+	// The SLO's current revision. Set by the server; don't send it in requests. If a replace request includes it, `revision.revision` must equal the SLO's current revision, or the request is rejected.
 	Revision *V1Revision `json:"revision,omitempty"`
 	// Definition of the SLI: how it counts (request-based or window-based) and where its values come from (custom metric queries or APM). Replaces the deprecated `requestBasedMetricSli`, `windowBasedMetricSli` and `apmSli`. A request must set either `sliDefinition` or one of the deprecated fields. When `sliDefinition` is set, it takes precedence and the deprecated fields are ignored. Responses always include `sliDefinition`, and also include the matching deprecated field when the SLI can be expressed with it.
 	SliDefinition *Sli `json:"sliDefinition,omitempty"`

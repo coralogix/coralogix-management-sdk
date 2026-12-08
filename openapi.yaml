@@ -23438,7 +23438,16 @@ paths:
       tags:
         - Slos Service
     put:
-      description: Updates an existing SLO.
+      description: >-
+        Updates an existing SLO. Changing the SLI (`sliDefinition`, or the
+        deprecated `requestBasedMetricSli`, `windowBasedMetricSli`, or `apmSli`)
+        or `targetThresholdPercentage` starts a new revision of the SLO (see
+        `revision`): compliance, error budget, and status are then evaluated
+        only from data recorded after the change, starting with a full error
+        budget. Changes to other fields, such as `name`, `description`,
+        `labels`, `ownershipTags`, or `sloTimeFrame`, keep the current revision.
+        A `sloTimeFrame` change re-evaluates the current revision's data over
+        the new time frame.
       operationId: SlosService_ReplaceSlo
       parameters:
         - description: Whether to silence data validations.
@@ -23582,8 +23591,10 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/v1.Revision'
                   description: >-
-                    Revision of the SLO. Set by the server; a value sent by the
-                    client is ignored.
+                    The SLO's current revision. Set by the server; don't send it
+                    in requests. If a replace request includes it,
+                    `revision.revision` must equal the SLO's current revision,
+                    or the request is rejected.
                   readOnly: true
                 sliDefinition:
                   allOf:
@@ -23842,8 +23853,10 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/v1.Revision'
                   description: >-
-                    Revision of the SLO. Set by the server; a value sent by the
-                    client is ignored.
+                    The SLO's current revision. Set by the server; don't send it
+                    in requests. If a replace request includes it,
+                    `revision.revision` must equal the SLO's current revision,
+                    or the request is rejected.
                   readOnly: true
                 sliDefinition:
                   allOf:
@@ -24461,8 +24474,10 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/v1.Revision'
                   description: >-
-                    Revision of the SLO. Set by the server; a value sent by the
-                    client is ignored.
+                    The SLO's current revision. Set by the server; don't send it
+                    in requests. If a replace request includes it,
+                    `revision.revision` must equal the SLO's current revision,
+                    or the request is rejected.
                   readOnly: true
                 sliDefinition:
                   allOf:
@@ -59035,8 +59050,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/v1.Revision'
           description: >-
-            Revision of the SLO. Set by the server; a value sent by the client
-            is ignored.
+            The SLO's current revision. Set by the server; don't send it in
+            requests. If a replace request includes it, `revision.revision` must
+            equal the SLO's current revision, or the request is rejected.
           readOnly: true
         sliDefinition:
           allOf:
@@ -66654,19 +66670,27 @@ components:
       properties:
         revision:
           type: integer
-          description: The revision.
+          description: >-
+            The revision number. Starts at 1 and increases by 1 with each new
+            revision.
           format: int32
           examples:
             - 1
         updateTime:
-          description: Timestamp of the last update.
+          description: When this revision started.
           format: date-time
           minLength: 0
           type: string
           x-coralogix-presence: true
       description: >-
-        The revision of the slo, used to differentiate between different
-        versions of the same SLO
+        A version of the SLO's definition. A new SLO starts at revision 1.
+        Replacing an SLO starts a new revision when its SLI or
+        `targetThresholdPercentage` changes. Changes to other fields keep the
+        current revision. Compliance, error budget, and status are evaluated per
+        revision: a new revision counts only data recorded after it started, and
+        starts with a full error budget. SLO alerts evaluate the current
+        revision. Data recorded under earlier revisions stays in the SLO's
+        underlying metrics, labeled with its `revision` number.
     v1.RevisionSummary:
       type: object
       properties:
