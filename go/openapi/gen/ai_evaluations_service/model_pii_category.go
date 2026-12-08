@@ -28,6 +28,10 @@ const (
 	PIICATEGORY_CREDIT_CARD PiiCategory = "CREDIT_CARD"
 	PIICATEGORY_IBAN_CODE PiiCategory = "IBAN_CODE"
 	PIICATEGORY_US_SSN PiiCategory = "US_SSN"
+	PIICATEGORY_IN_AADHAAR PiiCategory = "IN_AADHAAR"
+	PIICATEGORY_IN_PAN PiiCategory = "IN_PAN"
+	PIICATEGORY_IN_VOTER PiiCategory = "IN_VOTER"
+	PIICATEGORY_IN_PASSPORT PiiCategory = "IN_PASSPORT"
 )
 
 // All allowed values of PiiCategory enum
@@ -37,6 +41,10 @@ var AllowedPiiCategoryEnumValues = []PiiCategory{
 	"CREDIT_CARD",
 	"IBAN_CODE",
 	"US_SSN",
+	"IN_AADHAAR",
+	"IN_PAN",
+	"IN_VOTER",
+	"IN_PASSPORT",
 }
 
 // UnmarshalJSON keeps a value that is not in the list. The server can add an enum value after

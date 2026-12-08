@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// CalendarWindow Named calendar window. TODAY runs from local midnight to now, YESTERDAY covers the whole previous local day.
+// CalendarWindow Named calendar window. `TODAY` runs from local midnight to now, `YESTERDAY` covers the whole previous local day.  - CALENDAR_WINDOW_UNSPECIFIED: not set - CALENDAR_WINDOW_TODAY: from local midnight to now - CALENDAR_WINDOW_YESTERDAY: the whole previous local day
 type CalendarWindow string
 
 // List of CalendarWindow

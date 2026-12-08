@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// HeatmapMode Kind of heatmap visualization.
+// HeatmapMode Kind of heatmap visualization.  - HEATMAP_MODE_UNSPECIFIED: not set - HEATMAP_MODE_TOP_ELEMENTS: the most clicked elements on the page - HEATMAP_MODE_CLICK_MAP: where clicks landed on the page - HEATMAP_MODE_SCROLL_MAP: how far down the page sessions scrolled
 type HeatmapMode string
 
 // List of HeatmapMode

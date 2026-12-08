@@ -21,19 +21,19 @@ var _ = bytes.MinRead
 // checks if the FunnelsServiceCreateSavedFunnelRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &FunnelsServiceCreateSavedFunnelRequest{}
 
-// FunnelsServiceCreateSavedFunnelRequest Funnel field values for a create.
+// FunnelsServiceCreateSavedFunnelRequest Funnel to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.
 type FunnelsServiceCreateSavedFunnelRequest struct {
-	// RUM application the funnel belongs to. Cannot be changed after creation.
+	// Name of the RUM application the funnel belongs to, as it appears in Coralogix. This can't be changed after the funnel is created.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// Breakdown of the funnel by a session dimension. Omit for no breakdown.
+	// Funnel breakdown by session dimension. When omitted, the funnel has no breakdown.
 	Breakdown *FunnelBreakdown `json:"breakdown,omitempty"`
-	// Mode, conversion window, and steps of the funnel. Omit conversionWindow for no window.
+	// Funnel mode, conversion window, and steps. When `conversionWindow` is empty, the funnel has no time limit between steps.
 	Definition FunnelDefinition `json:"definition"`
-	// Session filters applied to every step.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Display name of the funnel. Must not be empty. Does not have to be unique.
+	// Funnel display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the funnel.
+	// Funnel time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ListSavedHeatmapsResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListSavedHeatmapsResponse{}
 
-// ListSavedHeatmapsResponse A page of saved heatmaps.
+// ListSavedHeatmapsResponse One page of heatmaps, with the token for the next page and the total number of matches.
 type ListSavedHeatmapsResponse struct {
-	// The heatmaps, ordered by updatedAt descending, then by id descending.
+	// Heatmaps, sorted by `updatedAt` descending, then by `id` descending.
 	Heatmaps []SavedHeatmap `json:"heatmaps,omitempty"`
-	// Token for the next page, valid for 15 minutes. Empty on the last page.
+	// Token for the next page, valid for 15 minutes. When empty, this is the last page.
 	NextPageToken *string `json:"nextPageToken,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Exact number of heatmaps that match app_names, across all pages.
+	// Exact number of heatmaps that match `app_names`, across all pages.
 	TotalSize *int32 `json:"totalSize,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -7,16 +7,16 @@
   "paths": {
     "/product-analytics/funnels/v1": {
       "get": {
-        "description": "Lists saved funnels, one page at a time, ordered by updatedAt descending, then by id descending. totalSize is the exact number of funnels that match app_names. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Read`",
+        "description": "Lists existing funnels. Results are paginated and sorted by `updatedAt` descending, then by `id` descending.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Read`",
         "operationId": "FunnelsService_ListSavedFunnels",
         "parameters": [
           {
-            "description": "Maximum number of funnels to return. 0 uses the default of 20. A value above 500 is lowered to 500. A negative value returns 400.",
+            "description": "Maximum number of funnels to return. When empty, the default of 20 is used. A value above 500 is lowered to 500.",
             "in": "query",
             "name": "page_size",
             "required": false,
             "schema": {
-              "description": "Maximum number of funnels to return. 0 uses the default of 20. A value above 500 is lowered to 500. A negative value returns 400.",
+              "description": "Maximum number of funnels to return. When empty, the default of 20 is used. A value above 500 is lowered to 500.",
               "format": "int32",
               "maximum": 2147483647,
               "minimum": 0,
@@ -24,12 +24,12 @@
             }
           },
           {
-            "description": "The nextPageToken of the previous response. Empty for the first page. The token is opaque, valid for 15 minutes, and tied to the app_names of the request that returned it. A token that is expired, from another query, or malformed returns 400: \"pageToken belongs to a different query or has expired. Send the request again without pageToken.\"",
+            "description": "`nextPageToken` of the previous response. When empty, the first page is returned. The token is opaque, valid for 15 minutes, and tied to the `app_names` of the request that returned it.",
             "in": "query",
             "name": "page_token",
             "required": false,
             "schema": {
-              "description": "The nextPageToken of the previous response. Empty for the first page. The token is opaque, valid for 15 minutes, and tied to the app_names of the request that returned it. A token that is expired, from another query, or malformed returns 400: \"pageToken belongs to a different query or has expired. Send the request again without pageToken.\"",
+              "description": "`nextPageToken` of the previous response. When empty, the first page is returned. The token is opaque, valid for 15 minutes, and tied to the `app_names` of the request that returned it.",
               "maxLength": 1024,
               "minLength": 0,
               "pattern": "^[\\s\\S]*$",
@@ -37,14 +37,14 @@
             }
           },
           {
-            "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return funnels of every application.",
+            "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, funnels of every application are returned.",
             "in": "query",
             "name": "app_names",
             "required": false,
             "schema": {
-              "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return funnels of every application.",
+              "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, funnels of every application are returned.",
               "items": {
-                "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return funnels of every application.",
+                "description": "Returns only funnels of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, funnels of every application are returned.",
                 "maxLength": 1024,
                 "minLength": 1,
                 "pattern": "^[\\s\\S]*$",
@@ -140,7 +140,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\nA query parameter is malformed, or `pageToken` is expired, belongs to a different query, or is malformed."
           },
           "401": {
             "content": {
@@ -150,7 +150,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "412": {
             "content": {
@@ -160,7 +160,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -170,7 +170,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "List funnels",
@@ -182,16 +182,16 @@
         ]
       },
       "post": {
-        "description": "Creates a saved funnel and returns the stored funnel, with version 1. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Creates a funnel.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "FunnelsService_CreateSavedFunnel",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "description": "Funnel field values for a create.",
+                "description": "Funnel to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.",
                 "properties": {
                   "appName": {
-                    "description": "RUM application the funnel belongs to. Cannot be changed after creation.",
+                    "description": "Name of the RUM application the funnel belongs to, as it appears in Coralogix. This can't be changed after the funnel is created.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -203,7 +203,7 @@
                         "$ref": "#/components/schemas/FunnelBreakdown"
                       }
                     ],
-                    "description": "Breakdown of the funnel by a session dimension. Omit for no breakdown."
+                    "description": "Funnel breakdown by session dimension. When omitted, the funnel has no breakdown."
                   },
                   "definition": {
                     "allOf": [
@@ -211,10 +211,10 @@
                         "$ref": "#/components/schemas/FunnelDefinition"
                       }
                     ],
-                    "description": "Mode, conversion window, and steps of the funnel. Omit conversionWindow for no window."
+                    "description": "Funnel mode, conversion window, and steps. When `conversionWindow` is empty, the funnel has no time limit between steps."
                   },
                   "filters": {
-                    "description": "Session filters applied to every step.",
+                    "description": "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
                     "items": {
                       "$ref": "#/components/schemas/ViewFilter"
                     },
@@ -224,7 +224,7 @@
                     "x-coralogix-collection": "set"
                   },
                   "name": {
-                    "description": "Display name of the funnel. Must not be empty. Does not have to be unique.",
+                    "description": "Funnel display name.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -236,7 +236,7 @@
                         "$ref": "#/components/schemas/ViewTimeRange"
                       }
                     ],
-                    "description": "Time range of the funnel."
+                    "description": "Funnel time range."
                   }
                 },
                 "required": [
@@ -320,7 +320,7 @@
                       "$ref": "#/components/schemas/SavedFunnel"
                     }
                   ],
-                  "description": "The created funnel."
+                  "description": "Created funnel."
                 }
               }
             },
@@ -334,7 +334,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\nBody is missing a required field, sets an enum field to its `_UNSPECIFIED` value, or contains a value outside its valid range."
           },
           "401": {
             "content": {
@@ -344,7 +344,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "412": {
             "content": {
@@ -354,7 +354,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -364,7 +364,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Create funnel",
@@ -378,7 +378,7 @@
     },
     "/product-analytics/funnels/v1/{id}": {
       "get": {
-        "description": "Gets a saved funnel by ID. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Read`",
+        "description": "Gets a saved funnel by ID.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Read`",
         "operationId": "FunnelsService_GetSavedFunnel",
         "responses": {
           "200": {
@@ -449,7 +449,7 @@
                       "$ref": "#/components/schemas/SavedFunnel"
                     }
                   ],
-                  "description": "The funnel."
+                  "description": "Retrieved funnel."
                 }
               }
             },
@@ -463,7 +463,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request. The `id` path parameter is not a valid ID."
           },
           "401": {
             "content": {
@@ -473,7 +473,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -483,7 +483,7 @@
                 }
               }
             },
-            "description": "Funnel not found"
+            "description": "Funnel not found."
           },
           "412": {
             "content": {
@@ -493,7 +493,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -503,7 +503,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Get funnel",
@@ -515,7 +515,7 @@
         ]
       },
       "delete": {
-        "description": "Deletes a saved funnel by ID. Returns 404 when the funnel does not exist. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Deletes a funnel by its ID. Returns 404 when the funnel does not exist.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "FunnelsService_DeleteSavedFunnel",
         "responses": {
           "200": {
@@ -537,7 +537,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request. The `id` path parameter is not a valid ID."
           },
           "401": {
             "content": {
@@ -547,7 +547,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -557,7 +557,7 @@
                 }
               }
             },
-            "description": "Funnel not found"
+            "description": "Funnel not found."
           },
           "412": {
             "content": {
@@ -567,7 +567,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -577,7 +577,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Delete funnel",
@@ -589,16 +589,16 @@
         ]
       },
       "patch": {
-        "description": "Updates the fields listed in update_mask. Other fields are unchanged. A listed field that is omitted from the body is cleared or reset to its default. The last write wins, and version increases by 1. Returns the stored funnel. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-funnels-service/update-funnel/#query-parameters-update-mask). Other fields remain unchanged.\n\nWhen a listed field is empty, it is cleared or reset to its default. Increments `version` by 1.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "FunnelsService_UpdateSavedFunnel",
         "parameters": [
           {
-            "description": "Comma-separated JSON paths of the fields to update: name, definition, filters, timeRange, breakdown. snake_case names are also accepted. definition is replaced as a whole. A listed field that is omitted from the body is cleared: breakdown is removed and filters becomes empty; name, definition, and timeRange cannot be cleared: listing one without a value returns 400. Nested paths such as definition.steps, unknown, immutable, and server-generated paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+            "description": "Comma-separated JSON paths of the fields to update: `name`, `definition`, `filters`, `timeRange`, `breakdown`.\n\nBoth camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a `oneOf` arm. When a listed field is empty in the body it is cleared: `breakdown` is removed and `filters` becomes empty. `name`, `definition`, and `timeRange` can't be cleared. Nested paths such as `definition.steps`, unknown, immutable, and server-generated paths, and `*` are not accepted.",
             "in": "query",
             "name": "update_mask",
             "required": true,
             "schema": {
-              "description": "Comma-separated JSON paths of the fields to update: name, definition, filters, timeRange, breakdown. snake_case names are also accepted. definition is replaced as a whole. A listed field that is omitted from the body is cleared: breakdown is removed and filters becomes empty; name, definition, and timeRange cannot be cleared: listing one without a value returns 400. Nested paths such as definition.steps, unknown, immutable, and server-generated paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+              "description": "Comma-separated JSON paths of the fields to update: `name`, `definition`, `filters`, `timeRange`, `breakdown`.\n\nBoth camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a `oneOf` arm. When a listed field is empty in the body it is cleared: `breakdown` is removed and `filters` becomes empty. `name`, `definition`, and `timeRange` can't be cleared. Nested paths such as `definition.steps`, unknown, immutable, and server-generated paths, and `*` are not accepted.",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
@@ -611,7 +611,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Funnel field values for an update. Only fields listed in update_mask are applied.",
+                "description": "Only the fields specified in `update_mask` take effect.",
                 "properties": {
                   "breakdown": {
                     "allOf": [
@@ -619,7 +619,7 @@
                         "$ref": "#/components/schemas/FunnelBreakdown"
                       }
                     ],
-                    "description": "Breakdown of the funnel by a session dimension. Clearing it removes the breakdown."
+                    "description": "Funnel breakdown by session dimension. When omitted, the breakdown is removed."
                   },
                   "definition": {
                     "allOf": [
@@ -627,10 +627,10 @@
                         "$ref": "#/components/schemas/FunnelDefinition"
                       }
                     ],
-                    "description": "Mode, conversion window, and steps of the funnel. Replaces the whole definition: an omitted conversionWindow removes the window. Cannot be cleared."
+                    "description": "Funnel mode, conversion window, and steps. When `conversionWindow` is empty, the window is removed.\n\nSpecifying `definition` replaces the existing definition. This can't be cleared."
                   },
                   "filters": {
-                    "description": "Session filters applied to every step. Replaces the whole list.",
+                    "description": "Session filters, with an AND relationship between them.\n\nSpecifying `filters` replaces all existing filters.",
                     "items": {
                       "$ref": "#/components/schemas/ViewFilter"
                     },
@@ -640,7 +640,7 @@
                     "x-coralogix-collection": "set"
                   },
                   "name": {
-                    "description": "Display name of the funnel. Must not be empty. Cannot be cleared.",
+                    "description": "Funnel display name. This can't be cleared.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -652,7 +652,7 @@
                         "$ref": "#/components/schemas/ViewTimeRange"
                       }
                     ],
-                    "description": "Time range of the funnel. Cannot be cleared."
+                    "description": "Funnel time range. This can't be cleared."
                   }
                 },
                 "type": "object"
@@ -729,7 +729,7 @@
                       "$ref": "#/components/schemas/SavedFunnel"
                     }
                   ],
-                  "description": "The updated funnel."
+                  "description": "Updated funnel."
                 }
               }
             },
@@ -743,7 +743,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\n`update_mask` is omitted, specifies an unknown, nested, immutable, or server-generated path, or specifies `name`, `definition`, or `timeRange` while the request omits that field. You can't clear these three fields. Also returned when the request specifies a value outside its valid range."
           },
           "401": {
             "content": {
@@ -753,7 +753,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -763,7 +763,7 @@
                 }
               }
             },
-            "description": "Funnel not found"
+            "description": "Funnel not found."
           },
           "412": {
             "content": {
@@ -773,7 +773,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -783,7 +783,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Update funnel",
@@ -798,14 +798,14 @@
         {
           "name": "id",
           "in": "path",
-          "description": "Funnel ID, a decimal number.",
+          "description": "Funnel ID.",
           "required": true,
           "schema": {
             "maxLength": 19,
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Funnel ID, a decimal number."
+            "description": "Funnel ID."
           }
         }
       ]
@@ -822,7 +822,7 @@
                 "$ref": "#/components/schemas/StringCondition"
               }
             ],
-            "description": "Condition on the target element. Requires event: element without event returns 400."
+            "description": "Condition on the element the user interacted with.\n\nRequires `event`."
           },
           "event": {
             "allOf": [
@@ -830,10 +830,10 @@
                 "$ref": "#/components/schemas/StringCondition"
               }
             ],
-            "description": "Condition on the event name. Absent matches any event."
+            "description": "Condition on the event name. When omitted, matches any event."
           },
           "filters": {
-            "description": "Filters that narrow this action condition only. Empty when not set.",
+            "description": "Filters that narrow this action condition only, with an AND relationship between them. When empty, no additional filtering applies.",
             "items": {
               "$ref": "#/components/schemas/ActionFilter"
             },
@@ -843,7 +843,7 @@
             "x-coralogix-collection": "set"
           }
         },
-        "description": "User action matcher of a funnel step, such as a click. With neither event nor element it matches any action, with event only a specific event, and with both that event on that element."
+        "description": "User action considered a funnel step, such as a click.\n\nWhen empty, matches any action. When set to `event`, matches that event. When set to both `event` and `element`, matches that event on that element."
       },
       "ActionFilter": {
         "type": "object",
@@ -874,7 +874,7 @@
                 "$ref": "#/components/schemas/BoolFilter"
               }
             ],
-            "description": "A boolean field with the value the action must have."
+            "description": "Boolean field with the value the action must have."
           },
           "numericFilter": {
             "allOf": [
@@ -882,7 +882,7 @@
                 "$ref": "#/components/schemas/ActionNumericFilter"
               }
             ],
-            "description": "A numeric field with the condition the action must match."
+            "description": "Numeric field with the condition the action must match."
           },
           "stringFilter": {
             "allOf": [
@@ -890,10 +890,10 @@
                 "$ref": "#/components/schemas/StringFilter"
               }
             ],
-            "description": "A string field with the condition the action must match."
+            "description": "String field with the condition the action must match."
           }
         },
-        "description": "A session filter of an action condition. Same as a view filter, except that per-page numeric fields are not available."
+        "description": "Session filter of an action condition. Same as a page view condition filter, except that per-page numeric fields are not available."
       },
       "ActionNumericFilter": {
         "required": [
@@ -916,7 +916,7 @@
                 "$ref": "#/components/schemas/ActionNumericFilterField"
               }
             ],
-            "description": "Numeric field to filter on. ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "Numeric field to filter on.",
             "examples": [
               "ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT"
             ]
@@ -935,7 +935,7 @@
           "ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"
         ],
         "type": "string",
-        "description": "Session attribute with numeric values, for numericFilter of an action condition. Per-page values (action count, scroll depth, viewport size) are available on view conditions only."
+        "description": "Numeric field an action condition can be filtered by, for `numericFilter`. Per-page values (action count, scroll depth, viewport size) are available on page view conditions only.\n\n- ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED: not set\n- ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the session\n- ACTION_NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in the session\n- ACTION_NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the session\n- ACTION_NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the session loaded\n- ACTION_NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in the session\n- ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in the session"
       },
       "BoolFilter": {
         "required": [
@@ -950,13 +950,13 @@
                 "$ref": "#/components/schemas/BoolFilterField"
               }
             ],
-            "description": "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "Boolean field to filter on.",
             "examples": [
               "BOOL_FILTER_FIELD_HAS_SESSION_REPLAY"
             ]
           },
           "value": {
-            "description": "Value the field must have.",
+            "description": "Value of `field` by which to filter.",
             "type": "boolean",
             "x-coralogix-presence": true
           }
@@ -972,7 +972,7 @@
           "BOOL_FILTER_FIELD_IS_DEAD_CLICK"
         ],
         "type": "string",
-        "description": "Session attribute with boolean values, for boolFilter."
+        "description": "Boolean field a session can be filtered by, for `boolFilter`. Covers session and per-click attributes.\n\n- BOOL_FILTER_FIELD_UNSPECIFIED: not set\n- BOOL_FILTER_FIELD_HAS_SESSION_REPLAY: whether the session has a session replay recording\n- BOOL_FILTER_FIELD_HAS_SCREENSHOT: whether a screenshot was captured\n- BOOL_FILTER_FIELD_IS_RAGE_CLICK: whether the click is a rage click\n- BOOL_FILTER_FIELD_IS_DEAD_CLICK: whether the click is a dead click"
       },
       "BreakdownField": {
         "enum": [
@@ -992,7 +992,7 @@
           "BREAKDOWN_FIELD_CONTINENT_NAME"
         ],
         "type": "string",
-        "description": "Session attribute a funnel can be broken down by."
+        "description": "Session attribute a funnel can be broken down by.\n\n- BREAKDOWN_FIELD_UNSPECIFIED: not set\n- BREAKDOWN_FIELD_ACCOUNT_ID: ID of the account the user belongs to\n- BREAKDOWN_FIELD_ACCOUNT_NAME: name of the account the user belongs to\n- BREAKDOWN_FIELD_PLATFORM: platform the session ran on\n- BREAKDOWN_FIELD_ENVIRONMENT: environment the application reports\n- BREAKDOWN_FIELD_APP_VERSION: version of the application\n- BREAKDOWN_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK that sent the event\n- BREAKDOWN_FIELD_BROWSER_NAME: name of the browser\n- BREAKDOWN_FIELD_OS: name of the operating system\n- BREAKDOWN_FIELD_OS_VERSION: full version of the operating system\n- BREAKDOWN_FIELD_DEVICE_TYPE: type of the device\n- BREAKDOWN_FIELD_COUNTRY_NAME: country resolved from the client IP address\n- BREAKDOWN_FIELD_CITY_NAME: city resolved from the client IP address\n- BREAKDOWN_FIELD_CONTINENT_NAME: continent resolved from the client IP address"
       },
       "CalendarWindow": {
         "enum": [
@@ -1001,12 +1001,12 @@
           "CALENDAR_WINDOW_YESTERDAY"
         ],
         "type": "string",
-        "description": "Named calendar window. TODAY runs from local midnight to now, YESTERDAY covers the whole previous local day."
+        "description": "Named calendar window. `TODAY` runs from local midnight to now, `YESTERDAY` covers the whole previous local day.\n\n- CALENDAR_WINDOW_UNSPECIFIED: not set\n- CALENDAR_WINDOW_TODAY: from local midnight to now\n- CALENDAR_WINDOW_YESTERDAY: the whole previous local day"
       },
       "DeleteSavedFunnelResponse": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Confirmation that the funnel was deleted."
+        "description": "Empty response. A successful delete returns no fields."
       },
       "Error": {
         "type": "object",
@@ -1110,7 +1110,7 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.",
+            "description": "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
             "examples": [
               "1763251200000"
             ]
@@ -1120,13 +1120,13 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.",
+            "description": "End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.",
             "examples": [
               "1763337600000"
             ]
           }
         },
-        "description": "Absolute time range, from inclusive to exclusive."
+        "description": "Absolute time range."
       },
       "FunnelBreakdown": {
         "required": [
@@ -1141,7 +1141,7 @@
                 "$ref": "#/components/schemas/BreakdownField"
               }
             ],
-            "description": "Session dimension to split by. BREAKDOWN_FIELD_UNSPECIFIED is rejected.",
+            "description": "Session dimension to split by.",
             "examples": [
               "BREAKDOWN_FIELD_PLATFORM"
             ]
@@ -1150,7 +1150,7 @@
             "maximum": 1000,
             "minimum": 1,
             "type": "integer",
-            "description": "Maximum number of groups to return, top groups by first step count.",
+            "description": "Maximum number of groups to return, ordered by first step count.",
             "format": "int64"
           }
         },
@@ -1164,7 +1164,7 @@
         "type": "object",
         "properties": {
           "conversionWindow": {
-            "description": "Maximum time from the first step to the last step, in whole seconds, such as \"3600s\". A fraction of a second returns 400. Absent means no window.",
+            "description": "Maximum time from the first step to the last step, in whole seconds, such as `3600s`.\n\nWhen omitted, a session is considered converted regardless of how long it takes.",
             "maxLength": 13,
             "minLength": 2,
             "pattern": "^[1-9][0-9]{0,11}s$",
@@ -1177,7 +1177,7 @@
                 "$ref": "#/components/schemas/FunnelMode"
               }
             ],
-            "description": "What the funnel counts: users, sessions, or accounts. FUNNEL_MODE_UNSPECIFIED returns 400."
+            "description": "What the funnel counts: users, sessions, or accounts."
           },
           "steps": {
             "maxItems": 100,
@@ -1186,7 +1186,7 @@
             "items": {
               "$ref": "#/components/schemas/FunnelStep"
             },
-            "description": "Steps of the funnel, in funnel order. Steps must happen in this order, and other views and actions may happen in between. The same view or action may appear in two steps. At least one is required."
+            "description": "Funnel steps, in funnel order. This can't be empty.\n\nSteps must happen in this order, and other page views and actions may happen in between. The same page view or action may appear in two steps."
           }
         },
         "description": "What a funnel counts and the steps it is made of."
@@ -1199,7 +1199,7 @@
           "FUNNEL_MODE_ACCOUNTS"
         ],
         "type": "string",
-        "description": "What a funnel counts. USERS counts unique users, whose steps may span sessions. SESSIONS counts sessions, and every step must happen in the same session. ACCOUNTS counts unique accounts."
+        "description": "What a funnel counts. `USERS` counts unique users, whose steps may span sessions. `SESSIONS` counts sessions, and every step must happen in the same session. `ACCOUNTS` counts unique accounts, whose steps may span users and sessions.\n\n- FUNNEL_MODE_UNSPECIFIED: not set\n- FUNNEL_MODE_USERS: counts each user once\n- FUNNEL_MODE_SESSIONS: counts each session once\n- FUNNEL_MODE_ACCOUNTS: counts each account once"
       },
       "FunnelStep": {
         "required": [
@@ -1209,7 +1209,7 @@
         "type": "object",
         "properties": {
           "conditions": {
-            "description": "Conditions of the step, combined with OR. Their order has no meaning. At least one is required.",
+            "description": "Step conditions, with an OR relationship between them. This can't be empty.",
             "items": {
               "$ref": "#/components/schemas/StepCondition"
             },
@@ -1223,17 +1223,17 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Display label of the step. Empty when not set."
+            "description": "Step display label. When empty, the step has no label."
           },
           "stepId": {
             "maxLength": 1024,
             "minLength": 1,
             "pattern": "^[\\s\\S]*\\S[\\s\\S]*$",
             "type": "string",
-            "description": "ID of the step, unique within the funnel. A duplicate returns 400. Steps saved in the Coralogix UI read as s1, s2, and so on, by position."
+            "description": "Unique step ID as specified in the request.\n\nSteps saved in Coralogix read as `s1`, `s2`, and so on, by position."
           }
         },
-        "description": "A funnel step. It is reached when any of its conditions matches."
+        "description": "Funnel step. Reached when any of its conditions matches."
       },
       "ListSavedFunnelsResponse": {
         "type": "object",
@@ -1245,24 +1245,24 @@
             "items": {
               "$ref": "#/components/schemas/SavedFunnel"
             },
-            "description": "The funnels, ordered by updatedAt descending, then by id descending."
+            "description": "Funnels, sorted by `updatedAt` descending, then by `id` descending."
           },
           "nextPageToken": {
             "maxLength": 1024,
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Token for the next page, valid for 15 minutes. Empty on the last page."
+            "description": "Token for the next page, valid for 15 minutes. When empty, this is the last page."
           },
           "totalSize": {
             "maximum": 2147483647,
             "minimum": 0,
             "type": "integer",
-            "description": "Exact number of funnels that match app_names, across all pages.",
+            "description": "Exact number of funnels that match `app_names`, across all pages.",
             "format": "int32"
           }
         },
-        "description": "A page of saved funnels."
+        "description": "One page of funnels, with the token for the next page and the total number of matches."
       },
       "MultipleValues": {
         "type": "object",
@@ -1308,7 +1308,7 @@
             "minLength": 1,
             "pattern": "^-?[0-9]+$",
             "type": "string",
-            "description": "Matches values less than or equal to max.",
+            "description": "Matches values less than or equal to `max`.",
             "examples": [
               "100"
             ]
@@ -1318,7 +1318,7 @@
             "minLength": 1,
             "pattern": "^-?[0-9]+$",
             "type": "string",
-            "description": "Matches values greater than or equal to min.",
+            "description": "Matches values greater than or equal to `min`.",
             "examples": [
               "1"
             ]
@@ -1329,10 +1329,10 @@
                 "$ref": "#/components/schemas/NumericRange"
               }
             ],
-            "description": "Matches values from lower to upper, both included."
+            "description": "Matches a range of values."
           }
         },
-        "description": "Numeric matching condition. Exactly one of min, max, or range is set."
+        "description": "Numeric matching condition. Values are one of the following: `min`, `max`, or `range`."
       },
       "NumericFilter": {
         "required": [
@@ -1355,7 +1355,7 @@
                 "$ref": "#/components/schemas/NumericFilterField"
               }
             ],
-            "description": "Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "Numeric field to filter on.",
             "examples": [
               "NUMERIC_FILTER_FIELD_ERROR_COUNT"
             ]
@@ -1378,7 +1378,7 @@
           "NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"
         ],
         "type": "string",
-        "description": "Session attribute with numeric values, for numericFilter."
+        "description": "Numeric field a session can be filtered by, for `numericFilter`. Covers session and per-page attributes.\n\n- NUMERIC_FILTER_FIELD_UNSPECIFIED: not set\n- NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the session\n- NUMERIC_FILTER_FIELD_ACTION_COUNT: number of actions on the page\n- NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in the session\n- NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the session\n- NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the session loaded\n- NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE: furthest scroll depth on the page, as a percentage\n- NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH: width of the viewport, in pixels\n- NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT: height of the viewport, in pixels\n- NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in the session\n- NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in the session"
       },
       "NumericRange": {
         "required": [
@@ -1388,7 +1388,7 @@
         "type": "object",
         "properties": {
           "lower": {
-            "description": "Lowest matching value, included. Must not be greater than upper.",
+            "description": "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
             "examples": [
               "1"
             ],
@@ -1399,7 +1399,7 @@
             "x-coralogix-presence": true
           },
           "upper": {
-            "description": "Highest matching value, included.",
+            "description": "Highest value in the range. Values at or below this value match.",
             "examples": [
               "100"
             ],
@@ -1410,7 +1410,7 @@
             "x-coralogix-presence": true
           }
         },
-        "description": "Inclusive numeric range."
+        "description": "Numeric range."
       },
       "SavedFunnel": {
         "required": [
@@ -1430,7 +1430,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "RUM application the funnel belongs to."
+            "description": "Name of the RUM application the funnel belongs to, as it appears in Coralogix."
           },
           "breakdown": {
             "allOf": [
@@ -1438,10 +1438,10 @@
                 "$ref": "#/components/schemas/FunnelBreakdown"
               }
             ],
-            "description": "Breakdown of the funnel by a session dimension. Absent when not set."
+            "description": "Funnel breakdown by session dimension. When omitted, the funnel has no breakdown."
           },
           "createdAt": {
-            "description": "When the funnel was created. Set by the server.",
+            "description": "When the funnel was created. Set by Coralogix.",
             "format": "date-time",
             "maxLength": 64,
             "minLength": 0,
@@ -1455,10 +1455,10 @@
                 "$ref": "#/components/schemas/FunnelDefinition"
               }
             ],
-            "description": "Mode, conversion window, and steps of the funnel."
+            "description": "Funnel mode, conversion window, and steps."
           },
           "filters": {
-            "description": "Session filters applied to every step. Empty when not set.",
+            "description": "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
             "items": {
               "$ref": "#/components/schemas/ViewFilter"
             },
@@ -1472,7 +1472,7 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Funnel ID, a decimal number. Set by the server.",
+            "description": "Unique funnel ID, set by Coralogix.",
             "readOnly": true
           },
           "name": {
@@ -1480,10 +1480,10 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Display name of the funnel. Does not have to be unique."
+            "description": "Funnel display name."
           },
           "owner": {
-            "description": "User who created the funnel. Set by the server. Absent for funnels saved before owners were recorded.",
+            "description": "Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.",
             "maxLength": 1024,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
@@ -1497,10 +1497,10 @@
                 "$ref": "#/components/schemas/ViewTimeRange"
               }
             ],
-            "description": "Time range of the funnel."
+            "description": "Funnel time range."
           },
           "updatedAt": {
-            "description": "When the funnel was last updated, from the API or the Coralogix UI. Set by the server.",
+            "description": "When the funnel was last updated, including updates made in Coralogix. Set by Coralogix.",
             "format": "date-time",
             "maxLength": 64,
             "minLength": 0,
@@ -1512,12 +1512,11 @@
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
-            "description": "Version of the funnel. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.",
+            "description": "Funnel version, set by Coralogix.\n\nWhen the funnel is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.",
             "format": "int32",
             "readOnly": true
           }
-        },
-        "description": "A saved funnel of a RUM application."
+        }
       },
       "StepCondition": {
         "type": "object",
@@ -1542,7 +1541,7 @@
                 "$ref": "#/components/schemas/ActionCondition"
               }
             ],
-            "description": "Matches a user action on an element."
+            "description": "User action on an element."
           },
           "view": {
             "allOf": [
@@ -1550,10 +1549,10 @@
                 "$ref": "#/components/schemas/ViewCondition"
               }
             ],
-            "description": "Matches a visit to a page."
+            "description": "Page visit."
           }
         },
-        "description": "A condition of a funnel step. Exactly one of view or action is set."
+        "description": "Funnel step condition."
       },
       "StringCondition": {
         "required": [
@@ -1568,16 +1567,16 @@
                 "$ref": "#/components/schemas/StringConditionOperator"
               }
             ],
-            "description": "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected."
+            "description": "Matching operator."
           },
           "values": {
-            "description": "Values to match. At least one is required.",
+            "description": "Values to match. This can't be empty.",
             "items": {
               "maxLength": 1024,
               "minLength": 1,
               "pattern": "^[\\s\\S]*$",
               "type": "string",
-              "description": "Values to match. At least one is required."
+              "description": "Values to match. This can't be empty."
             },
             "maxItems": 100,
             "minItems": 1,
@@ -1600,7 +1599,7 @@
           "STRING_CONDITION_OPERATOR_NOT_END_WITH"
         ],
         "type": "string",
-        "description": "Operator of a string condition."
+        "description": "Operator of a string condition.\n\n- STRING_CONDITION_OPERATOR_UNSPECIFIED: not set\n- STRING_CONDITION_OPERATOR_EQUAL: matches a value in full\n- STRING_CONDITION_OPERATOR_NOT_EQUAL: matches anything other than the values\n- STRING_CONDITION_OPERATOR_CONTAINS: matches when a value appears anywhere\n- STRING_CONDITION_OPERATOR_NOT_CONTAINS: matches when no value appears anywhere\n- STRING_CONDITION_OPERATOR_START_WITH: matches when the text starts with a value\n- STRING_CONDITION_OPERATOR_NOT_START_WITH: matches when the text starts with no value\n- STRING_CONDITION_OPERATOR_END_WITH: matches when the text ends with a value\n- STRING_CONDITION_OPERATOR_NOT_END_WITH: matches when the text ends with no value"
       },
       "StringFilter": {
         "required": [
@@ -1623,7 +1622,7 @@
                 "$ref": "#/components/schemas/StringFilterField"
               }
             ],
-            "description": "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "String field to filter on.",
             "examples": [
               "STRING_FILTER_FIELD_PLATFORM"
             ]
@@ -1678,13 +1677,13 @@
           "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"
         ],
         "type": "string",
-        "description": "Session attribute with string values, for stringFilter."
+        "description": "String field a session can be filtered by, for `stringFilter`. Covers session, page, and click attributes.\n\n- STRING_FILTER_FIELD_UNSPECIFIED: not set\n- STRING_FILTER_FIELD_URL_SCHEMA: scheme of the page URL, such as https\n- STRING_FILTER_FIELD_URL_SUBDOMAIN: subdomain of the page URL\n- STRING_FILTER_FIELD_URL_DOMAIN: domain of the page URL\n- STRING_FILTER_FIELD_URL_HOST: host of the page URL, subdomain and domain together\n- STRING_FILTER_FIELD_URL_PATH: path of the page URL\n- STRING_FILTER_FIELD_URL_TEMPLATE: page path with its dynamic segments left as parameters\n- STRING_FILTER_FIELD_REFERRER_SCHEMA: scheme of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_SUBDOMAIN: subdomain of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_DOMAIN: domain of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_HOST: host of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_PATH: path of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_URL: full referrer URL\n- STRING_FILTER_FIELD_SESSION_ID: ID of the session\n- STRING_FILTER_FIELD_USER_ID: ID of the user, as the application reports it\n- STRING_FILTER_FIELD_USER_EMAIL: email of the user, as the application reports it\n- STRING_FILTER_FIELD_USER_NAME: name of the user, as the application reports it\n- STRING_FILTER_FIELD_CX_USER_ID: ID Coralogix assigns to the user\n- STRING_FILTER_FIELD_ACCOUNT_ID: ID of the account the user belongs to\n- STRING_FILTER_FIELD_ACCOUNT_NAME: name of the account the user belongs to\n- STRING_FILTER_FIELD_VIEW_ID: ID of the page view\n- STRING_FILTER_FIELD_PLATFORM: platform the session ran on\n- STRING_FILTER_FIELD_ENVIRONMENT: environment the application reports, such as production\n- STRING_FILTER_FIELD_APP_VERSION: version of the application\n- STRING_FILTER_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK that sent the event\n- STRING_FILTER_FIELD_BROWSER_NAME: name of the browser\n- STRING_FILTER_FIELD_BROWSER_VERSION: full version of the browser\n- STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION: major version of the browser\n- STRING_FILTER_FIELD_OS: name of the operating system\n- STRING_FILTER_FIELD_OS_MAJOR_VERSION: major version of the operating system\n- STRING_FILTER_FIELD_OS_VERSION: full version of the operating system\n- STRING_FILTER_FIELD_DEVICE_TYPE: type of the device, such as desktop or mobile\n- STRING_FILTER_FIELD_DEVICE_NAME: name of the device\n- STRING_FILTER_FIELD_DEVICE_BRAND: brand of the device\n- STRING_FILTER_FIELD_DEVICE_MODEL: model of the device\n- STRING_FILTER_FIELD_DEVICE_ARCHITECTURE: processor architecture of the device\n- STRING_FILTER_FIELD_COUNTRY_NAME: country resolved from the client IP address\n- STRING_FILTER_FIELD_CITY_NAME: city resolved from the client IP address\n- STRING_FILTER_FIELD_CONTINENT_NAME: continent resolved from the client IP address\n- STRING_FILTER_FIELD_IP: IP address of the client\n- STRING_FILTER_FIELD_USER_AGENT: user agent string the client sent\n- STRING_FILTER_FIELD_APP_NAME: name of the RUM application\n- STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT: identifier Coralogix derives for a clicked element"
       },
       "ViewCondition": {
         "type": "object",
         "properties": {
           "filters": {
-            "description": "Filters that narrow this page view condition only. Empty when not set.",
+            "description": "Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies.",
             "items": {
               "$ref": "#/components/schemas/ViewFilter"
             },
@@ -1699,10 +1698,10 @@
                 "$ref": "#/components/schemas/StringCondition"
               }
             ],
-            "description": "Condition on the page name. Absent matches any page view."
+            "description": "Condition on the page name. When omitted, matches any page view."
           }
         },
-        "description": "Page view matcher of a funnel step."
+        "description": "Page visit considered a funnel step."
       },
       "ViewFilter": {
         "type": "object",
@@ -1733,7 +1732,7 @@
                 "$ref": "#/components/schemas/BoolFilter"
               }
             ],
-            "description": "A boolean field with the value it must have."
+            "description": "Boolean field with the value it must have."
           },
           "numericFilter": {
             "allOf": [
@@ -1741,7 +1740,7 @@
                 "$ref": "#/components/schemas/NumericFilter"
               }
             ],
-            "description": "A numeric field with the condition it must match."
+            "description": "Numeric field with the condition it must match."
           },
           "stringFilter": {
             "allOf": [
@@ -1749,10 +1748,10 @@
                 "$ref": "#/components/schemas/StringFilter"
               }
             ],
-            "description": "A string field with the condition it must match."
+            "description": "String field with the condition it must match."
           }
         },
-        "description": "A session filter. Each kind takes only the fields of its type: string fields in stringFilter, numeric fields in numericFilter, boolean fields in boolFilter."
+        "description": "Session filter. Each filter type only accepts fields of that type: string fields in `stringFilter`, numeric fields in `numericFilter`, boolean fields in `boolFilter`."
       },
       "ViewTimeRange": {
         "type": "object",
@@ -1783,7 +1782,7 @@
                 "$ref": "#/components/schemas/CalendarWindow"
               }
             ],
-            "description": "Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected."
+            "description": "Named calendar window."
           },
           "fixed": {
             "allOf": [
@@ -1801,7 +1800,7 @@
             "description": "Number of minutes back from now."
           }
         },
-        "description": "Time range of a saved view. Exactly one of fixed, relative_minutes, or calendar is set."
+        "description": "Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relative_minutes`, or `calendar`."
       },
       "events.v3.FilterMatcher": {
         "enum": [

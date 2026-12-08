@@ -20,17 +20,17 @@ var _ = bytes.MinRead
 // checks if the FunnelsServiceUpdateSavedFunnelRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &FunnelsServiceUpdateSavedFunnelRequest{}
 
-// FunnelsServiceUpdateSavedFunnelRequest Funnel field values for an update. Only fields listed in update_mask are applied.
+// FunnelsServiceUpdateSavedFunnelRequest Only the fields specified in `update_mask` take effect.
 type FunnelsServiceUpdateSavedFunnelRequest struct {
-	// Breakdown of the funnel by a session dimension. Clearing it removes the breakdown.
+	// Funnel breakdown by session dimension. When omitted, the breakdown is removed.
 	Breakdown *FunnelBreakdown `json:"breakdown,omitempty"`
-	// Mode, conversion window, and steps of the funnel. Replaces the whole definition: an omitted conversionWindow removes the window. Cannot be cleared.
+	// Funnel mode, conversion window, and steps. When `conversionWindow` is empty, the window is removed.  Specifying `definition` replaces the existing definition. This can't be cleared.
 	Definition *FunnelDefinition `json:"definition,omitempty"`
-	// Session filters applied to every step. Replaces the whole list.
+	// Session filters, with an AND relationship between them.  Specifying `filters` replaces all existing filters.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Display name of the funnel. Must not be empty. Cannot be cleared.
+	// Funnel display name. This can't be cleared.
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the funnel. Cannot be cleared.
+	// Funnel time range. This can't be cleared.
 	TimeRange *ViewTimeRange `json:"timeRange,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

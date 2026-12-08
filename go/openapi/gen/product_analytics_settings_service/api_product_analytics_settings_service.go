@@ -34,7 +34,9 @@ func (r ApiSettingsServiceGetSettingsRequest) Execute() (*ProductAnalyticsSettin
 /*
 SettingsServiceGetSettings Get product analytics settings
 
-Gets the Product Analytics settings of the team. A team that never enabled Product Analytics reads enabled false. Works when Product Analytics is off.
+Gets the Product Analytics settings of the team of the API key.
+
+A team that never enabled Product Analytics reads `enabled` as false. This operation works when Product Analytics is off.
 
 Requires the following permissions:
 - `product-analytics:Read`
@@ -163,7 +165,7 @@ type ApiSettingsServiceUpdateSettingsRequest struct {
 	settingsServiceUpdateSettingsRequest *SettingsServiceUpdateSettingsRequest
 }
 
-// Comma-separated JSON paths of the fields to update: enabled. A listed field must be in the body: listing enabled without a value returns 400. Unknown and nested paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.
+// Comma-separated JSON paths of the fields to update: &#x60;enabled&#x60;.  A listed field must be in the body. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. Unknown and nested paths, and &#x60;*&#x60; are not accepted.
 func (r ApiSettingsServiceUpdateSettingsRequest) UpdateMask(updateMask string) ApiSettingsServiceUpdateSettingsRequest {
 	r.updateMask = &updateMask
 	return r
@@ -181,7 +183,9 @@ func (r ApiSettingsServiceUpdateSettingsRequest) Execute() (*ProductAnalyticsSet
 /*
 SettingsServiceUpdateSettings Update product analytics settings
 
-Updates the fields listed in update_mask. Other fields are unchanged. A listed field must be in the body. Sending the value the team already has succeeds and changes nothing. Works when Product Analytics is off. Returns the stored settings.
+Updates the fields listed in `update_mask` for the team of the API key. Other fields remain unchanged.
+
+A listed field must be in the body. Specifying the value the team already has succeeds and changes nothing. This operation works when Product Analytics is off.
 
 Requires the following permissions:
 - `product-analytics:Enable`

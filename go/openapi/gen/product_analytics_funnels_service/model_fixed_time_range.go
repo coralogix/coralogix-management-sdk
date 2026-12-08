@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the FixedTimeRange type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &FixedTimeRange{}
 
-// FixedTimeRange Absolute time range, from inclusive to exclusive.
+// FixedTimeRange Absolute time range.
 type FixedTimeRange struct {
-	// Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.
+	// Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
 	FromTimestampMs string `json:"fromTimestampMs" validate:"regexp=^[1-9][0-9]{0,18}$"`
-	// End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.
+	// End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
 	ToTimestampMs string `json:"toTimestampMs" validate:"regexp=^[1-9][0-9]{0,18}$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

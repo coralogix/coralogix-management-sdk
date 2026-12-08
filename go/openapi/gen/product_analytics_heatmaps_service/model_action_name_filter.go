@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// ActionNameFilter Which clicks a heatmap includes. ALL_CLICKS includes every click, NAMED_ONLY only named actions, UNNAMED_ONLY only unnamed ones.
+// ActionNameFilter Which clicks a heatmap includes. `ALL_CLICKS` includes every click, `NAMED_ONLY` only named actions, `UNNAMED_ONLY` only unnamed ones.  - ACTION_NAME_FILTER_UNSPECIFIED: not set, treated as ACTION_NAME_FILTER_ALL_CLICKS - ACTION_NAME_FILTER_ALL_CLICKS: every click - ACTION_NAME_FILTER_NAMED_ONLY: clicks on elements that have an action name - ACTION_NAME_FILTER_UNNAMED_ONLY: clicks on elements that have no action name
 type ActionNameFilter string
 
 // List of ActionNameFilter

@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the ProductAnalyticsSettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ProductAnalyticsSettings{}
 
-// ProductAnalyticsSettings Product Analytics settings of the team.
+// ProductAnalyticsSettings struct for ProductAnalyticsSettings
 type ProductAnalyticsSettings struct {
 	// Whether Product Analytics is enabled for the team.
 	Enabled bool `json:"enabled"`

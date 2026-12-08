@@ -21,13 +21,13 @@ var _ = bytes.MinRead
 // checks if the FunnelStep type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &FunnelStep{}
 
-// FunnelStep A funnel step. It is reached when any of its conditions matches.
+// FunnelStep Funnel step. Reached when any of its conditions matches.
 type FunnelStep struct {
-	// Conditions of the step, combined with OR. Their order has no meaning. At least one is required.
+	// Step conditions, with an OR relationship between them. This can't be empty.
 	Conditions []StepCondition `json:"conditions"`
-	// Display label of the step. Empty when not set.
+	// Step display label. When empty, the step has no label.
 	Label *string `json:"label,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the step, unique within the funnel. A duplicate returns 400. Steps saved in the Coralogix UI read as s1, s2, and so on, by position.
+	// Unique step ID as specified in the request.  Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
 	StepId string `json:"stepId" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

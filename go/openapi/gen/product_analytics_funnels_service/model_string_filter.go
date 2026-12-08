@@ -25,7 +25,7 @@ var _ MappedNullable = &StringFilter{}
 type StringFilter struct {
 	// Condition the field must match.
 	Condition StringCondition `json:"condition"`
-	// String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+	// String field to filter on.
 	Field StringFilterField `json:"field"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

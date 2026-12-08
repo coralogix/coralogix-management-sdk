@@ -7,7 +7,7 @@
   "paths": {
     "/product-analytics/settings/v1": {
       "get": {
-        "description": "Gets the Product Analytics settings of the team. A team that never enabled Product Analytics reads enabled false. Works when Product Analytics is off.\n\nRequires the following permissions:\n- `product-analytics:Read`",
+        "description": "Gets the Product Analytics settings of the team of the API key.\n\nA team that never enabled Product Analytics reads `enabled` as false. This operation works when Product Analytics is off.\n\nRequires the following permissions:\n- `product-analytics:Read`",
         "operationId": "SettingsService_GetSettings",
         "responses": {
           "200": {
@@ -22,7 +22,7 @@
                       "$ref": "#/components/schemas/ProductAnalyticsSettings"
                     }
                   ],
-                  "description": "The settings."
+                  "description": "Retrieved settings."
                 }
               }
             },
@@ -36,7 +36,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request."
           },
           "401": {
             "content": {
@@ -46,7 +46,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "500": {
             "content": {
@@ -56,7 +56,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Get product analytics settings",
@@ -68,16 +68,16 @@
         ]
       },
       "patch": {
-        "description": "Updates the fields listed in update_mask. Other fields are unchanged. A listed field must be in the body. Sending the value the team already has succeeds and changes nothing. Works when Product Analytics is off. Returns the stored settings.\n\nRequires the following permissions:\n- `product-analytics:Enable`",
+        "description": "Updates the fields listed in `update_mask` for the team of the API key. Other fields remain unchanged.\n\nA listed field must be in the body. Specifying the value the team already has succeeds and changes nothing. This operation works when Product Analytics is off.\n\nRequires the following permissions:\n- `product-analytics:Enable`",
         "operationId": "SettingsService_UpdateSettings",
         "parameters": [
           {
-            "description": "Comma-separated JSON paths of the fields to update: enabled. A listed field must be in the body: listing enabled without a value returns 400. Unknown and nested paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+            "description": "Comma-separated JSON paths of the fields to update: `enabled`.\n\nA listed field must be in the body. A listed field is replaced as a whole, including a `oneOf` arm. Unknown and nested paths, and `*` are not accepted.",
             "in": "query",
             "name": "update_mask",
             "required": true,
             "schema": {
-              "description": "Comma-separated JSON paths of the fields to update: enabled. A listed field must be in the body: listing enabled without a value returns 400. Unknown and nested paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+              "description": "Comma-separated JSON paths of the fields to update: `enabled`.\n\nA listed field must be in the body. A listed field is replaced as a whole, including a `oneOf` arm. Unknown and nested paths, and `*` are not accepted.",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
@@ -90,10 +90,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Settings field values for an update. Only fields listed in update_mask are applied.",
+                "description": "Only the fields specified in `update_mask` take effect.",
                 "properties": {
                   "enabled": {
-                    "description": "Whether Product Analytics is enabled for the team. Required when update_mask lists enabled: a listed but missing enabled returns 400.",
+                    "description": "Whether Product Analytics is enabled for the team. Specify `false` to turn Product Analytics off.",
                     "type": "boolean",
                     "x-coralogix-presence": true
                   }
@@ -116,7 +116,7 @@
                       "$ref": "#/components/schemas/ProductAnalyticsSettings"
                     }
                   ],
-                  "description": "The updated settings."
+                  "description": "Updated settings."
                 }
               }
             },
@@ -130,7 +130,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\n`update_mask` is omitted, specifies an unknown or nested path, or specifies `enabled` while the request omits that field."
           },
           "401": {
             "content": {
@@ -140,7 +140,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "500": {
             "content": {
@@ -150,7 +150,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Update product analytics settings",
@@ -281,8 +281,7 @@
             "type": "boolean",
             "description": "Whether Product Analytics is enabled for the team."
           }
-        },
-        "description": "Product Analytics settings of the team."
+        }
       },
       "events.v3.FilterMatcher": {
         "enum": [

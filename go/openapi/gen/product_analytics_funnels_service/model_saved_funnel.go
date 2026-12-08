@@ -22,29 +22,29 @@ var _ = bytes.MinRead
 // checks if the SavedFunnel type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SavedFunnel{}
 
-// SavedFunnel A saved funnel of a RUM application.
+// SavedFunnel struct for SavedFunnel
 type SavedFunnel struct {
-	// RUM application the funnel belongs to.
+	// Name of the RUM application the funnel belongs to, as it appears in Coralogix.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// Breakdown of the funnel by a session dimension. Absent when not set.
+	// Funnel breakdown by session dimension. When omitted, the funnel has no breakdown.
 	Breakdown *FunnelBreakdown `json:"breakdown,omitempty"`
-	// When the funnel was created. Set by the server.
+	// When the funnel was created. Set by Coralogix.
 	CreatedAt time.Time `json:"createdAt"`
-	// Mode, conversion window, and steps of the funnel.
+	// Funnel mode, conversion window, and steps.
 	Definition FunnelDefinition `json:"definition"`
-	// Session filters applied to every step. Empty when not set.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Funnel ID, a decimal number. Set by the server.
+	// Unique funnel ID, set by Coralogix.
 	Id string `json:"id" validate:"regexp=^[1-9][0-9]{0,18}$"`
-	// Display name of the funnel. Does not have to be unique.
+	// Funnel display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// User who created the funnel. Set by the server. Absent for funnels saved before owners were recorded.
+	// Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the funnel.
+	// Funnel time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
-	// When the funnel was last updated, from the API or the Coralogix UI. Set by the server.
+	// When the funnel was last updated, including updates made in Coralogix. Set by Coralogix.
 	UpdatedAt time.Time `json:"updatedAt"`
-	// Version of the funnel. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
+	// Funnel version, set by Coralogix.  When the funnel is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
 	Version int32 `json:"version"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

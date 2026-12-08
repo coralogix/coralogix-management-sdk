@@ -20,9 +20,9 @@ var _ = bytes.MinRead
 // checks if the SettingsServiceUpdateSettingsRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SettingsServiceUpdateSettingsRequest{}
 
-// SettingsServiceUpdateSettingsRequest Settings field values for an update. Only fields listed in update_mask are applied.
+// SettingsServiceUpdateSettingsRequest Only the fields specified in `update_mask` take effect.
 type SettingsServiceUpdateSettingsRequest struct {
-	// Whether Product Analytics is enabled for the team. Required when update_mask lists enabled: a listed but missing enabled returns 400.
+	// Whether Product Analytics is enabled for the team. Specify `false` to turn Product Analytics off.
 	Enabled *bool `json:"enabled,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

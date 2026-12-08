@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ListSavedPathwaysResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListSavedPathwaysResponse{}
 
-// ListSavedPathwaysResponse A page of saved pathways.
+// ListSavedPathwaysResponse One page of pathways, with the token for the next page and the total number of matches.
 type ListSavedPathwaysResponse struct {
-	// Token for the next page, valid for 15 minutes. Empty on the last page.
+	// Token for the next page, valid for 15 minutes. When empty, this is the last page.
 	NextPageToken *string `json:"nextPageToken,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// The pathways, ordered by updatedAt descending, then by id descending.
+	// Pathways, sorted by `updatedAt` descending, then by `id` descending.
 	Pathways []SavedPathway `json:"pathways,omitempty"`
-	// Exact number of pathways that match app_names, across all pages.
+	// Exact number of pathways that match `app_names`, across all pages.
 	TotalSize *int32 `json:"totalSize,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ActionFilter type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ActionFilter{}
 
-// ActionFilter A session filter of an action condition. Same as a view filter, except that per-page numeric fields are not available.
+// ActionFilter Session filter of an action condition. Same as a page view condition filter, except that per-page numeric fields are not available.
 type ActionFilter struct {
-	// A boolean field with the value the action must have.
+	// Boolean field with the value the action must have.
 	BoolFilter *BoolFilter `json:"boolFilter,omitempty"`
-	// A numeric field with the condition the action must match.
+	// Numeric field with the condition the action must match.
 	NumericFilter *ActionNumericFilter `json:"numericFilter,omitempty"`
-	// A string field with the condition the action must match.
+	// String field with the condition the action must match.
 	StringFilter *StringFilter `json:"stringFilter,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

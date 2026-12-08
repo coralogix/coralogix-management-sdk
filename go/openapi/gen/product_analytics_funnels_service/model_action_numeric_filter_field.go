@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// ActionNumericFilterField Session attribute with numeric values, for numericFilter of an action condition. Per-page values (action count, scroll depth, viewport size) are available on view conditions only.
+// ActionNumericFilterField Numeric field an action condition can be filtered by, for `numericFilter`. Per-page values (action count, scroll depth, viewport size) are available on page view conditions only.  - ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED: not set - ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the session - ACTION_NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in the session - ACTION_NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the session - ACTION_NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the session loaded - ACTION_NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in the session - ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in the session
 type ActionNumericFilterField string
 
 // List of ActionNumericFilterField

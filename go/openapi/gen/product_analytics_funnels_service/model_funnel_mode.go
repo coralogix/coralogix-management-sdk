@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// FunnelMode What a funnel counts. USERS counts unique users, whose steps may span sessions. SESSIONS counts sessions, and every step must happen in the same session. ACCOUNTS counts unique accounts.
+// FunnelMode What a funnel counts. `USERS` counts unique users, whose steps may span sessions. `SESSIONS` counts sessions, and every step must happen in the same session. `ACCOUNTS` counts unique accounts, whose steps may span users and sessions.  - FUNNEL_MODE_UNSPECIFIED: not set - FUNNEL_MODE_USERS: counts each user once - FUNNEL_MODE_SESSIONS: counts each session once - FUNNEL_MODE_ACCOUNTS: counts each account once
 type FunnelMode string
 
 // List of FunnelMode

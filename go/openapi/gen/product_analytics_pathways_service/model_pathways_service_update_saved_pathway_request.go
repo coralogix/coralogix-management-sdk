@@ -20,21 +20,21 @@ var _ = bytes.MinRead
 // checks if the PathwaysServiceUpdateSavedPathwayRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PathwaysServiceUpdateSavedPathwayRequest{}
 
-// PathwaysServiceUpdateSavedPathwayRequest Pathway field values for an update. Only fields listed in update_mask are applied.
+// PathwaysServiceUpdateSavedPathwayRequest Only the fields specified in `update_mask` take effect.
 type PathwaysServiceUpdateSavedPathwayRequest struct {
-	// Whether the paths show the pages after or before view. Clearing it or sending PATHWAY_DIRECTION_UNSPECIFIED resets it to PATHWAY_DIRECTION_AFTER.
+	// Whether the paths show the pages after or before `view`. When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, resets to `PATHWAY_DIRECTION_AFTER`.
 	Direction *PathwayDirection `json:"direction,omitempty"`
-	// Session filters of the pathway. Replaces the whole list.
+	// Session filters, with an AND relationship between them.  Specifying `filters` replaces all existing filters.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Display name of the pathway. Must not be empty. Cannot be cleared.
+	// Pathway display name. This can't be cleared.
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Number of pages after or before view in each path. Clearing it resets it to 5.
+	// Number of pages after or before `view` in each path. When omitted, resets to the default of 5.
 	PagesCount *int32 `json:"pagesCount,omitempty"`
-	// Time range of the pathway. Cannot be cleared.
+	// Pathway time range. This can't be cleared.
 	TimeRange *ViewTimeRange `json:"timeRange,omitempty"`
-	// Number of paths shown, most common first. Clearing it resets it to 20.
+	// Number of paths shown, most common first. When omitted, resets to the default of 20.
 	TopN *int32 `json:"topN,omitempty"`
-	// View (page) the paths are traced from. Cannot be cleared.
+	// Page the paths are traced from, specified by its path, such as `/cart`. This can't be cleared.
 	View *string `json:"view,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

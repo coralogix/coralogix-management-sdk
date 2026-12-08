@@ -23,9 +23,9 @@ var _ MappedNullable = &StringCondition{}
 
 // StringCondition String matching condition.
 type StringCondition struct {
-	// Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
+	// Matching operator.
 	Operator StringConditionOperator `json:"operator"`
-	// Values to match. At least one is required.
+	// Values to match. This can't be empty.
 	Values []string `json:"values"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
