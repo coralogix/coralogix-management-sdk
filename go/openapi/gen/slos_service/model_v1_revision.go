@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the V1Revision type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &V1Revision{}
 
-// V1Revision The revision of the slo, used to differentiate between different versions of the same SLO
+// V1Revision A version of the SLO's definition. A new SLO starts at revision 1. Replacing an SLO starts a new revision when its SLI or `targetThresholdPercentage` changes. Changes to other fields keep the current revision. Compliance, error budget, and status are evaluated per revision: a new revision counts only data recorded after it started, and starts with a full error budget. SLO alerts evaluate the current revision. Data recorded under earlier revisions stays in the SLO's underlying metrics, labeled with its `revision` number.
 type V1Revision struct {
-	// The revision.
+	// The revision number. Starts at 1 and increases by 1 with each new revision.
 	Revision *int32 `json:"revision,omitempty"`
-	// Timestamp of the last update.
+	// When this revision started.
 	UpdateTime *time.Time `json:"updateTime,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

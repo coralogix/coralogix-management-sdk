@@ -1275,7 +1275,7 @@ func (r ApiSlosServiceReplaceSloRequest) Execute() (*ReplaceSloResponse, *http.R
 /*
 SlosServiceReplaceSlo Replace Slo
 
-Updates an existing SLO.
+Updates an existing SLO. Changing the SLI (`sliDefinition`, or the deprecated `requestBasedMetricSli`, `windowBasedMetricSli`, or `apmSli`) or `targetThresholdPercentage` starts a new revision of the SLO (see `revision`): compliance, error budget, and status are then evaluated only from data recorded after the change, starting with a full error budget. Changes to other fields, such as `name`, `description`, `labels`, `ownershipTags`, or `sloTimeFrame`, keep the current revision. A `sloTimeFrame` change re-evaluates the current revision's data over the new time frame.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiSlosServiceReplaceSloRequest
