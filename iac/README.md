@@ -51,6 +51,24 @@ m, err := manifest.Read(data)                                        // strict: 
 
 The package comment of `manifest` (`go doc ./manifest`) has the path syntax and every key.
 
+### Format version 2
+
+Version 2 adds facts that a collection resource with nested policies needs. A manifest that uses none of them stays version 1, with the same bytes. `manifest.Write` stamps the lowest version that holds the manifest, so a generator keeps setting `manifest.FormatVersion`. `manifest.Read` accepts `FormatVersion` to `MaxFormatVersion`.
+
+| Addition | Shape | Meaning |
+|---|---|---|
+| `inline` (a fourth form of entry) | `{"path": "things[].rules", "inline": true}` | An object that the target does not show as a place of its own. Its fields have their own entries, with full target paths. It does not cover them. |
+| `joinedBy` | `{"path": "things[].match.names", "target": "things[].names", "collection": "set", "joinedBy": ","}` | One API string that the target shows as the list or set of its pieces. `""` is an empty list. |
+| `negate` | `{"path": "things[].enabled", "target": "things[].disabled", "negate": true}` | The target shows the opposite of the API bool. A default is in the shape of the target. |
+| `keyedBy`, omit `key` | `{"path": "things[].tags", "target": "things[].tags", "keyedBy": "key"}` and `{"path": "things[].tags[].key", "omit": "key"}` | A list of objects that the target shows as a map keyed by a string property. The other properties have `{}` target paths. |
+| `api` | see below | The facts that rebuild the model. |
+
+An empty list is already absent (`absent` is `"omit"` by default), so a target that reads an empty list as null needs no fact.
+
+The `api` block holds the keys of `model.Policy` that shape the model and that the contract does not state: `operations`, `overwrite` (with `getQuery`, `writeReturnsResource`, `deleteMakesNoCall`), `requestWrappers`, `requestNames`, `requestNegated`, and `unwrap`. A generator sets `m.API = manifest.APIOf(resource.Policy)`, and a renderer builds the same model with `m.API.Apply(model.Policy{Existing: true})`. `Validate` reports `MANIFEST_API_MISMATCH` when the block is not what the policy of the model says. A manifest with no block is not checked, as before.
+
+A reader that supports only version 1 fails a version 2 file with `MANIFEST_VERSION_UNSUPPORTED`, before it reads a key. A file that says version 1 and uses a fact of version 2 is `MANIFEST_VERSION_TOO_LOW`. A tool pins a producer and `iac` together, so the `iac` that reads a file is at least as new as the one that wrote it.
+
 ## How a tool uses it
 
 The tool's generator calls `iac`. `iac` never calls the tool.
