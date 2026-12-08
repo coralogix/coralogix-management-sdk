@@ -20,11 +20,11 @@ var _ = bytes.MinRead
 // checks if the ViewCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ViewCondition{}
 
-// ViewCondition Page view matcher of a funnel step.
+// ViewCondition Page visit considered a funnel step.
 type ViewCondition struct {
-	// Filters that narrow this page view condition only. Empty when not set.
+	// Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Condition on the page name. Absent matches any page view.
+	// Condition on the page name. When omitted, matches any page view.
 	Name *StringCondition `json:"name,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

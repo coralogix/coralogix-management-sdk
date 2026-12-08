@@ -22,33 +22,33 @@ var _ = bytes.MinRead
 // checks if the SavedHeatmap type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SavedHeatmap{}
 
-// SavedHeatmap A saved heatmap of a RUM application page.
+// SavedHeatmap struct for SavedHeatmap
 type SavedHeatmap struct {
-	// Which clicks the heatmap includes.
+	// Which clicks the heatmap includes. The default is `ACTION_NAME_FILTER_ALL_CLICKS`.
 	ActionNameFilter ActionNameFilter `json:"actionNameFilter"`
-	// RUM application the heatmap belongs to.
+	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// When the heatmap was created. Set by the server.
+	// When the heatmap was created. Set by Coralogix.
 	CreatedAt time.Time `json:"createdAt"`
-	// Session filters of the heatmap. Empty when not set.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Heatmap ID, a decimal number. Set by the server.
+	// Unique heatmap ID, set by Coralogix.
 	Id string `json:"id" validate:"regexp=^[1-9][0-9]{0,18}$"`
-	// Kind of heatmap visualization shown for the page view.
+	// Kind of heatmap visualization for the page.
 	Mode HeatmapMode `json:"mode"`
-	// Display name of the heatmap. Does not have to be unique.
+	// Heatmap display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// User who created the heatmap. Set by the server. Absent for heatmaps saved before owners were recorded.
+	// Email of the user who created the heatmap. Set by Coralogix. When omitted, the heatmap was saved before owners were recorded.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap is drawn on. Absent when the heatmap has no snapshot.
+	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the heatmap.
+	// Heatmap time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
-	// When the heatmap was last updated, from the API or the Coralogix UI. Set by the server.
+	// When the heatmap was last updated, including updates made in Coralogix. Set by Coralogix.
 	UpdatedAt time.Time `json:"updatedAt"`
-	// Version of the heatmap. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
+	// Heatmap version, set by Coralogix.  When the heatmap is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
 	Version int32 `json:"version"`
-	// Name of the page view the heatmap covers.
+	// Page the heatmap illustrates, specified by its path, such as `/cart`.
 	ViewName string `json:"viewName" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

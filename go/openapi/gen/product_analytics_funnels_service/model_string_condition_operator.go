@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// StringConditionOperator Operator of a string condition.
+// StringConditionOperator Operator of a string condition.  - STRING_CONDITION_OPERATOR_UNSPECIFIED: not set - STRING_CONDITION_OPERATOR_EQUAL: matches a value in full - STRING_CONDITION_OPERATOR_NOT_EQUAL: matches anything other than the values - STRING_CONDITION_OPERATOR_CONTAINS: matches when a value appears anywhere - STRING_CONDITION_OPERATOR_NOT_CONTAINS: matches when no value appears anywhere - STRING_CONDITION_OPERATOR_START_WITH: matches when the text starts with a value - STRING_CONDITION_OPERATOR_NOT_START_WITH: matches when the text starts with no value - STRING_CONDITION_OPERATOR_END_WITH: matches when the text ends with a value - STRING_CONDITION_OPERATOR_NOT_END_WITH: matches when the text ends with no value
 type StringConditionOperator string
 
 // List of StringConditionOperator

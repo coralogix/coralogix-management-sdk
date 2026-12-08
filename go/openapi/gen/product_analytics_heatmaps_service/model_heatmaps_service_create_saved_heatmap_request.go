@@ -21,23 +21,23 @@ var _ = bytes.MinRead
 // checks if the HeatmapsServiceCreateSavedHeatmapRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &HeatmapsServiceCreateSavedHeatmapRequest{}
 
-// HeatmapsServiceCreateSavedHeatmapRequest Heatmap field values for a create.
+// HeatmapsServiceCreateSavedHeatmapRequest Heatmap to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.
 type HeatmapsServiceCreateSavedHeatmapRequest struct {
-	// Which clicks the heatmap includes. Omitted or ACTION_NAME_FILTER_UNSPECIFIED uses ACTION_NAME_FILTER_ALL_CLICKS.
+	// Which clicks the heatmap includes. When empty or `ACTION_NAME_FILTER_UNSPECIFIED`, `ACTION_NAME_FILTER_ALL_CLICKS` is used.
 	ActionNameFilter *ActionNameFilter `json:"actionNameFilter,omitempty"`
-	// RUM application the heatmap belongs to. Cannot be changed after creation.
+	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix. This can't be changed after the heatmap is created.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// Session filters of the heatmap.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Kind of heatmap visualization shown for the page view. HEATMAP_MODE_UNSPECIFIED is rejected.
+	// Kind of heatmap visualization for the page.
 	Mode HeatmapMode `json:"mode"`
-	// Display name of the heatmap. Must not be empty. Does not have to be unique.
+	// Heatmap display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap is drawn on. Omit it for a heatmap without a snapshot.
+	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the heatmap.
+	// Heatmap time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
-	// Name of the page view the heatmap covers.
+	// Page the heatmap illustrates, specified by its path, such as `/cart`.
 	ViewName string `json:"viewName" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

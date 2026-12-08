@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// BreakdownField Session attribute a funnel can be broken down by.
+// BreakdownField Session attribute a funnel can be broken down by.  - BREAKDOWN_FIELD_UNSPECIFIED: not set - BREAKDOWN_FIELD_ACCOUNT_ID: ID of the account the user belongs to - BREAKDOWN_FIELD_ACCOUNT_NAME: name of the account the user belongs to - BREAKDOWN_FIELD_PLATFORM: platform the session ran on - BREAKDOWN_FIELD_ENVIRONMENT: environment the application reports - BREAKDOWN_FIELD_APP_VERSION: version of the application - BREAKDOWN_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK that sent the event - BREAKDOWN_FIELD_BROWSER_NAME: name of the browser - BREAKDOWN_FIELD_OS: name of the operating system - BREAKDOWN_FIELD_OS_VERSION: full version of the operating system - BREAKDOWN_FIELD_DEVICE_TYPE: type of the device - BREAKDOWN_FIELD_COUNTRY_NAME: country resolved from the client IP address - BREAKDOWN_FIELD_CITY_NAME: city resolved from the client IP address - BREAKDOWN_FIELD_CONTINENT_NAME: continent resolved from the client IP address
 type BreakdownField string
 
 // List of BreakdownField

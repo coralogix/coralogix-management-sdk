@@ -23,11 +23,11 @@ var _ MappedNullable = &FunnelDefinition{}
 
 // FunnelDefinition What a funnel counts and the steps it is made of.
 type FunnelDefinition struct {
-	// Maximum time from the first step to the last step, in whole seconds, such as \"3600s\". A fraction of a second returns 400. Absent means no window.
+	// Maximum time from the first step to the last step, in whole seconds, such as `3600s`.  When omitted, a session is considered converted regardless of how long it takes.
 	ConversionWindow *string `json:"conversionWindow,omitempty" validate:"regexp=^[1-9][0-9]{0,11}s$"`
-	// What the funnel counts: users, sessions, or accounts. FUNNEL_MODE_UNSPECIFIED returns 400.
+	// What the funnel counts: users, sessions, or accounts.
 	Mode FunnelMode `json:"mode"`
-	// Steps of the funnel, in funnel order. Steps must happen in this order, and other views and actions may happen in between. The same view or action may appear in two steps. At least one is required.
+	// Funnel steps, in funnel order. This can't be empty.  Steps must happen in this order, and other page views and actions may happen in between. The same page view or action may appear in two steps.
 	Steps []FunnelStep `json:"steps"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

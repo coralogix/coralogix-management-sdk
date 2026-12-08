@@ -23,9 +23,9 @@ var _ MappedNullable = &FunnelBreakdown{}
 
 // FunnelBreakdown Splits the funnel by the values of one session dimension.
 type FunnelBreakdown struct {
-	// Session dimension to split by. BREAKDOWN_FIELD_UNSPECIFIED is rejected.
+	// Session dimension to split by.
 	Field BreakdownField `json:"field"`
-	// Maximum number of groups to return, top groups by first step count.
+	// Maximum number of groups to return, ordered by first step count.
 	Limit int64 `json:"limit"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

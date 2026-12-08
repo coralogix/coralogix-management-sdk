@@ -176,20 +176,32 @@ tags:
         https://coralogix.com/docs/user-guides/notification-center/presets/introduction/
   - name: Product Analytics Funnels Service
     description: >-
-      Create, read, update, and delete saved Product Analytics funnels of RUM
-      applications.
+      Create, read, update, and delete saved Product Analytics funnel
+      definitions of RUM applications.
+
+
+      You can only retrieve funnel definitions. You can't run a funnel or
+      retrieve its results using this API.
   - name: Product Analytics Heatmaps Service
     description: >-
-      Create, read, update, and delete saved Product Analytics heatmaps of RUM
-      applications.
+      Create, read, update, and delete saved Product Analytics heatmap
+      definitions of RUM applications.
+
+
+      You can only retrieve heatmap definitions. You can't run a heatmap or
+      retrieve its results using this API.
   - name: Product Analytics Pathways Service
     description: >-
-      Create, read, update, and delete saved Product Analytics pathways of RUM
-      applications.
+      Create, read, update, and delete saved Product Analytics pathway
+      definitions of RUM applications.
+
+
+      You can only retrieve pathway definitions. You can't run a pathway or
+      retrieve its results using this API.
   - name: Product Analytics Settings Service
     description: >-
-      Read the Product Analytics settings of the team, and turn Product
-      Analytics on or off.
+      Read the Product Analytics settings of the team of the API key, and turn
+      Product Analytics on or off.
   - name: Quota Allocation Rule Set service
     description: Manage quota allocation rules for different entity types.
   - name: Recording Rules Service
@@ -20897,11 +20909,14 @@ paths:
   /product-analytics/funnels/v1:
     get:
       description: >-
-        Lists saved funnels, one page at a time, ordered by updatedAt
-        descending, then by id descending. totalSize is the exact number of
-        funnels that match app_names. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Lists existing funnels. Results are paginated and sorted by `updatedAt`
+        descending, then by `id` descending.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -20910,60 +20925,54 @@ paths:
       operationId: FunnelsService_ListSavedFunnels
       parameters:
         - description: >-
-            Maximum number of funnels to return. 0 uses the default of 20. A
-            value above 500 is lowered to 500. A negative value returns 400.
+            Maximum number of funnels to return. When empty, the default of 20
+            is used. A value above 500 is lowered to 500.
           in: query
           name: page_size
           required: false
           schema:
             description: >-
-              Maximum number of funnels to return. 0 uses the default of 20. A
-              value above 500 is lowered to 500. A negative value returns 400.
+              Maximum number of funnels to return. When empty, the default of 20
+              is used. A value above 500 is lowered to 500.
             format: int32
             maximum: 2147483647
             minimum: 0
             type: integer
         - description: >-
-            The nextPageToken of the previous response. Empty for the first
-            page. The token is opaque, valid for 15 minutes, and tied to the
-            app_names of the request that returned it. A token that is expired,
-            from another query, or malformed returns 400: "pageToken belongs to
-            a different query or has expired. Send the request again without
-            pageToken."
+            `nextPageToken` of the previous response. When empty, the first page
+            is returned. The token is opaque, valid for 15 minutes, and tied to
+            the `app_names` of the request that returned it.
           in: query
           name: page_token
           required: false
           schema:
             description: >-
-              The nextPageToken of the previous response. Empty for the first
-              page. The token is opaque, valid for 15 minutes, and tied to the
-              app_names of the request that returned it. A token that is
-              expired, from another query, or malformed returns 400: "pageToken
-              belongs to a different query or has expired. Send the request
-              again without pageToken."
+              `nextPageToken` of the previous response. When empty, the first
+              page is returned. The token is opaque, valid for 15 minutes, and
+              tied to the `app_names` of the request that returned it.
             maxLength: 1024
             minLength: 0
             pattern: ^[\s\S]*$
             type: string
         - description: >-
             Returns only funnels of these RUM applications. Repeat the parameter
-            for each application, for example app_names=web-shop&app_names=docs.
-            Omit to return funnels of every application.
+            for each application, such as `app_names=web-shop&app_names=docs`.
+            When empty, funnels of every application are returned.
           in: query
           name: app_names
           required: false
           schema:
             description: >-
               Returns only funnels of these RUM applications. Repeat the
-              parameter for each application, for example
-              app_names=web-shop&app_names=docs. Omit to return funnels of every
-              application.
+              parameter for each application, such as
+              `app_names=web-shop&app_names=docs`. When empty, funnels of every
+              application are returned.
             items:
               description: >-
                 Returns only funnels of these RUM applications. Repeat the
-                parameter for each application, for example
-                app_names=web-shop&app_names=docs. Omit to return funnels of
-                every application.
+                parameter for each application, such as
+                `app_names=web-shop&app_names=docs`. When empty, funnels of
+                every application are returned.
               maxLength: 1024
               minLength: 1
               pattern: ^[\s\S]*$
@@ -21023,25 +21032,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            A query parameter is malformed, or `pageToken` is expired, belongs
+            to a different query, or is malformed.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: List funnels
       tags:
         - Product Analytics Funnels Service
@@ -21049,10 +21066,13 @@ paths:
         - product-analytics:Read
     post:
       description: >-
-        Creates a saved funnel and returns the stored funnel, with version 1.
-        Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled
-        for this team. A team admin can enable it in Coralogix." when Product
-        Analytics is off for the team.
+        Creates a funnel.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21063,12 +21083,15 @@ paths:
         content:
           application/json:
             schema:
-              description: Funnel field values for a create.
+              description: >-
+                Funnel to create. Coralogix sets `id`, `createdAt`, `updatedAt`,
+                `owner`, and `version`.
               properties:
                 appName:
                   description: >-
-                    RUM application the funnel belongs to. Cannot be changed
-                    after creation.
+                    Name of the RUM application the funnel belongs to, as it
+                    appears in Coralogix. This can't be changed after the funnel
+                    is created.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21077,16 +21100,19 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/FunnelBreakdown'
                   description: >-
-                    Breakdown of the funnel by a session dimension. Omit for no
-                    breakdown.
+                    Funnel breakdown by session dimension. When omitted, the
+                    funnel has no breakdown.
                 definition:
                   allOf:
                     - $ref: '#/components/schemas/FunnelDefinition'
                   description: >-
-                    Mode, conversion window, and steps of the funnel. Omit
-                    conversionWindow for no window.
+                    Funnel mode, conversion window, and steps. When
+                    `conversionWindow` is empty, the funnel has no time limit
+                    between steps.
                 filters:
-                  description: Session filters applied to every step.
+                  description: >-
+                    Session filters, with an AND relationship between them. When
+                    empty, no session filtering applies.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -21094,9 +21120,7 @@ paths:
                   type: array
                   x-coralogix-collection: set
                 name:
-                  description: >-
-                    Display name of the funnel. Must not be empty. Does not have
-                    to be unique.
+                  description: Funnel display name.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21104,7 +21128,7 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the funnel.
+                  description: Funnel time range.
               required:
                 - appName
                 - name
@@ -21156,32 +21180,40 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedFunnel'
-                description: The created funnel.
+                description: Created funnel.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            Body is missing a required field, sets an enum field to its
+            `_UNSPECIFIED` value, or contains a value outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Create funnel
       tags:
         - Product Analytics Funnels Service
@@ -21190,9 +21222,13 @@ paths:
   /product-analytics/funnels/v1/{id}:
     get:
       description: >-
-        Gets a saved funnel by ID. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Gets a saved funnel by ID.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21243,38 +21279,41 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedFunnel'
-                description: The funnel.
+                description: Retrieved funnel.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Funnel not found
+          description: Funnel not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Get funnel
       tags:
         - Product Analytics Funnels Service
@@ -21282,10 +21321,13 @@ paths:
         - product-analytics:Read
     delete:
       description: >-
-        Deletes a saved funnel by ID. Returns 404 when the funnel does not
-        exist. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not
-        enabled for this team. A team admin can enable it in Coralogix." when
-        Product Analytics is off for the team.
+        Deletes a funnel by its ID. Returns 404 when the funnel does not exist.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21305,31 +21347,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Funnel not found
+          description: Funnel not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Delete funnel
       tags:
         - Product Analytics Funnels Service
@@ -21337,12 +21382,19 @@ paths:
         - product-analytics:Manage
     patch:
       description: >-
-        Updates the fields listed in update_mask. Other fields are unchanged. A
-        listed field that is omitted from the body is cleared or reset to its
-        default. The last write wins, and version increases by 1. Returns the
-        stored funnel. Returns 412 (FAILED_PRECONDITION) with "Product Analytics
-        is not enabled for this team. A team admin can enable it in Coralogix."
-        when Product Analytics is off for the team.
+        Updates the fields listed in
+        [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-funnels-service/update-funnel/#query-parameters-update-mask).
+        Other fields remain unchanged.
+
+
+        When a listed field is empty, it is cleared or reset to its default.
+        Increments `version` by 1.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21351,29 +21403,32 @@ paths:
       operationId: FunnelsService_UpdateSavedFunnel
       parameters:
         - description: >-
-            Comma-separated JSON paths of the fields to update: name,
-            definition, filters, timeRange, breakdown. snake_case names are also
-            accepted. definition is replaced as a whole. A listed field that is
-            omitted from the body is cleared: breakdown is removed and filters
-            becomes empty; name, definition, and timeRange cannot be cleared:
-            listing one without a value returns 400. Nested paths such as
-            definition.steps, unknown, immutable, and server-generated paths,
-            and *, return 400. A listed field is replaced as a whole, a oneOf
-            arm included.
+            Comma-separated JSON paths of the fields to update: `name`,
+            `definition`, `filters`, `timeRange`, `breakdown`.
+
+
+            Both camelCase and snake_case names are accepted. A listed field is
+            replaced as a whole, including a `oneOf` arm. When a listed field is
+            empty in the body it is cleared: `breakdown` is removed and
+            `filters` becomes empty. `name`, `definition`, and `timeRange` can't
+            be cleared. Nested paths such as `definition.steps`, unknown,
+            immutable, and server-generated paths, and `*` are not accepted.
           in: query
           name: update_mask
           required: true
           schema:
             description: >-
-              Comma-separated JSON paths of the fields to update: name,
-              definition, filters, timeRange, breakdown. snake_case names are
-              also accepted. definition is replaced as a whole. A listed field
-              that is omitted from the body is cleared: breakdown is removed and
-              filters becomes empty; name, definition, and timeRange cannot be
-              cleared: listing one without a value returns 400. Nested paths
-              such as definition.steps, unknown, immutable, and server-generated
-              paths, and *, return 400. A listed field is replaced as a whole, a
-              oneOf arm included.
+              Comma-separated JSON paths of the fields to update: `name`,
+              `definition`, `filters`, `timeRange`, `breakdown`.
+
+
+              Both camelCase and snake_case names are accepted. A listed field
+              is replaced as a whole, including a `oneOf` arm. When a listed
+              field is empty in the body it is cleared: `breakdown` is removed
+              and `filters` becomes empty. `name`, `definition`, and `timeRange`
+              can't be cleared. Nested paths such as `definition.steps`,
+              unknown, immutable, and server-generated paths, and `*` are not
+              accepted.
             maxLength: 512
             minLength: 1
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
@@ -21383,27 +21438,29 @@ paths:
         content:
           application/json:
             schema:
-              description: >-
-                Funnel field values for an update. Only fields listed in
-                update_mask are applied.
+              description: Only the fields specified in `update_mask` take effect.
               properties:
                 breakdown:
                   allOf:
                     - $ref: '#/components/schemas/FunnelBreakdown'
                   description: >-
-                    Breakdown of the funnel by a session dimension. Clearing it
-                    removes the breakdown.
+                    Funnel breakdown by session dimension. When omitted, the
+                    breakdown is removed.
                 definition:
                   allOf:
                     - $ref: '#/components/schemas/FunnelDefinition'
                   description: >-
-                    Mode, conversion window, and steps of the funnel. Replaces
-                    the whole definition: an omitted conversionWindow removes
-                    the window. Cannot be cleared.
+                    Funnel mode, conversion window, and steps. When
+                    `conversionWindow` is empty, the window is removed.
+
+
+                    Specifying `definition` replaces the existing definition.
+                    This can't be cleared.
                 filters:
-                  description: >-
-                    Session filters applied to every step. Replaces the whole
-                    list.
+                  description: |-
+                    Session filters, with an AND relationship between them.
+
+                    Specifying `filters` replaces all existing filters.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -21411,9 +21468,7 @@ paths:
                   type: array
                   x-coralogix-collection: set
                 name:
-                  description: >-
-                    Display name of the funnel. Must not be empty. Cannot be
-                    cleared.
+                  description: Funnel display name. This can't be cleared.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21421,7 +21476,7 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the funnel. Cannot be cleared.
+                  description: Funnel time range. This can't be cleared.
               type: object
       responses:
         '200':
@@ -21467,38 +21522,49 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedFunnel'
-                description: The updated funnel.
+                description: Updated funnel.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            `update_mask` is omitted, specifies an unknown, nested, immutable,
+            or server-generated path, or specifies `name`, `definition`, or
+            `timeRange` while the request omits that field. You can't clear
+            these three fields. Also returned when the request specifies a value
+            outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Funnel not found
+          description: Funnel not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Update funnel
       tags:
         - Product Analytics Funnels Service
@@ -21507,22 +21573,25 @@ paths:
     parameters:
       - name: id
         in: path
-        description: Funnel ID, a decimal number.
+        description: Funnel ID.
         required: true
         schema:
           maxLength: 19
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Funnel ID, a decimal number.
+          description: Funnel ID.
   /product-analytics/heatmaps/v1:
     get:
       description: >-
-        Lists saved heatmaps, one page at a time, ordered by updatedAt
-        descending, then by id descending. totalSize is the exact number of
-        heatmaps that match app_names. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Lists existing heatmaps. Results are paginated and sorted by `updatedAt`
+        descending, then by `id` descending.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21531,61 +21600,55 @@ paths:
       operationId: HeatmapsService_ListSavedHeatmaps
       parameters:
         - description: >-
-            Maximum number of heatmaps to return. 0 uses the default of 20. A
-            value above 500 is lowered to 500. A negative value returns 400.
+            Maximum number of heatmaps to return. When empty, the default of 20
+            is used. A value above 500 is lowered to 500.
           in: query
           name: page_size
           required: false
           schema:
             description: >-
-              Maximum number of heatmaps to return. 0 uses the default of 20. A
-              value above 500 is lowered to 500. A negative value returns 400.
+              Maximum number of heatmaps to return. When empty, the default of
+              20 is used. A value above 500 is lowered to 500.
             format: int32
             maximum: 2147483647
             minimum: 0
             type: integer
         - description: >-
-            The nextPageToken of the previous response. Empty for the first
-            page. The token is opaque, valid for 15 minutes, and tied to the
-            app_names of the request that returned it. A token that is expired,
-            from another query, or malformed returns 400: "pageToken belongs to
-            a different query or has expired. Send the request again without
-            pageToken."
+            `nextPageToken` of the previous response. When empty, the first page
+            is returned. The token is opaque, valid for 15 minutes, and tied to
+            the `app_names` of the request that returned it.
           in: query
           name: page_token
           required: false
           schema:
             description: >-
-              The nextPageToken of the previous response. Empty for the first
-              page. The token is opaque, valid for 15 minutes, and tied to the
-              app_names of the request that returned it. A token that is
-              expired, from another query, or malformed returns 400: "pageToken
-              belongs to a different query or has expired. Send the request
-              again without pageToken."
+              `nextPageToken` of the previous response. When empty, the first
+              page is returned. The token is opaque, valid for 15 minutes, and
+              tied to the `app_names` of the request that returned it.
             maxLength: 1024
             minLength: 0
             pattern: ^[\s\S]*$
             type: string
         - description: >-
             Returns only heatmaps of these RUM applications. Repeat the
-            parameter for each application, for example
-            app_names=web-shop&app_names=docs. Omit to return heatmaps of every
-            application.
+            parameter for each application, such as
+            `app_names=web-shop&app_names=docs`. When empty, heatmaps of every
+            application are returned.
           in: query
           name: app_names
           required: false
           schema:
             description: >-
               Returns only heatmaps of these RUM applications. Repeat the
-              parameter for each application, for example
-              app_names=web-shop&app_names=docs. Omit to return heatmaps of
-              every application.
+              parameter for each application, such as
+              `app_names=web-shop&app_names=docs`. When empty, heatmaps of every
+              application are returned.
             items:
               description: >-
                 Returns only heatmaps of these RUM applications. Repeat the
-                parameter for each application, for example
-                app_names=web-shop&app_names=docs. Omit to return heatmaps of
-                every application.
+                parameter for each application, such as
+                `app_names=web-shop&app_names=docs`. When empty, heatmaps of
+                every application are returned.
               maxLength: 1024
               minLength: 1
               pattern: ^[\s\S]*$
@@ -21623,25 +21686,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            A query parameter is malformed, or `pageToken` is expired, belongs
+            to a different query, or is malformed.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: List heatmaps
       tags:
         - Product Analytics Heatmaps Service
@@ -21649,10 +21720,13 @@ paths:
         - product-analytics:Read
     post:
       description: >-
-        Creates a saved heatmap and returns the stored heatmap, with version 1.
-        Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled
-        for this team. A team admin can enable it in Coralogix." when Product
-        Analytics is off for the team.
+        Creates a heatmap.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21663,26 +21737,31 @@ paths:
         content:
           application/json:
             schema:
-              description: Heatmap field values for a create.
+              description: >-
+                Heatmap to create. Coralogix sets `id`, `createdAt`,
+                `updatedAt`, `owner`, and `version`.
               properties:
                 actionNameFilter:
                   allOf:
                     - $ref: '#/components/schemas/ActionNameFilter'
                   default: ACTION_NAME_FILTER_ALL_CLICKS
                   description: >-
-                    Which clicks the heatmap includes. Omitted or
-                    ACTION_NAME_FILTER_UNSPECIFIED uses
-                    ACTION_NAME_FILTER_ALL_CLICKS.
+                    Which clicks the heatmap includes. When empty or
+                    `ACTION_NAME_FILTER_UNSPECIFIED`,
+                    `ACTION_NAME_FILTER_ALL_CLICKS` is used.
                 appName:
                   description: >-
-                    RUM application the heatmap belongs to. Cannot be changed
-                    after creation.
+                    Name of the RUM application the heatmap belongs to, as it
+                    appears in Coralogix. This can't be changed after the
+                    heatmap is created.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
                   type: string
                 filters:
-                  description: Session filters of the heatmap.
+                  description: >-
+                    Session filters, with an AND relationship between them. When
+                    empty, no session filtering applies.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -21692,21 +21771,17 @@ paths:
                 mode:
                   allOf:
                     - $ref: '#/components/schemas/HeatmapMode'
-                  description: >-
-                    Kind of heatmap visualization shown for the page view.
-                    HEATMAP_MODE_UNSPECIFIED is rejected.
+                  description: Kind of heatmap visualization for the page.
                 name:
-                  description: >-
-                    Display name of the heatmap. Must not be empty. Does not
-                    have to be unique.
+                  description: Heatmap display name.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
                   type: string
                 snapshotId:
                   description: >-
-                    ID of the page snapshot the heatmap is drawn on. Omit it for
-                    a heatmap without a snapshot.
+                    ID of the page snapshot the heatmap illustrates, as set in
+                    Coralogix. When omitted, the heatmap has no snapshot.
                   maxLength: 256
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21715,9 +21790,11 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the heatmap.
+                  description: Heatmap time range.
                 viewName:
-                  description: Name of the page view the heatmap covers.
+                  description: >-
+                    Page the heatmap illustrates, specified by its path, such as
+                    `/cart`.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21752,32 +21829,40 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedHeatmap'
-                description: The created heatmap.
+                description: Created heatmap.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            Body is missing a required field, sets an enum field to its
+            `_UNSPECIFIED` value, or contains a value outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Create heatmap
       tags:
         - Product Analytics Heatmaps Service
@@ -21786,9 +21871,13 @@ paths:
   /product-analytics/heatmaps/v1/{id}:
     get:
       description: >-
-        Gets a saved heatmap by ID. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Gets a saved heatmap by ID.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21817,38 +21906,41 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedHeatmap'
-                description: The heatmap.
+                description: Retrieved heatmap.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Heatmap not found
+          description: Heatmap not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Get heatmap
       tags:
         - Product Analytics Heatmaps Service
@@ -21856,10 +21948,14 @@ paths:
         - product-analytics:Read
     delete:
       description: >-
-        Deletes a saved heatmap by ID. Returns 404 when the heatmap does not
-        exist. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not
-        enabled for this team. A team admin can enable it in Coralogix." when
-        Product Analytics is off for the team.
+        Deletes a heatmap by its ID. Returns 404 when the heatmap does not
+        exist.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21879,31 +21975,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Heatmap not found
+          description: Heatmap not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Delete heatmap
       tags:
         - Product Analytics Heatmaps Service
@@ -21911,12 +22010,19 @@ paths:
         - product-analytics:Manage
     patch:
       description: >-
-        Updates the fields listed in update_mask. Other fields are unchanged. A
-        listed field that is omitted from the body is cleared or reset to its
-        default. The last write wins, and version increases by 1. Returns the
-        stored heatmap. Returns 412 (FAILED_PRECONDITION) with "Product
-        Analytics is not enabled for this team. A team admin can enable it in
-        Coralogix." when Product Analytics is off for the team.
+        Updates the fields listed in
+        [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-heatmaps-service/update-heatmap/#query-parameters-update-mask).
+        Other fields remain unchanged.
+
+
+        When a listed field is empty, it is cleared or reset to its default.
+        Increments `version` by 1.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -21925,30 +22031,36 @@ paths:
       operationId: HeatmapsService_UpdateSavedHeatmap
       parameters:
         - description: >-
-            Comma-separated JSON paths of the fields to update: viewName, name,
-            filters, snapshotId, timeRange, mode, actionNameFilter. snake_case
-            names are also accepted. A listed field that is omitted from the
-            body is cleared or reset to its default: filters becomes empty,
-            snapshotId is removed, and actionNameFilter resets to
-            ACTION_NAME_FILTER_ALL_CLICKS; name, viewName, timeRange, and mode
-            cannot be cleared: listing one without a value returns 400. Nested,
-            unknown, immutable, and server-generated paths, and *, return 400. A
-            listed field is replaced as a whole, a oneOf arm included.
+            Comma-separated JSON paths of the fields to update: `viewName`,
+            `name`, `filters`, `snapshotId`, `timeRange`, `mode`,
+            `actionNameFilter`.
+
+
+            Both camelCase and snake_case names are accepted. A listed field is
+            replaced as a whole, including a `oneOf` arm. When a listed field is
+            empty in the body it is cleared or reset to its default: `filters`
+            becomes empty, `snapshotId` is removed, and `actionNameFilter`
+            resets to `ACTION_NAME_FILTER_ALL_CLICKS`. `name`, `viewName`,
+            `timeRange`, and `mode` can't be cleared. Nested, unknown,
+            immutable, and server-generated paths, and `*` are not accepted.
           in: query
           name: update_mask
           required: true
           schema:
             description: >-
-              Comma-separated JSON paths of the fields to update: viewName,
-              name, filters, snapshotId, timeRange, mode, actionNameFilter.
-              snake_case names are also accepted. A listed field that is omitted
-              from the body is cleared or reset to its default: filters becomes
-              empty, snapshotId is removed, and actionNameFilter resets to
-              ACTION_NAME_FILTER_ALL_CLICKS; name, viewName, timeRange, and mode
-              cannot be cleared: listing one without a value returns 400.
-              Nested, unknown, immutable, and server-generated paths, and *,
-              return 400. A listed field is replaced as a whole, a oneOf arm
-              included.
+              Comma-separated JSON paths of the fields to update: `viewName`,
+              `name`, `filters`, `snapshotId`, `timeRange`, `mode`,
+              `actionNameFilter`.
+
+
+              Both camelCase and snake_case names are accepted. A listed field
+              is replaced as a whole, including a `oneOf` arm. When a listed
+              field is empty in the body it is cleared or reset to its default:
+              `filters` becomes empty, `snapshotId` is removed, and
+              `actionNameFilter` resets to `ACTION_NAME_FILTER_ALL_CLICKS`.
+              `name`, `viewName`, `timeRange`, and `mode` can't be cleared.
+              Nested, unknown, immutable, and server-generated paths, and `*`
+              are not accepted.
             maxLength: 512
             minLength: 1
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
@@ -21958,20 +22070,21 @@ paths:
         content:
           application/json:
             schema:
-              description: >-
-                Heatmap field values for an update. Only fields listed in
-                update_mask are applied.
+              description: Only the fields specified in `update_mask` take effect.
               properties:
                 actionNameFilter:
                   allOf:
                     - $ref: '#/components/schemas/ActionNameFilter'
                   default: ACTION_NAME_FILTER_ALL_CLICKS
                   description: >-
-                    Which clicks the heatmap includes. Clearing it or sending
-                    ACTION_NAME_FILTER_UNSPECIFIED resets it to
-                    ACTION_NAME_FILTER_ALL_CLICKS.
+                    Which clicks the heatmap includes. When empty or
+                    `ACTION_NAME_FILTER_UNSPECIFIED`, resets to
+                    `ACTION_NAME_FILTER_ALL_CLICKS`.
                 filters:
-                  description: Session filters of the heatmap. Replaces the whole list.
+                  description: |-
+                    Session filters, with an AND relationship between them.
+
+                    Specifying `filters` replaces all existing filters.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -21982,20 +22095,18 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/HeatmapMode'
                   description: >-
-                    Kind of heatmap visualization shown for the page view.
-                    Cannot be cleared. HEATMAP_MODE_UNSPECIFIED is rejected.
-                name:
-                  description: >-
-                    Display name of the heatmap. Must not be empty. Cannot be
+                    Kind of heatmap visualization for the page. This can't be
                     cleared.
+                name:
+                  description: Heatmap display name. This can't be cleared.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
                   type: string
                 snapshotId:
                   description: >-
-                    ID of the page snapshot the heatmap is drawn on. Clearing it
-                    removes the snapshot.
+                    ID of the page snapshot the heatmap illustrates, as set in
+                    Coralogix. When omitted, the snapshot is removed.
                   maxLength: 256
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22004,9 +22115,11 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the heatmap. Cannot be cleared.
+                  description: Heatmap time range. This can't be cleared.
                 viewName:
-                  description: Name of the page view the heatmap covers. Cannot be cleared.
+                  description: >-
+                    Page the heatmap illustrates, specified by its path, such as
+                    `/cart`. This can't be cleared.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22034,38 +22147,49 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedHeatmap'
-                description: The updated heatmap.
+                description: Updated heatmap.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            `update_mask` is omitted, specifies an unknown, nested, immutable,
+            or server-generated path, or specifies `name`, `viewName`,
+            `timeRange`, or `mode` while the request omits that field. You can't
+            clear these four fields. Also returned when the request specifies a
+            value outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Heatmap not found
+          description: Heatmap not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Update heatmap
       tags:
         - Product Analytics Heatmaps Service
@@ -22074,22 +22198,25 @@ paths:
     parameters:
       - name: id
         in: path
-        description: Heatmap ID, a decimal number.
+        description: Heatmap ID.
         required: true
         schema:
           maxLength: 19
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Heatmap ID, a decimal number.
+          description: Heatmap ID.
   /product-analytics/pathways/v1:
     get:
       description: >-
-        Lists saved pathways, one page at a time, ordered by updatedAt
-        descending, then by id descending. totalSize is the exact number of
-        pathways that match app_names. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Lists existing pathways. Results are paginated and sorted by `updatedAt`
+        descending, then by `id` descending.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -22098,61 +22225,55 @@ paths:
       operationId: PathwaysService_ListSavedPathways
       parameters:
         - description: >-
-            Maximum number of pathways to return. 0 uses the default of 20. A
-            value above 500 is lowered to 500. A negative value returns 400.
+            Maximum number of pathways to return. When empty, the default of 20
+            is used. A value above 500 is lowered to 500.
           in: query
           name: page_size
           required: false
           schema:
             description: >-
-              Maximum number of pathways to return. 0 uses the default of 20. A
-              value above 500 is lowered to 500. A negative value returns 400.
+              Maximum number of pathways to return. When empty, the default of
+              20 is used. A value above 500 is lowered to 500.
             format: int32
             maximum: 2147483647
             minimum: 0
             type: integer
         - description: >-
-            The nextPageToken of the previous response. Empty for the first
-            page. The token is opaque, valid for 15 minutes, and tied to the
-            app_names of the request that returned it. A token that is expired,
-            from another query, or malformed returns 400: "pageToken belongs to
-            a different query or has expired. Send the request again without
-            pageToken."
+            `nextPageToken` of the previous response. When empty, the first page
+            is returned. The token is opaque, valid for 15 minutes, and tied to
+            the `app_names` of the request that returned it.
           in: query
           name: page_token
           required: false
           schema:
             description: >-
-              The nextPageToken of the previous response. Empty for the first
-              page. The token is opaque, valid for 15 minutes, and tied to the
-              app_names of the request that returned it. A token that is
-              expired, from another query, or malformed returns 400: "pageToken
-              belongs to a different query or has expired. Send the request
-              again without pageToken."
+              `nextPageToken` of the previous response. When empty, the first
+              page is returned. The token is opaque, valid for 15 minutes, and
+              tied to the `app_names` of the request that returned it.
             maxLength: 1024
             minLength: 0
             pattern: ^[\s\S]*$
             type: string
         - description: >-
             Returns only pathways of these RUM applications. Repeat the
-            parameter for each application, for example
-            app_names=web-shop&app_names=docs. Omit to return pathways of every
-            application.
+            parameter for each application, such as
+            `app_names=web-shop&app_names=docs`. When empty, pathways of every
+            application are returned.
           in: query
           name: app_names
           required: false
           schema:
             description: >-
               Returns only pathways of these RUM applications. Repeat the
-              parameter for each application, for example
-              app_names=web-shop&app_names=docs. Omit to return pathways of
-              every application.
+              parameter for each application, such as
+              `app_names=web-shop&app_names=docs`. When empty, pathways of every
+              application are returned.
             items:
               description: >-
                 Returns only pathways of these RUM applications. Repeat the
-                parameter for each application, for example
-                app_names=web-shop&app_names=docs. Omit to return pathways of
-                every application.
+                parameter for each application, such as
+                `app_names=web-shop&app_names=docs`. When empty, pathways of
+                every application are returned.
               maxLength: 1024
               minLength: 1
               pattern: ^[\s\S]*$
@@ -22192,25 +22313,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            A query parameter is malformed, or `pageToken` is expired, belongs
+            to a different query, or is malformed.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: List pathways
       tags:
         - Product Analytics Pathways Service
@@ -22218,10 +22347,13 @@ paths:
         - product-analytics:Read
     post:
       description: >-
-        Creates a saved pathway and returns the stored pathway, with version 1.
-        Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled
-        for this team. A team admin can enable it in Coralogix." when Product
-        Analytics is off for the team.
+        Creates a pathway.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -22232,12 +22364,15 @@ paths:
         content:
           application/json:
             schema:
-              description: Pathway field values for a create.
+              description: >-
+                Pathway to create. Coralogix sets `id`, `createdAt`,
+                `updatedAt`, `owner`, and `version`.
               properties:
                 appName:
                   description: >-
-                    RUM application the pathway belongs to. Cannot be changed
-                    after creation.
+                    Name of the RUM application the pathway belongs to, as it
+                    appears in Coralogix. This can't be changed after the
+                    pathway is created.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22247,11 +22382,13 @@ paths:
                     - $ref: '#/components/schemas/PathwayDirection'
                   default: PATHWAY_DIRECTION_AFTER
                   description: >-
-                    Whether the paths show the pages after or before view.
-                    Omitted or PATHWAY_DIRECTION_UNSPECIFIED uses
-                    PATHWAY_DIRECTION_AFTER.
+                    Whether the paths show the pages after or before `view`.
+                    When empty or `PATHWAY_DIRECTION_UNSPECIFIED`,
+                    `PATHWAY_DIRECTION_AFTER` is used.
                 filters:
-                  description: Session filters of the pathway.
+                  description: >-
+                    Session filters, with an AND relationship between them. When
+                    empty, no session filtering applies.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -22259,9 +22396,7 @@ paths:
                   type: array
                   x-coralogix-collection: set
                 name:
-                  description: >-
-                    Display name of the pathway. Must not be empty. Does not
-                    have to be unique.
+                  description: Pathway display name.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22269,8 +22404,8 @@ paths:
                 pagesCount:
                   default: 5
                   description: >-
-                    Number of pages after or before view in each path. Omitted
-                    uses 5.
+                    Number of pages after or before `view` in each path. When
+                    omitted, the default of 5 is used.
                   format: int32
                   maximum: 2147483647
                   minimum: 1
@@ -22278,16 +22413,20 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the pathway.
+                  description: Pathway time range.
                 topN:
                   default: 20
-                  description: Number of paths shown, most common first. Omitted uses 20.
+                  description: >-
+                    Number of paths shown, most common first. When omitted, the
+                    default of 20 is used.
                   format: int32
                   maximum: 2147483647
                   minimum: 1
                   type: integer
                 view:
-                  description: View (page) the paths are traced from.
+                  description: >-
+                    Page the paths are traced from, specified by its path, such
+                    as `/cart`.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22323,32 +22462,40 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedPathway'
-                description: The created pathway.
+                description: Created pathway.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            Body is missing a required field, sets an enum field to its
+            `_UNSPECIFIED` value, or contains a value outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Create pathway
       tags:
         - Product Analytics Pathways Service
@@ -22357,9 +22504,13 @@ paths:
   /product-analytics/pathways/v1/{id}:
     get:
       description: >-
-        Gets a saved pathway by ID. Returns 412 (FAILED_PRECONDITION) with
-        "Product Analytics is not enabled for this team. A team admin can enable
-        it in Coralogix." when Product Analytics is off for the team.
+        Gets a saved pathway by ID.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -22390,38 +22541,41 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedPathway'
-                description: The pathway.
+                description: Retrieved pathway.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Pathway not found
+          description: Pathway not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Get pathway
       tags:
         - Product Analytics Pathways Service
@@ -22429,10 +22583,14 @@ paths:
         - product-analytics:Read
     delete:
       description: >-
-        Deletes a saved pathway by ID. Returns 404 when the pathway does not
-        exist. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not
-        enabled for this team. A team admin can enable it in Coralogix." when
-        Product Analytics is off for the team.
+        Deletes a pathway by its ID. Returns 404 when the pathway does not
+        exist.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -22452,31 +22610,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request. The `id` path parameter is not a valid ID.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Pathway not found
+          description: Pathway not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Delete pathway
       tags:
         - Product Analytics Pathways Service
@@ -22484,12 +22645,19 @@ paths:
         - product-analytics:Manage
     patch:
       description: >-
-        Updates the fields listed in update_mask. Other fields are unchanged. A
-        listed field that is omitted from the body is cleared or reset to its
-        default. The last write wins, and version increases by 1. Returns the
-        stored pathway. Returns 412 (FAILED_PRECONDITION) with "Product
-        Analytics is not enabled for this team. A team admin can enable it in
-        Coralogix." when Product Analytics is off for the team.
+        Updates the fields listed in
+        [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-pathways-service/update-pathway/#query-parameters-update-mask).
+        Other fields remain unchanged.
+
+
+        When a listed field is empty, it is cleared or reset to its default.
+        Increments `version` by 1.
+
+
+        When Product Analytics is not enabled for the team, returns a 412
+        response with a `FAILED_PRECONDITION` error code. You can enable it by
+        calling [Update product analytics
+        settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 
         Requires the following permissions:
@@ -22498,29 +22666,33 @@ paths:
       operationId: PathwaysService_UpdateSavedPathway
       parameters:
         - description: >-
-            Comma-separated JSON paths of the fields to update: name, view,
-            direction, pagesCount, topN, timeRange, filters. snake_case names
-            are also accepted. A listed field that is omitted from the body is
-            cleared or reset to its default: direction resets to
-            PATHWAY_DIRECTION_AFTER, pagesCount to 5, topN to 20, and filters
-            becomes empty; name, view, and timeRange cannot be cleared: listing
-            one without a value returns 400. Nested, unknown, immutable, and
-            server-generated paths, and *, return 400. A listed field is
-            replaced as a whole, a oneOf arm included.
+            Comma-separated JSON paths of the fields to update: `name`, `view`,
+            `direction`, `pagesCount`, `topN`, `timeRange`, `filters`.
+
+
+            Both camelCase and snake_case names are accepted. A listed field is
+            replaced as a whole, including a `oneOf` arm. When a listed field is
+            empty in the body it is cleared or reset to its default: `direction`
+            resets to `PATHWAY_DIRECTION_AFTER`, `pagesCount` to 5, `topN` to
+            20, and `filters` becomes empty. `name`, `view`, and `timeRange`
+            can't be cleared. Nested, unknown, immutable, and server-generated
+            paths, and `*` are not accepted.
           in: query
           name: update_mask
           required: true
           schema:
             description: >-
-              Comma-separated JSON paths of the fields to update: name, view,
-              direction, pagesCount, topN, timeRange, filters. snake_case names
-              are also accepted. A listed field that is omitted from the body is
-              cleared or reset to its default: direction resets to
-              PATHWAY_DIRECTION_AFTER, pagesCount to 5, topN to 20, and filters
-              becomes empty; name, view, and timeRange cannot be cleared:
-              listing one without a value returns 400. Nested, unknown,
-              immutable, and server-generated paths, and *, return 400. A listed
-              field is replaced as a whole, a oneOf arm included.
+              Comma-separated JSON paths of the fields to update: `name`,
+              `view`, `direction`, `pagesCount`, `topN`, `timeRange`, `filters`.
+
+
+              Both camelCase and snake_case names are accepted. A listed field
+              is replaced as a whole, including a `oneOf` arm. When a listed
+              field is empty in the body it is cleared or reset to its default:
+              `direction` resets to `PATHWAY_DIRECTION_AFTER`, `pagesCount` to
+              5, `topN` to 20, and `filters` becomes empty. `name`, `view`, and
+              `timeRange` can't be cleared. Nested, unknown, immutable, and
+              server-generated paths, and `*` are not accepted.
             maxLength: 512
             minLength: 1
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
@@ -22530,20 +22702,21 @@ paths:
         content:
           application/json:
             schema:
-              description: >-
-                Pathway field values for an update. Only fields listed in
-                update_mask are applied.
+              description: Only the fields specified in `update_mask` take effect.
               properties:
                 direction:
                   allOf:
                     - $ref: '#/components/schemas/PathwayDirection'
                   default: PATHWAY_DIRECTION_AFTER
                   description: >-
-                    Whether the paths show the pages after or before view.
-                    Clearing it or sending PATHWAY_DIRECTION_UNSPECIFIED resets
-                    it to PATHWAY_DIRECTION_AFTER.
+                    Whether the paths show the pages after or before `view`.
+                    When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, resets to
+                    `PATHWAY_DIRECTION_AFTER`.
                 filters:
-                  description: Session filters of the pathway. Replaces the whole list.
+                  description: |-
+                    Session filters, with an AND relationship between them.
+
+                    Specifying `filters` replaces all existing filters.
                   items:
                     $ref: '#/components/schemas/ViewFilter'
                   maxItems: 100
@@ -22551,9 +22724,7 @@ paths:
                   type: array
                   x-coralogix-collection: set
                 name:
-                  description: >-
-                    Display name of the pathway. Must not be empty. Cannot be
-                    cleared.
+                  description: Pathway display name. This can't be cleared.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22561,8 +22732,8 @@ paths:
                 pagesCount:
                   default: 5
                   description: >-
-                    Number of pages after or before view in each path. Clearing
-                    it resets it to 5.
+                    Number of pages after or before `view` in each path. When
+                    omitted, resets to the default of 5.
                   format: int32
                   maximum: 2147483647
                   minimum: 1
@@ -22570,18 +22741,20 @@ paths:
                 timeRange:
                   allOf:
                     - $ref: '#/components/schemas/ViewTimeRange'
-                  description: Time range of the pathway. Cannot be cleared.
+                  description: Pathway time range. This can't be cleared.
                 topN:
                   default: 20
                   description: >-
-                    Number of paths shown, most common first. Clearing it resets
-                    it to 20.
+                    Number of paths shown, most common first. When omitted,
+                    resets to the default of 20.
                   format: int32
                   maximum: 2147483647
                   minimum: 1
                   type: integer
                 view:
-                  description: View (page) the paths are traced from. Cannot be cleared.
+                  description: >-
+                    Page the paths are traced from, specified by its path, such
+                    as `/cart`. This can't be cleared.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22611,38 +22784,49 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/SavedPathway'
-                description: The updated pathway.
+                description: Updated pathway.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            `update_mask` is omitted, specifies an unknown, nested, immutable,
+            or server-generated path, or specifies `name`, `view`, or
+            `timeRange` while the request omits that field. You can't clear
+            these three fields. Also returned when the request specifies a value
+            outside its valid range.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Pathway not found
+          description: Pathway not found.
         '412':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Product Analytics is not enabled for this team
+          description: >-
+            Product Analytics is not enabled for this team. You can enable it by
+            calling [Update product analytics
+            settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Update pathway
       tags:
         - Product Analytics Pathways Service
@@ -22651,20 +22835,22 @@ paths:
     parameters:
       - name: id
         in: path
-        description: Pathway ID, a decimal number.
+        description: Pathway ID.
         required: true
         schema:
           maxLength: 19
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Pathway ID, a decimal number.
+          description: Pathway ID.
   /product-analytics/settings/v1:
     get:
       description: >-
-        Gets the Product Analytics settings of the team. A team that never
-        enabled Product Analytics reads enabled false. Works when Product
-        Analytics is off.
+        Gets the Product Analytics settings of the team of the API key.
+
+
+        A team that never enabled Product Analytics reads `enabled` as false.
+        This operation works when Product Analytics is off.
 
 
         Requires the following permissions:
@@ -22680,26 +22866,26 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ProductAnalyticsSettings'
-                description: The settings.
+                description: Retrieved settings.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: Bad Request.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Get product analytics settings
       tags:
         - Product Analytics Settings Service
@@ -22707,10 +22893,13 @@ paths:
         - product-analytics:Read
     patch:
       description: >-
-        Updates the fields listed in update_mask. Other fields are unchanged. A
-        listed field must be in the body. Sending the value the team already has
-        succeeds and changes nothing. Works when Product Analytics is off.
-        Returns the stored settings.
+        Updates the fields listed in `update_mask` for the team of the API key.
+        Other fields remain unchanged.
+
+
+        A listed field must be in the body. Specifying the value the team
+        already has succeeds and changes nothing. This operation works when
+        Product Analytics is off.
 
 
         Requires the following permissions:
@@ -22719,19 +22908,23 @@ paths:
       operationId: SettingsService_UpdateSettings
       parameters:
         - description: >-
-            Comma-separated JSON paths of the fields to update: enabled. A
-            listed field must be in the body: listing enabled without a value
-            returns 400. Unknown and nested paths, and *, return 400. A listed
-            field is replaced as a whole, a oneOf arm included.
+            Comma-separated JSON paths of the fields to update: `enabled`.
+
+
+            A listed field must be in the body. A listed field is replaced as a
+            whole, including a `oneOf` arm. Unknown and nested paths, and `*`
+            are not accepted.
           in: query
           name: update_mask
           required: true
           schema:
             description: >-
-              Comma-separated JSON paths of the fields to update: enabled. A
-              listed field must be in the body: listing enabled without a value
-              returns 400. Unknown and nested paths, and *, return 400. A listed
-              field is replaced as a whole, a oneOf arm included.
+              Comma-separated JSON paths of the fields to update: `enabled`.
+
+
+              A listed field must be in the body. A listed field is replaced as
+              a whole, including a `oneOf` arm. Unknown and nested paths, and
+              `*` are not accepted.
             maxLength: 512
             minLength: 1
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
@@ -22741,15 +22934,12 @@ paths:
         content:
           application/json:
             schema:
-              description: >-
-                Settings field values for an update. Only fields listed in
-                update_mask are applied.
+              description: Only the fields specified in `update_mask` take effect.
               properties:
                 enabled:
                   description: >-
-                    Whether Product Analytics is enabled for the team. Required
-                    when update_mask lists enabled: a listed but missing enabled
-                    returns 400.
+                    Whether Product Analytics is enabled for the team. Specify
+                    `false` to turn Product Analytics off.
                   type: boolean
                   x-coralogix-presence: true
               type: object
@@ -22762,26 +22952,31 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ProductAnalyticsSettings'
-                description: The updated settings.
+                description: Updated settings.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Bad Request
+          description: >-
+            Bad Request.
+
+
+            `update_mask` is omitted, specifies an unknown or nested path, or
+            specifies `enabled` while the request omits that field.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Update product analytics settings
       tags:
         - Product Analytics Settings Service
@@ -24726,15 +24921,19 @@ components:
         element:
           allOf:
             - $ref: '#/components/schemas/StringCondition'
-          description: >-
-            Condition on the target element. Requires event: element without
-            event returns 400.
+          description: |-
+            Condition on the element the user interacted with.
+
+            Requires `event`.
         event:
           allOf:
             - $ref: '#/components/schemas/StringCondition'
-          description: Condition on the event name. Absent matches any event.
+          description: Condition on the event name. When omitted, matches any event.
         filters:
-          description: Filters that narrow this action condition only. Empty when not set.
+          description: >-
+            Filters that narrow this action condition only, with an AND
+            relationship between them. When empty, no additional filtering
+            applies.
           items:
             $ref: '#/components/schemas/ActionFilter'
           maxItems: 100
@@ -24742,9 +24941,12 @@ components:
           type: array
           x-coralogix-collection: set
       description: >-
-        User action matcher of a funnel step, such as a click. With neither
-        event nor element it matches any action, with event only a specific
-        event, and with both that event on that element.
+        User action considered a funnel step, such as a click.
+
+
+        When empty, matches any action. When set to `event`, matches that event.
+        When set to both `event` and `element`, matches that event on that
+        element.
     ActionDataSourceType:
       enum:
         - ACTION_DATA_SOURCE_TYPE_NONE_UNSPECIFIED
@@ -24868,18 +25070,18 @@ components:
         boolFilter:
           allOf:
             - $ref: '#/components/schemas/BoolFilter'
-          description: A boolean field with the value the action must have.
+          description: Boolean field with the value the action must have.
         numericFilter:
           allOf:
             - $ref: '#/components/schemas/ActionNumericFilter'
-          description: A numeric field with the condition the action must match.
+          description: Numeric field with the condition the action must match.
         stringFilter:
           allOf:
             - $ref: '#/components/schemas/StringFilter'
-          description: A string field with the condition the action must match.
+          description: String field with the condition the action must match.
       description: >-
-        A session filter of an action condition. Same as a view filter, except
-        that per-page numeric fields are not available.
+        Session filter of an action condition. Same as a page view condition
+        filter, except that per-page numeric fields are not available.
     ActionNameFilter:
       enum:
         - ACTION_NAME_FILTER_UNSPECIFIED
@@ -24888,8 +25090,20 @@ components:
         - ACTION_NAME_FILTER_UNNAMED_ONLY
       type: string
       description: >-
-        Which clicks a heatmap includes. ALL_CLICKS includes every click,
-        NAMED_ONLY only named actions, UNNAMED_ONLY only unnamed ones.
+        Which clicks a heatmap includes. `ALL_CLICKS` includes every click,
+        `NAMED_ONLY` only named actions, `UNNAMED_ONLY` only unnamed ones.
+
+
+        - ACTION_NAME_FILTER_UNSPECIFIED: not set, treated as
+        ACTION_NAME_FILTER_ALL_CLICKS
+
+        - ACTION_NAME_FILTER_ALL_CLICKS: every click
+
+        - ACTION_NAME_FILTER_NAMED_ONLY: clicks on elements that have an action
+        name
+
+        - ACTION_NAME_FILTER_UNNAMED_ONLY: clicks on elements that have no
+        action name
     ActionNumericFilter:
       required:
         - field
@@ -24903,9 +25117,7 @@ components:
         field:
           allOf:
             - $ref: '#/components/schemas/ActionNumericFilterField'
-          description: >-
-            Numeric field to filter on. ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED
-            is rejected.
+          description: Numeric field to filter on.
           examples:
             - ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT
       description: Filter on a numeric field of an action condition.
@@ -24920,9 +25132,30 @@ components:
         - ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT
       type: string
       description: >-
-        Session attribute with numeric values, for numericFilter of an action
-        condition. Per-page values (action count, scroll depth, viewport size)
-        are available on view conditions only.
+        Numeric field an action condition can be filtered by, for
+        `numericFilter`. Per-page values (action count, scroll depth, viewport
+        size) are available on page view conditions only.
+
+
+        - ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED: not set
+
+        - ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the
+        session
+
+        - ACTION_NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in
+        the session
+
+        - ACTION_NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the
+        session
+
+        - ACTION_NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the
+        session loaded
+
+        - ACTION_NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in
+        the session
+
+        - ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in
+        the session
     ActivateRetentionsResponse:
       title: Activate Retentions Response
       type: object
@@ -29682,13 +29915,11 @@ components:
         field:
           allOf:
             - $ref: '#/components/schemas/BoolFilterField'
-          description: >-
-            Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is
-            rejected.
+          description: Boolean field to filter on.
           examples:
             - BOOL_FILTER_FIELD_HAS_SESSION_REPLAY
         value:
-          description: Value the field must have.
+          description: Value of `field` by which to filter.
           type: boolean
           x-coralogix-presence: true
       description: Filter on a boolean field.
@@ -29700,7 +29931,21 @@ components:
         - BOOL_FILTER_FIELD_IS_RAGE_CLICK
         - BOOL_FILTER_FIELD_IS_DEAD_CLICK
       type: string
-      description: Session attribute with boolean values, for boolFilter.
+      description: >-
+        Boolean field a session can be filtered by, for `boolFilter`. Covers
+        session and per-click attributes.
+
+
+        - BOOL_FILTER_FIELD_UNSPECIFIED: not set
+
+        - BOOL_FILTER_FIELD_HAS_SESSION_REPLAY: whether the session has a
+        session replay recording
+
+        - BOOL_FILTER_FIELD_HAS_SCREENSHOT: whether a screenshot was captured
+
+        - BOOL_FILTER_FIELD_IS_RAGE_CLICK: whether the click is a rage click
+
+        - BOOL_FILTER_FIELD_IS_DEAD_CLICK: whether the click is a dead click
     BreachStatus:
       title: Breach status
       enum:
@@ -29786,7 +30031,40 @@ components:
         - BREAKDOWN_FIELD_CITY_NAME
         - BREAKDOWN_FIELD_CONTINENT_NAME
       type: string
-      description: Session attribute a funnel can be broken down by.
+      description: >-
+        Session attribute a funnel can be broken down by.
+
+
+        - BREAKDOWN_FIELD_UNSPECIFIED: not set
+
+        - BREAKDOWN_FIELD_ACCOUNT_ID: ID of the account the user belongs to
+
+        - BREAKDOWN_FIELD_ACCOUNT_NAME: name of the account the user belongs to
+
+        - BREAKDOWN_FIELD_PLATFORM: platform the session ran on
+
+        - BREAKDOWN_FIELD_ENVIRONMENT: environment the application reports
+
+        - BREAKDOWN_FIELD_APP_VERSION: version of the application
+
+        - BREAKDOWN_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK that
+        sent the event
+
+        - BREAKDOWN_FIELD_BROWSER_NAME: name of the browser
+
+        - BREAKDOWN_FIELD_OS: name of the operating system
+
+        - BREAKDOWN_FIELD_OS_VERSION: full version of the operating system
+
+        - BREAKDOWN_FIELD_DEVICE_TYPE: type of the device
+
+        - BREAKDOWN_FIELD_COUNTRY_NAME: country resolved from the client IP
+        address
+
+        - BREAKDOWN_FIELD_CITY_NAME: city resolved from the client IP address
+
+        - BREAKDOWN_FIELD_CONTINENT_NAME: continent resolved from the client IP
+        address
     Bucket:
       type: object
       properties:
@@ -30122,8 +30400,15 @@ components:
         - CALENDAR_WINDOW_YESTERDAY
       type: string
       description: >-
-        Named calendar window. TODAY runs from local midnight to now, YESTERDAY
-        covers the whole previous local day.
+        Named calendar window. `TODAY` runs from local midnight to now,
+        `YESTERDAY` covers the whole previous local day.
+
+
+        - CALENDAR_WINDOW_UNSPECIFIED: not set
+
+        - CALENDAR_WINDOW_TODAY: from local midnight to now
+
+        - CALENDAR_WINDOW_YESTERDAY: the whole previous local day
     CapacityReached:
       title: Olly analysis capacity reached
       type: object
@@ -37134,15 +37419,15 @@ components:
     DeleteSavedFunnelResponse:
       type: object
       additionalProperties: false
-      description: Confirmation that the funnel was deleted.
+      description: Empty response. A successful delete returns no fields.
     DeleteSavedHeatmapResponse:
       type: object
       additionalProperties: false
-      description: Confirmation that the heatmap was deleted.
+      description: Empty response. A successful delete returns no fields.
     DeleteSavedPathwayResponse:
       type: object
       additionalProperties: false
-      description: Confirmation that the pathway was deleted.
+      description: Empty response. A successful delete returns no fields.
     DeleteScopeResponse:
       type: object
       additionalProperties: false
@@ -40008,8 +40293,8 @@ components:
           pattern: ^[1-9][0-9]{0,18}$
           type: string
           description: >-
-            Start of the range, in Unix milliseconds. Inclusive: events at
-            exactly this time are in the range.
+            Start of the range, in Unix milliseconds. Events that occurred at or
+            after this time are in range.
           examples:
             - '1763251200000'
         toTimestampMs:
@@ -40018,12 +40303,11 @@ components:
           pattern: ^[1-9][0-9]{0,18}$
           type: string
           description: >-
-            End of the range, in Unix milliseconds. Exclusive: events at exactly
-            this time are not in the range, so consecutive ranges can share a
-            boundary.
+            End of the range, in Unix milliseconds. Events at exactly this time
+            or later are not in range.
           examples:
             - '1763337600000'
-      description: Absolute time range, from inclusive to exclusive.
+      description: Absolute time range.
     FlowStages:
       title: Flow stages
       type: object
@@ -40191,16 +40475,14 @@ components:
         field:
           allOf:
             - $ref: '#/components/schemas/BreakdownField'
-          description: >-
-            Session dimension to split by. BREAKDOWN_FIELD_UNSPECIFIED is
-            rejected.
+          description: Session dimension to split by.
           examples:
             - BREAKDOWN_FIELD_PLATFORM
         limit:
           maximum: 1000
           minimum: 1
           type: integer
-          description: Maximum number of groups to return, top groups by first step count.
+          description: Maximum number of groups to return, ordered by first step count.
           format: int64
       description: Splits the funnel by the values of one session dimension.
     FunnelDefinition:
@@ -40212,8 +40494,11 @@ components:
         conversionWindow:
           description: >-
             Maximum time from the first step to the last step, in whole seconds,
-            such as "3600s". A fraction of a second returns 400. Absent means no
-            window.
+            such as `3600s`.
+
+
+            When omitted, a session is considered converted regardless of how
+            long it takes.
           maxLength: 13
           minLength: 2
           pattern: ^[1-9][0-9]{0,11}s$
@@ -40222,9 +40507,7 @@ components:
         mode:
           allOf:
             - $ref: '#/components/schemas/FunnelMode'
-          description: >-
-            What the funnel counts: users, sessions, or accounts.
-            FUNNEL_MODE_UNSPECIFIED returns 400.
+          description: 'What the funnel counts: users, sessions, or accounts.'
         steps:
           maxItems: 100
           minItems: 1
@@ -40232,9 +40515,12 @@ components:
           items:
             $ref: '#/components/schemas/FunnelStep'
           description: >-
-            Steps of the funnel, in funnel order. Steps must happen in this
-            order, and other views and actions may happen in between. The same
-            view or action may appear in two steps. At least one is required.
+            Funnel steps, in funnel order. This can't be empty.
+
+
+            Steps must happen in this order, and other page views and actions
+            may happen in between. The same page view or action may appear in
+            two steps.
       description: What a funnel counts and the steps it is made of.
     FunnelMode:
       enum:
@@ -40244,9 +40530,19 @@ components:
         - FUNNEL_MODE_ACCOUNTS
       type: string
       description: >-
-        What a funnel counts. USERS counts unique users, whose steps may span
-        sessions. SESSIONS counts sessions, and every step must happen in the
-        same session. ACCOUNTS counts unique accounts.
+        What a funnel counts. `USERS` counts unique users, whose steps may span
+        sessions. `SESSIONS` counts sessions, and every step must happen in the
+        same session. `ACCOUNTS` counts unique accounts, whose steps may span
+        users and sessions.
+
+
+        - FUNNEL_MODE_UNSPECIFIED: not set
+
+        - FUNNEL_MODE_USERS: counts each user once
+
+        - FUNNEL_MODE_SESSIONS: counts each session once
+
+        - FUNNEL_MODE_ACCOUNTS: counts each account once
     FunnelStep:
       required:
         - stepId
@@ -40255,8 +40551,8 @@ components:
       properties:
         conditions:
           description: >-
-            Conditions of the step, combined with OR. Their order has no
-            meaning. At least one is required.
+            Step conditions, with an OR relationship between them. This can't be
+            empty.
           items:
             $ref: '#/components/schemas/StepCondition'
           maxItems: 100
@@ -40268,17 +40564,17 @@ components:
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
-          description: Display label of the step. Empty when not set.
+          description: Step display label. When empty, the step has no label.
         stepId:
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*\S[\s\S]*$
           type: string
-          description: >-
-            ID of the step, unique within the funnel. A duplicate returns 400.
-            Steps saved in the Coralogix UI read as s1, s2, and so on, by
-            position.
-      description: A funnel step. It is reached when any of its conditions matches.
+          description: |-
+            Unique step ID as specified in the request.
+
+            Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
+      description: Funnel step. Reached when any of its conditions matches.
     Gauge.Aggregation:
       enum:
         - AGGREGATION_UNSPECIFIED
@@ -43116,7 +43412,13 @@ components:
         - HEATMAP_MODE_CLICK_MAP
         - HEATMAP_MODE_SCROLL_MAP
       type: string
-      description: Kind of heatmap visualization.
+      description: |-
+        Kind of heatmap visualization.
+
+        - HEATMAP_MODE_UNSPECIFIED: not set
+        - HEATMAP_MODE_TOP_ELEMENTS: the most clicked elements on the page
+        - HEATMAP_MODE_CLICK_MAP: where clicks landed on the page
+        - HEATMAP_MODE_SCROLL_MAP: how far down the page sessions scrolled
     HeatmapTooltip:
       type: object
       properties:
@@ -48328,22 +48630,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SavedFunnel'
-          description: The funnels, ordered by updatedAt descending, then by id descending.
+          description: Funnels, sorted by `updatedAt` descending, then by `id` descending.
         nextPageToken:
           maxLength: 1024
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
           description: >-
-            Token for the next page, valid for 15 minutes. Empty on the last
-            page.
+            Token for the next page, valid for 15 minutes. When empty, this is
+            the last page.
         totalSize:
           maximum: 2147483647
           minimum: 0
           type: integer
-          description: Exact number of funnels that match app_names, across all pages.
+          description: Exact number of funnels that match `app_names`, across all pages.
           format: int32
-      description: A page of saved funnels.
+      description: >-
+        One page of funnels, with the token for the next page and the total
+        number of matches.
     ListSavedHeatmapsResponse:
       type: object
       properties:
@@ -48353,24 +48657,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SavedHeatmap'
-          description: >-
-            The heatmaps, ordered by updatedAt descending, then by id
-            descending.
+          description: Heatmaps, sorted by `updatedAt` descending, then by `id` descending.
         nextPageToken:
           maxLength: 1024
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
           description: >-
-            Token for the next page, valid for 15 minutes. Empty on the last
-            page.
+            Token for the next page, valid for 15 minutes. When empty, this is
+            the last page.
         totalSize:
           maximum: 2147483647
           minimum: 0
           type: integer
-          description: Exact number of heatmaps that match app_names, across all pages.
+          description: Exact number of heatmaps that match `app_names`, across all pages.
           format: int32
-      description: A page of saved heatmaps.
+      description: >-
+        One page of heatmaps, with the token for the next page and the total
+        number of matches.
     ListSavedPathwaysResponse:
       type: object
       properties:
@@ -48380,24 +48684,24 @@ components:
           pattern: ^[\s\S]*$
           type: string
           description: >-
-            Token for the next page, valid for 15 minutes. Empty on the last
-            page.
+            Token for the next page, valid for 15 minutes. When empty, this is
+            the last page.
         pathways:
           maxItems: 500
           minItems: 0
           type: array
           items:
             $ref: '#/components/schemas/SavedPathway'
-          description: >-
-            The pathways, ordered by updatedAt descending, then by id
-            descending.
+          description: Pathways, sorted by `updatedAt` descending, then by `id` descending.
         totalSize:
           maximum: 2147483647
           minimum: 0
           type: integer
-          description: Exact number of pathways that match app_names, across all pages.
+          description: Exact number of pathways that match `app_names`, across all pages.
           format: int32
-      description: A page of saved pathways.
+      description: >-
+        One page of pathways, with the token for the next page and the total
+        number of matches.
     ListSlosResponse:
       title: ListSlosResponse
       required:
@@ -51403,7 +51707,7 @@ components:
           minLength: 1
           pattern: ^-?[0-9]+$
           type: string
-          description: Matches values less than or equal to max.
+          description: Matches values less than or equal to `max`.
           examples:
             - '100'
         min:
@@ -51411,14 +51715,16 @@ components:
           minLength: 1
           pattern: ^-?[0-9]+$
           type: string
-          description: Matches values greater than or equal to min.
+          description: Matches values greater than or equal to `min`.
           examples:
             - '1'
         range:
           allOf:
             - $ref: '#/components/schemas/NumericRange'
-          description: Matches values from lower to upper, both included.
-      description: Numeric matching condition. Exactly one of min, max, or range is set.
+          description: Matches a range of values.
+      description: >-
+        Numeric matching condition. Values are one of the following: `min`,
+        `max`, or `range`.
     NumericFilter:
       required:
         - field
@@ -51432,9 +51738,7 @@ components:
         field:
           allOf:
             - $ref: '#/components/schemas/NumericFilterField'
-          description: >-
-            Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is
-            rejected.
+          description: Numeric field to filter on.
           examples:
             - NUMERIC_FILTER_FIELD_ERROR_COUNT
       description: Filter on a numeric field.
@@ -51452,7 +51756,38 @@ components:
         - NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT
         - NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT
       type: string
-      description: Session attribute with numeric values, for numericFilter.
+      description: >-
+        Numeric field a session can be filtered by, for `numericFilter`. Covers
+        session and per-page attributes.
+
+
+        - NUMERIC_FILTER_FIELD_UNSPECIFIED: not set
+
+        - NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the session
+
+        - NUMERIC_FILTER_FIELD_ACTION_COUNT: number of actions on the page
+
+        - NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in the
+        session
+
+        - NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the session
+
+        - NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the session
+        loaded
+
+        - NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE: furthest scroll depth on
+        the page, as a percentage
+
+        - NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH: width of the viewport, in pixels
+
+        - NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT: height of the viewport, in
+        pixels
+
+        - NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in the
+        session
+
+        - NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in the
+        session
     NumericRange:
       required:
         - lower
@@ -51460,7 +51795,9 @@ components:
       type: object
       properties:
         lower:
-          description: Lowest matching value, included. Must not be greater than upper.
+          description: >-
+            Lowest value in the range. Values at or above this value match. Must
+            not be greater than `upper`.
           examples:
             - '1'
           maxLength: 20
@@ -51469,7 +51806,7 @@ components:
           type: string
           x-coralogix-presence: true
         upper:
-          description: Highest matching value, included.
+          description: Highest value in the range. Values at or below this value match.
           examples:
             - '100'
           maxLength: 20
@@ -51477,7 +51814,7 @@ components:
           pattern: ^-?[0-9]+$
           type: string
           x-coralogix-presence: true
-      description: Inclusive numeric range.
+      description: Numeric range.
     NumericValueLabel:
       type: object
       properties:
@@ -52644,9 +52981,17 @@ components:
         - PATHWAY_DIRECTION_BEFORE
       type: string
       description: >-
-        Direction of a pathway. AFTER shows the pages visited after the view,
-        where users go next. BEFORE shows the pages visited before it, where
+        Direction of a pathway. `AFTER` shows the pages visited after the view,
+        where users go next. `BEFORE` shows the pages visited before it, where
         users came from.
+
+
+        - PATHWAY_DIRECTION_UNSPECIFIED: not set, treated as
+        PATHWAY_DIRECTION_AFTER
+
+        - PATHWAY_DIRECTION_AFTER: pages visited after the view
+
+        - PATHWAY_DIRECTION_BEFORE: pages visited before the view
     Percentile:
       type: object
       properties:
@@ -52984,6 +53329,10 @@ components:
         - CREDIT_CARD
         - IBAN_CODE
         - US_SSN
+        - IN_AADHAAR
+        - IN_PAN
+        - IN_VOTER
+        - IN_PASSPORT
       type: string
     PiiConfig:
       required:
@@ -53984,7 +54333,6 @@ components:
         enabled:
           type: boolean
           description: Whether Product Analytics is enabled for the team.
-      description: Product Analytics settings of the team.
     ProductTypeValues:
       type: object
       properties:
@@ -57564,13 +57912,17 @@ components:
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: RUM application the funnel belongs to.
+          description: >-
+            Name of the RUM application the funnel belongs to, as it appears in
+            Coralogix.
         breakdown:
           allOf:
             - $ref: '#/components/schemas/FunnelBreakdown'
-          description: Breakdown of the funnel by a session dimension. Absent when not set.
+          description: >-
+            Funnel breakdown by session dimension. When omitted, the funnel has
+            no breakdown.
         createdAt:
-          description: When the funnel was created. Set by the server.
+          description: When the funnel was created. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57580,9 +57932,11 @@ components:
         definition:
           allOf:
             - $ref: '#/components/schemas/FunnelDefinition'
-          description: Mode, conversion window, and steps of the funnel.
+          description: Funnel mode, conversion window, and steps.
         filters:
-          description: Session filters applied to every step. Empty when not set.
+          description: >-
+            Session filters, with an AND relationship between them. When empty,
+            no session filtering applies.
           items:
             $ref: '#/components/schemas/ViewFilter'
           maxItems: 100
@@ -57594,18 +57948,18 @@ components:
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Funnel ID, a decimal number. Set by the server.
+          description: Unique funnel ID, set by Coralogix.
           readOnly: true
         name:
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: Display name of the funnel. Does not have to be unique.
+          description: Funnel display name.
         owner:
           description: >-
-            User who created the funnel. Set by the server. Absent for funnels
-            saved before owners were recorded.
+            Email of the user who created the funnel. Set by Coralogix. When
+            omitted, the funnel was saved before owners were recorded.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -57615,11 +57969,11 @@ components:
         timeRange:
           allOf:
             - $ref: '#/components/schemas/ViewTimeRange'
-          description: Time range of the funnel.
+          description: Funnel time range.
         updatedAt:
           description: >-
-            When the funnel was last updated, from the API or the Coralogix UI.
-            Set by the server.
+            When the funnel was last updated, including updates made in
+            Coralogix. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57631,11 +57985,13 @@ components:
           minimum: 1
           type: integer
           description: >-
-            Version of the funnel. Set by the server: 1 on create, increased by
-            1 on every update, including updates made in the Coralogix UI.
+            Funnel version, set by Coralogix.
+
+
+            When the funnel is created, its `version` is set to 1. Every update,
+            including updates made in Coralogix, increments the version by 1.
           format: int32
           readOnly: true
-      description: A saved funnel of a RUM application.
     SavedHeatmap:
       required:
         - id
@@ -57653,16 +58009,20 @@ components:
         actionNameFilter:
           allOf:
             - $ref: '#/components/schemas/ActionNameFilter'
-          description: Which clicks the heatmap includes.
+          description: >-
+            Which clicks the heatmap includes. The default is
+            `ACTION_NAME_FILTER_ALL_CLICKS`.
           default: ACTION_NAME_FILTER_ALL_CLICKS
         appName:
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: RUM application the heatmap belongs to.
+          description: >-
+            Name of the RUM application the heatmap belongs to, as it appears in
+            Coralogix.
         createdAt:
-          description: When the heatmap was created. Set by the server.
+          description: When the heatmap was created. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57670,7 +58030,9 @@ components:
           type: string
           x-coralogix-presence: true
         filters:
-          description: Session filters of the heatmap. Empty when not set.
+          description: >-
+            Session filters, with an AND relationship between them. When empty,
+            no session filtering applies.
           items:
             $ref: '#/components/schemas/ViewFilter'
           maxItems: 100
@@ -57682,22 +58044,22 @@ components:
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Heatmap ID, a decimal number. Set by the server.
+          description: Unique heatmap ID, set by Coralogix.
           readOnly: true
         mode:
           allOf:
             - $ref: '#/components/schemas/HeatmapMode'
-          description: Kind of heatmap visualization shown for the page view.
+          description: Kind of heatmap visualization for the page.
         name:
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: Display name of the heatmap. Does not have to be unique.
+          description: Heatmap display name.
         owner:
           description: >-
-            User who created the heatmap. Set by the server. Absent for heatmaps
-            saved before owners were recorded.
+            Email of the user who created the heatmap. Set by Coralogix. When
+            omitted, the heatmap was saved before owners were recorded.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -57706,8 +58068,8 @@ components:
           x-coralogix-presence: true
         snapshotId:
           description: >-
-            ID of the page snapshot the heatmap is drawn on. Absent when the
-            heatmap has no snapshot.
+            ID of the page snapshot the heatmap illustrates, as set in
+            Coralogix. When omitted, the heatmap has no snapshot.
           maxLength: 256
           minLength: 1
           pattern: ^[\s\S]*$
@@ -57716,11 +58078,11 @@ components:
         timeRange:
           allOf:
             - $ref: '#/components/schemas/ViewTimeRange'
-          description: Time range of the heatmap.
+          description: Heatmap time range.
         updatedAt:
           description: >-
-            When the heatmap was last updated, from the API or the Coralogix UI.
-            Set by the server.
+            When the heatmap was last updated, including updates made in
+            Coralogix. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57732,8 +58094,12 @@ components:
           minimum: 1
           type: integer
           description: >-
-            Version of the heatmap. Set by the server: 1 on create, increased by
-            1 on every update, including updates made in the Coralogix UI.
+            Heatmap version, set by Coralogix.
+
+
+            When the heatmap is created, its `version` is set to 1. Every
+            update, including updates made in Coralogix, increments the version
+            by 1.
           format: int32
           readOnly: true
         viewName:
@@ -57741,8 +58107,9 @@ components:
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: Name of the page view the heatmap covers.
-      description: A saved heatmap of a RUM application page.
+          description: >-
+            Page the heatmap illustrates, specified by its path, such as
+            `/cart`.
     SavedPathway:
       required:
         - id
@@ -57763,9 +58130,11 @@ components:
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: RUM application the pathway belongs to.
+          description: >-
+            Name of the RUM application the pathway belongs to, as it appears in
+            Coralogix.
         createdAt:
-          description: When the pathway was created. Set by the server.
+          description: When the pathway was created. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57775,10 +58144,14 @@ components:
         direction:
           allOf:
             - $ref: '#/components/schemas/PathwayDirection'
-          description: Whether the paths show the pages after or before view.
+          description: >-
+            Whether the paths show the pages after or before `view`. The default
+            is `PATHWAY_DIRECTION_AFTER`.
           default: PATHWAY_DIRECTION_AFTER
         filters:
-          description: Session filters of the pathway. Empty when not set.
+          description: >-
+            Session filters, with an AND relationship between them. When empty,
+            no session filtering applies.
           items:
             $ref: '#/components/schemas/ViewFilter'
           maxItems: 100
@@ -57790,18 +58163,18 @@ components:
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Pathway ID, a decimal number. Set by the server.
+          description: Unique pathway ID, set by Coralogix.
           readOnly: true
         name:
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: Display name of the pathway. Does not have to be unique.
+          description: Pathway display name.
         owner:
           description: >-
-            User who created the pathway. Set by the server. Absent for pathways
-            saved before owners were recorded.
+            Email of the user who created the pathway. Set by Coralogix. When
+            omitted, the pathway was saved before owners were recorded.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -57812,24 +58185,26 @@ components:
           maximum: 2147483647
           minimum: 1
           type: integer
-          description: Number of pages after or before view in each path.
+          description: >-
+            Number of pages after or before `view` in each path. The default is
+            5.
           format: int32
           default: 5
         timeRange:
           allOf:
             - $ref: '#/components/schemas/ViewTimeRange'
-          description: Time range of the pathway.
+          description: Pathway time range.
         topN:
           maximum: 2147483647
           minimum: 1
           type: integer
-          description: Number of paths shown, most common first.
+          description: Number of paths shown, most common first. The default is 20.
           format: int32
           default: 20
         updatedAt:
           description: >-
-            When the pathway was last updated, from the API or the Coralogix UI.
-            Set by the server.
+            When the pathway was last updated, including updates made in
+            Coralogix. Set by Coralogix.
           format: date-time
           maxLength: 64
           minLength: 0
@@ -57841,8 +58216,12 @@ components:
           minimum: 1
           type: integer
           description: >-
-            Version of the pathway. Set by the server: 1 on create, increased by
-            1 on every update, including updates made in the Coralogix UI.
+            Pathway version, set by Coralogix.
+
+
+            When the pathway is created, its `version` is set to 1. Every
+            update, including updates made in Coralogix, increments the version
+            by 1.
           format: int32
           readOnly: true
         view:
@@ -57850,10 +58229,9 @@ components:
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
-          description: View (page) the paths are traced from.
-      description: >-
-        A saved pathway of a RUM application: the paths sessions take to or from
-        a page.
+          description: >-
+            Page the paths are traced from, specified by its path, such as
+            `/cart`.
     ScaleType:
       enum:
         - SCALE_TYPE_UNSPECIFIED
@@ -59792,12 +60170,12 @@ components:
         action:
           allOf:
             - $ref: '#/components/schemas/ActionCondition'
-          description: Matches a user action on an element.
+          description: User action on an element.
         view:
           allOf:
             - $ref: '#/components/schemas/ViewCondition'
-          description: Matches a visit to a page.
-      description: A condition of a funnel step. Exactly one of view or action is set.
+          description: Page visit.
+      description: Funnel step condition.
     StringCondition:
       required:
         - values
@@ -59807,17 +60185,15 @@ components:
         operator:
           allOf:
             - $ref: '#/components/schemas/StringConditionOperator'
-          description: >-
-            Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is
-            rejected.
+          description: Matching operator.
         values:
-          description: Values to match. At least one is required.
+          description: Values to match. This can't be empty.
           items:
             maxLength: 1024
             minLength: 1
             pattern: ^[\s\S]*$
             type: string
-            description: Values to match. At least one is required.
+            description: Values to match. This can't be empty.
           maxItems: 100
           minItems: 1
           type: array
@@ -59835,7 +60211,34 @@ components:
         - STRING_CONDITION_OPERATOR_END_WITH
         - STRING_CONDITION_OPERATOR_NOT_END_WITH
       type: string
-      description: Operator of a string condition.
+      description: >-
+        Operator of a string condition.
+
+
+        - STRING_CONDITION_OPERATOR_UNSPECIFIED: not set
+
+        - STRING_CONDITION_OPERATOR_EQUAL: matches a value in full
+
+        - STRING_CONDITION_OPERATOR_NOT_EQUAL: matches anything other than the
+        values
+
+        - STRING_CONDITION_OPERATOR_CONTAINS: matches when a value appears
+        anywhere
+
+        - STRING_CONDITION_OPERATOR_NOT_CONTAINS: matches when no value appears
+        anywhere
+
+        - STRING_CONDITION_OPERATOR_START_WITH: matches when the text starts
+        with a value
+
+        - STRING_CONDITION_OPERATOR_NOT_START_WITH: matches when the text starts
+        with no value
+
+        - STRING_CONDITION_OPERATOR_END_WITH: matches when the text ends with a
+        value
+
+        - STRING_CONDITION_OPERATOR_NOT_END_WITH: matches when the text ends
+        with no value
     StringFilter:
       required:
         - field
@@ -59849,9 +60252,7 @@ components:
         field:
           allOf:
             - $ref: '#/components/schemas/StringFilterField'
-          description: >-
-            String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is
-            rejected.
+          description: String field to filter on.
           examples:
             - STRING_FILTER_FIELD_PLATFORM
       description: Filter on a string field.
@@ -59901,7 +60302,112 @@ components:
         - STRING_FILTER_FIELD_APP_NAME
         - STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT
       type: string
-      description: Session attribute with string values, for stringFilter.
+      description: >-
+        String field a session can be filtered by, for `stringFilter`. Covers
+        session, page, and click attributes.
+
+
+        - STRING_FILTER_FIELD_UNSPECIFIED: not set
+
+        - STRING_FILTER_FIELD_URL_SCHEMA: scheme of the page URL, such as https
+
+        - STRING_FILTER_FIELD_URL_SUBDOMAIN: subdomain of the page URL
+
+        - STRING_FILTER_FIELD_URL_DOMAIN: domain of the page URL
+
+        - STRING_FILTER_FIELD_URL_HOST: host of the page URL, subdomain and
+        domain together
+
+        - STRING_FILTER_FIELD_URL_PATH: path of the page URL
+
+        - STRING_FILTER_FIELD_URL_TEMPLATE: page path with its dynamic segments
+        left as parameters
+
+        - STRING_FILTER_FIELD_REFERRER_SCHEMA: scheme of the referrer URL
+
+        - STRING_FILTER_FIELD_REFERRER_SUBDOMAIN: subdomain of the referrer URL
+
+        - STRING_FILTER_FIELD_REFERRER_DOMAIN: domain of the referrer URL
+
+        - STRING_FILTER_FIELD_REFERRER_HOST: host of the referrer URL
+
+        - STRING_FILTER_FIELD_REFERRER_PATH: path of the referrer URL
+
+        - STRING_FILTER_FIELD_REFERRER_URL: full referrer URL
+
+        - STRING_FILTER_FIELD_SESSION_ID: ID of the session
+
+        - STRING_FILTER_FIELD_USER_ID: ID of the user, as the application
+        reports it
+
+        - STRING_FILTER_FIELD_USER_EMAIL: email of the user, as the application
+        reports it
+
+        - STRING_FILTER_FIELD_USER_NAME: name of the user, as the application
+        reports it
+
+        - STRING_FILTER_FIELD_CX_USER_ID: ID Coralogix assigns to the user
+
+        - STRING_FILTER_FIELD_ACCOUNT_ID: ID of the account the user belongs to
+
+        - STRING_FILTER_FIELD_ACCOUNT_NAME: name of the account the user belongs
+        to
+
+        - STRING_FILTER_FIELD_VIEW_ID: ID of the page view
+
+        - STRING_FILTER_FIELD_PLATFORM: platform the session ran on
+
+        - STRING_FILTER_FIELD_ENVIRONMENT: environment the application reports,
+        such as production
+
+        - STRING_FILTER_FIELD_APP_VERSION: version of the application
+
+        - STRING_FILTER_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK
+        that sent the event
+
+        - STRING_FILTER_FIELD_BROWSER_NAME: name of the browser
+
+        - STRING_FILTER_FIELD_BROWSER_VERSION: full version of the browser
+
+        - STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION: major version of the
+        browser
+
+        - STRING_FILTER_FIELD_OS: name of the operating system
+
+        - STRING_FILTER_FIELD_OS_MAJOR_VERSION: major version of the operating
+        system
+
+        - STRING_FILTER_FIELD_OS_VERSION: full version of the operating system
+
+        - STRING_FILTER_FIELD_DEVICE_TYPE: type of the device, such as desktop
+        or mobile
+
+        - STRING_FILTER_FIELD_DEVICE_NAME: name of the device
+
+        - STRING_FILTER_FIELD_DEVICE_BRAND: brand of the device
+
+        - STRING_FILTER_FIELD_DEVICE_MODEL: model of the device
+
+        - STRING_FILTER_FIELD_DEVICE_ARCHITECTURE: processor architecture of the
+        device
+
+        - STRING_FILTER_FIELD_COUNTRY_NAME: country resolved from the client IP
+        address
+
+        - STRING_FILTER_FIELD_CITY_NAME: city resolved from the client IP
+        address
+
+        - STRING_FILTER_FIELD_CONTINENT_NAME: continent resolved from the client
+        IP address
+
+        - STRING_FILTER_FIELD_IP: IP address of the client
+
+        - STRING_FILTER_FIELD_USER_AGENT: user agent string the client sent
+
+        - STRING_FILTER_FIELD_APP_NAME: name of the RUM application
+
+        - STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT: identifier Coralogix
+        derives for a clicked element
     StringList:
       title: String list
       type: object
@@ -64014,8 +64520,9 @@ components:
       properties:
         filters:
           description: >-
-            Filters that narrow this page view condition only. Empty when not
-            set.
+            Filters that narrow this page view condition only, with an AND
+            relationship between them. When empty, no additional filtering
+            applies.
           items:
             $ref: '#/components/schemas/ViewFilter'
           maxItems: 100
@@ -64025,8 +64532,8 @@ components:
         name:
           allOf:
             - $ref: '#/components/schemas/StringCondition'
-          description: Condition on the page name. Absent matches any page view.
-      description: Page view matcher of a funnel step.
+          description: Condition on the page name. When omitted, matches any page view.
+      description: Page visit considered a funnel step.
     ViewFilter:
       type: object
       oneOf:
@@ -64043,19 +64550,19 @@ components:
         boolFilter:
           allOf:
             - $ref: '#/components/schemas/BoolFilter'
-          description: A boolean field with the value it must have.
+          description: Boolean field with the value it must have.
         numericFilter:
           allOf:
             - $ref: '#/components/schemas/NumericFilter'
-          description: A numeric field with the condition it must match.
+          description: Numeric field with the condition it must match.
         stringFilter:
           allOf:
             - $ref: '#/components/schemas/StringFilter'
-          description: A string field with the condition it must match.
+          description: String field with the condition it must match.
       description: >-
-        A session filter. Each kind takes only the fields of its type: string
-        fields in stringFilter, numeric fields in numericFilter, boolean fields
-        in boolFilter.
+        Session filter. Each filter type only accepts fields of that type:
+        string fields in `stringFilter`, numeric fields in `numericFilter`,
+        boolean fields in `boolFilter`.
     ViewFolder:
       title: ViewFolder
       required:
@@ -64098,9 +64605,7 @@ components:
         calendar:
           allOf:
             - $ref: '#/components/schemas/CalendarWindow'
-          description: >-
-            Named calendar window, resolved in the viewer's timezone.
-            CALENDAR_WINDOW_UNSPECIFIED is rejected.
+          description: Named calendar window.
         fixed:
           allOf:
             - $ref: '#/components/schemas/FixedTimeRange'
@@ -64112,8 +64617,8 @@ components:
           type: string
           description: Number of minutes back from now.
       description: >-
-        Time range of a saved view. Exactly one of fixed, relative_minutes, or
-        calendar is set.
+        Time range of the saved funnel, pathway, or heatmap. Values are one of
+        the following: `fixed`, `relative_minutes`, or `calendar`.
     ViewType:
       enum:
         - VIEW_TYPE_UNSPECIFIED

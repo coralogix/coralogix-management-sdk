@@ -7,16 +7,16 @@
   "paths": {
     "/product-analytics/pathways/v1": {
       "get": {
-        "description": "Lists saved pathways, one page at a time, ordered by updatedAt descending, then by id descending. totalSize is the exact number of pathways that match app_names. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Read`",
+        "description": "Lists existing pathways. Results are paginated and sorted by `updatedAt` descending, then by `id` descending.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Read`",
         "operationId": "PathwaysService_ListSavedPathways",
         "parameters": [
           {
-            "description": "Maximum number of pathways to return. 0 uses the default of 20. A value above 500 is lowered to 500. A negative value returns 400.",
+            "description": "Maximum number of pathways to return. When empty, the default of 20 is used. A value above 500 is lowered to 500.",
             "in": "query",
             "name": "page_size",
             "required": false,
             "schema": {
-              "description": "Maximum number of pathways to return. 0 uses the default of 20. A value above 500 is lowered to 500. A negative value returns 400.",
+              "description": "Maximum number of pathways to return. When empty, the default of 20 is used. A value above 500 is lowered to 500.",
               "format": "int32",
               "maximum": 2147483647,
               "minimum": 0,
@@ -24,12 +24,12 @@
             }
           },
           {
-            "description": "The nextPageToken of the previous response. Empty for the first page. The token is opaque, valid for 15 minutes, and tied to the app_names of the request that returned it. A token that is expired, from another query, or malformed returns 400: \"pageToken belongs to a different query or has expired. Send the request again without pageToken.\"",
+            "description": "`nextPageToken` of the previous response. When empty, the first page is returned. The token is opaque, valid for 15 minutes, and tied to the `app_names` of the request that returned it.",
             "in": "query",
             "name": "page_token",
             "required": false,
             "schema": {
-              "description": "The nextPageToken of the previous response. Empty for the first page. The token is opaque, valid for 15 minutes, and tied to the app_names of the request that returned it. A token that is expired, from another query, or malformed returns 400: \"pageToken belongs to a different query or has expired. Send the request again without pageToken.\"",
+              "description": "`nextPageToken` of the previous response. When empty, the first page is returned. The token is opaque, valid for 15 minutes, and tied to the `app_names` of the request that returned it.",
               "maxLength": 1024,
               "minLength": 0,
               "pattern": "^[\\s\\S]*$",
@@ -37,14 +37,14 @@
             }
           },
           {
-            "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return pathways of every application.",
+            "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, pathways of every application are returned.",
             "in": "query",
             "name": "app_names",
             "required": false,
             "schema": {
-              "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return pathways of every application.",
+              "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, pathways of every application are returned.",
               "items": {
-                "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, for example app_names=web-shop&app_names=docs. Omit to return pathways of every application.",
+                "description": "Returns only pathways of these RUM applications. Repeat the parameter for each application, such as `app_names=web-shop&app_names=docs`. When empty, pathways of every application are returned.",
                 "maxLength": 1024,
                 "minLength": 1,
                 "pattern": "^[\\s\\S]*$",
@@ -101,7 +101,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\nA query parameter is malformed, or `pageToken` is expired, belongs to a different query, or is malformed."
           },
           "401": {
             "content": {
@@ -111,7 +111,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "412": {
             "content": {
@@ -121,7 +121,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -131,7 +131,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "List pathways",
@@ -143,16 +143,16 @@
         ]
       },
       "post": {
-        "description": "Creates a saved pathway and returns the stored pathway, with version 1. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Creates a pathway.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "PathwaysService_CreateSavedPathway",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "description": "Pathway field values for a create.",
+                "description": "Pathway to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.",
                 "properties": {
                   "appName": {
-                    "description": "RUM application the pathway belongs to. Cannot be changed after creation.",
+                    "description": "Name of the RUM application the pathway belongs to, as it appears in Coralogix. This can't be changed after the pathway is created.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -165,10 +165,10 @@
                       }
                     ],
                     "default": "PATHWAY_DIRECTION_AFTER",
-                    "description": "Whether the paths show the pages after or before view. Omitted or PATHWAY_DIRECTION_UNSPECIFIED uses PATHWAY_DIRECTION_AFTER."
+                    "description": "Whether the paths show the pages after or before `view`. When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, `PATHWAY_DIRECTION_AFTER` is used."
                   },
                   "filters": {
-                    "description": "Session filters of the pathway.",
+                    "description": "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
                     "items": {
                       "$ref": "#/components/schemas/ViewFilter"
                     },
@@ -178,7 +178,7 @@
                     "x-coralogix-collection": "set"
                   },
                   "name": {
-                    "description": "Display name of the pathway. Must not be empty. Does not have to be unique.",
+                    "description": "Pathway display name.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -186,7 +186,7 @@
                   },
                   "pagesCount": {
                     "default": 5,
-                    "description": "Number of pages after or before view in each path. Omitted uses 5.",
+                    "description": "Number of pages after or before `view` in each path. When omitted, the default of 5 is used.",
                     "format": "int32",
                     "maximum": 2147483647,
                     "minimum": 1,
@@ -198,18 +198,18 @@
                         "$ref": "#/components/schemas/ViewTimeRange"
                       }
                     ],
-                    "description": "Time range of the pathway."
+                    "description": "Pathway time range."
                   },
                   "topN": {
                     "default": 20,
-                    "description": "Number of paths shown, most common first. Omitted uses 20.",
+                    "description": "Number of paths shown, most common first. When omitted, the default of 20 is used.",
                     "format": "int32",
                     "maximum": 2147483647,
                     "minimum": 1,
                     "type": "integer"
                   },
                   "view": {
-                    "description": "View (page) the paths are traced from.",
+                    "description": "Page the paths are traced from, specified by its path, such as `/cart`.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -258,7 +258,7 @@
                       "$ref": "#/components/schemas/SavedPathway"
                     }
                   ],
-                  "description": "The created pathway."
+                  "description": "Created pathway."
                 }
               }
             },
@@ -272,7 +272,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\nBody is missing a required field, sets an enum field to its `_UNSPECIFIED` value, or contains a value outside its valid range."
           },
           "401": {
             "content": {
@@ -282,7 +282,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "412": {
             "content": {
@@ -292,7 +292,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -302,7 +302,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Create pathway",
@@ -316,7 +316,7 @@
     },
     "/product-analytics/pathways/v1/{id}": {
       "get": {
-        "description": "Gets a saved pathway by ID. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Read`",
+        "description": "Gets a saved pathway by ID.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Read`",
         "operationId": "PathwaysService_GetSavedPathway",
         "responses": {
           "200": {
@@ -348,7 +348,7 @@
                       "$ref": "#/components/schemas/SavedPathway"
                     }
                   ],
-                  "description": "The pathway."
+                  "description": "Retrieved pathway."
                 }
               }
             },
@@ -362,7 +362,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request. The `id` path parameter is not a valid ID."
           },
           "401": {
             "content": {
@@ -372,7 +372,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -382,7 +382,7 @@
                 }
               }
             },
-            "description": "Pathway not found"
+            "description": "Pathway not found."
           },
           "412": {
             "content": {
@@ -392,7 +392,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -402,7 +402,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Get pathway",
@@ -414,7 +414,7 @@
         ]
       },
       "delete": {
-        "description": "Deletes a saved pathway by ID. Returns 404 when the pathway does not exist. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Deletes a pathway by its ID. Returns 404 when the pathway does not exist.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "PathwaysService_DeleteSavedPathway",
         "responses": {
           "200": {
@@ -436,7 +436,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request. The `id` path parameter is not a valid ID."
           },
           "401": {
             "content": {
@@ -446,7 +446,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -456,7 +456,7 @@
                 }
               }
             },
-            "description": "Pathway not found"
+            "description": "Pathway not found."
           },
           "412": {
             "content": {
@@ -466,7 +466,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -476,7 +476,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Delete pathway",
@@ -488,16 +488,16 @@
         ]
       },
       "patch": {
-        "description": "Updates the fields listed in update_mask. Other fields are unchanged. A listed field that is omitted from the body is cleared or reset to its default. The last write wins, and version increases by 1. Returns the stored pathway. Returns 412 (FAILED_PRECONDITION) with \"Product Analytics is not enabled for this team. A team admin can enable it in Coralogix.\" when Product Analytics is off for the team.\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-pathways-service/update-pathway/#query-parameters-update-mask). Other fields remain unchanged.\n\nWhen a listed field is empty, it is cleared or reset to its default. Increments `version` by 1.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "PathwaysService_UpdateSavedPathway",
         "parameters": [
           {
-            "description": "Comma-separated JSON paths of the fields to update: name, view, direction, pagesCount, topN, timeRange, filters. snake_case names are also accepted. A listed field that is omitted from the body is cleared or reset to its default: direction resets to PATHWAY_DIRECTION_AFTER, pagesCount to 5, topN to 20, and filters becomes empty; name, view, and timeRange cannot be cleared: listing one without a value returns 400. Nested, unknown, immutable, and server-generated paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+            "description": "Comma-separated JSON paths of the fields to update: `name`, `view`, `direction`, `pagesCount`, `topN`, `timeRange`, `filters`.\n\nBoth camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a `oneOf` arm. When a listed field is empty in the body it is cleared or reset to its default: `direction` resets to `PATHWAY_DIRECTION_AFTER`, `pagesCount` to 5, `topN` to 20, and `filters` becomes empty. `name`, `view`, and `timeRange` can't be cleared. Nested, unknown, immutable, and server-generated paths, and `*` are not accepted.",
             "in": "query",
             "name": "update_mask",
             "required": true,
             "schema": {
-              "description": "Comma-separated JSON paths of the fields to update: name, view, direction, pagesCount, topN, timeRange, filters. snake_case names are also accepted. A listed field that is omitted from the body is cleared or reset to its default: direction resets to PATHWAY_DIRECTION_AFTER, pagesCount to 5, topN to 20, and filters becomes empty; name, view, and timeRange cannot be cleared: listing one without a value returns 400. Nested, unknown, immutable, and server-generated paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.",
+              "description": "Comma-separated JSON paths of the fields to update: `name`, `view`, `direction`, `pagesCount`, `topN`, `timeRange`, `filters`.\n\nBoth camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a `oneOf` arm. When a listed field is empty in the body it is cleared or reset to its default: `direction` resets to `PATHWAY_DIRECTION_AFTER`, `pagesCount` to 5, `topN` to 20, and `filters` becomes empty. `name`, `view`, and `timeRange` can't be cleared. Nested, unknown, immutable, and server-generated paths, and `*` are not accepted.",
               "maxLength": 512,
               "minLength": 1,
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
@@ -510,7 +510,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Pathway field values for an update. Only fields listed in update_mask are applied.",
+                "description": "Only the fields specified in `update_mask` take effect.",
                 "properties": {
                   "direction": {
                     "allOf": [
@@ -519,10 +519,10 @@
                       }
                     ],
                     "default": "PATHWAY_DIRECTION_AFTER",
-                    "description": "Whether the paths show the pages after or before view. Clearing it or sending PATHWAY_DIRECTION_UNSPECIFIED resets it to PATHWAY_DIRECTION_AFTER."
+                    "description": "Whether the paths show the pages after or before `view`. When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, resets to `PATHWAY_DIRECTION_AFTER`."
                   },
                   "filters": {
-                    "description": "Session filters of the pathway. Replaces the whole list.",
+                    "description": "Session filters, with an AND relationship between them.\n\nSpecifying `filters` replaces all existing filters.",
                     "items": {
                       "$ref": "#/components/schemas/ViewFilter"
                     },
@@ -532,7 +532,7 @@
                     "x-coralogix-collection": "set"
                   },
                   "name": {
-                    "description": "Display name of the pathway. Must not be empty. Cannot be cleared.",
+                    "description": "Pathway display name. This can't be cleared.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -540,7 +540,7 @@
                   },
                   "pagesCount": {
                     "default": 5,
-                    "description": "Number of pages after or before view in each path. Clearing it resets it to 5.",
+                    "description": "Number of pages after or before `view` in each path. When omitted, resets to the default of 5.",
                     "format": "int32",
                     "maximum": 2147483647,
                     "minimum": 1,
@@ -552,18 +552,18 @@
                         "$ref": "#/components/schemas/ViewTimeRange"
                       }
                     ],
-                    "description": "Time range of the pathway. Cannot be cleared."
+                    "description": "Pathway time range. This can't be cleared."
                   },
                   "topN": {
                     "default": 20,
-                    "description": "Number of paths shown, most common first. Clearing it resets it to 20.",
+                    "description": "Number of paths shown, most common first. When omitted, resets to the default of 20.",
                     "format": "int32",
                     "maximum": 2147483647,
                     "minimum": 1,
                     "type": "integer"
                   },
                   "view": {
-                    "description": "View (page) the paths are traced from. Cannot be cleared.",
+                    "description": "Page the paths are traced from, specified by its path, such as `/cart`. This can't be cleared.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -605,7 +605,7 @@
                       "$ref": "#/components/schemas/SavedPathway"
                     }
                   ],
-                  "description": "The updated pathway."
+                  "description": "Updated pathway."
                 }
               }
             },
@@ -619,7 +619,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad Request.\n\n`update_mask` is omitted, specifies an unknown, nested, immutable, or server-generated path, or specifies `name`, `view`, or `timeRange` while the request omits that field. You can't clear these three fields. Also returned when the request specifies a value outside its valid range."
           },
           "401": {
             "content": {
@@ -629,7 +629,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -639,7 +639,7 @@
                 }
               }
             },
-            "description": "Pathway not found"
+            "description": "Pathway not found."
           },
           "412": {
             "content": {
@@ -649,7 +649,7 @@
                 }
               }
             },
-            "description": "Product Analytics is not enabled for this team"
+            "description": "Product Analytics is not enabled for this team. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/)."
           },
           "500": {
             "content": {
@@ -659,7 +659,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Update pathway",
@@ -674,14 +674,14 @@
         {
           "name": "id",
           "in": "path",
-          "description": "Pathway ID, a decimal number.",
+          "description": "Pathway ID.",
           "required": true,
           "schema": {
             "maxLength": 19,
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Pathway ID, a decimal number."
+            "description": "Pathway ID."
           }
         }
       ]
@@ -702,13 +702,13 @@
                 "$ref": "#/components/schemas/BoolFilterField"
               }
             ],
-            "description": "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "Boolean field to filter on.",
             "examples": [
               "BOOL_FILTER_FIELD_HAS_SESSION_REPLAY"
             ]
           },
           "value": {
-            "description": "Value the field must have.",
+            "description": "Value of `field` by which to filter.",
             "type": "boolean",
             "x-coralogix-presence": true
           }
@@ -724,7 +724,7 @@
           "BOOL_FILTER_FIELD_IS_DEAD_CLICK"
         ],
         "type": "string",
-        "description": "Session attribute with boolean values, for boolFilter."
+        "description": "Boolean field a session can be filtered by, for `boolFilter`. Covers session and per-click attributes.\n\n- BOOL_FILTER_FIELD_UNSPECIFIED: not set\n- BOOL_FILTER_FIELD_HAS_SESSION_REPLAY: whether the session has a session replay recording\n- BOOL_FILTER_FIELD_HAS_SCREENSHOT: whether a screenshot was captured\n- BOOL_FILTER_FIELD_IS_RAGE_CLICK: whether the click is a rage click\n- BOOL_FILTER_FIELD_IS_DEAD_CLICK: whether the click is a dead click"
       },
       "CalendarWindow": {
         "enum": [
@@ -733,12 +733,12 @@
           "CALENDAR_WINDOW_YESTERDAY"
         ],
         "type": "string",
-        "description": "Named calendar window. TODAY runs from local midnight to now, YESTERDAY covers the whole previous local day."
+        "description": "Named calendar window. `TODAY` runs from local midnight to now, `YESTERDAY` covers the whole previous local day.\n\n- CALENDAR_WINDOW_UNSPECIFIED: not set\n- CALENDAR_WINDOW_TODAY: from local midnight to now\n- CALENDAR_WINDOW_YESTERDAY: the whole previous local day"
       },
       "DeleteSavedPathwayResponse": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Confirmation that the pathway was deleted."
+        "description": "Empty response. A successful delete returns no fields."
       },
       "Error": {
         "type": "object",
@@ -842,7 +842,7 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.",
+            "description": "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
             "examples": [
               "1763251200000"
             ]
@@ -852,13 +852,13 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.",
+            "description": "End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.",
             "examples": [
               "1763337600000"
             ]
           }
         },
-        "description": "Absolute time range, from inclusive to exclusive."
+        "description": "Absolute time range."
       },
       "ListSavedPathwaysResponse": {
         "type": "object",
@@ -868,7 +868,7 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Token for the next page, valid for 15 minutes. Empty on the last page."
+            "description": "Token for the next page, valid for 15 minutes. When empty, this is the last page."
           },
           "pathways": {
             "maxItems": 500,
@@ -877,17 +877,17 @@
             "items": {
               "$ref": "#/components/schemas/SavedPathway"
             },
-            "description": "The pathways, ordered by updatedAt descending, then by id descending."
+            "description": "Pathways, sorted by `updatedAt` descending, then by `id` descending."
           },
           "totalSize": {
             "maximum": 2147483647,
             "minimum": 0,
             "type": "integer",
-            "description": "Exact number of pathways that match app_names, across all pages.",
+            "description": "Exact number of pathways that match `app_names`, across all pages.",
             "format": "int32"
           }
         },
-        "description": "A page of saved pathways."
+        "description": "One page of pathways, with the token for the next page and the total number of matches."
       },
       "MultipleValues": {
         "type": "object",
@@ -933,7 +933,7 @@
             "minLength": 1,
             "pattern": "^-?[0-9]+$",
             "type": "string",
-            "description": "Matches values less than or equal to max.",
+            "description": "Matches values less than or equal to `max`.",
             "examples": [
               "100"
             ]
@@ -943,7 +943,7 @@
             "minLength": 1,
             "pattern": "^-?[0-9]+$",
             "type": "string",
-            "description": "Matches values greater than or equal to min.",
+            "description": "Matches values greater than or equal to `min`.",
             "examples": [
               "1"
             ]
@@ -954,10 +954,10 @@
                 "$ref": "#/components/schemas/NumericRange"
               }
             ],
-            "description": "Matches values from lower to upper, both included."
+            "description": "Matches a range of values."
           }
         },
-        "description": "Numeric matching condition. Exactly one of min, max, or range is set."
+        "description": "Numeric matching condition. Values are one of the following: `min`, `max`, or `range`."
       },
       "NumericFilter": {
         "required": [
@@ -980,7 +980,7 @@
                 "$ref": "#/components/schemas/NumericFilterField"
               }
             ],
-            "description": "Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "Numeric field to filter on.",
             "examples": [
               "NUMERIC_FILTER_FIELD_ERROR_COUNT"
             ]
@@ -1003,7 +1003,7 @@
           "NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"
         ],
         "type": "string",
-        "description": "Session attribute with numeric values, for numericFilter."
+        "description": "Numeric field a session can be filtered by, for `numericFilter`. Covers session and per-page attributes.\n\n- NUMERIC_FILTER_FIELD_UNSPECIFIED: not set\n- NUMERIC_FILTER_FIELD_ERROR_COUNT: number of errors in the session\n- NUMERIC_FILTER_FIELD_ACTION_COUNT: number of actions on the page\n- NUMERIC_FILTER_FIELD_LONG_TASK_COUNT: number of long tasks in the session\n- NUMERIC_FILTER_FIELD_CRASH_COUNT: number of crashes in the session\n- NUMERIC_FILTER_FIELD_RESOURCE_COUNT: number of resources the session loaded\n- NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE: furthest scroll depth on the page, as a percentage\n- NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH: width of the viewport, in pixels\n- NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT: height of the viewport, in pixels\n- NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT: number of rage clicks in the session\n- NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT: number of dead clicks in the session"
       },
       "NumericRange": {
         "required": [
@@ -1013,7 +1013,7 @@
         "type": "object",
         "properties": {
           "lower": {
-            "description": "Lowest matching value, included. Must not be greater than upper.",
+            "description": "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
             "examples": [
               "1"
             ],
@@ -1024,7 +1024,7 @@
             "x-coralogix-presence": true
           },
           "upper": {
-            "description": "Highest matching value, included.",
+            "description": "Highest value in the range. Values at or below this value match.",
             "examples": [
               "100"
             ],
@@ -1035,7 +1035,7 @@
             "x-coralogix-presence": true
           }
         },
-        "description": "Inclusive numeric range."
+        "description": "Numeric range."
       },
       "PathwayDirection": {
         "enum": [
@@ -1044,7 +1044,7 @@
           "PATHWAY_DIRECTION_BEFORE"
         ],
         "type": "string",
-        "description": "Direction of a pathway. AFTER shows the pages visited after the view, where users go next. BEFORE shows the pages visited before it, where users came from."
+        "description": "Direction of a pathway. `AFTER` shows the pages visited after the view, where users go next. `BEFORE` shows the pages visited before it, where users came from.\n\n- PATHWAY_DIRECTION_UNSPECIFIED: not set, treated as PATHWAY_DIRECTION_AFTER\n- PATHWAY_DIRECTION_AFTER: pages visited after the view\n- PATHWAY_DIRECTION_BEFORE: pages visited before the view"
       },
       "SavedPathway": {
         "required": [
@@ -1067,10 +1067,10 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "RUM application the pathway belongs to."
+            "description": "Name of the RUM application the pathway belongs to, as it appears in Coralogix."
           },
           "createdAt": {
-            "description": "When the pathway was created. Set by the server.",
+            "description": "When the pathway was created. Set by Coralogix.",
             "format": "date-time",
             "maxLength": 64,
             "minLength": 0,
@@ -1084,11 +1084,11 @@
                 "$ref": "#/components/schemas/PathwayDirection"
               }
             ],
-            "description": "Whether the paths show the pages after or before view.",
+            "description": "Whether the paths show the pages after or before `view`. The default is `PATHWAY_DIRECTION_AFTER`.",
             "default": "PATHWAY_DIRECTION_AFTER"
           },
           "filters": {
-            "description": "Session filters of the pathway. Empty when not set.",
+            "description": "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
             "items": {
               "$ref": "#/components/schemas/ViewFilter"
             },
@@ -1102,7 +1102,7 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Pathway ID, a decimal number. Set by the server.",
+            "description": "Unique pathway ID, set by Coralogix.",
             "readOnly": true
           },
           "name": {
@@ -1110,10 +1110,10 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Display name of the pathway. Does not have to be unique."
+            "description": "Pathway display name."
           },
           "owner": {
-            "description": "User who created the pathway. Set by the server. Absent for pathways saved before owners were recorded.",
+            "description": "Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.",
             "maxLength": 1024,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
@@ -1125,7 +1125,7 @@
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
-            "description": "Number of pages after or before view in each path.",
+            "description": "Number of pages after or before `view` in each path. The default is 5.",
             "format": "int32",
             "default": 5
           },
@@ -1135,18 +1135,18 @@
                 "$ref": "#/components/schemas/ViewTimeRange"
               }
             ],
-            "description": "Time range of the pathway."
+            "description": "Pathway time range."
           },
           "topN": {
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
-            "description": "Number of paths shown, most common first.",
+            "description": "Number of paths shown, most common first. The default is 20.",
             "format": "int32",
             "default": 20
           },
           "updatedAt": {
-            "description": "When the pathway was last updated, from the API or the Coralogix UI. Set by the server.",
+            "description": "When the pathway was last updated, including updates made in Coralogix. Set by Coralogix.",
             "format": "date-time",
             "maxLength": 64,
             "minLength": 0,
@@ -1158,7 +1158,7 @@
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
-            "description": "Version of the pathway. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.",
+            "description": "Pathway version, set by Coralogix.\n\nWhen the pathway is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.",
             "format": "int32",
             "readOnly": true
           },
@@ -1167,10 +1167,9 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "View (page) the paths are traced from."
+            "description": "Page the paths are traced from, specified by its path, such as `/cart`."
           }
-        },
-        "description": "A saved pathway of a RUM application: the paths sessions take to or from a page."
+        }
       },
       "StringCondition": {
         "required": [
@@ -1185,16 +1184,16 @@
                 "$ref": "#/components/schemas/StringConditionOperator"
               }
             ],
-            "description": "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected."
+            "description": "Matching operator."
           },
           "values": {
-            "description": "Values to match. At least one is required.",
+            "description": "Values to match. This can't be empty.",
             "items": {
               "maxLength": 1024,
               "minLength": 1,
               "pattern": "^[\\s\\S]*$",
               "type": "string",
-              "description": "Values to match. At least one is required."
+              "description": "Values to match. This can't be empty."
             },
             "maxItems": 100,
             "minItems": 1,
@@ -1217,7 +1216,7 @@
           "STRING_CONDITION_OPERATOR_NOT_END_WITH"
         ],
         "type": "string",
-        "description": "Operator of a string condition."
+        "description": "Operator of a string condition.\n\n- STRING_CONDITION_OPERATOR_UNSPECIFIED: not set\n- STRING_CONDITION_OPERATOR_EQUAL: matches a value in full\n- STRING_CONDITION_OPERATOR_NOT_EQUAL: matches anything other than the values\n- STRING_CONDITION_OPERATOR_CONTAINS: matches when a value appears anywhere\n- STRING_CONDITION_OPERATOR_NOT_CONTAINS: matches when no value appears anywhere\n- STRING_CONDITION_OPERATOR_START_WITH: matches when the text starts with a value\n- STRING_CONDITION_OPERATOR_NOT_START_WITH: matches when the text starts with no value\n- STRING_CONDITION_OPERATOR_END_WITH: matches when the text ends with a value\n- STRING_CONDITION_OPERATOR_NOT_END_WITH: matches when the text ends with no value"
       },
       "StringFilter": {
         "required": [
@@ -1240,7 +1239,7 @@
                 "$ref": "#/components/schemas/StringFilterField"
               }
             ],
-            "description": "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+            "description": "String field to filter on.",
             "examples": [
               "STRING_FILTER_FIELD_PLATFORM"
             ]
@@ -1295,7 +1294,7 @@
           "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"
         ],
         "type": "string",
-        "description": "Session attribute with string values, for stringFilter."
+        "description": "String field a session can be filtered by, for `stringFilter`. Covers session, page, and click attributes.\n\n- STRING_FILTER_FIELD_UNSPECIFIED: not set\n- STRING_FILTER_FIELD_URL_SCHEMA: scheme of the page URL, such as https\n- STRING_FILTER_FIELD_URL_SUBDOMAIN: subdomain of the page URL\n- STRING_FILTER_FIELD_URL_DOMAIN: domain of the page URL\n- STRING_FILTER_FIELD_URL_HOST: host of the page URL, subdomain and domain together\n- STRING_FILTER_FIELD_URL_PATH: path of the page URL\n- STRING_FILTER_FIELD_URL_TEMPLATE: page path with its dynamic segments left as parameters\n- STRING_FILTER_FIELD_REFERRER_SCHEMA: scheme of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_SUBDOMAIN: subdomain of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_DOMAIN: domain of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_HOST: host of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_PATH: path of the referrer URL\n- STRING_FILTER_FIELD_REFERRER_URL: full referrer URL\n- STRING_FILTER_FIELD_SESSION_ID: ID of the session\n- STRING_FILTER_FIELD_USER_ID: ID of the user, as the application reports it\n- STRING_FILTER_FIELD_USER_EMAIL: email of the user, as the application reports it\n- STRING_FILTER_FIELD_USER_NAME: name of the user, as the application reports it\n- STRING_FILTER_FIELD_CX_USER_ID: ID Coralogix assigns to the user\n- STRING_FILTER_FIELD_ACCOUNT_ID: ID of the account the user belongs to\n- STRING_FILTER_FIELD_ACCOUNT_NAME: name of the account the user belongs to\n- STRING_FILTER_FIELD_VIEW_ID: ID of the page view\n- STRING_FILTER_FIELD_PLATFORM: platform the session ran on\n- STRING_FILTER_FIELD_ENVIRONMENT: environment the application reports, such as production\n- STRING_FILTER_FIELD_APP_VERSION: version of the application\n- STRING_FILTER_FIELD_CX_SDK_VERSION: version of the Coralogix RUM SDK that sent the event\n- STRING_FILTER_FIELD_BROWSER_NAME: name of the browser\n- STRING_FILTER_FIELD_BROWSER_VERSION: full version of the browser\n- STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION: major version of the browser\n- STRING_FILTER_FIELD_OS: name of the operating system\n- STRING_FILTER_FIELD_OS_MAJOR_VERSION: major version of the operating system\n- STRING_FILTER_FIELD_OS_VERSION: full version of the operating system\n- STRING_FILTER_FIELD_DEVICE_TYPE: type of the device, such as desktop or mobile\n- STRING_FILTER_FIELD_DEVICE_NAME: name of the device\n- STRING_FILTER_FIELD_DEVICE_BRAND: brand of the device\n- STRING_FILTER_FIELD_DEVICE_MODEL: model of the device\n- STRING_FILTER_FIELD_DEVICE_ARCHITECTURE: processor architecture of the device\n- STRING_FILTER_FIELD_COUNTRY_NAME: country resolved from the client IP address\n- STRING_FILTER_FIELD_CITY_NAME: city resolved from the client IP address\n- STRING_FILTER_FIELD_CONTINENT_NAME: continent resolved from the client IP address\n- STRING_FILTER_FIELD_IP: IP address of the client\n- STRING_FILTER_FIELD_USER_AGENT: user agent string the client sent\n- STRING_FILTER_FIELD_APP_NAME: name of the RUM application\n- STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT: identifier Coralogix derives for a clicked element"
       },
       "ViewFilter": {
         "type": "object",
@@ -1326,7 +1325,7 @@
                 "$ref": "#/components/schemas/BoolFilter"
               }
             ],
-            "description": "A boolean field with the value it must have."
+            "description": "Boolean field with the value it must have."
           },
           "numericFilter": {
             "allOf": [
@@ -1334,7 +1333,7 @@
                 "$ref": "#/components/schemas/NumericFilter"
               }
             ],
-            "description": "A numeric field with the condition it must match."
+            "description": "Numeric field with the condition it must match."
           },
           "stringFilter": {
             "allOf": [
@@ -1342,10 +1341,10 @@
                 "$ref": "#/components/schemas/StringFilter"
               }
             ],
-            "description": "A string field with the condition it must match."
+            "description": "String field with the condition it must match."
           }
         },
-        "description": "A session filter. Each kind takes only the fields of its type: string fields in stringFilter, numeric fields in numericFilter, boolean fields in boolFilter."
+        "description": "Session filter. Each filter type only accepts fields of that type: string fields in `stringFilter`, numeric fields in `numericFilter`, boolean fields in `boolFilter`."
       },
       "ViewTimeRange": {
         "type": "object",
@@ -1376,7 +1375,7 @@
                 "$ref": "#/components/schemas/CalendarWindow"
               }
             ],
-            "description": "Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected."
+            "description": "Named calendar window."
           },
           "fixed": {
             "allOf": [
@@ -1394,7 +1393,7 @@
             "description": "Number of minutes back from now."
           }
         },
-        "description": "Time range of a saved view. Exactly one of fixed, relative_minutes, or calendar is set."
+        "description": "Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relative_minutes`, or `calendar`."
       },
       "events.v3.FilterMatcher": {
         "enum": [

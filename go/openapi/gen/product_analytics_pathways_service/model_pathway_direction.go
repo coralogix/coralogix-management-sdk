@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// PathwayDirection Direction of a pathway. AFTER shows the pages visited after the view, where users go next. BEFORE shows the pages visited before it, where users came from.
+// PathwayDirection Direction of a pathway. `AFTER` shows the pages visited after the view, where users go next. `BEFORE` shows the pages visited before it, where users came from.  - PATHWAY_DIRECTION_UNSPECIFIED: not set, treated as PATHWAY_DIRECTION_AFTER - PATHWAY_DIRECTION_AFTER: pages visited after the view - PATHWAY_DIRECTION_BEFORE: pages visited before the view
 type PathwayDirection string
 
 // List of PathwayDirection

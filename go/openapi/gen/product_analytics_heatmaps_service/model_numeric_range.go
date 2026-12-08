@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the NumericRange type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &NumericRange{}
 
-// NumericRange Inclusive numeric range.
+// NumericRange Numeric range.
 type NumericRange struct {
-	// Lowest matching value, included. Must not be greater than upper.
+	// Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
 	Lower string `json:"lower" validate:"regexp=^-?[0-9]+$"`
-	// Highest matching value, included.
+	// Highest value in the range. Values at or below this value match.
 	Upper string `json:"upper" validate:"regexp=^-?[0-9]+$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

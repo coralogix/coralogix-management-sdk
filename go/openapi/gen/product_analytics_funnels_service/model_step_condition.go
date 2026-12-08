@@ -20,11 +20,11 @@ var _ = bytes.MinRead
 // checks if the StepCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &StepCondition{}
 
-// StepCondition A condition of a funnel step. Exactly one of view or action is set.
+// StepCondition Funnel step condition.
 type StepCondition struct {
-	// Matches a user action on an element.
+	// User action on an element.
 	Action *ActionCondition `json:"action,omitempty"`
-	// Matches a visit to a page.
+	// Page visit.
 	View *ViewCondition `json:"view,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the NumericCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &NumericCondition{}
 
-// NumericCondition Numeric matching condition. Exactly one of min, max, or range is set.
+// NumericCondition Numeric matching condition. Values are one of the following: `min`, `max`, or `range`.
 type NumericCondition struct {
-	// Matches values less than or equal to max.
+	// Matches values less than or equal to `max`.
 	Max *string `json:"max,omitempty" validate:"regexp=^-?[0-9]+$"`
-	// Matches values greater than or equal to min.
+	// Matches values greater than or equal to `min`.
 	Min *string `json:"min,omitempty" validate:"regexp=^-?[0-9]+$"`
-	// Matches values from lower to upper, both included.
+	// Matches a range of values.
 	Range *NumericRange `json:"range,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

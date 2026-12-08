@@ -21,23 +21,23 @@ var _ = bytes.MinRead
 // checks if the PathwaysServiceCreateSavedPathwayRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PathwaysServiceCreateSavedPathwayRequest{}
 
-// PathwaysServiceCreateSavedPathwayRequest Pathway field values for a create.
+// PathwaysServiceCreateSavedPathwayRequest Pathway to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.
 type PathwaysServiceCreateSavedPathwayRequest struct {
-	// RUM application the pathway belongs to. Cannot be changed after creation.
+	// Name of the RUM application the pathway belongs to, as it appears in Coralogix. This can't be changed after the pathway is created.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// Whether the paths show the pages after or before view. Omitted or PATHWAY_DIRECTION_UNSPECIFIED uses PATHWAY_DIRECTION_AFTER.
+	// Whether the paths show the pages after or before `view`. When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, `PATHWAY_DIRECTION_AFTER` is used.
 	Direction *PathwayDirection `json:"direction,omitempty"`
-	// Session filters of the pathway.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Display name of the pathway. Must not be empty. Does not have to be unique.
+	// Pathway display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// Number of pages after or before view in each path. Omitted uses 5.
+	// Number of pages after or before `view` in each path. When omitted, the default of 5 is used.
 	PagesCount *int32 `json:"pagesCount,omitempty"`
-	// Time range of the pathway.
+	// Pathway time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
-	// Number of paths shown, most common first. Omitted uses 20.
+	// Number of paths shown, most common first. When omitted, the default of 20 is used.
 	TopN *int32 `json:"topN,omitempty"`
-	// View (page) the paths are traced from.
+	// Page the paths are traced from, specified by its path, such as `/cart`.
 	View string `json:"view" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// BoolFilterField Session attribute with boolean values, for boolFilter.
+// BoolFilterField Boolean field a session can be filtered by, for `boolFilter`. Covers session and per-click attributes.  - BOOL_FILTER_FIELD_UNSPECIFIED: not set - BOOL_FILTER_FIELD_HAS_SESSION_REPLAY: whether the session has a session replay recording - BOOL_FILTER_FIELD_HAS_SCREENSHOT: whether a screenshot was captured - BOOL_FILTER_FIELD_IS_RAGE_CLICK: whether the click is a rage click - BOOL_FILTER_FIELD_IS_DEAD_CLICK: whether the click is a dead click
 type BoolFilterField string
 
 // List of BoolFilterField

@@ -20,9 +20,9 @@ var _ = bytes.MinRead
 // checks if the ViewTimeRange type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ViewTimeRange{}
 
-// ViewTimeRange Time range of a saved view. Exactly one of fixed, relative_minutes, or calendar is set.
+// ViewTimeRange Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relative_minutes`, or `calendar`.
 type ViewTimeRange struct {
-	// Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.
+	// Named calendar window.
 	Calendar *CalendarWindow `json:"calendar,omitempty"`
 	// Absolute time range between two timestamps.
 	Fixed *FixedTimeRange `json:"fixed,omitempty"`

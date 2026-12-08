@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ListSavedFunnelsResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListSavedFunnelsResponse{}
 
-// ListSavedFunnelsResponse A page of saved funnels.
+// ListSavedFunnelsResponse One page of funnels, with the token for the next page and the total number of matches.
 type ListSavedFunnelsResponse struct {
-	// The funnels, ordered by updatedAt descending, then by id descending.
+	// Funnels, sorted by `updatedAt` descending, then by `id` descending.
 	Funnels []SavedFunnel `json:"funnels,omitempty"`
-	// Token for the next page, valid for 15 minutes. Empty on the last page.
+	// Token for the next page, valid for 15 minutes. When empty, this is the last page.
 	NextPageToken *string `json:"nextPageToken,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Exact number of funnels that match app_names, across all pages.
+	// Exact number of funnels that match `app_names`, across all pages.
 	TotalSize *int32 `json:"totalSize,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

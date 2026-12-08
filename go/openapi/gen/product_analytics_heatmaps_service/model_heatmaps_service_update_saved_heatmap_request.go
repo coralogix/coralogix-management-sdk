@@ -20,21 +20,21 @@ var _ = bytes.MinRead
 // checks if the HeatmapsServiceUpdateSavedHeatmapRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &HeatmapsServiceUpdateSavedHeatmapRequest{}
 
-// HeatmapsServiceUpdateSavedHeatmapRequest Heatmap field values for an update. Only fields listed in update_mask are applied.
+// HeatmapsServiceUpdateSavedHeatmapRequest Only the fields specified in `update_mask` take effect.
 type HeatmapsServiceUpdateSavedHeatmapRequest struct {
-	// Which clicks the heatmap includes. Clearing it or sending ACTION_NAME_FILTER_UNSPECIFIED resets it to ACTION_NAME_FILTER_ALL_CLICKS.
+	// Which clicks the heatmap includes. When empty or `ACTION_NAME_FILTER_UNSPECIFIED`, resets to `ACTION_NAME_FILTER_ALL_CLICKS`.
 	ActionNameFilter *ActionNameFilter `json:"actionNameFilter,omitempty"`
-	// Session filters of the heatmap. Replaces the whole list.
+	// Session filters, with an AND relationship between them.  Specifying `filters` replaces all existing filters.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Kind of heatmap visualization shown for the page view. Cannot be cleared. HEATMAP_MODE_UNSPECIFIED is rejected.
+	// Kind of heatmap visualization for the page. This can't be cleared.
 	Mode *HeatmapMode `json:"mode,omitempty"`
-	// Display name of the heatmap. Must not be empty. Cannot be cleared.
+	// Heatmap display name. This can't be cleared.
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap is drawn on. Clearing it removes the snapshot.
+	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the snapshot is removed.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Time range of the heatmap. Cannot be cleared.
+	// Heatmap time range. This can't be cleared.
 	TimeRange *ViewTimeRange `json:"timeRange,omitempty"`
-	// Name of the page view the heatmap covers. Cannot be cleared.
+	// Page the heatmap illustrates, specified by its path, such as `/cart`. This can't be cleared.
 	ViewName *string `json:"viewName,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

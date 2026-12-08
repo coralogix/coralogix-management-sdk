@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ViewFilter type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ViewFilter{}
 
-// ViewFilter A session filter. Each kind takes only the fields of its type: string fields in stringFilter, numeric fields in numericFilter, boolean fields in boolFilter.
+// ViewFilter Session filter. Each filter type only accepts fields of that type: string fields in `stringFilter`, numeric fields in `numericFilter`, boolean fields in `boolFilter`.
 type ViewFilter struct {
-	// A boolean field with the value it must have.
+	// Boolean field with the value it must have.
 	BoolFilter *BoolFilter `json:"boolFilter,omitempty"`
-	// A numeric field with the condition it must match.
+	// Numeric field with the condition it must match.
 	NumericFilter *NumericFilter `json:"numericFilter,omitempty"`
-	// A string field with the condition it must match.
+	// String field with the condition it must match.
 	StringFilter *StringFilter `json:"stringFilter,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

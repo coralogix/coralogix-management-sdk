@@ -42,7 +42,9 @@ func (r ApiHeatmapsServiceCreateSavedHeatmapRequest) Execute() (*SavedHeatmap, *
 /*
 HeatmapsServiceCreateSavedHeatmap Create heatmap
 
-Creates a saved heatmap and returns the stored heatmap, with version 1. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled for this team. A team admin can enable it in Coralogix." when Product Analytics is off for the team.
+Creates a heatmap.
+
+When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 Requires the following permissions:
 - `product-analytics:Manage`
@@ -193,13 +195,15 @@ func (r ApiHeatmapsServiceDeleteSavedHeatmapRequest) Execute() (map[string]inter
 /*
 HeatmapsServiceDeleteSavedHeatmap Delete heatmap
 
-Deletes a saved heatmap by ID. Returns 404 when the heatmap does not exist. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled for this team. A team admin can enable it in Coralogix." when Product Analytics is off for the team.
+Deletes a heatmap by its ID. Returns 404 when the heatmap does not exist.
+
+When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 Requires the following permissions:
 - `product-analytics:Manage`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id Heatmap ID, a decimal number.
+ @param id Heatmap ID.
  @return ApiHeatmapsServiceDeleteSavedHeatmapRequest
 */
 func (a *ProductAnalyticsHeatmapsServiceAPIService) HeatmapsServiceDeleteSavedHeatmap(ctx context.Context, id string) ApiHeatmapsServiceDeleteSavedHeatmapRequest {
@@ -359,13 +363,15 @@ func (r ApiHeatmapsServiceGetSavedHeatmapRequest) Execute() (*SavedHeatmap, *htt
 /*
 HeatmapsServiceGetSavedHeatmap Get heatmap
 
-Gets a saved heatmap by ID. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled for this team. A team admin can enable it in Coralogix." when Product Analytics is off for the team.
+Gets a saved heatmap by ID.
+
+When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 Requires the following permissions:
 - `product-analytics:Read`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id Heatmap ID, a decimal number.
+ @param id Heatmap ID.
  @return ApiHeatmapsServiceGetSavedHeatmapRequest
 */
 func (a *ProductAnalyticsHeatmapsServiceAPIService) HeatmapsServiceGetSavedHeatmap(ctx context.Context, id string) ApiHeatmapsServiceGetSavedHeatmapRequest {
@@ -520,19 +526,19 @@ type ApiHeatmapsServiceListSavedHeatmapsRequest struct {
 	appNames *[]string
 }
 
-// Maximum number of heatmaps to return. 0 uses the default of 20. A value above 500 is lowered to 500. A negative value returns 400.
+// Maximum number of heatmaps to return. When empty, the default of 20 is used. A value above 500 is lowered to 500.
 func (r ApiHeatmapsServiceListSavedHeatmapsRequest) PageSize(pageSize int32) ApiHeatmapsServiceListSavedHeatmapsRequest {
 	r.pageSize = &pageSize
 	return r
 }
 
-// The nextPageToken of the previous response. Empty for the first page. The token is opaque, valid for 15 minutes, and tied to the app_names of the request that returned it. A token that is expired, from another query, or malformed returns 400: \&quot;pageToken belongs to a different query or has expired. Send the request again without pageToken.\&quot;
+// &#x60;nextPageToken&#x60; of the previous response. When empty, the first page is returned. The token is opaque, valid for 15 minutes, and tied to the &#x60;app_names&#x60; of the request that returned it.
 func (r ApiHeatmapsServiceListSavedHeatmapsRequest) PageToken(pageToken string) ApiHeatmapsServiceListSavedHeatmapsRequest {
 	r.pageToken = &pageToken
 	return r
 }
 
-// Returns only heatmaps of these RUM applications. Repeat the parameter for each application, for example app_names&#x3D;web-shop&amp;app_names&#x3D;docs. Omit to return heatmaps of every application.
+// Returns only heatmaps of these RUM applications. Repeat the parameter for each application, such as &#x60;app_names&#x3D;web-shop&amp;app_names&#x3D;docs&#x60;. When empty, heatmaps of every application are returned.
 func (r ApiHeatmapsServiceListSavedHeatmapsRequest) AppNames(appNames []string) ApiHeatmapsServiceListSavedHeatmapsRequest {
 	r.appNames = &appNames
 	return r
@@ -545,7 +551,9 @@ func (r ApiHeatmapsServiceListSavedHeatmapsRequest) Execute() (*ListSavedHeatmap
 /*
 HeatmapsServiceListSavedHeatmaps List heatmaps
 
-Lists saved heatmaps, one page at a time, ordered by updatedAt descending, then by id descending. totalSize is the exact number of heatmaps that match app_names. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled for this team. A team admin can enable it in Coralogix." when Product Analytics is off for the team.
+Lists existing heatmaps. Results are paginated and sorted by `updatedAt` descending, then by `id` descending.
+
+When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 Requires the following permissions:
 - `product-analytics:Read`
@@ -711,7 +719,7 @@ type ApiHeatmapsServiceUpdateSavedHeatmapRequest struct {
 	heatmapsServiceUpdateSavedHeatmapRequest *HeatmapsServiceUpdateSavedHeatmapRequest
 }
 
-// Comma-separated JSON paths of the fields to update: viewName, name, filters, snapshotId, timeRange, mode, actionNameFilter. snake_case names are also accepted. A listed field that is omitted from the body is cleared or reset to its default: filters becomes empty, snapshotId is removed, and actionNameFilter resets to ACTION_NAME_FILTER_ALL_CLICKS; name, viewName, timeRange, and mode cannot be cleared: listing one without a value returns 400. Nested, unknown, immutable, and server-generated paths, and *, return 400. A listed field is replaced as a whole, a oneOf arm included.
+// Comma-separated JSON paths of the fields to update: &#x60;viewName&#x60;, &#x60;name&#x60;, &#x60;filters&#x60;, &#x60;snapshotId&#x60;, &#x60;timeRange&#x60;, &#x60;mode&#x60;, &#x60;actionNameFilter&#x60;.  Both camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. When a listed field is empty in the body it is cleared or reset to its default: &#x60;filters&#x60; becomes empty, &#x60;snapshotId&#x60; is removed, and &#x60;actionNameFilter&#x60; resets to &#x60;ACTION_NAME_FILTER_ALL_CLICKS&#x60;. &#x60;name&#x60;, &#x60;viewName&#x60;, &#x60;timeRange&#x60;, and &#x60;mode&#x60; can&#39;t be cleared. Nested, unknown, immutable, and server-generated paths, and &#x60;*&#x60; are not accepted.
 func (r ApiHeatmapsServiceUpdateSavedHeatmapRequest) UpdateMask(updateMask string) ApiHeatmapsServiceUpdateSavedHeatmapRequest {
 	r.updateMask = &updateMask
 	return r
@@ -729,13 +737,17 @@ func (r ApiHeatmapsServiceUpdateSavedHeatmapRequest) Execute() (*SavedHeatmap, *
 /*
 HeatmapsServiceUpdateSavedHeatmap Update heatmap
 
-Updates the fields listed in update_mask. Other fields are unchanged. A listed field that is omitted from the body is cleared or reset to its default. The last write wins, and version increases by 1. Returns the stored heatmap. Returns 412 (FAILED_PRECONDITION) with "Product Analytics is not enabled for this team. A team admin can enable it in Coralogix." when Product Analytics is off for the team.
+Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-heatmaps-service/update-heatmap/#query-parameters-update-mask). Other fields remain unchanged.
+
+When a listed field is empty, it is cleared or reset to its default. Increments `version` by 1.
+
+When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 
 Requires the following permissions:
 - `product-analytics:Manage`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id Heatmap ID, a decimal number.
+ @param id Heatmap ID.
  @return ApiHeatmapsServiceUpdateSavedHeatmapRequest
 */
 func (a *ProductAnalyticsHeatmapsServiceAPIService) HeatmapsServiceUpdateSavedHeatmap(ctx context.Context, id string) ApiHeatmapsServiceUpdateSavedHeatmapRequest {

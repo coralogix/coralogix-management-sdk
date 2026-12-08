@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ActionCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ActionCondition{}
 
-// ActionCondition User action matcher of a funnel step, such as a click. With neither event nor element it matches any action, with event only a specific event, and with both that event on that element.
+// ActionCondition User action considered a funnel step, such as a click.  When empty, matches any action. When set to `event`, matches that event. When set to both `event` and `element`, matches that event on that element.
 type ActionCondition struct {
-	// Condition on the target element. Requires event: element without event returns 400.
+	// Condition on the element the user interacted with.  Requires `event`.
 	Element *StringCondition `json:"element,omitempty"`
-	// Condition on the event name. Absent matches any event.
+	// Condition on the event name. When omitted, matches any event.
 	Event *StringCondition `json:"event,omitempty"`
-	// Filters that narrow this action condition only. Empty when not set.
+	// Filters that narrow this action condition only, with an AND relationship between them. When empty, no additional filtering applies.
 	Filters []ActionFilter `json:"filters,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

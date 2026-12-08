@@ -22,33 +22,33 @@ var _ = bytes.MinRead
 // checks if the SavedPathway type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SavedPathway{}
 
-// SavedPathway A saved pathway of a RUM application: the paths sessions take to or from a page.
+// SavedPathway struct for SavedPathway
 type SavedPathway struct {
-	// RUM application the pathway belongs to.
+	// Name of the RUM application the pathway belongs to, as it appears in Coralogix.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
-	// When the pathway was created. Set by the server.
+	// When the pathway was created. Set by Coralogix.
 	CreatedAt time.Time `json:"createdAt"`
-	// Whether the paths show the pages after or before view.
+	// Whether the paths show the pages after or before `view`. The default is `PATHWAY_DIRECTION_AFTER`.
 	Direction PathwayDirection `json:"direction"`
-	// Session filters of the pathway. Empty when not set.
+	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Pathway ID, a decimal number. Set by the server.
+	// Unique pathway ID, set by Coralogix.
 	Id string `json:"id" validate:"regexp=^[1-9][0-9]{0,18}$"`
-	// Display name of the pathway. Does not have to be unique.
+	// Pathway display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// User who created the pathway. Set by the server. Absent for pathways saved before owners were recorded.
+	// Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Number of pages after or before view in each path.
+	// Number of pages after or before `view` in each path. The default is 5.
 	PagesCount int32 `json:"pagesCount"`
-	// Time range of the pathway.
+	// Pathway time range.
 	TimeRange ViewTimeRange `json:"timeRange"`
-	// Number of paths shown, most common first.
+	// Number of paths shown, most common first. The default is 20.
 	TopN int32 `json:"topN"`
-	// When the pathway was last updated, from the API or the Coralogix UI. Set by the server.
+	// When the pathway was last updated, including updates made in Coralogix. Set by Coralogix.
 	UpdatedAt time.Time `json:"updatedAt"`
-	// Version of the pathway. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
+	// Pathway version, set by Coralogix.  When the pathway is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
 	Version int32 `json:"version"`
-	// View (page) the paths are traced from.
+	// Page the paths are traced from, specified by its path, such as `/cart`.
 	View string `json:"view" validate:"regexp=^[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

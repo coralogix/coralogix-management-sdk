@@ -25,7 +25,7 @@ var _ MappedNullable = &NumericFilter{}
 type NumericFilter struct {
 	// Condition the field must match.
 	Condition NumericCondition `json:"condition"`
-	// Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+	// Numeric field to filter on.
 	Field NumericFilterField `json:"field"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
