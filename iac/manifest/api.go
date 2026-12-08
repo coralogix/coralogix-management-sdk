@@ -300,6 +300,8 @@ func requiredVersion(m *Manifest) (int, string) {
 			return 2, fmt.Sprintf("negate on %q", f.Path)
 		case f.KeyedBy != "":
 			return 2, fmt.Sprintf("keyedBy on %q", f.Path)
+		case len(f.AbsentWhenSet) > 0:
+			return 2, fmt.Sprintf("absentWhenSet on %q", f.Path)
 		case f.Omit == OmitKey:
 			return 2, fmt.Sprintf("omit %q on %q", OmitKey, f.Path)
 		}

@@ -61,6 +61,7 @@ Version 2 adds facts that a collection resource with nested policies needs. A ma
 | `joinedBy` | `{"path": "things[].match.names", "target": "things[].names", "collection": "set", "joinedBy": ","}` | One API string that the target shows as the list or set of its pieces. `""` is an empty list. |
 | `negate` | `{"path": "things[].enabled", "target": "things[].disabled", "negate": true}` | The target shows the opposite of the API bool. A default is in the shape of the target. |
 | `keyedBy`, omit `key` | `{"path": "things[].tags", "target": "things[].tags", "keyedBy": "key"}` and `{"path": "things[].tags[].key", "omit": "key"}` | A list of objects that the target shows as a map keyed by a string property. The other properties have `{}` target paths. |
+| `absentWhenSet` | `{"path": "things[].routes", "target": "things[].routes", "absentWhenSet": ["things[].priority", "things[].override"]}` | When the API holds a value for any listed sibling in the same object, the field reads as missing: the server filled it, and the user never wrote it. A value is what the renderer's own rule says is not absent: the zero value of an enum is absent, and an object that is present is a value. Each path is a field of the same object with a shown entry. The path of an unwrapped value ends in its wrapper. |
 | `api` | see below | The facts that rebuild the model. |
 
 An empty list is already absent (`absent` is `"omit"` by default), so a target that reads an empty list as null needs no fact.

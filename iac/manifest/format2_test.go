@@ -180,6 +180,9 @@ func TestEachFactNeedsVersion2(t *testing.T) {
 		"negate":   func(m *Manifest) { entry(m, "rules[].enabled").Negate = true },
 		"keyedBy":  func(m *Manifest) { entry(m, "rules").KeyedBy = "entityType" },
 		"key":      func(m *Manifest) { entry(m, "id").Omit = OmitKey },
+		"absentWhenSet": func(m *Manifest) {
+			entry(m, "rules[].allocation").AbsentWhenSet = []string{"rules[].enabled"}
+		},
 	}
 	for name, edit := range edits {
 		m := readGolden(t, goldens[0])
@@ -196,6 +199,9 @@ func TestEachFactNeedsVersion2(t *testing.T) {
 		// A file that says version 1 and uses the fact is refused by Read.
 		data, err := Write(m)
 		if err != nil {
+			if name == "absentWhenSet" {
+				t.Fatal(err)
+			}
 			continue // the edit is no valid manifest on its own: the version is what this test checks
 		}
 		_, err = Read([]byte(strings.Replace(string(data), `"formatVersion": 2`, `"formatVersion": 1`, 1)))
@@ -490,4 +496,68 @@ func TestNegateWithDefault(t *testing.T) {
 	}
 	entry(m, "widgets[].enabled").Default = []byte(`"no"`)
 	wantCode(t, Validate(m, r), CodeDefaultKindIncorrect)
+}
+
+// absentWhenSet says that a field reads as missing when a sibling holds a value. The siblings can
+// be a scalar, an unwrapped value, or a list of objects, and the field a list of objects too.
+func TestAbsentWhenSet(t *testing.T) {
+	r := buildWidgets(t, widgetsPolicy(true))
+	m := widgetManifest(false)
+	entry(m, "widgets[].description").AbsentWhenSet = []string{"widgets[].retention.id", "widgets[].enabled"}
+	entry(m, "widgets[].aRules.tags").AbsentWhenSet = []string{"widgets[].aRules.values"}
+	if report := Validate(m, r); len(report) != 0 {
+		t.Fatal(report.Error())
+	}
+	data, err := Write(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Write sorts the paths, so the order that a generator lists them in does not matter.
+	if !strings.Contains(string(data), `"absentWhenSet":["widgets[].enabled","widgets[].retention.id"]`) {
+		t.Errorf("the paths are not written sorted:\n%s", data)
+	}
+	back, err := Read(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := entry(back, "widgets[].description").AbsentWhenSet; !slices.Equal(got, []string{"widgets[].enabled", "widgets[].retention.id"}) {
+		t.Errorf("absentWhenSet = %v after the round trip", got)
+	}
+	if again, _ := Write(back); string(again) != string(data) {
+		t.Errorf("Write(Read(Write(m))) differs:\n%s", again)
+	}
+	if report := Validate(back, buildWidgets(t, widgetsPolicy(false))); len(report) != 0 {
+		t.Errorf("renderer model: %s", report.Error())
+	}
+}
+
+func TestAbsentWhenSetCodes(t *testing.T) {
+	cases := []struct {
+		name string
+		edit func(*Manifest)
+	}{
+		{"itself", func(m *Manifest) { entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].name"} }},
+		{"twice", func(m *Manifest) {
+			entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].enabled", "widgets[].enabled"}
+		}},
+		{"no entry", func(m *Manifest) { entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].other"} }},
+		{"omitted sibling", func(m *Manifest) { entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].id"} }},
+		{"inline sibling", func(m *Manifest) { entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].aRules"} }},
+	}
+	for _, c := range cases {
+		m := widgetManifest(false)
+		c.edit(m)
+		wantCode(t, Check(m), CodeAbsentWhenInvalid)
+	}
+	// On an entry that is not shown.
+	m := widgetManifest(false)
+	entry(m, "widgets[].id").AbsentWhenSet = []string{"widgets[].name"}
+	wantCode(t, Check(m), CodeFactOnUnshown)
+	// A field of another object is no sibling.
+	m = widgetManifest(false)
+	entry(m, "widgets[].aRules.values").AbsentWhenSet = []string{"widgets[].name"}
+	wantCode(t, Validate(m, buildWidgets(t, widgetsPolicy(true))), CodeAbsentWhenInvalid)
+	m = widgetManifest(false)
+	entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].aRules.values"}
+	wantCode(t, Validate(m, buildWidgets(t, widgetsPolicy(true))), CodeAbsentWhenInvalid)
 }

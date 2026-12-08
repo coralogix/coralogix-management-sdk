@@ -67,6 +67,7 @@ const (
 	CodeAPIMismatch          = "MANIFEST_API_MISMATCH"
 	CodeInlineInvalid        = "MANIFEST_INLINE_INVALID"
 	CodeKeyedByInvalid       = "MANIFEST_KEYED_BY_INVALID"
+	CodeAbsentWhenInvalid    = "MANIFEST_ABSENT_WHEN_SET_INVALID"
 )
 
 var refuseCode = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
@@ -99,12 +100,44 @@ func Check(m *Manifest) issue.Report {
 		report = append(report, checkEntry(f, seen, targets)...)
 	}
 	report = append(report, checkKeys(m)...)
+	report = append(report, checkAbsentWhenSet(m)...)
 	return append(report, checkAPI(m.API)...)
 }
 
 // unsupportedVersion is the message of a format version that the reader does not have.
 func unsupportedVersion(version int) string {
 	return fmt.Sprintf("The format version is %d. This reader supports %d to %d.", version, FormatVersion, MaxFormatVersion)
+}
+
+// checkAbsentWhenSet checks that each path of an absentWhenSet is another field with a shown entry.
+// Validate checks that it is a sibling in the model.
+func checkAbsentWhenSet(m *Manifest) issue.Report {
+	var report issue.Report
+	entries := make(map[string]Field, len(m.Fields))
+	for _, f := range m.Fields {
+		entries[f.Path] = f
+	}
+	for _, f := range m.Fields {
+		if len(f.AbsentWhenSet) == 0 {
+			continue
+		}
+		bad := func(msg string) {
+			report = append(report, problem(CodeAbsentWhenInvalid, f.Path, msg,
+				"List the paths of other fields of the same object that the manifest shows, each once."))
+		}
+		for i, p := range f.AbsentWhenSet {
+			other, ok := entries[p]
+			switch {
+			case p == f.Path:
+				bad("absentWhenSet names the field itself.")
+			case slices.Contains(f.AbsentWhenSet[:i], p):
+				bad(fmt.Sprintf("absentWhenSet names %q twice.", p))
+			case !ok || !other.shown():
+				bad(fmt.Sprintf("absentWhenSet names %q, which has no shown entry.", p))
+			}
+		}
+	}
+	return report
 }
 
 // checkKeys checks that a key entry (omit "key") is the key property of the keyedBy of the entry

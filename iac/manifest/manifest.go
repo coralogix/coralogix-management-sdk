@@ -97,6 +97,10 @@
 //	negate        true: the target shows the opposite of the API bool.
 //	keyedBy       the API holds a list of objects, and the target shows a map keyed by this string
 //	              property of the item. The property has the entry omit "key".
+//	absentWhenSet a list of paths of sibling fields. When the API holds a value for any of them in
+//	              the same object, this field reads as missing: the server filled it, and the user
+//	              never wrote it. "Holds a value" is the renderer's own rule for absent. The zero
+//	              value of an enum is absent, and an object that is present is a value.
 //	api           a top-level block with the facts that the model of the resource needs and the API
 //	              contract does not state. See API.
 //
@@ -236,6 +240,10 @@ type Field struct {
 	// KeyedBy (format version 2) is the string property of the items of a list of objects that is
 	// the key of the map that the target shows.
 	KeyedBy string `json:"keyedBy,omitempty"`
+	// AbsentWhenSet (format version 2) lists the paths of sibling fields, in the API. When the API
+	// holds a value for any of them in the same object, the field reads as missing. Each path is a
+	// field of the same object, with a shown entry of its own.
+	AbsentWhenSet []string `json:"absentWhenSet,omitempty"`
 }
 
 // Values of Refusal.When.
@@ -277,5 +285,5 @@ func (f Field) covers() bool { return !f.shown() && !f.Inline }
 func (f Field) hasFacts() bool {
 	return f.Collection != "" || f.Absent != "" || f.Default != nil || f.Number != "" || f.Quoted ||
 		f.Enum != nil || f.EnumRefused != nil || f.Equality != "" || f.Secret != nil ||
-		f.JoinedBy != "" || f.Negate || f.KeyedBy != ""
+		f.JoinedBy != "" || f.Negate || f.KeyedBy != "" || len(f.AbsentWhenSet) > 0
 }

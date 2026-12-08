@@ -83,6 +83,7 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 		}
 		report = append(report, checkAgainstType(f, n)...)
 	}
+	report = append(report, absentWhenSiblings(m, byPath)...)
 	report = append(report, targetConflicts(m, byPath)...)
 	for _, n := range nodes {
 		if _, ok := entries[n.path]; ok || coveringEntry(n, byPath, entries) != "" {
@@ -93,6 +94,32 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 			"Show the field with target, omit it with a reason, or refuse it."))
 	}
 	return report.Normalize()
+}
+
+// absentWhenSiblings checks that each path of an absentWhenSet is a field of the object that holds
+// the field. An unwrapped value is a field of the object that holds the wrapper.
+func absentWhenSiblings(m *Manifest, byPath map[string]node) issue.Report {
+	var report issue.Report
+	for _, f := range m.Fields {
+		self, ok := byPath[f.Path]
+		if !ok {
+			continue
+		}
+		for _, p := range f.AbsentWhenSet {
+			other, found := byPath[p]
+			switch {
+			case !found:
+				report = append(report, problem(CodeAbsentWhenInvalid, f.Path,
+					fmt.Sprintf("absentWhenSet names %q, and the resource has no field at this path.", p),
+					"Use the path of a field in the API JSON, as the model lists it."))
+			case other.parent != self.parent:
+				report = append(report, problem(CodeAbsentWhenInvalid, f.Path,
+					fmt.Sprintf("absentWhenSet names %q, which is not a field of the same object.", p),
+					"Name only fields that the same object holds. The path of an unwrapped value ends in its wrapper."))
+			}
+		}
+	}
+	return report
 }
 
 // coveringEntry returns the path of the nearest ancestor that omits or refuses its fields.

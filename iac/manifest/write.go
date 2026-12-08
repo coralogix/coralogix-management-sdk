@@ -44,6 +44,11 @@ func Write(m *Manifest) ([]byte, error) {
 		api = &n
 	}
 	fields := slices.Clone(m.Fields)
+	for i := range fields {
+		if len(fields[i].AbsentWhenSet) > 1 {
+			fields[i].AbsentWhenSet = slices.Sorted(slices.Values(fields[i].AbsentWhenSet))
+		}
+	}
 	slices.SortStableFunc(fields, func(a, b Field) int { return strings.Compare(a.Path, b.Path) })
 
 	var b bytes.Buffer
