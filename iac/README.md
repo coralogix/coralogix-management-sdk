@@ -232,6 +232,7 @@ mode:
       - value: FAST
         requires: [{field: note, equals: "fast note"}]
       - {value: SAFE, untestable: "needs a licence"}
+      - {value: SLOW, needsNothing: true}
 ```
 
 | Key | Field of `IaCHints` | Meaning |
@@ -241,7 +242,7 @@ mode:
 | `conflictsWith` | `ConflictsWith` | Sibling fields that the API refuses together with this field. |
 | `requires` | `Requires` | Sibling fields that the API needs when this field is set. `Equals` is set when `HasEquals` is true. `EqualsAny` lists the values of the sibling that the API accepts next to this field: a test must not combine the field with a value that the list does not name, so a new value of the sibling is safe until someone adds it. |
 | `armFixed` | `ArmFixed` | A oneOf arm: an update cannot switch to or from it. |
-| `valueRequires` | `ValueRequires []IaCValueRequires` | An enum field: for single values, the sibling fields that a config must set when the field has the value (`Requires`, as in `requires`), or `Untestable`, the reason that no test can use the value. A value has one entry, with `Requires` or `Untestable`. |
+| `valueRequires` | `ValueRequires []IaCValueRequires` | An enum field: for single values, the sibling fields that a config must set when the field has the value (`Requires`, as in `requires`), `Untestable`, the reason that no test can use the value, or `NeedsNothing`: a test can use the value with no other field set for it. A value has one entry, with exactly one of the three. |
 
 A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. The hints can sit on the field in the response, in the Create request, or in the Update request. The method returns the first one in that order. Names are JSON names, as in `Field.Name`.
 
@@ -252,7 +253,7 @@ A tool reads the hints of a field with `ResourceField.IaC()` or `Field.IaC()`. T
 - a `requires` sets both `equals` and `equalsAny`, or its `equalsAny` has fewer than two values or repeats one;
 - a name in `conflictsWith` or `requires` is not a sibling field, or is the field itself. A sibling that a `skip` line of the policy removes is still a sibling: the hint states a fact of the contract, and a resource that skips the field cannot set it, so the hint does not apply there;
 - `armFixed` is on a field that is not an arm;
-- `valueRequires` is on a field that is not an enum, or an entry names a value that is not in the enum (or is its zero value) or names a value twice, sets both or neither of `requires` and `untestable`, or has a `requires` that breaks the rules of `requires` above;
+- `valueRequires` is on a field that is not an enum, or an entry names a value that is not in the enum (or is its zero value) or names a value twice, sets more than one or none of `requires`, `untestable`, and `needsNothing`, or has a `requires` that breaks the rules of `requires` above;
 - a key has the wrong shape (for example `requiredByApi: maybe`);
 - the response and a request carry different hints for one field.
 
