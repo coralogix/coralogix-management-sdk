@@ -85,6 +85,15 @@ SettingsService_UpdateSettings  PATCH /v1/settings   returns SettingsThing   -> 
 
 The fallback never runs for a resource that the suffix search already resolves.
 
+In both searches, and for the List on the Create path, a deprecated operation gives way. When several operations match one step and exactly one of them is not `deprecated: true`, the model takes that one. An API that moves its Update from a `PUT` to a `PATCH` keeps the old `PUT`, deprecated, next to the new `PATCH`:
+
+```text
+ThingsService_ReplaceThing  PUT    /v1/things        deprecated: true
+ThingsService_UpdateThing   PATCH  /v1/things/{id}                      -> Update
+```
+
+Two matches that are not deprecated stay `OPERATION_AMBIGUOUS`. Two deprecated matches with no current one stay `OPERATION_AMBIGUOUS` too. One deprecated operation alone still matches, because it is the only call of the step. An explicit operationId can name a deprecated operation. The golden contract is `model/testdata/movedthing.yaml`.
+
 ## Update mask
 
 An `Update` that is a `PATCH` has a required `updateMask` (or `update_mask`) query parameter, or an optional `updateMask` string property in the JSON body. The model sets `Resource.UpdateMask` to its name, and `Resource.MaskInBody` when it is a body property. The generated update sends the same changed-field mask either way, and the mask is no resource field.
