@@ -27725,6 +27725,9 @@ components:
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - errors > 100
           x-coralogix-presence: true
       description: >-
         Defines which rows of the query result the rule counts and the count
@@ -27787,6 +27790,9 @@ components:
           maxItems: 5
           minItems: 0
           type: array
+          x-coralogix-iac:
+            requires:
+              - field: operator
           x-stability: preview
         timeframeMinutes:
           description: The evaluation window duration in minutes
@@ -27894,6 +27900,9 @@ components:
           minLength: 0
           pattern: ^[\s\S]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - errors
           x-coralogix-presence: true
         timeframeMinutes:
           description: The evaluation window duration in minutes
@@ -36922,6 +36931,11 @@ components:
           minLength: 1
           pattern: ^[\s\S]*$
           type: string
+          x-coralogix-iac:
+            examples:
+              - >-
+                source logs | groupby $l.applicationName aggregate count() as
+                errors
           x-coralogix-presence: true
       description: A DataPrime query
     DataprimeQuery.Type:
