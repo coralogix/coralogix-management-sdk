@@ -22,9 +22,20 @@ import (
 	"runtime"
 
 	"github.com/google/uuid"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
+
+// HTTPStatusError is returned when the REST API responds with a non-2xx status.
+// It holds only the status, because a response body can contain secrets.
+type HTTPStatusError struct {
+	StatusCode int
+}
+
+func (e *HTTPStatusError) Error() string {
+	if e == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("API Error: status code: %d", e.StatusCode)
+}
 
 // RestClient for Coralogix API
 type RestClient struct {
@@ -72,7 +83,7 @@ func (c *RestClient) Request(ctx context.Context, method, path, contentType stri
 
 	response, err := c.client.Do(request)
 	if err != nil {
-		return "", status.Convert(err).Err()
+		return "", err
 	}
 	defer response.Body.Close() //nolint:errcheck
 
@@ -86,11 +97,7 @@ func (c *RestClient) Request(ctx context.Context, method, path, contentType stri
 		return string(bodyResp), nil
 	}
 
-	if response.StatusCode == http.StatusNotFound {
-		return "", status.Error(codes.NotFound, "Not found")
-	}
-
-	return "", fmt.Errorf("API Error: status code: %d", response.StatusCode)
+	return "", &HTTPStatusError{StatusCode: response.StatusCode}
 }
 
 // Get executes GET request to Coralogix API
