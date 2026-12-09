@@ -224,7 +224,7 @@ func operationCandidateIssues(location string, role verb, candidate foundOp, p P
 		}}
 	}
 	report := requiredParameterIssues(location, role, candidate, p)
-	if err := validateOnlyIssue(location, role, candidate); err != nil {
+	if err := validateOnlyIssue(location, role, candidate, p); err != nil {
 		report = append(report, err.issue())
 	}
 	return report
@@ -353,9 +353,10 @@ func RequestOnlyFields(doc *v3.Document, name string, ids OperationIDs, p Policy
 	}
 	var fields []string
 	key := p.createRequestID(ops[opCreate], ops[opUpdate], get)
+	flags := p.validateOnlyFields(ops)
 	for _, field := range append(propertyNames(create), propertyNames(update)...) {
-		if field == key {
-			continue // the idempotency key is no field of the resource
+		if field == key || slices.Contains(flags, field) {
+			continue // the idempotency key and the validate-only flag are no fields of the resource
 		}
 		if p.UpdateMaskInBody && isUpdateMaskName(field) {
 			// The body mask is no field: Build reads it as the mask, so a skip line cannot apply.
@@ -387,9 +388,10 @@ func validateFieldContracts(p Policy, name string, ops map[verb]foundOp) issue.R
 		}
 	}
 	key := p.createRequestID(ops[opCreate], ops[opUpdate], get)
+	flags := p.validateOnlyFields(ops)
 	for _, field := range names {
-		if field == key {
-			continue // the idempotency key is no field of the resource
+		if field == key || slices.Contains(flags, field) {
+			continue // the idempotency key and the validate-only flag are no fields of the resource
 		}
 		if field == bodyOnlyID {
 			continue // Build reports the unsupported Update identity contract.

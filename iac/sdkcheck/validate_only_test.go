@@ -70,6 +70,11 @@ func TestNamesHaveTheValidateOnlySetter(t *testing.T) {
 			t.Errorf("ref %s is %s/%s, the mask setter is %s/%s", path, ref.Kind, ref.Rule, mask.Kind, mask.Rule)
 		}
 	}
+	for _, path := range []string{"create.body.validateOnly", "update.body.validateOnly"} {
+		if ref, ok := got[path]; ok {
+			t.Errorf("a body field for a query parameter: %+v", ref)
+		}
+	}
 }
 
 func TestNamesWithoutValidateOnlyHaveNoSetter(t *testing.T) {
@@ -77,5 +82,50 @@ func TestNamesWithoutValidateOnlyHaveNoSetter(t *testing.T) {
 		if strings.HasSuffix(ref.Path, ".validateOnly") {
 			t.Errorf("ref %s: the contract has no validate-only parameter", ref.Path)
 		}
+	}
+}
+
+// A validate-only flag in the body is the field ValidateOnly (*bool) of the body type, for both
+// names. It has no setter of the request builder. Create and Update each get their own name.
+func TestNamesHaveTheValidateOnlyBodyField(t *testing.T) {
+	for _, name := range []string{"validateOnly", "validate_only"} {
+		t.Run(name, func(t *testing.T) {
+			spec := strings.Replace(requestIDThing, "                requestId: {type: string}\n", "                "+name+": {type: boolean}\n", 1)
+			spec = strings.Replace(spec, "              properties:\n                name: {type: string, minLength: 1}\n      responses",
+				"              properties:\n                name: {type: string, minLength: 1}\n                "+name+": {type: boolean}\n      responses", 1)
+			doc, err := model.Load([]byte(spec))
+			if err != nil {
+				t.Fatal(err)
+			}
+			r, err := model.BuildWithPolicy(doc, "Thing", model.OperationIDs{}, model.Policy{Existing: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.CreateValidateOnlyIn != model.RequestInBody || r.UpdateValidateOnlyIn != model.RequestInBody {
+				t.Fatalf("create in %q, update in %q, want the body", r.CreateValidateOnlyIn, r.UpdateValidateOnlyIn)
+			}
+			refs, err := Names(r, "Things Service", "example/sdk", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]Ref{}
+			for _, ref := range refs {
+				got[ref.Path] = ref
+			}
+			for _, call := range []string{"create", "update"} {
+				if ref, ok := got[call+".validateOnly"]; ok {
+					t.Errorf("a setter for a flag in the body: %+v", ref)
+				}
+				ref, ok := got[call+".body.validateOnly"]
+				if !ok {
+					t.Fatalf("no ref %s.body.validateOnly", call)
+				}
+				owner := got[call+".body"].Name
+				want := Ref{Path: call + ".body.validateOnly", Kind: KindField, Pkg: ref.Pkg, Owner: owner, Name: "ValidateOnly", Want: "*bool", Rule: RuleProperty}
+				if owner == "" || ref != want {
+					t.Errorf("ref = %+v, want %+v", ref, want)
+				}
+			}
+		})
 	}
 }

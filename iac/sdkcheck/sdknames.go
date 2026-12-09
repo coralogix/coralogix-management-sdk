@@ -195,9 +195,19 @@ func (s *resolver) bodyFields(r *model.Resource, resource string) error {
 			return err
 		}
 	}
-	if key := r.CreateRequestID; key != "" {
+	if key := r.CreateRequestID; key != "" && r.CreateRequestIDIn == model.RequestInBody {
 		// The idempotency key is a string that Create sets in the body with a new value for each call.
 		s.add(Ref{Path: "create.body." + key, Kind: KindField, Owner: s.bodies["create"], Name: goFieldName(key), Want: "*string", Rule: RuleProperty})
+	}
+	for _, flag := range []struct {
+		name string
+		in   model.RequestLocation
+	}{{"create", r.CreateValidateOnlyIn}, {"update", r.UpdateValidateOnlyIn}} {
+		if flag.in == model.RequestInBody {
+			// A validate-only flag in the body is a field of the body type. validate_only and
+			// validateOnly have one field, ValidateOnly.
+			s.add(Ref{Path: flag.name + ".body.validateOnly", Kind: KindField, Owner: s.bodies[flag.name], Name: "ValidateOnly", Want: "*bool", Rule: RuleProperty})
+		}
 	}
 	if ids := r.Policy.DeleteIDs; ids != "" {
 		// A remove through a body sends the id in a string array, and the fixed values beside it.
@@ -520,7 +530,13 @@ func (s *resolver) operation(r *model.Resource, name string, op model.Operation,
 		s.add(Ref{Path: path + ".mask", Kind: KindMethod, Owner: builder, Name: goFieldName(r.UpdateMask),
 			Want: "func(" + lowerFirst(goFieldName(r.UpdateMask)) + " string) " + builder, Rule: RuleParameter})
 	}
-	if name == "create" && r.CreateValidateOnly || name == "update" && r.UpdateValidateOnly {
+	if name == "create" && r.CreateRequestIDIn == model.RequestInQuery {
+		// The idempotency key in the query has a setter named after it: RequestId for request_id.
+		if err := s.querySetter(path+"."+r.CreateRequestID, builder, r.CreateRequestID, &model.Type{Kind: model.String}); err != nil {
+			return err
+		}
+	}
+	if name == "create" && r.CreateValidateOnlyIn == model.RequestInQuery || name == "update" && r.UpdateValidateOnlyIn == model.RequestInQuery {
 		// validate_only and validateOnly have one setter, ValidateOnly.
 		if err := s.querySetter(path+".validateOnly", builder, "validateOnly", &model.Type{Kind: model.Bool}); err != nil {
 			return err

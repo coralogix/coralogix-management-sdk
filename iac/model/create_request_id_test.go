@@ -112,8 +112,8 @@ func TestCreateRequestIDIsFound(t *testing.T) {
 				if err != nil {
 					t.Fatalf("Build: %v", err)
 				}
-				if r.CreateRequestID != name {
-					t.Fatalf("CreateRequestID = %q, want %q", r.CreateRequestID, name)
+				if r.CreateRequestID != name || r.CreateRequestIDIn != RequestInBody {
+					t.Fatalf("key = %q in %q, want %q in %q", r.CreateRequestID, r.CreateRequestIDIn, name, RequestInBody)
 				}
 				for _, f := range r.Fields {
 					if f.Name == name {
@@ -153,8 +153,8 @@ func TestCreateRequestIDOnlyByTheRules(t *testing.T) {
 				if err != nil {
 					t.Fatalf("Build: %v", err)
 				}
-				if r.CreateRequestID != "" {
-					t.Fatalf("CreateRequestID = %q, want none", r.CreateRequestID)
+				if r.CreateRequestID != "" || r.CreateRequestIDIn != "" {
+					t.Fatalf("key = %q in %q, want none", r.CreateRequestID, r.CreateRequestIDIn)
 				}
 			})
 		}

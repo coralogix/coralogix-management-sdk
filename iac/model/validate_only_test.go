@@ -94,6 +94,14 @@ func TestValidateOnlyIsRead(t *testing.T) {
 			if r.CreateValidateOnly != (tc.create != "") || r.UpdateValidateOnly != (tc.update != "") {
 				t.Fatalf("create %t, update %t, want %t and %t", r.CreateValidateOnly, r.UpdateValidateOnly, tc.create != "", tc.update != "")
 			}
+			for _, flag := range []struct {
+				set bool
+				in  RequestLocation
+			}{{tc.create != "", r.CreateValidateOnlyIn}, {tc.update != "", r.UpdateValidateOnlyIn}} {
+				if want := map[bool]RequestLocation{true: RequestInQuery}[flag.set]; flag.in != want {
+					t.Fatalf("location %q, want %q", flag.in, want)
+				}
+			}
 			for _, f := range r.Fields {
 				if isValidateOnlyName(f.Name) {
 					t.Fatalf("the parameter is a field of the resource: %+v", f)
@@ -184,5 +192,8 @@ func TestValidateOnlyOfAnAlwaysExistsSingleton(t *testing.T) {
 	}
 	if !r.AlwaysExists || !r.CreateValidateOnly || !r.UpdateValidateOnly {
 		t.Fatalf("always exists %t, create %t, update %t, want all true", r.AlwaysExists, r.CreateValidateOnly, r.UpdateValidateOnly)
+	}
+	if r.CreateValidateOnlyIn != RequestInQuery || r.UpdateValidateOnlyIn != RequestInQuery {
+		t.Fatalf("create in %q, update in %q, want the query", r.CreateValidateOnlyIn, r.UpdateValidateOnlyIn)
 	}
 }

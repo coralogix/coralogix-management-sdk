@@ -23,8 +23,44 @@ import (
 // requestIDNames are the names of the property that makes a Create call idempotent (AIP-155).
 var requestIDNames = []string{"requestId", "request_id"}
 
+// createRequestIDKey returns the name and the location of the idempotency key of the Create call,
+// or "" and "" when it has none. A key in the body wins over a key in the query.
+func (p Policy) createRequestIDKey(create, update foundOp, get *base.Schema) (string, RequestLocation) {
+	if name := p.createRequestID(create, update, get); name != "" {
+		return name, RequestInBody
+	}
+	if name := createQueryRequestID(create); name != "" {
+		return name, RequestInQuery
+	}
+	return "", ""
+}
+
+// createQueryRequestID returns the name of the idempotency key in the query of the Create call, or
+// "". The key is an optional query parameter named requestId (or request_id) with a plain string
+// schema, on the operation or on its path item. A parameter of the operation overrides a
+// path item parameter with the same name and location. The Update call may have the same parameter: only
+// Create uses it. A Create that the model implies (a resource that always exists) is the Update
+// call, so it has no key. findOperations refuses a required parameter.
+func createQueryRequestID(create foundOp) string {
+	if create.op == nil || create.implied {
+		return ""
+	}
+	params := create.parameters()
+	for _, name := range requestIDNames {
+		for _, param := range params {
+			if param.Name != name || param.In != "query" || param.Required != nil && *param.Required {
+				continue
+			}
+			if param.Schema != nil && isPlainString(param.Schema) {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
 // createRequestID returns the name of the idempotency key of the Create body, or "" when it has
-// none. The key is an optional plain string named requestId (or request_id) at the top level of the
+// none. createQueryRequestID finds a key in the query. The key is an optional plain string named requestId (or request_id) at the top level of the
 // Create body: beside the request wrapper, or among the fields of a body that has no wrapper. The
 // Update body and the resource response do not have it at their top level, and it is not readOnly.
 // It is not a field of the resource. A caller sends a new value with each Create call.
