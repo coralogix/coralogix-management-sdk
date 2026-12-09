@@ -1,0 +1,117 @@
+# A released resource like the connectors while their Update moves from a PUT to a PATCH. The API
+# keeps the old PUT, deprecated, next to the new PATCH. Create and the PUT take the thing in a
+# wrapper. The PATCH takes the fields of the thing directly, with the id in the path and an update
+# mask. The model reads the PATCH as the Update.
+openapi: 3.1.0
+info: {title: moved, version: 1.0.0}
+paths:
+  /moved/v1/things:
+    get:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_ListMovedThings
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ListMovedThingsResponse'}
+    post:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_CreateMovedThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: CreateMovedThingBody
+              type: object
+              required: [thing]
+              properties:
+                thing: {$ref: '#/components/schemas/MovedThing'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MovedThing'}
+    put:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_ReplaceMovedThing
+      deprecated: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: ReplaceMovedThingBody
+              type: object
+              required: [thing]
+              properties:
+                thing: {$ref: '#/components/schemas/MovedThing'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MovedThing'}
+  /moved/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_GetMovedThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MovedThing'}
+    patch:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_UpdateMovedThing
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MovedThingUpdate'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MovedThing'}
+    delete:
+      tags: [Moved Things Service]
+      operationId: MovedThingsService_DeleteMovedThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteMovedThingResponse'}
+components:
+  schemas:
+    DeleteMovedThingResponse:
+      type: object
+    ListMovedThingsResponse:
+      type: object
+      required: [things]
+      properties:
+        things:
+          type: array
+          items: {$ref: '#/components/schemas/MovedThing'}
+    MovedThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+    MovedThingUpdate:
+      type: object
+      properties:
+        name: {type: string, minLength: 1}

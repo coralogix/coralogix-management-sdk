@@ -30,11 +30,14 @@ import (
 // matches make an always-exists singleton. The fallback never runs for such a resource, so it
 // cannot change a result that the suffix search already gives.
 //
+// In both searches, a deprecated operation gives way to the one operation of the step that is not
+// deprecated (see preferCurrent).
+//
 // hints holds, for a step that has no match, a sentence that tells the fallback found none.
 func discoverOperations(doc *v3.Document, name string, explicit map[verb]string, p Policy) (candidates map[verb][]foundOp, hints map[verb]string) {
 	candidates = map[verb][]foundOp{}
 	for _, role := range verbs {
-		candidates[role] = matchingOperations(doc, name, role, explicit[role])
+		candidates[role] = preferCurrent(matchingOperations(doc, name, role, explicit[role]))
 	}
 	if suffixResolved(candidates, explicit, p) {
 		return candidates, nil
@@ -56,9 +59,35 @@ func discoverOperations(doc *v3.Document, name string, explicit map[verb]string,
 		}
 		// Several matches stay as candidates, so the step is ambiguous. An empty step could
 		// make an always-exists singleton (see impliedCandidates) and hide the ambiguity.
-		candidates[role] = matches
+		candidates[role] = preferCurrent(matches)
 	}
 	return candidates, hints
+}
+
+// preferCurrent returns the one operation that is not deprecated when several operations match
+// one step and exactly one of them is not deprecated. An API that moves its Update from a PUT to a
+// PATCH keeps the PUT, deprecated, next to the new PATCH:
+//
+//	ThingsService_ReplaceThing  PUT    /v1/things        deprecated: true
+//	ThingsService_UpdateThing   PATCH  /v1/things/{id}                     -> Update
+//
+// Otherwise it returns candidates unchanged. Two operations that are not deprecated stay ambiguous,
+// and so do two deprecated ones. One deprecated operation alone still matches: it is the only call
+// that the API has for the step.
+func preferCurrent(candidates []foundOp) []foundOp {
+	if len(candidates) < 2 {
+		return candidates
+	}
+	var current []foundOp
+	for _, candidate := range candidates {
+		if candidate.op.Deprecated == nil || !*candidate.op.Deprecated {
+			current = append(current, candidate)
+		}
+	}
+	if len(current) == 1 {
+		return current
+	}
+	return candidates
 }
 
 func suffixResolved(candidates map[verb][]foundOp, explicit map[verb]string, p Policy) bool {

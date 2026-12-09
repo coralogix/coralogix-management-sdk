@@ -64,7 +64,7 @@ func (r *Resource) findList(doc *v3.Document, get foundOp, explicit string) (*Li
 		candidates = matchingOperations(doc, r.Name, opList, explicit)
 	case !r.Singleton:
 		// The Get of a singleton is the GET on the Create path, so a singleton has no List.
-		candidates = collectionGets(doc, r.Create.Path)
+		candidates = preferCurrent(collectionGets(doc, r.Create.Path))
 	}
 	switch {
 	case len(candidates) == 0 && explicit == "":
