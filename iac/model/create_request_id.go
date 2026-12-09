@@ -37,14 +37,15 @@ func (p Policy) createRequestIDKey(create, update foundOp, get *base.Schema) (st
 
 // createQueryRequestID returns the name of the idempotency key in the query of the Create call, or
 // "". The key is an optional query parameter named requestId (or request_id) with a plain string
-// schema, on the operation or on its path item. The Update call may have the same parameter: only
+// schema, on the operation or on its path item. A parameter of the operation overrides a
+// path item parameter with the same name and location. The Update call may have the same parameter: only
 // Create uses it. A Create that the model implies (a resource that always exists) is the Update
 // call, so it has no key. findOperations refuses a required parameter.
 func createQueryRequestID(create foundOp) string {
 	if create.op == nil || create.implied {
 		return ""
 	}
-	params := slices.Concat(create.item.Parameters, create.op.Parameters)
+	params := create.parameters()
 	for _, name := range requestIDNames {
 		for _, param := range params {
 			if param.Name != name || param.In != "query" || param.Required != nil && *param.Required {

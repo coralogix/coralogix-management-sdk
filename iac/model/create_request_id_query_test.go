@@ -89,6 +89,7 @@ func TestCreateRequestIDInQueryIsFound(t *testing.T) {
 			{"operation", "", param, ""},
 			{"path item", param, "", ""},
 			{"also on update", "", param, param},
+			{"operation overrides a path item enum", queryParam(name, "{type: string, enum: [A, B]}"), param, ""},
 		} {
 			t.Run(name+"/"+c.where, func(t *testing.T) {
 				r, err := buildQueryKeyThing(t, c.item, c.create, c.update, "")
@@ -114,6 +115,7 @@ func TestCreateRequestIDInQueryOnlyByTheRules(t *testing.T) {
 		{"no schema", "", "{name: request_id, in: query, required: false}", ""},
 		{"a header", "", "{name: request_id, in: header, required: false, schema: {type: string}}", ""},
 		{"only on update", "", "", queryParam("request_id", "{type: string}")},
+		{"a path item string that Create overrides with an enum", queryParam("request_id", "{type: string}"), queryParam("request_id", "{type: string, enum: [A, B]}"), ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -196,5 +198,22 @@ func TestCreateRequestIDInQueryNotOnImpliedCreate(t *testing.T) {
 	}
 	if r.CreateRequestID != "" || r.CreateRequestIDIn != "" {
 		t.Fatalf("key = %q in %q, want none for an implied Create", r.CreateRequestID, r.CreateRequestIDIn)
+	}
+}
+
+// An operation parameter overrides the path item parameter with the same name and location
+// (OpenAPI). A validate-only flag on both is one flag, and its shape is the operation's.
+func TestValidateOnlyOperationOverridesPathItem(t *testing.T) {
+	flag := queryParam("validate_only", "{type: boolean}")
+	r, err := buildQueryKeyThing(t, flag, flag, "", "")
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	if r.CreateValidateOnlyIn != RequestInQuery {
+		t.Fatalf("CreateValidateOnlyIn = %q, want %q", r.CreateValidateOnlyIn, RequestInQuery)
+	}
+	_, err = buildQueryKeyThing(t, flag, queryParam("validate_only", "{type: string}"), "", "")
+	if err == nil || !strings.Contains(err.Error(), "is not a boolean") {
+		t.Fatalf("Build error = %v, want the override to be read as not a boolean", err)
 	}
 }

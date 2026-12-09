@@ -205,6 +205,24 @@ type foundOp struct {
 	implied bool
 }
 
+// parameters returns the effective parameters of the operation: those of the path item, with each
+// one that the operation declares again (same name and location) replaced by the operation's own.
+// OpenAPI reads an operation parameter as an override of the path item parameter.
+func (f foundOp) parameters() []*v3.Parameter {
+	if f.op == nil {
+		return nil
+	}
+	var params []*v3.Parameter
+	if f.item != nil {
+		for _, p := range f.item.Parameters {
+			if !slices.ContainsFunc(f.op.Parameters, func(o *v3.Parameter) bool { return o.Name == p.Name && o.In == p.In }) {
+				params = append(params, p)
+			}
+		}
+	}
+	return append(params, f.op.Parameters...)
+}
+
 // Survey builds the type of the component schema name, as Build does for
 // the resource fields, but it collects every error and goes on. Each error
 // starts with its path. It is for measuring which shapes a spec uses that
@@ -1442,7 +1460,7 @@ func validateOnlyParameters(op foundOp) []*v3.Parameter {
 		return nil
 	}
 	var params []*v3.Parameter
-	for _, p := range slices.Concat(op.item.Parameters, op.op.Parameters) {
+	for _, p := range op.parameters() {
 		if isValidateOnlyName(p.Name) {
 			params = append(params, p)
 		}
