@@ -192,6 +192,7 @@ const (
 	UnitCustom       = widgetsCommon.Unit_UNIT_CUSTOM
 	UnitPercent01    = widgetsCommon.Unit_UNIT_PERCENT_ZERO_ONE
 	UnitPercent100   = widgetsCommon.Unit_UNIT_PERCENT_ZERO_HUNDRED
+	UnitDatetimeIso  = widgetsCommon.Unit_UNIT_DATETIME_ISO
 )
 
 // GaugeUnit is the unit for a widget.
@@ -221,6 +222,7 @@ const (
 	GaugeUnitCustom       = widgets.Gauge_UNIT_CUSTOM
 	GaugeUnitPercent01    = widgets.Gauge_UNIT_PERCENT_ZERO_ONE
 	GaugeUnitPercent100   = widgets.Gauge_UNIT_PERCENT_ZERO_HUNDRED
+	GaugeUnitDatetimeIso  = widgets.Gauge_UNIT_DATETIME_ISO
 )
 
 // PieChartLabelSource is the source of the labels for the pie chart.

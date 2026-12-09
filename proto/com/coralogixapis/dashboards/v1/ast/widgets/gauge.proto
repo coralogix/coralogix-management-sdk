@@ -187,6 +187,7 @@ message Gauge {
     UNIT_PERCENT_ZERO_ONE = 19;
     UNIT_PERCENT_ZERO_HUNDRED = 20;
     UNIT_NANOSECONDS = 21;
+    UNIT_DATETIME_ISO = 22;
   }
 
   enum ThresholdBy {
