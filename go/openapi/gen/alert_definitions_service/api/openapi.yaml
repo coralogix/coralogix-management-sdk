@@ -2780,6 +2780,11 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "errors > 100"
+              ]
+            },
             "x-coralogix-presence": true
           }
         },
@@ -2848,6 +2853,13 @@
             "maxItems": 5,
             "minItems": 0,
             "type": "array",
+            "x-coralogix-iac": {
+              "requires": [
+                {
+                  "field": "operator"
+                }
+              ]
+            },
             "x-stability": "preview"
           },
           "timeframeMinutes": {
@@ -2987,6 +2999,11 @@
             "minLength": 0,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "errors"
+              ]
+            },
             "x-coralogix-presence": true
           },
           "timeframeMinutes": {
@@ -3267,6 +3284,11 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "source logs | groupby $l.applicationName aggregate count() as errors"
+              ]
+            },
             "x-coralogix-presence": true
           }
         },
