@@ -281,7 +281,7 @@ func findOperations(doc *v3.Document, name string, ids OperationIDs, p Policy) (
 		if params := unsupportedRequiredParameters(v, f, p); len(params) != 0 {
 			return nil, fmt.Errorf("%s: required %s parameter %q is not supported", v, params[0].In, params[0].Name)
 		}
-		if err := validateOnlyIssue("paths."+strings.ToLower(string(v)), v, f); err != nil {
+		if err := validateOnlyIssue("paths."+strings.ToLower(string(v)), v, f, p); err != nil {
 			return nil, err
 		}
 	}
@@ -1087,7 +1087,13 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 	if err != nil {
 		return err
 	}
-	r.CreateRequestID = r.Policy.createRequestID(ops[opCreate], ops[opUpdate], getSchema)
+	r.CreateRequestID, r.CreateRequestIDIn = r.Policy.createRequestIDKey(ops[opCreate], ops[opUpdate], getSchema)
+	// Request-level fields of the body are no resource fields. A key in the query leaves a body
+	// property of the same name a resource field.
+	requestFields := r.Policy.validateOnlyFields(ops)
+	if r.CreateRequestIDIn == RequestInBody {
+		requestFields = append(requestFields, r.CreateRequestID)
+	}
 	if createBody, err = r.Policy.foldCreateBody(r.Name, createBody); err != nil {
 		return err
 	}
@@ -1097,8 +1103,8 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 	names := propertyNames(getSchema)
 	for _, body := range []*base.Schema{createBody, updateBody} {
 		for _, n := range propertyNames(body) {
-			if n == r.CreateRequestID {
-				continue // the idempotency key is no resource field
+			if slices.Contains(requestFields, n) {
+				continue // the idempotency key and the validate-only flag are no resource fields
 			}
 			p, err := r.requestProperty(body, n)
 			if err != nil {
@@ -1110,7 +1116,7 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 		}
 	}
 	for _, n := range names {
-		if n == r.CreateRequestID {
+		if slices.Contains(requestFields, n) {
 			continue
 		}
 		if r.Policy.skips(r.Name, n) {
@@ -1338,49 +1344,94 @@ func isUpdateMaskName(name string) bool {
 	return name == updateMaskField || name == updateMaskProtoField
 }
 
-// readValidateOnly records whether Create and Update have the validate-only query parameter.
+// readValidateOnly records whether Create and Update have the validate-only flag, and where.
 // findOperations has checked its shape.
 func (r *Resource) readValidateOnly(ops map[verb]foundOp) {
-	r.CreateValidateOnly = len(validateOnlyParameters(ops[opCreate])) != 0
-	r.UpdateValidateOnly = len(validateOnlyParameters(ops[opUpdate])) != 0
+	r.CreateValidateOnlyIn = r.Policy.validateOnlyLocation(ops[opCreate])
+	r.UpdateValidateOnlyIn = r.Policy.validateOnlyLocation(ops[opUpdate])
+	r.CreateValidateOnly = r.CreateValidateOnlyIn != ""
+	r.UpdateValidateOnly = r.UpdateValidateOnlyIn != ""
 }
 
-// validateOnlyIssue checks the AIP-163 validate-only parameter of a Create or Update operation. It
-// is nil when the operation has no such parameter, or one optional boolean query parameter. Any
-// other shape is VALIDATE_ONLY_INVALID: a tool cannot send it as a dry-run flag, and a required
-// one would turn every write into a dry run. Generation (findOperations) and the check
-// (operationCandidateIssues) both call it, so they accept the same contracts.
-func validateOnlyIssue(location string, role verb, op foundOp) *contractError {
+// validateOnlyLocation returns where op has the validate-only flag, "" when it has none.
+func (p Policy) validateOnlyLocation(op foundOp) RequestLocation {
+	switch {
+	case len(validateOnlyParameters(op)) != 0:
+		return RequestInQuery
+	case len(p.validateOnlyProperties(op)) != 0:
+		return RequestInBody
+	}
+	return ""
+}
+
+// validateOnlyIssue checks the AIP-163 validate-only flag of a Create or Update operation. It is
+// nil when the operation has no flag, or one optional boolean: a query parameter, or a property at
+// the top level of the JSON body. Any other shape is VALIDATE_ONLY_INVALID: a tool cannot send it
+// as a dry-run flag, and a required one would turn every write into a dry run. Generation
+// (findOperations) and the check (operationCandidateIssues) both call it, so they accept the same
+// contracts.
+func validateOnlyIssue(location string, role verb, op foundOp, policy Policy) *contractError {
 	if !isWriteRole(role) {
-		return nil // only a write has a dry run; another operation ignores the parameter
+		return nil // only a write has a dry run; another operation ignores the flag
 	}
-	params := validateOnlyParameters(op)
-	if len(params) == 0 {
-		return nil
-	}
-	p := params[0]
-	invalid := func(problem string) *contractError {
+	params, props := validateOnlyParameters(op), policy.validateOnlyProperties(op)
+	invalid := func(where, name, problem string) *contractError {
 		return &contractError{
-			code:        "VALIDATE_ONLY_INVALID",
-			location:    fmt.Sprintf("%s.%s.parameters.%s.%s", location, op.op.OperationId, p.In, p.Name),
-			message:     fmt.Sprintf("The validate-only parameter %q %s. It must be one optional boolean query parameter.", p.Name, problem),
-			remediation: "Declare validate_only as an optional bool field of the request, outside the JSON body.",
+			code:     "VALIDATE_ONLY_INVALID",
+			location: fmt.Sprintf("%s.%s.%s.%s", location, op.op.OperationId, where, name),
+			message: fmt.Sprintf("The validate-only flag %q %s. It must be one optional boolean: a query parameter, "+
+				"or a property at the top level of the JSON body.", name, problem),
+			remediation: `Declare validate_only once, as an optional bool field of the request. With body: "<resource>" it is a query parameter; with body: "*" it is a property of the JSON body.`,
 		}
 	}
+	switch {
+	case len(params) != 0 && len(props) != 0:
+		return invalid("parameters."+params[0].In, params[0].Name, "is a query parameter and a property of the JSON body")
+	case len(params) != 0:
+		return validateOnlyParameterIssue(params, invalid)
+	case len(props) != 0:
+		return validateOnlyPropertyIssue(bodySchemaOrNil(policy.bodyOf(op.op)), props, invalid)
+	}
+	return nil
+}
+
+// validateOnlyParameterIssue checks the validate-only query parameters of an operation.
+func validateOnlyParameterIssue(params []*v3.Parameter, invalid func(where, name, problem string) *contractError) *contractError {
+	p := params[0]
+	where := "parameters." + p.In
 	if len(params) > 1 {
-		return invalid(fmt.Sprintf("appears %d times", len(params)))
+		return invalid(where, p.Name, fmt.Sprintf("appears %d times", len(params)))
 	}
 	if p.In != "query" {
-		return invalid(fmt.Sprintf("is in %q", p.In))
+		return invalid(where, p.Name, fmt.Sprintf("is in %q", p.In))
 	}
 	if p.Required != nil && *p.Required {
-		return invalid("is required")
+		return invalid(where, p.Name, "is required")
 	}
 	if p.Schema == nil {
-		return invalid("has no schema")
+		return invalid(where, p.Name, "has no schema")
 	}
 	if s, err := schemaOf(p.Schema); err != nil || !slices.Equal(s.Type, []string{"boolean"}) {
-		return invalid("is not a boolean")
+		return invalid(where, p.Name, "is not a boolean")
+	}
+	return nil
+}
+
+// validateOnlyPropertyIssue checks the validate-only properties at the top level of a JSON body.
+func validateOnlyPropertyIssue(body *base.Schema, props []string, invalid func(where, name, problem string) *contractError) *contractError {
+	name := props[0]
+	if len(props) > 1 {
+		return invalid("requestBody", name, fmt.Sprintf("appears %d times", len(props)))
+	}
+	if slices.Contains(body.Required, name) {
+		return invalid("requestBody", name, "is required")
+	}
+	s, err := schemaOf(propertyOf(body, name))
+	if err != nil || !slices.Equal(s.Type, []string{"boolean"}) {
+		return invalid("requestBody", name, "is not a boolean")
+	}
+	if s.ReadOnly != nil && *s.ReadOnly {
+		return invalid("requestBody", name, "is readOnly")
 	}
 	return nil
 }
@@ -1397,6 +1448,39 @@ func validateOnlyParameters(op foundOp) []*v3.Parameter {
 		}
 	}
 	return params
+}
+
+// validateOnlyProperties returns the validate-only properties at the top level of the JSON body of
+// op, under either name: among the fields of a body without a request wrapper, or beside the
+// wrapper. A property inside the wrapper is a field of the resource. The name decides: a top-level
+// property with this name and another meaning is the flag too, so name it differently.
+func (p Policy) validateOnlyProperties(op foundOp) []string {
+	if op.op == nil {
+		return nil
+	}
+	body := bodySchemaOrNil(p.bodyOf(op.op))
+	var names []string
+	for _, name := range []string{validateOnlyField, validateOnlyProtoField} {
+		if propertyOf(body, name) != nil {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// validateOnlyFields returns the validate-only properties of Create and Update that sit among the
+// resource fields: those of a body without a request wrapper. The field checks and Build leave them
+// out. A flag beside the wrapper is not in the body that they read.
+func (p Policy) validateOnlyFields(ops map[verb]foundOp) []string {
+	var names []string
+	for _, role := range []verb{opCreate, opUpdate} {
+		op := ops[role]
+		if op.op == nil || p.RequestWrapper != "" && propertyOf(bodySchemaOrNil(p.bodyOf(op.op)), p.RequestWrapper) != nil {
+			continue
+		}
+		names = append(names, p.validateOnlyProperties(op)...)
+	}
+	return names
 }
 
 func isValidateOnlyName(name string) bool {

@@ -97,9 +97,34 @@ The facade puts the mask in the body when a named body would break the gRPC clie
 
 ## Validate only
 
-A `Create` or an `Update` can have the AIP-163 validate-only query parameter: an optional `boolean` named `validate_only` (or `validateOnly`). With `validate_only=true`, the API runs every check of the real call and stores nothing. The model sets `Resource.CreateValidateOnly` and `Resource.UpdateValidateOnly` when the operation has it. A resource that always exists has no own Create call, so `CreateValidateOnly` is the value of its Update. The SDK setter is `ValidateOnly(bool)` on the request builder (`create.validateOnly` and `update.validateOnly` in `sdkcheck.Names`). The parameter is no resource field.
+A `Create` or an `Update` can have the AIP-163 validate-only flag: an optional `boolean` named `validate_only` (or `validateOnly`). With `validate_only=true`, the API runs every check of the real call and stores nothing. The flag can be in one of two places:
 
-Any other shape of the parameter is `VALIDATE_ONLY_INVALID`: it is not in the query, it is not a boolean, it is required, or it appears under both names. Generation and the check reject the same contracts. A `Get` or a `Delete` ignores the parameter.
+- `query`: a query parameter, as with `body: "widget"` in the gRPC binding. The SDK setter is `ValidateOnly(bool)` on the request builder (`create.validateOnly` and `update.validateOnly` in `sdkcheck.Names`).
+
+  ```
+  POST /examples/widgets/v1?validate_only=true
+  {"name": "w1"}
+  ```
+
+- `body`: a property at the top level of the JSON body, as with `body: "*"`: among the fields, or beside the request wrapper. The SDK field is `ValidateOnly` (`*bool`) of the body type (`create.body.validateOnly` and `update.body.validateOnly`). A property inside the wrapper is a field of the resource.
+
+  ```
+  POST /examples/widgets/v1
+  {"widget": {"name": "w1"}, "validateOnly": true}
+  ```
+
+The model sets `Resource.CreateValidateOnly` and `Resource.UpdateValidateOnly` when the call has the flag in either place, and `CreateValidateOnlyIn` and `UpdateValidateOnlyIn` to `query` or `body`. A resource that always exists has no own Create call, so its Create values are those of its Update. The flag is no resource field.
+
+Any other shape of the flag is `VALIDATE_ONLY_INVALID`: it is in the query and in the body, it is not in the query or the body, it is not a boolean, it is required, it is readOnly (body), or it appears under both names. Generation and the check reject the same contracts. A `Get` or a `Delete` ignores the flag.
+
+## Request id
+
+A `Create` can have an AIP-155 idempotency key: an optional plain `string` named `request_id` (or `requestId`). The model sets `Resource.CreateRequestID` to its name and `Resource.CreateRequestIDIn` to where it is:
+
+- `body`: a top-level property of the Create body that Update and the resource do not have. The SDK holds it in a field of the body type (`create.body.requestId` in `sdkcheck.Names`).
+- `query`: a query parameter of Create, as with `body: "widget"` in the gRPC binding. The SDK setter is `RequestId(string)` on the request builder (`create.request_id`). Update may have the same parameter; only Create uses it.
+
+A key in the body wins over a key in the query. A resource that always exists has no own Create call, so it has no key. The key is no resource field.
 
 ## List
 

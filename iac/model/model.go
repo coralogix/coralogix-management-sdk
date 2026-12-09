@@ -88,21 +88,32 @@ type Resource struct {
 	// CreateValues are the properties beside the request wrapper that Create always sends, with their
 	// values, sorted by name (Policy.CreateValues). They are not resource fields.
 	CreateValues []QueryValue
-	// CreateRequestID is the name of the idempotency key of the Create body, "" when the body has
-	// none. It is an optional string property that only the Create body has, named requestId or
-	// request_id. It is not a resource field: a caller sends a new value with each Create call, and
-	// the API returns the alert that an earlier call with the same value made. The name decides: a
-	// create-only optional string with this name and another meaning is the key too, so name it
-	// differently.
+	// CreateRequestID is the name of the idempotency key of the Create call, "" when the call has
+	// none. CreateRequestIDIn says where it is. In the body, it is an optional string property that
+	// only the Create body has, named requestId or request_id. In the query, it is an optional
+	// string query parameter of Create with one of these names. It is not a resource field: a caller
+	// sends a new value with each Create call, and the API returns the resource that an earlier call
+	// with the same value made. The name decides: an optional string with this name and another
+	// meaning is the key too, so name it differently.
 	CreateRequestID string
-	// CreateValidateOnly is true when the Create call has the AIP-163 validate-only query parameter:
-	// an optional boolean named validate_only or validateOnly. With it set to true, the API runs
-	// every check of the real call and stores nothing. A tool can send it to check a request
-	// before it writes. The SDK setter is ValidateOnly. For a resource that always exists, Create
-	// is the Update call, so it has the same value as UpdateValidateOnly.
+	// CreateRequestIDIn is RequestInBody or RequestInQuery when Create has a key, "" otherwise.
+	// In the body, a tool sets the field of the body type. In the query, it calls the setter of the
+	// request builder (for request_id, RequestId). A key in the body wins over a key in the query.
+	CreateRequestIDIn RequestLocation
+	// CreateValidateOnly is true when the Create call has the AIP-163 validate-only flag: an
+	// optional boolean named validate_only or validateOnly, as a query parameter or as a property at
+	// the top level of the JSON body. With it set to true, the API runs every check of the real call
+	// and stores nothing. A tool can send it to check a request before it writes. For a resource
+	// that always exists, Create is the Update call, so it has the same value as UpdateValidateOnly.
 	CreateValidateOnly bool
+	// CreateValidateOnlyIn says where the flag of Create is, "" when Create has none. In the query,
+	// the SDK setter is ValidateOnly(bool) of the request builder. In the body, it is the field
+	// ValidateOnly (*bool) of the body type.
+	CreateValidateOnlyIn RequestLocation
 	// UpdateValidateOnly is CreateValidateOnly for the Update call (PATCH, PUT, or POST).
 	UpdateValidateOnly bool
+	// UpdateValidateOnlyIn is CreateValidateOnlyIn for the Update call.
+	UpdateValidateOnlyIn RequestLocation
 	// Replace is true when Update is a full replace (PUT, E11): the body has
 	// every Update field, and the server clears a field that the body does
 	// not have. It has no update mask. False: PATCH with an update mask, or an Update by POST
@@ -232,6 +243,19 @@ type Parameter struct {
 	Name string
 	Type *Type
 }
+
+// RequestLocation says where a call sends a request-level field, such as the idempotency key or the
+// validate-only flag. It is no field of the resource.
+type RequestLocation string
+
+const (
+	// RequestInBody: the field is a property at the top level of the JSON body, as with a gRPC
+	// binding of body: "*". The SDK holds it in a field of the body type.
+	RequestInBody RequestLocation = "body"
+	// RequestInQuery: the field is a query parameter, as with a gRPC binding of body: "<resource>".
+	// The SDK sets it with a method of the request builder.
+	RequestInQuery RequestLocation = "query"
+)
 
 // Response is the 200 response body.
 type Response struct {

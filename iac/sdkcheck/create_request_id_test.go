@@ -109,3 +109,44 @@ func TestCreateRequestIDSDKNames(t *testing.T) {
 		t.Fatalf("a resource without a key has key names: %v", without)
 	}
 }
+
+// An idempotency key in the query of Create needs the setter of the request builder, named after
+// the key, and no field of a body type.
+func TestCreateRequestIDInQuerySDKNames(t *testing.T) {
+	spec := strings.Replace(requestIDThing, "                requestId: {type: string}\n", "", 1)
+	spec = strings.Replace(spec, "      tags: [Things Service]\n      requestBody:\n", "      tags: [Things Service]\n      parameters: [{name: request_id, in: query, required: false, schema: {type: string}}]\n      requestBody:\n", 1)
+	doc, err := model.Load([]byte(spec))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := model.BuildWithPolicy(doc, "Thing", model.OperationIDs{}, model.Policy{Existing: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.CreateRequestIDIn != model.RequestInQuery {
+		t.Fatalf("CreateRequestIDIn = %q, want the query", r.CreateRequestIDIn)
+	}
+	refs, err := Names(r, "Things Service", "example/sdk", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var setter *Ref
+	for i, ref := range refs {
+		if strings.HasPrefix(ref.Path, "create.body.request") {
+			t.Fatalf("a body field for a key in the query: %+v", ref)
+		}
+		if ref.Path == "create.request_id" {
+			setter = &refs[i]
+		}
+	}
+	if setter == nil || setter.Name != "RequestId" || setter.Kind != KindMethod || !strings.HasPrefix(setter.Want, "func(requestId string) ") {
+		t.Fatalf("setter = %+v, want the method RequestId(requestId string) of the builder", setter)
+	}
+	found := false
+	for _, ref := range refs {
+		found = found || ref.Path == "cxsdk.errors" && ref.Name == "Code"
+	}
+	if !found {
+		t.Fatalf("no cxsdk.Code in %v", refs)
+	}
+}
