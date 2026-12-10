@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
@@ -151,5 +152,58 @@ func TestCreateNegatedBuildRefusesAField(t *testing.T) {
 	p.CreateNegated = []string{"NegateThing.name"}
 	if _, err := BuildWithPolicy(negateDoc(t), "NegateThing", OperationIDs{}, p); err == nil {
 		t.Fatal("Build accepted createNegate on a string field")
+	}
+}
+
+// negateDefaultsSpec declares the server default of the flag in each schema, in the terms of the
+// schema: Create sends disabled, so false there is true for enabled.
+func negateDefaultsSpec(t *testing.T, create string) *v3.Document {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("testdata", "negatething.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := string(data)
+	for _, r := range [][2]string{
+		{"disabled: {type: boolean, x-coralogix-presence: true}", "disabled: {type: boolean, default: " + create + ", x-coralogix-presence: true}"},
+		{"enabled: {type: boolean, x-coralogix-presence: true}", "enabled: {type: boolean, default: true, x-coralogix-presence: true}"},
+	} {
+		if !strings.Contains(spec, r[0]) {
+			t.Fatalf("the spec has no %q", r[0])
+		}
+		spec = strings.ReplaceAll(spec, r[0], r[1])
+	}
+	doc, err := Load([]byte(spec))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return doc
+}
+
+// The default of the Create field is compared in the terms of the resource field: disabled false and
+// enabled true are one default, and disabled true is another.
+func TestCreateNegatedDefaultIsNegated(t *testing.T) {
+	doc := negateDefaultsSpec(t, "false")
+	if got := slices.Compact(reportCodes(ValidateWithPolicy(doc, "NegateThing", OperationIDs{}, negatePolicy()))); len(got) != 0 {
+		t.Fatalf("issues = %v, want none: disabled false is enabled true", got)
+	}
+	r, err := BuildWithPolicy(doc, "NegateThing", OperationIDs{}, negatePolicy())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := renameField(t, r, "enabled")
+	if f.Create.Default == nil || *f.Create.Default != "true" || f.Update.Default == nil || *f.Update.Default != "true" {
+		t.Errorf("enabled defaults: create %v, update %v, want true in both", f.Create.Default, f.Update.Default)
+	}
+
+	other := negateDefaultsSpec(t, "true")
+	if got := slices.Compact(reportCodes(ValidateWithPolicy(other, "NegateThing", OperationIDs{}, negatePolicy()))); !slices.Contains(got, "FIELD_DEFAULT_CONTRACT_INCONSISTENT") {
+		t.Fatalf("issues = %v, want FIELD_DEFAULT_CONTRACT_INCONSISTENT: disabled true is enabled false, Update says true", got)
+	}
+	// Without the line the same contract is inconsistent: false against true.
+	p := negatePolicy()
+	p.CreateNegated = nil
+	if got := slices.Compact(reportCodes(ValidateWithPolicy(doc, "NegateThing", OperationIDs{}, p))); !slices.Contains(got, "FIELD_DEFAULT_CONTRACT_INCONSISTENT") {
+		t.Fatalf("issues without createNegate = %v, want FIELD_DEFAULT_CONTRACT_INCONSISTENT", got)
 	}
 }

@@ -810,6 +810,9 @@ func skippedFieldIssues(name, field string, create, update *base.Schema) issue.R
 func fieldDefaultContractIssues(p Policy, name, location, field string, create, update, get *base.Schema, cp, up, gp *base.SchemaProxy) issue.Report {
 	var report issue.Report
 	createDefault := schemaDefault(cp)
+	if p.createNegates(name, field) {
+		createDefault = negatedBoolDefault(createDefault) // in the terms of the resource field
+	}
 	updateDefault := schemaDefault(up)
 	report = append(report, defaultValueIssues(location+".create", cp)...)
 	report = append(report, updateDefaultIssues(p, name, field, location, cp, up, gp)...)
@@ -2057,4 +2060,22 @@ func createNegatedIssues(p Policy, name, field, location string, cp *base.Schema
 		return unsupported("The Create field is not a boolean.")
 	}
 	return nil
+}
+
+// negatedBoolDefault returns the default of a boolean, negated: the YAML text "true" is "false", and
+// "false" is "true". Any other text, and nil, stay as they are.
+func negatedBoolDefault(d *string) *string {
+	if d == nil {
+		return nil
+	}
+	var out string
+	switch *d {
+	case "true":
+		out = "false"
+	case "false":
+		out = "true"
+	default:
+		return d
+	}
+	return &out
 }

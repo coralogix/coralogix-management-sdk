@@ -1148,6 +1148,10 @@ func (r *Resource) readFields(doc *v3.Document, ops map[verb]foundOp) error {
 		f.RequestPath = r.Policy.requestNames(r.Name)[n]
 		f.UpdateRequestPath = r.Policy.updateRequestNames(r.Name)[n]
 		f.CreateNegated = r.Policy.createNegates(r.Name, n)
+		if f.CreateNegated && f.Create != nil {
+			// The default is in the terms of the resource field, like the Update and Get defaults.
+			f.Create.Default = negatedBoolDefault(f.Create.Default)
+		}
 		if f.CreateNegated && (f.Create == nil || f.Type == nil || f.Type.Kind != Bool) {
 			return fmt.Errorf("%s: CREATE_NEGATED_UNSUPPORTED: createNegate needs a boolean field that the Create body sends, and %s is not", r.Name, n)
 		}
