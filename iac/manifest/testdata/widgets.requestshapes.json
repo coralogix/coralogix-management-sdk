@@ -4,7 +4,14 @@
   "target": {"type":"resource","name":"things_widgets"},
   "api": {"operations":{"create":"WidgetsService_OverwriteKindAWidgets","get":"WidgetsService_ListWidgets","update":"WidgetsService_OverwriteKindAWidgets","delete":"WidgetsService_OverwriteKindAWidgets"},"overwrite":{"getQuery":{"kind":"WIDGET_KIND_A"}},"requestWrappers":{"Widget":"widget"},"requestNames":{"Widget.enabled":"disabled"},"requestNegated":["Widget.enabled"],"unwrap":["Retention"]},
   "requestShapes": {
-    "widgets[].enabled": {"negated":true}
+    "widgets[].aRules": {"required":true},
+    "widgets[].description": {"path":["widget","description"]},
+    "widgets[].enabled": {"negated":true,"path":["widget","disabled"]},
+    "widgets[].id": {"readOnly":true},
+    "widgets[].matcher": {"path":["widget","matcher"]},
+    "widgets[].name": {"path":["widget","name"]},
+    "widgets[].order": {"readOnly":true},
+    "widgets[].retention": {"path":["widget","retention"]}
   },
   "fields": [
     {"path":"widgets","target":"widgets","collection":"list"},

@@ -76,9 +76,18 @@ Version 3 adds one top-level block, `requestShapes`, for a reader that has the m
 
 | Addition | Shape | Meaning |
 |---|---|---|
-| `requestShapes` | `{"things[].enabled": {"negated": true}}` | By the path of the field, how the Create request holds it when that is not how the API returns it. `negated`: the request holds the opposite of the boolean (`Policy.RequestNegated` for a field of a nested object, `createNegate` for a field of the resource). |
+| `requestShapes` | `{"things[].enabled": {"path": ["thing", "disabled"], "negated": true}, "things[].rules": {"required": true}, "things[].id": {"readOnly": true}}` | By the path of the field, how the Create request holds it when that is not how the API returns it. |
 
-The paths are the paths of the model, so a wrapper object that a target shows as a value (`unwrap`) is not part of them. The block says nothing about a target: two manifests of one resource hold the same shapes. A generator sets `m.RequestShapes = manifest.RequestShapesOf(resource)`, which is nil when no field has a shape. `Validate` checks that each path is a field of the model, and that `negated` is on a boolean. It does not compare the block with the model, because the model of a renderer is built from the `api` block, which does not hold every key.
+The members of a shape:
+
+| Member | Meaning | In the model |
+|---|---|---|
+| `path` | The property path that holds the field in the request object of its parent, as names, when it is not the field name: `["thing", "name"]` for an item that the request holds in a wrapper object beside others. | `Field.RequestPath`, `ResourceField.RequestPath` split at the dots |
+| `negated` | The request holds the opposite of the boolean (`disabled` for `enabled`). | `Field.Negated` (`Policy.RequestNegated`), `ResourceField.CreateNegated` (`createNegate`) |
+| `required` | The Create request requires this object, so it holds `{}` when the resource has nothing in it. | `Create.Required` on a field of kind object |
+| `readOnly` | The contract marks the response field read-only and the Create request does not have it: the server sets it, and an export drops it. | `Create == nil` and `Get.ReadOnly` |
+
+The paths are the paths of the model, so a wrapper object that a target shows as a value (`unwrap`) is not part of them. The block says nothing about a target: two manifests of one resource hold the same shapes. A generator sets `m.RequestShapes, err = manifest.RequestShapes(doc, component, operationIDs, policy)`, which is nil when no field has a shape. It builds the model without the `skip` lines of the policy, because a target skips fields that the server sets (a creation time, an owner), and the Create request still lacks them. `manifest.RequestShapesOf(resource)` reads the shapes of a model that is already built. `Validate` checks that each path is a field of the model, and that `negated` is on a boolean. It does not compare the block with the model, because the model of a renderer is built from the `api` block, which does not hold every key.
 
 A reader that supports versions 1 and 2 fails a version 3 file with `MANIFEST_VERSION_UNSUPPORTED`. A file that says version 2 and holds the block is `MANIFEST_VERSION_TOO_LOW`. A producer that adds the block makes its readers move to this `iac`: a tool pins a producer and `iac` together, as for version 2.
 
