@@ -23,9 +23,9 @@ var _ MappedNullable = &ApmSelector{}
 
 // ApmSelector APM services and span filters an SLI is computed over, and the labels its results are grouped by.
 type ApmSelector struct {
-	// Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. With the `APM_SOURCE_E2M` metric source, keys must be labels of the account's service catalog span duration metric; others are rejected.
+	// Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. On accounts whose APM source is E2M, keys must be labels of the account's service catalog span duration metric; others are rejected. On accounts whose APM source is span metrics, keys are not checked, and a key that is not a label of the span metrics matches no spans. Span kinds are filtered on `span_kind` (values such as `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER`) on accounts whose APM source is span metrics, and on `spanKind` (values such as `server`, `consumer`) on accounts whose APM source is E2M.
 	Filters []ApmFilter `json:"filters,omitempty"`
-	// Labels to group SLO results by. At most 6. With the `APM_SOURCE_E2M` metric source, each must be a label of the account's service catalog span duration metric; others are rejected.
+	// Labels to group SLO results by. At most 6. On accounts whose APM source is E2M, each must be a label of the account's service catalog span duration metric; others are rejected.
 	GroupingKeys []string `json:"groupingKeys,omitempty"`
 	// Service names to monitor. Required. Exactly one service.
 	Services []string `json:"services"`

@@ -25,7 +25,7 @@ var _ MappedNullable = &ApmRequestBasedSource{}
 type ApmRequestBasedSource struct {
 	// A span is good when it has no error.
 	Availability map[string]interface{} `json:"availability,omitempty"`
-	// A span is good when its duration is <= `thresholdMs`. With the `APM_SOURCE_E2M` metric source, any `thresholdMs` is accepted. With `APM_SOURCE_SPAN_METRICS`, `thresholdMs` must be one of the bucket bounds of the selected service's span duration histogram; rejected otherwise.
+	// A span is good when its duration is <= `thresholdMs`. On accounts whose APM source is E2M, any `thresholdMs` is accepted. On accounts whose APM source is span metrics, `thresholdMs` must be one of the bucket bounds of the selected service's span duration histogram; rejected otherwise.
 	Latency *ApmRequestBasedLatency `json:"latency,omitempty"`
 	// Services and filters to count spans of. Required.
 	Selector ApmSelector `json:"selector"`

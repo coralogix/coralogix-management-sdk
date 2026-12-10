@@ -28500,9 +28500,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/ApmFilterMatchOperator'
           description: >-
-            How literals on `key` are compared. Every item in `apmSli.filters`
-            must use the same mode: all implicit (legacy) or all explicit —
-            mixing modes in one list is rejected. Implicit: omitted or
+            How literals on `key` are compared. Every item in a filter list must
+            use the same mode: all implicit (legacy) or all explicit — mixing
+            modes in one list is rejected. Implicit: omitted or
             `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple
             items with the same `key` OR-merge literals with exact (IS)
             comparison; sending `UNSPECIFIED` is equivalent to omitting the
@@ -28554,8 +28554,8 @@ components:
         How each entry in the filter's `values` list is compared to the metric
         label named in `key`. Case-sensitive. IS: exact equality. STARTS_WITH:
         prefix. ENDS_WITH: suffix. INCLUDES: contains the value. Entries in
-        `values` are literal strings (not caller regex); metacharacters are
-        escaped in the PromQL label matcher. Multiple values are OR.
+        `values` are literal text, not regular expressions. Multiple values are
+        OR.
     ApmLatencyAverage:
       title: ApmLatencyAverage
       type: object
@@ -28621,7 +28621,11 @@ components:
       additionalProperties: false
       description: >-
         Request-based availability: the SLI is the ratio of spans without an
-        error to all spans.
+        error to all spans. Spans of every kind count. To count only incoming
+        requests, filter on the span kind label for the server and consumer
+        kinds (`span_kind` IS `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER` on
+        accounts whose APM source is span metrics; `spanKind` IS `server`,
+        `consumer` on accounts whose APM source is E2M).
     ApmRequestBasedLatency:
       title: ApmRequestBasedLatency
       required:
@@ -28642,7 +28646,11 @@ components:
           x-coralogix-presence: true
       description: >-
         Request-based latency: the SLI is the ratio of spans with a duration <=
-        `thresholdMs` to all spans.
+        `thresholdMs` to all spans. Only server and consumer spans count, unless
+        `selector.filters` filters on the span kind label (`span_kind` on
+        accounts whose APM source is span metrics, `spanKind` on accounts whose
+        APM source is E2M) explicitly, which then decides the span kinds
+        instead.
     ApmRequestBasedSource:
       title: ApmRequestBasedSource
       required:
@@ -28664,11 +28672,11 @@ components:
           allOf:
             - $ref: '#/components/schemas/ApmRequestBasedLatency'
           description: >-
-            A span is good when its duration is <= `thresholdMs`. With the
-            `APM_SOURCE_E2M` metric source, any `thresholdMs` is accepted. With
-            `APM_SOURCE_SPAN_METRICS`, `thresholdMs` must be one of the bucket
-            bounds of the selected service's span duration histogram; rejected
-            otherwise.
+            A span is good when its duration is <= `thresholdMs`. On accounts
+            whose APM source is E2M, any `thresholdMs` is accepted. On accounts
+            whose APM source is span metrics, `thresholdMs` must be one of the
+            bucket bounds of the selected service's span duration histogram;
+            rejected otherwise.
         selector:
           allOf:
             - $ref: '#/components/schemas/ApmSelector'
@@ -28692,9 +28700,15 @@ components:
           description: >-
             Filters on the labels of the APM metrics, narrowing the spans they
             cover. At most 20, each with at most 50 values, and keys and values
-            of at most 256 characters. With the `APM_SOURCE_E2M` metric source,
-            keys must be labels of the account's service catalog span duration
-            metric; others are rejected.
+            of at most 256 characters. On accounts whose APM source is E2M, keys
+            must be labels of the account's service catalog span duration
+            metric; others are rejected. On accounts whose APM source is span
+            metrics, keys are not checked, and a key that is not a label of the
+            span metrics matches no spans. Span kinds are filtered on
+            `span_kind` (values such as `SPAN_KIND_SERVER`,
+            `SPAN_KIND_CONSUMER`) on accounts whose APM source is span metrics,
+            and on `spanKind` (values such as `server`, `consumer`) on accounts
+            whose APM source is E2M.
         groupingKeys:
           maxItems: 6
           minItems: 0
@@ -28705,13 +28719,12 @@ components:
             pattern: ^[\s\S]+$
             type: string
             description: >-
-              Labels to group SLO results by. At most 6. With the
-              `APM_SOURCE_E2M` metric source, each must be a label of the
-              account's service catalog span duration metric; others are
-              rejected.
+              Labels to group SLO results by. At most 6. On accounts whose APM
+              source is E2M, each must be a label of the account's service
+              catalog span duration metric; others are rejected.
           description: >-
-            Labels to group SLO results by. At most 6. With the `APM_SOURCE_E2M`
-            metric source, each must be a label of the account's service catalog
+            Labels to group SLO results by. At most 6. On accounts whose APM
+            source is E2M, each must be a label of the account's service catalog
             span duration metric; others are rejected.
           examples:
             - - environment
@@ -28860,7 +28873,11 @@ components:
       description: >-
         Window-based availability: each window's value is the ratio of spans
         without an error to all spans in it, from 0 to 1. A window is good when
-        its value is >= `thresholdRatio`.
+        its value is >= `thresholdRatio`. Spans of every kind count. To count
+        only incoming requests, filter on the span kind label for the server and
+        consumer kinds (`span_kind` IS `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER`
+        on accounts whose APM source is span metrics; `spanKind` IS `server`,
+        `consumer` on accounts whose APM source is E2M).
     ApmWindowBasedLatency:
       title: ApmWindowBasedLatency
       required:
@@ -28902,7 +28919,10 @@ components:
         Window-based latency: each window's value is the span duration
         aggregated by whichever of `quantile` or `average` is set, in
         milliseconds. A window is good when its value is <= `thresholdMs`.
-        Exactly one of them must be set.
+        Exactly one of them must be set. Only server and consumer spans count,
+        always: a filter on the span kind label (`span_kind` on accounts whose
+        APM source is span metrics, `spanKind` on accounts whose APM source is
+        E2M) can narrow them further but not select other kinds.
     ApmWindowBasedSource:
       title: ApmWindowBasedSource
       required:
