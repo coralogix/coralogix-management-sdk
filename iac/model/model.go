@@ -342,6 +342,12 @@ type ResourceField struct {
 	// uses RequestPath.
 	UpdateRequestPath    string
 	UpdateRequestObjects []string
+	// CreateNegated: the Create body sends the opposite of the boolean field, under the name of
+	// RequestPath (Policy.CreateNegated), for example disabled for enabled. The Update body sends
+	// the value as it is, at RequestPathOf(true). Create.Default is then the negation of the
+	// default that the Create schema declares: the default of the resource field, like the Update
+	// and Get defaults. A tool that sends the field negates the value, as it does any other.
+	CreateNegated bool
 }
 
 // RequestPathOf returns the dot-separated path of the property that holds the field in the Update

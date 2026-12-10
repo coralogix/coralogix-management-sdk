@@ -757,6 +757,7 @@ func validateFieldContract(p Policy, name, idParam, field string, create, update
 		})
 	}
 	report = append(report, fieldTypeIssues(p, name, field, location, gp, cp, up)...)
+	report = append(report, createNegatedIssues(p, name, field, location, cp)...)
 	report = append(report, fieldDefaultContractIssues(p, name, location, field, create, update, get, cp, up, gp)...)
 	// A field with a line in the behavior-overrides file keeps its released behavior, so
 	// the contract need not say whether omission differs from an empty value.
@@ -809,6 +810,9 @@ func skippedFieldIssues(name, field string, create, update *base.Schema) issue.R
 func fieldDefaultContractIssues(p Policy, name, location, field string, create, update, get *base.Schema, cp, up, gp *base.SchemaProxy) issue.Report {
 	var report issue.Report
 	createDefault := schemaDefault(cp)
+	if p.createNegates(name, field) {
+		createDefault = negatedBoolDefault(createDefault) // in the terms of the resource field
+	}
 	updateDefault := schemaDefault(up)
 	report = append(report, defaultValueIssues(location+".create", cp)...)
 	report = append(report, updateDefaultIssues(p, name, field, location, cp, up, gp)...)
@@ -2038,4 +2042,40 @@ func skippableArm(t *Type, arm string) bool {
 // requires reports whether the request body s requires field.
 func requires(s *base.Schema, field string) bool {
 	return s != nil && slices.Contains(s.Required, field)
+}
+
+// createNegatedIssues checks that a createNegate line is on a boolean field that the Create body
+// holds.
+func createNegatedIssues(p Policy, name, field, location string, cp *base.SchemaProxy) issue.Report {
+	if !p.createNegates(name, field) {
+		return nil
+	}
+	unsupported := func(message string) issue.Report {
+		return issue.Report{{Code: "CREATE_NEGATED_UNSUPPORTED", Location: location, Message: message, Remediation: "Use createNegate on a boolean field that the Create body sends, with a requestAs line when Create names it differently."}}
+	}
+	if cp == nil {
+		return unsupported("The Create body has no such field, so there is nothing to negate.")
+	}
+	if t, err := typeOf(cp, location, walk{policy: &p}); err == nil && t.Kind != Bool {
+		return unsupported("The Create field is not a boolean.")
+	}
+	return nil
+}
+
+// negatedBoolDefault returns the default of a boolean, negated: the YAML text "true" is "false", and
+// "false" is "true". Any other text, and nil, stay as they are.
+func negatedBoolDefault(d *string) *string {
+	if d == nil {
+		return nil
+	}
+	var out string
+	switch *d {
+	case "true":
+		out = "false"
+	case "false":
+		out = "true"
+	default:
+		return d
+	}
+	return &out
 }

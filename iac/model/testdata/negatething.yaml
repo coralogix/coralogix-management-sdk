@@ -1,0 +1,96 @@
+# A resource that users already have, whose Create body sends the flag as disabled while Update and
+# Get hold it as enabled. Update sends the id in its body, and Create returns the id only.
+openapi: 3.1.0
+info: {title: negate, version: 1.0.0}
+paths:
+  /negate/v1/things:
+    post:
+      tags: [Negate Things Service]
+      operationId: NegateThingsService_CreateNegateThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateNegateThingRequest'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CreateNegateThingResponse'}
+    put:
+      tags: [Negate Things Service]
+      operationId: NegateThingsService_UpdateNegateThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateNegateThingRequest'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UpdateNegateThingResponse'}
+  /negate/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Negate Things Service]
+      operationId: NegateThingsService_GetNegateThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GetNegateThingResponse'}
+    delete:
+      tags: [Negate Things Service]
+      operationId: NegateThingsService_DeleteNegateThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteNegateThingResponse'}
+components:
+  schemas:
+    CreateNegateThingRequest:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1}
+        disabled: {type: boolean, x-coralogix-presence: true}
+        note: {type: string, x-coralogix-presence: true}
+    CreateNegateThingResponse:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, minLength: 1}
+    UpdateNegateThingRequest:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+        enabled: {type: boolean, x-coralogix-presence: true}
+        note: {type: string, x-coralogix-presence: true}
+    UpdateNegateThingResponse:
+      type: object
+      required: []
+    GetNegateThingResponse:
+      type: object
+      required: [thing]
+      properties:
+        thing: {$ref: '#/components/schemas/NegateThing'}
+    DeleteNegateThingResponse:
+      type: object
+      required: []
+    NegateThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+        enabled: {type: boolean, x-coralogix-presence: true}
+        note: {type: string, x-coralogix-presence: true}
