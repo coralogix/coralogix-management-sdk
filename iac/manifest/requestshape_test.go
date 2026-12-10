@@ -68,11 +68,26 @@ func negateThingResource(t *testing.T) *model.Resource {
 	return r
 }
 
-// The shapes of the model are the fields that Create holds negated: a field of an object below the
-// resource (the policy of a collection) and a field of the resource itself. The model of a renderer,
-// built from the api block, has the same.
+// widgetShapes are the shapes of the widgets: each item is held in a wrapper object beside others,
+// the flag is negated and named differently, the object that Create requires is required, and the
+// server sets the id and the order.
+var widgetShapes = map[string]RequestShape{
+	"widgets[].aRules":      {Required: true},
+	"widgets[].description": {Path: []string{"widget", "description"}},
+	"widgets[].enabled":     {Negated: true, Path: []string{"widget", "disabled"}},
+	"widgets[].id":          {ReadOnly: true},
+	"widgets[].matcher":     {Path: []string{"widget", "matcher"}},
+	"widgets[].name":        {Path: []string{"widget", "name"}},
+	"widgets[].order":       {ReadOnly: true},
+	"widgets[].retention":   {Path: []string{"widget", "retention"}},
+}
+
+// The shapes of the model are the fields that Create holds in another place or as their opposite,
+// the objects that it requires, and the fields that only the response has: for a field of an object
+// below the resource (the policy of a collection) and for a field of the resource itself. The model
+// of a renderer, built from the api block, has the same.
 func TestRequestShapesOf(t *testing.T) {
-	want := map[string]RequestShape{"widgets[].enabled": {Negated: true}}
+	want := widgetShapes
 	generator := buildWidgets(t, widgetsPolicy(true))
 	renderer := buildWidgets(t, widgetManifest(false).API.Apply(model.Policy{Existing: true}))
 	for name, r := range map[string]*model.Resource{"generator": generator, "renderer": renderer} {
@@ -80,15 +95,15 @@ func TestRequestShapesOf(t *testing.T) {
 			t.Errorf("%s: RequestShapesOf = %v, want %v", name, got, want)
 		}
 	}
-	want = map[string]RequestShape{"enabled": {Negated: true}}
+	want = map[string]RequestShape{"enabled": {Negated: true, Path: []string{"disabled"}}}
 	if got := RequestShapesOf(negateThingResource(t)); !reflect.DeepEqual(got, want) {
 		t.Errorf("a field of the resource: RequestShapesOf = %v, want %v", got, want)
 	}
-	// A resource that Create does not shape has none, and its manifest has no block.
+	// Without the negation line the flag keeps its path and is no longer negated.
 	p := widgetsPolicy(true)
 	p.RequestNegated = nil
-	if got := RequestShapesOf(buildWidgets(t, p)); got != nil {
-		t.Errorf("RequestShapesOf without a negated field = %v, want nil", got)
+	if got := RequestShapesOf(buildWidgets(t, p))["widgets[].enabled"]; !reflect.DeepEqual(got, RequestShape{Path: []string{"widget", "disabled"}}) {
+		t.Errorf("RequestShapesOf without requestNegated: enabled = %+v", got)
 	}
 }
 
@@ -115,7 +130,7 @@ func TestRequestShapesRoundTrip(t *testing.T) {
 	if m.FormatVersion != 3 {
 		t.Errorf("formatVersion = %d, want 3", m.FormatVersion)
 	}
-	if !reflect.DeepEqual(m.RequestShapes, map[string]RequestShape{"widgets[].enabled": {Negated: true}}) {
+	if !reflect.DeepEqual(m.RequestShapes, widgetShapes) {
 		t.Errorf("RequestShapes = %v", m.RequestShapes)
 	}
 	if again, _ := Write(m); string(again) != string(want) {
@@ -161,6 +176,9 @@ func TestRequestShapesCheckCodes(t *testing.T) {
 		want   string
 	}{
 		"a path that ends in an item":  {map[string]RequestShape{"widgets[]": {Negated: true}}, CodeRequestShapeInvalid},
+		"an empty request path":        {map[string]RequestShape{"widgets[].name": {Path: []string{}}}, CodeRequestShapeInvalid},
+		"an empty request name":        {map[string]RequestShape{"widgets[].name": {Path: []string{"widget", ""}}}, CodeRequestShapeInvalid},
+		"a dotted request name":        {map[string]RequestShape{"widgets[].name": {Path: []string{"widget.name"}}}, CodeRequestShapeInvalid},
 		"an empty path segment":        {map[string]RequestShape{"widgets..enabled": {Negated: true}}, CodeRequestShapeInvalid},
 		"a shape that states no fact":  {map[string]RequestShape{"widgets[].enabled": {}}, CodeRequestShapeInvalid},
 		"a path with a bad character":  {map[string]RequestShape{"widgets[].en abled": {Negated: true}}, CodeRequestShapeInvalid},
@@ -201,6 +219,23 @@ func TestRequestShapesValidate(t *testing.T) {
 			t.Errorf("%s: Validate = %v, want %s", name, report, CodeRequestShapeInvalid)
 		}
 	}
+	// The new facts have to fit the field.
+	for name, c := range map[string]struct {
+		path  string
+		shape RequestShape
+	}{
+		"required on a string":        {"widgets[].name", RequestShape{Required: true}},
+		"readOnly on a Create field":  {"widgets[].name", RequestShape{ReadOnly: true}},
+		"required on a bool":          {"widgets[].enabled", RequestShape{Required: true}},
+		"a request path on no field":  {"widgets[].nothing", RequestShape{Path: []string{"widget", "nothing"}}},
+		"readOnly on a list of items": {"widgets", RequestShape{ReadOnly: false, Required: true}},
+	} {
+		bad := widgetManifest(false)
+		bad.RequestShapes = map[string]RequestShape{c.path: c.shape}
+		if report := Validate(bad, r); !hasCode(report, CodeRequestShapeInvalid) {
+			t.Errorf("%s: Validate = %v, want %s", name, report, CodeRequestShapeInvalid)
+		}
+	}
 	// A shape of a field of the resource itself.
 	n := negateThingResource(t)
 	nm := &Manifest{FormatVersion: 3, Component: "NegateThing", Target: Target{Type: TargetResource, Name: "things_thing"},
@@ -222,4 +257,33 @@ func hasCode(report issue.Report, code string) bool {
 		}
 	}
 	return false
+}
+
+// A field that a target skips is not in the model of its policy, and the server still sets it: the
+// shapes of the call that a generator makes have it, and the shapes of that model do not.
+func TestRequestShapesOfASkippedField(t *testing.T) {
+	raw, err := os.ReadFile("testdata/widgets.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := model.Load(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := widgetsPolicy(true)
+	p.Skip = []string{"Widget.order"}
+	skipped := buildWidgets(t, p)
+	if _, ok := RequestShapesOf(skipped)["widgets[].order"]; ok {
+		t.Fatal("RequestShapesOf lists a skipped field, which the model does not have")
+	}
+	got, err := RequestShapes(doc, "WidgetList", model.OperationIDs{}, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, widgetShapes) {
+		t.Errorf("RequestShapes = %v, want %v", got, widgetShapes)
+	}
+	if len(p.Skip) != 1 {
+		t.Errorf("RequestShapes changed the policy of the caller: %v", p.Skip)
+	}
 }

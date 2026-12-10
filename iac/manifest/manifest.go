@@ -117,8 +117,14 @@
 //
 //	requestShapes   by the path of the field in the model (a wrapper object that a target shows as
 //	                a value is not part of it), how the Create request holds the field when that
-//	                is not how the API returns it. See RequestShape. RequestShapesOf derives it.
+//	                is not how the API returns it. See RequestShape. RequestShapes derives it.
+//	  path          the property path that holds the field in the request object of its parent,
+//	                as names, when it is not the field name: ["policy", "name"].
 //	  negated       the request holds the opposite of the boolean.
+//	  required      the request requires this object, so it holds {} when the resource has nothing
+//	                in it.
+//	  readOnly      the contract marks the response field read-only and the request does not have
+//	                it: the server sets it, and an export drops it.
 //
 // The block is a fact about the API, so two manifests of one resource hold the same one.
 package manifest
