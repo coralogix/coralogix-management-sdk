@@ -26,12 +26,29 @@ func itoa(n int) string { return strconv.Itoa(n) }
 
 // Write returns the bytes of the manifest file. The output is stable: the entries are sorted by
 // path, the keys of a map are sorted, and each entry is on one line. It refuses a manifest that
-// Check finds a problem in, so a tool cannot write a file that Read rejects.
+// Check finds a problem in, so a tool cannot write a file that Read rejects. It stamps the lowest
+// format version that holds the manifest: a manifest of version 1 that uses a fact of version 2 is
+// written as version 2, and one that uses none keeps its version and its bytes.
 func Write(m *Manifest) ([]byte, error) {
+	if need := RequiredVersion(m); m.FormatVersion >= FormatVersion && m.FormatVersion < need {
+		raised := *m
+		raised.FormatVersion = need
+		m = &raised
+	}
 	if report := Check(m); len(report) > 0 {
 		return nil, report.Normalize()
 	}
+	api := m.API
+	if api != nil {
+		n := api.normalized()
+		api = &n
+	}
 	fields := slices.Clone(m.Fields)
+	for i := range fields {
+		if len(fields[i].AbsentWhenSet) > 1 {
+			fields[i].AbsentWhenSet = slices.Sorted(slices.Values(fields[i].AbsentWhenSet))
+		}
+	}
 	slices.SortStableFunc(fields, func(a, b Field) int { return strings.Compare(a.Path, b.Path) })
 
 	var b bytes.Buffer
@@ -39,7 +56,10 @@ func Write(m *Manifest) ([]byte, error) {
 	for _, kv := range []struct {
 		key string
 		val any
-	}{{"formatVersion", m.FormatVersion}, {"component", m.Component}, {"target", m.Target}} {
+	}{{"formatVersion", m.FormatVersion}, {"component", m.Component}, {"target", m.Target}, {"api", api}} {
+		if kv.key == "api" && api == nil {
+			continue
+		}
 		line, err := compact(kv.val)
 		if err != nil {
 			return nil, err

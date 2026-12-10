@@ -50,6 +50,13 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 			fmt.Sprintf("The manifest is for %q. The resource is %q.", m.Component, r.Name),
 			"Validate a manifest against the model of its own component."))
 	}
+	if m.API != nil {
+		if keys := m.API.differences(APIOf(r.Policy)); len(keys) > 0 {
+			report = append(report, problem(CodeAPIMismatch, "api",
+				fmt.Sprintf("The api block differs from the policy that built the model in: %s.", strings.Join(keys, ", ")),
+				"Write the block with APIOf from the policy of the model, and build the model with Apply."))
+		}
+	}
 	nodes := walkResource(r)
 	byPath := make(map[string]node, len(nodes))
 	for _, n := range nodes {
@@ -76,6 +83,7 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 		}
 		report = append(report, checkAgainstType(f, n)...)
 	}
+	report = append(report, absentWhenSiblings(m, byPath)...)
 	report = append(report, targetConflicts(m, byPath)...)
 	for _, n := range nodes {
 		if _, ok := entries[n.path]; ok || coveringEntry(n, byPath, entries) != "" {
@@ -88,10 +96,36 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 	return report.Normalize()
 }
 
+// absentWhenSiblings checks that each path of an absentWhenSet is a field of the object that holds
+// the field. An unwrapped value is a field of the object that holds the wrapper.
+func absentWhenSiblings(m *Manifest, byPath map[string]node) issue.Report {
+	var report issue.Report
+	for _, f := range m.Fields {
+		self, ok := byPath[f.Path]
+		if !ok {
+			continue
+		}
+		for _, p := range f.AbsentWhenSet {
+			other, found := byPath[p]
+			switch {
+			case !found:
+				report = append(report, problem(CodeAbsentWhenInvalid, f.Path,
+					fmt.Sprintf("absentWhenSet names %q, and the resource has no field at this path.", p),
+					"Use the path of a field in the API JSON, as the model lists it."))
+			case other.parent != self.parent:
+				report = append(report, problem(CodeAbsentWhenInvalid, f.Path,
+					fmt.Sprintf("absentWhenSet names %q, which is not a field of the same object.", p),
+					"Name only fields that the same object holds. The path of an unwrapped value ends in its wrapper."))
+			}
+		}
+	}
+	return report
+}
+
 // coveringEntry returns the path of the nearest ancestor that omits or refuses its fields.
 func coveringEntry(n node, byPath map[string]node, entries map[string]Field) string {
 	for parent := n.parent; parent != ""; parent = byPath[parent].parent {
-		if f, ok := entries[parent]; ok && !f.shown() {
+		if f, ok := entries[parent]; ok && f.covers() {
 			return parent
 		}
 	}
@@ -130,6 +164,15 @@ func checkAgainstType(f Field, n node) issue.Report {
 			report = append(report, checkFilterValue(f, n.typ)...)
 		}
 	}
+	if f.Inline {
+		switch {
+		case n.skipped:
+			add(CodePathUnknown, "The policy skips this field, so it has no model to show.", "Omit the field, or remove the skip line.")
+		case n.typ == nil || n.typ.Keyed != nil || n.typ.Kind != model.Object && n.typ.Kind != model.OneOf:
+			add(CodeInlineInvalid, "inline is for an object, but this field is "+kindName(n.typ)+".", "Show the field with target, or omit it.")
+		}
+		return report
+	}
 	if !f.shown() {
 		return report
 	}
@@ -138,8 +181,18 @@ func checkAgainstType(f Field, n node) issue.Report {
 		return report
 	}
 	t := n.typ
-	if t.Keyed != nil || t.Projected != nil {
-		add(CodeFactKind, "Format version 1 cannot describe a list that the target shows as a map or as strings.", "Omit or refuse the field, or add the shape to the format first.")
+	keyed := f.KeyedBy != ""
+	switch {
+	case keyed:
+		if r := checkKeyedBy(f, t); len(r) > 0 {
+			return append(report, r...)
+		}
+	case t.Keyed != nil:
+		add(CodeFactKind, "A list that the target shows as a map needs keyedBy.", "Add keyedBy with the key property, or omit or refuse the field.")
+		return report
+	}
+	if t.Projected != nil {
+		add(CodeFactKind, "The format cannot describe a list that the target shows as strings.", "Omit or refuse the field, or add the shape to the format first.")
 		return report
 	}
 	if wireKind(t) == model.Map && t.Kind != model.Map {
@@ -158,16 +211,25 @@ func checkAgainstType(f Field, n node) issue.Report {
 
 	switch t.Kind {
 	case model.List, model.Set:
-		if f.Collection == "" {
+		if f.Collection == "" && !keyed {
 			add(CodeFactMissing, "A shown list or set needs collection.", `Set collection to "list" or "set".`)
 		}
 	default:
-		if f.Collection != "" {
+		if f.Collection != "" && f.JoinedBy == "" {
 			add(CodeFactKind, "collection is set on a "+string(t.Kind)+".", "Remove collection. It applies to a list or set.")
 		}
 	}
+	if f.JoinedBy != "" && t.Kind != model.String {
+		add(CodeFactKind, "joinedBy is set on a "+string(t.Kind)+".", "Remove joinedBy. It applies to a string that the target shows as a list or set.")
+	}
+	if f.Negate && t.Kind != model.Bool {
+		add(CodeFactKind, "negate is set on a "+string(t.Kind)+".", "Remove negate. It applies to a bool.")
+	}
 	report = append(report, checkNumber(f, v)...)
 	report = append(report, checkEnum(f, v)...)
+	if f.JoinedBy != "" && (f.Equality != "" || f.Secret != nil) {
+		add(CodeFactKind, "joinedBy goes with neither equality nor secret.", "A string that the target shows as pieces is no document and no credential.")
+	}
 	if f.Equality != "" && v.Kind != model.String {
 		add(CodeFactKind, "equality is set on a "+string(v.Kind)+".", "Remove equality. It applies to a string that holds a document.")
 	}
@@ -182,10 +244,55 @@ func checkAgainstType(f Field, n node) issue.Report {
 	}
 	if f.Default != nil && n.arm && strings.TrimSpace(string(f.Default)) != "null" {
 		add(CodeDefaultOnArm, "A oneOf arm has no default: writing one selects the arm, and the arms exclude each other.", "Remove default.")
+	} else if f.Default != nil && keyed {
+		// The target shows a map, whether the model keyed the list or not.
+		item := t.Elem
+		if t.Keyed != nil {
+			item = t.Keyed.Item
+		}
+		report = append(report, checkDefault(f, &model.Type{Kind: model.Map, Elem: item})...)
+	} else if f.Default != nil && f.JoinedBy != "" && t.Kind == model.String {
+		pieces := &model.Type{Kind: model.List, Elem: &model.Type{Kind: model.String}}
+		if f.Collection == CollectionSet {
+			pieces.Kind = model.Set
+		}
+		report = append(report, checkDefault(f, pieces)...)
 	} else if f.Default != nil {
 		report = append(report, checkDefault(f, t)...)
 	}
 	return report
+}
+
+func kindName(t *model.Type) string {
+	if t == nil {
+		return "a skipped field"
+	}
+	return "a " + string(t.Kind)
+}
+
+// checkKeyedBy checks that the field is a list or set of objects, or the map that the model made of
+// one, whose items have the key as a string property. The wire paths are the same for both models.
+func checkKeyedBy(f Field, t *model.Type) issue.Report {
+	bad := func(msg string) issue.Report {
+		return issue.Report{problem(CodeKeyedByInvalid, f.Path, msg, "Use keyedBy on a list or set of objects, with a string property of the item as the key.")}
+	}
+	var item *model.Type
+	switch {
+	case t.Keyed != nil:
+		if t.Keyed.Key != f.KeyedBy || t.Keyed.Value != "" || t.Keyed.Object {
+			return bad("The model keys the list in another way than a plain key property: format version 2 describes only that.")
+		}
+		item = t.Keyed.Item
+	case (t.Kind == model.List || t.Kind == model.Set) && t.Elem != nil && t.Elem.Kind == model.Object:
+		item = t.Elem
+	default:
+		return bad("keyedBy is set on " + kindName(t) + ".")
+	}
+	i := slices.IndexFunc(item.Fields, func(g *model.Field) bool { return g.Name == f.KeyedBy })
+	if i < 0 || item.Fields[i].Type.Kind != model.String {
+		return bad(fmt.Sprintf("The item has no string property %q.", f.KeyedBy))
+	}
+	return nil
 }
 
 func checkNumber(f Field, v *model.Type) issue.Report {
@@ -487,7 +594,11 @@ func targetConflicts(m *Manifest, byPath map[string]node) issue.Report {
 				shown = append(shown, shownTarget{field: f.Path, segments: segments, shape: shape})
 			}
 		}
-		add(f.Target, shapeOf(n.typ))
+		shape := shapeOf(n.typ)
+		if f.KeyedBy != "" {
+			shape = shapeValues
+		}
+		add(f.Target, shape)
 		if f.Secret != nil && f.Secret.Target != "" {
 			add(f.Secret.Target, shapeValue)
 		}

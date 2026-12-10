@@ -83,20 +83,51 @@
 //	enumRefused   the API values that the target cannot show, each with a reason.
 //	equality      "json" or "yaml": a string that holds a document is written in its canonical form.
 //	secret        the value is a credential. standIn says what is written in place of it.
+//
+// # Format version 2
+//
+// Version 2 adds the facts below. A manifest that uses none of them keeps formatVersion 1, and its
+// bytes do not change: Write stamps the lowest version that holds the manifest.
+//
+//	inline        a fourth form of entry, for an object: the object has no place of its own in the
+//	              target. Each field below it has its own entry, with a full target path. It does not
+//	              cover the entries below it.
+//	joinedBy      the API holds one string, and the target shows the pieces of it, split at this
+//	              separator, as a list or set. collection says which.
+//	negate        true: the target shows the opposite of the API bool.
+//	keyedBy       the API holds a list of objects, and the target shows a map keyed by this string
+//	              property of the item. The property has the entry omit "key".
+//	              A default is a map (an object), in the shape of the target.
+//	absentWhenSet a list of paths of sibling fields. When the API holds a value for any of them in
+//	              the same object, this field reads as missing: the server filled it, and the user
+//	              never wrote it. "Holds a value" is the renderer's own rule for absent. The zero
+//	              value of an enum is absent, and an object that is present is a value.
+//	api           a top-level block with the facts that the model of the resource needs and the API
+//	              contract does not state. See API.
+//
+// An empty list is already absent in the format, so a target that reads an empty list as null needs
+// no fact: leave absent out ("omit").
 package manifest
 
 import "encoding/json"
 
-// FormatVersion is the version of the format that this package reads and writes.
+// FormatVersion is the version of a manifest that uses no fact of a later version. A generator
+// sets it, and Write raises it when the manifest needs a later one.
 const FormatVersion = 1
+
+// MaxFormatVersion is the highest version that this package reads and writes.
+const MaxFormatVersion = 2
 
 // Manifest is the content of one manifest file.
 type Manifest struct {
 	FormatVersion int `json:"formatVersion"`
 	// Component is the name of the OpenAPI component of the resource.
-	Component string  `json:"component"`
-	Target    Target  `json:"target"`
-	Fields    []Field `json:"fields"`
+	Component string `json:"component"`
+	Target    Target `json:"target"`
+	// API holds the facts that the model of the resource needs and the contract does not state
+	// (format version 2). nil means that the manifest has none.
+	API    *API    `json:"api,omitempty"`
+	Fields []Field `json:"fields"`
 }
 
 // Kinds of target.
@@ -130,6 +161,10 @@ const (
 	// OmitFilter: the target drops the item that holds the field when the field has the value of
 	// DropItemWhen. The field itself is never shown.
 	OmitFilter = "filter"
+	// OmitKey (format version 2): the value is the key of the map that the target shows for its
+	// list (the keyedBy of the field that holds the list). The map holds it as the key, not as a
+	// field.
+	OmitKey = "key"
 )
 
 // Values of Field.Collection.
@@ -184,6 +219,9 @@ type Field struct {
 	DropItemWhen json.RawMessage `json:"dropItemWhen,omitempty"`
 	// Refuse makes the entry a refused one.
 	Refuse *Refusal `json:"refuse,omitempty"`
+	// Inline makes the entry an inline one (format version 2): an object that the target does not
+	// show as a place of its own. The entries of its fields hold the target paths.
+	Inline bool `json:"inline,omitempty"`
 
 	Collection  string             `json:"collection,omitempty"`
 	Absent      string             `json:"absent,omitempty"`
@@ -194,6 +232,19 @@ type Field struct {
 	EnumRefused map[string]string  `json:"enumRefused,omitempty"`
 	Equality    string             `json:"equality,omitempty"`
 	Secret      *Secret            `json:"secret,omitempty"`
+
+	// JoinedBy (format version 2) is the separator of a string that the target shows as the list
+	// or set of its pieces. Collection says which.
+	JoinedBy string `json:"joinedBy,omitempty"`
+	// Negate (format version 2): the target shows the opposite of the bool.
+	Negate bool `json:"negate,omitempty"`
+	// KeyedBy (format version 2) is the string property of the items of a list of objects that is
+	// the key of the map that the target shows.
+	KeyedBy string `json:"keyedBy,omitempty"`
+	// AbsentWhenSet (format version 2) lists the paths of sibling fields, in the API. When the API
+	// holds a value for any of them in the same object, the field reads as missing. Each path is a
+	// field of the same object, with a shown entry of its own.
+	AbsentWhenSet []string `json:"absentWhenSet,omitempty"`
 }
 
 // Values of Refusal.When.
@@ -227,8 +278,13 @@ type Secret struct {
 // shown reports whether the entry is a shown one.
 func (f Field) shown() bool { return f.Target != "" }
 
+// covers reports whether the entry omits or refuses the fields below it. A shown entry and an
+// inline entry leave them to their own entries.
+func (f Field) covers() bool { return !f.shown() && !f.Inline }
+
 // hasFacts reports whether the entry has a shape fact.
 func (f Field) hasFacts() bool {
 	return f.Collection != "" || f.Absent != "" || f.Default != nil || f.Number != "" || f.Quoted ||
-		f.Enum != nil || f.EnumRefused != nil || f.Equality != "" || f.Secret != nil
+		f.Enum != nil || f.EnumRefused != nil || f.Equality != "" || f.Secret != nil ||
+		f.JoinedBy != "" || f.Negate || f.KeyedBy != "" || len(f.AbsentWhenSet) > 0
 }

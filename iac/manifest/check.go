@@ -62,6 +62,12 @@ const (
 	CodeDefaultEnumUnknown   = "MANIFEST_DEFAULT_ENUM_UNKNOWN"
 	CodeEnumZeroUnmapped     = "MANIFEST_ENUM_ZERO_UNMAPPED"
 	CodeTargetPathConflict   = "MANIFEST_TARGET_PATH_CONFLICT"
+	CodeVersionTooLow        = "MANIFEST_VERSION_TOO_LOW"
+	CodeAPIInvalid           = "MANIFEST_API_INVALID"
+	CodeAPIMismatch          = "MANIFEST_API_MISMATCH"
+	CodeInlineInvalid        = "MANIFEST_INLINE_INVALID"
+	CodeKeyedByInvalid       = "MANIFEST_KEYED_BY_INVALID"
+	CodeAbsentWhenInvalid    = "MANIFEST_ABSENT_WHEN_SET_INVALID"
 )
 
 var refuseCode = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
@@ -72,11 +78,14 @@ func problem(code, location, message, remediation string) issue.Issue {
 
 // Check reports the problems that the manifest has without the model of the resource: the
 // version, the target, the form of each entry, and the closed sets of values. Read calls it.
+//
+// Check does not compare the version with the facts that the manifest uses: a generator builds the
+// manifest with FormatVersion, validates it, and Write stamps the version that it needs. Read
+// compares them (MANIFEST_VERSION_TOO_LOW), because a file must say the version that it needs.
 func Check(m *Manifest) issue.Report {
 	var report issue.Report
-	if m.FormatVersion != FormatVersion {
-		report = append(report, problem(CodeVersionUnsupported, "formatVersion",
-			fmt.Sprintf("The format version is %d. This reader supports %d.", m.FormatVersion, FormatVersion),
+	if m.FormatVersion < FormatVersion || m.FormatVersion > MaxFormatVersion {
+		report = append(report, problem(CodeVersionUnsupported, "formatVersion", unsupportedVersion(m.FormatVersion),
 			"Write the manifest with the format version that the reader supports, or update the reader."))
 	}
 	if m.Component == "" {
@@ -89,6 +98,80 @@ func Check(m *Manifest) issue.Report {
 	targets := map[string]string{}
 	for _, f := range m.Fields {
 		report = append(report, checkEntry(f, seen, targets)...)
+	}
+	report = append(report, checkKeys(m)...)
+	report = append(report, checkAbsentWhenSet(m)...)
+	return append(report, checkAPI(m.API)...)
+}
+
+// unsupportedVersion is the message of a format version that the reader does not have.
+func unsupportedVersion(version int) string {
+	return fmt.Sprintf("The format version is %d. This reader supports %d to %d.", version, FormatVersion, MaxFormatVersion)
+}
+
+// checkAbsentWhenSet checks that each path of an absentWhenSet is another field with a shown entry.
+// Validate checks that it is a sibling in the model.
+func checkAbsentWhenSet(m *Manifest) issue.Report {
+	var report issue.Report
+	entries := make(map[string]Field, len(m.Fields))
+	for _, f := range m.Fields {
+		entries[f.Path] = f
+	}
+	for _, f := range m.Fields {
+		if len(f.AbsentWhenSet) == 0 {
+			continue
+		}
+		bad := func(msg string) {
+			report = append(report, problem(CodeAbsentWhenInvalid, f.Path, msg,
+				"List the paths of other fields of the same object that the manifest shows, each once."))
+		}
+		for i, p := range f.AbsentWhenSet {
+			other, ok := entries[p]
+			switch {
+			case p == f.Path:
+				bad("absentWhenSet names the field itself.")
+			case slices.Contains(f.AbsentWhenSet[:i], p):
+				bad(fmt.Sprintf("absentWhenSet names %q twice.", p))
+			case !ok || !other.shown():
+				bad(fmt.Sprintf("absentWhenSet names %q, which has no shown entry.", p))
+			}
+		}
+	}
+	return report
+}
+
+// checkKeys checks that a key entry (omit "key") is the key property of the keyedBy of the entry
+// that holds the list, and that a keyedBy has its key entry.
+func checkKeys(m *Manifest) issue.Report {
+	var report issue.Report
+	entries := make(map[string]Field, len(m.Fields))
+	for _, f := range m.Fields {
+		entries[f.Path] = f
+	}
+	for _, f := range m.Fields {
+		if f.KeyedBy != "" {
+			if key, ok := entries[f.Path+string(ElemItem)+"."+f.KeyedBy]; !ok || key.Omit != OmitKey {
+				report = append(report, problem(CodeKeyedByInvalid, f.Path,
+					fmt.Sprintf("keyedBy names %q, and the entry %q does not have omit %q.", f.KeyedBy, f.Path+"[]."+f.KeyedBy, OmitKey),
+					fmt.Sprintf("Add the entry with omit %q for the key property.", OmitKey)))
+			}
+		}
+		if f.Omit != OmitKey {
+			continue
+		}
+		segments, err := ParsePath(f.Path)
+		if err != nil || len(segments) < 2 || segments[len(segments)-2].Elem != ElemItem {
+			report = append(report, problem(CodeKeyedByInvalid, f.Path,
+				fmt.Sprintf("omit %q is for the key property of a list item.", OmitKey), "Use it on the property that keyedBy names."))
+			continue
+		}
+		parent := FormatPath(segments[:len(segments)-1])
+		parent = strings.TrimSuffix(parent, string(ElemItem))
+		if p, ok := entries[parent]; !ok || p.KeyedBy != segments[len(segments)-1].Name {
+			report = append(report, problem(CodeKeyedByInvalid, f.Path,
+				fmt.Sprintf("The entry %q does not have keyedBy %q.", parent, segments[len(segments)-1].Name),
+				"Set keyedBy on the list, or drop omit key."))
+		}
 	}
 	return report
 }
@@ -136,19 +219,19 @@ func checkEntry(f Field, seen map[string]bool, targets map[string]string) issue.
 	seen[f.Path] = true
 
 	forms := 0
-	for _, set := range []bool{f.Target != "", f.Omit != "", f.Refuse != nil} {
+	for _, set := range []bool{f.Target != "", f.Omit != "", f.Refuse != nil, f.Inline} {
 		if set {
 			forms++
 		}
 	}
 	if forms != 1 {
-		add(CodeEntryForm, fmt.Sprintf("The entry has %d of target, omit, and refuse.", forms),
-			"Set exactly one: target for a shown field, omit for an omitted one, refuse for a refused one.")
+		add(CodeEntryForm, fmt.Sprintf("The entry has %d of target, omit, refuse, and inline.", forms),
+			"Set exactly one: target for a shown field, omit for an omitted one, refuse for a refused one, inline for an object that the target does not show.")
 	}
 
-	if f.Omit != "" && !slices.Contains([]string{OmitComputed, OmitIdentity, OmitSkipped, OmitFixed, OmitFilter}, f.Omit) {
+	if f.Omit != "" && !slices.Contains([]string{OmitComputed, OmitIdentity, OmitSkipped, OmitFixed, OmitFilter, OmitKey}, f.Omit) {
 		add(CodeOmitUnknown, fmt.Sprintf("The omit reason %q is unknown.", f.Omit),
-			"Use computed, identity, skipped, fixed, or filter.")
+			"Use computed, identity, skipped, fixed, filter, or key.")
 	}
 	report = append(report, checkFilter(f)...)
 	report = append(report, checkRefusal(f)...)
@@ -223,6 +306,17 @@ func checkFacts(f Field, targets map[string]string) issue.Report {
 	oneOf(CodeFactInvalid, "equality", f.Equality, EqualityJSON, EqualityYAML)
 	if f.Quoted && f.Number == "" {
 		add(CodeFactInvalid, "quoted is set without number.", "Set number, or remove quoted.")
+	}
+	if f.JoinedBy != "" && f.Collection == "" {
+		add(CodeFactMissing, "joinedBy is set without collection.", `Set collection to "list" or "set": the target shows the pieces of the string as one.`)
+	}
+	if f.KeyedBy != "" {
+		if _, err := ParsePath(f.KeyedBy); err != nil || strings.Contains(f.KeyedBy, ".") {
+			add(CodeKeyedByInvalid, fmt.Sprintf("keyedBy %q is not the name of a property.", f.KeyedBy), "Name the string property of the item that is the key.")
+		}
+		if f.Collection != "" {
+			add(CodeKeyedByInvalid, "keyedBy and collection are both set: the target shows a map.", "Remove collection.")
+		}
 	}
 	if f.Default != nil && f.Absent != "" {
 		add(CodeDefaultAndAbsent, "The entry has a default and absent.", "A default already says what to write for a missing value. Remove absent.")

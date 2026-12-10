@@ -34,9 +34,8 @@ func Read(data []byte) (*Manifest, error) {
 	if err := json.Unmarshal(data, &head); err != nil {
 		return nil, issue.Report{problem(CodeInvalid, "manifest", "The manifest is not valid JSON: "+err.Error(), "Write the manifest with Write.")}
 	}
-	if head.FormatVersion != FormatVersion {
-		return nil, issue.Report{problem(CodeVersionUnsupported, "formatVersion",
-			"The format version is "+itoa(head.FormatVersion)+". This reader supports "+itoa(FormatVersion)+".",
+	if head.FormatVersion < FormatVersion || head.FormatVersion > MaxFormatVersion {
+		return nil, issue.Report{problem(CodeVersionUnsupported, "formatVersion", unsupportedVersion(head.FormatVersion),
 			"Write the manifest with the format version that the reader supports, or update the reader.")}
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -55,6 +54,11 @@ func Read(data []byte) (*Manifest, error) {
 	}
 	if report := Check(&m); len(report) > 0 {
 		return nil, report.Normalize()
+	}
+	if need, what := requiredVersion(&m); m.FormatVersion < need {
+		return nil, issue.Report{problem(CodeVersionTooLow, "formatVersion",
+			"The format version is "+itoa(m.FormatVersion)+", and "+what+" needs version "+itoa(need)+".",
+			"Set formatVersion to "+itoa(need)+". Write does it.")}
 	}
 	return &m, nil
 }
