@@ -142,7 +142,7 @@ func TestReadIsStrict(t *testing.T) {
 			return strings.Replace(s, `"omit":"identity"`, `"omit":"identity","skip":true`, 1)
 		}, CodeUnknownKey},
 		{"higher version", func(s string) string {
-			return strings.Replace(s, `"formatVersion": 1`, `"formatVersion": 3, "newKey": true`, 1)
+			return strings.Replace(s, `"formatVersion": 1`, `"formatVersion": 4, "newKey": true`, 1)
 		}, CodeVersionUnsupported},
 		{"missing version", func(s string) string { return strings.Replace(s, `"formatVersion": 1,`, ``, 1) }, CodeVersionUnsupported},
 		{"trailing value", func(s string) string { return s + `{}` }, CodeInvalid},

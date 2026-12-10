@@ -17,6 +17,7 @@ package manifest
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -65,6 +66,24 @@ func Write(m *Manifest) ([]byte, error) {
 			return nil, err
 		}
 		b.WriteString("  \"" + kv.key + "\": " + line + ",\n")
+	}
+	if len(m.RequestShapes) > 0 {
+		b.WriteString("  \"requestShapes\": {")
+		for i, path := range slices.Sorted(maps.Keys(m.RequestShapes)) {
+			key, err := compact(path)
+			if err != nil {
+				return nil, err
+			}
+			line, err := compact(m.RequestShapes[path])
+			if err != nil {
+				return nil, err
+			}
+			if i > 0 {
+				b.WriteString(",")
+			}
+			b.WriteString("\n    " + key + ": " + line)
+		}
+		b.WriteString("\n  },\n")
 	}
 	b.WriteString("  \"fields\": [")
 	for i, f := range fields {

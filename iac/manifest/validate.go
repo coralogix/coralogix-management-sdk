@@ -57,6 +57,7 @@ func Validate(m *Manifest, r *model.Resource) issue.Report {
 				"Write the block with APIOf from the policy of the model, and build the model with Apply."))
 		}
 	}
+	report = append(report, validateRequestShapes(m, r)...)
 	nodes := walkResource(r)
 	byPath := make(map[string]node, len(nodes))
 	for _, n := range nodes {

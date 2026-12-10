@@ -70,6 +70,18 @@ The `api` block holds the keys of `model.Policy` that shape the model and that t
 
 A reader that supports only version 1 fails a version 2 file with `MANIFEST_VERSION_UNSUPPORTED`, before it reads a key. A file that says version 1 and uses a fact of version 2 is `MANIFEST_VERSION_TOO_LOW`. A tool pins a producer and `iac` together, so the `iac` that reads a file is at least as new as the one that wrote it.
 
+### Format version 3
+
+Version 3 adds one top-level block, `requestShapes`, for a reader that has the manifest and no OpenAPI document of the resource. The facts that say how a Create request holds a field are in the model, and the model needs the document. A manifest that has no block stays at its version, with the same bytes.
+
+| Addition | Shape | Meaning |
+|---|---|---|
+| `requestShapes` | `{"things[].enabled": {"negated": true}}` | By the path of the field, how the Create request holds it when that is not how the API returns it. `negated`: the request holds the opposite of the boolean (`Policy.RequestNegated` for a field of a nested object, `createNegate` for a field of the resource). |
+
+The paths are the paths of the model, so a wrapper object that a target shows as a value (`unwrap`) is not part of them. The block says nothing about a target: two manifests of one resource hold the same shapes. A generator sets `m.RequestShapes = manifest.RequestShapesOf(resource)`, which is nil when no field has a shape. `Validate` checks that each path is a field of the model, and that `negated` is on a boolean. It does not compare the block with the model, because the model of a renderer is built from the `api` block, which does not hold every key.
+
+A reader that supports versions 1 and 2 fails a version 3 file with `MANIFEST_VERSION_UNSUPPORTED`. A file that says version 2 and holds the block is `MANIFEST_VERSION_TOO_LOW`. A producer that adds the block makes its readers move to this `iac`: a tool pins a producer and `iac` together, as for version 2.
+
 ## How a tool uses it
 
 The tool's generator calls `iac`. `iac` never calls the tool.
@@ -350,7 +362,7 @@ Some released APIs have no item lifecycle. One write replaces every item of a ki
 | `requestWrapper` (tool line of a nested component) | The request object of the component holds its fields in this property, for example `{"policy": {"name": ...}, "logRules": {...}}` for a Get item `{"name": ..., "logRules": ...}`. A field beside the wrapper keeps its place. A new field of the wrapper needs no line. | `Policy.RequestWrappers`, `Field.RequestPath`, `Field.RequestObjects` |
 | `requestAs` (field line of a nested component) | As on the resource component, relative to the `requestWrapper` of the component. | `Policy.RequestNames`, `Field.RequestPath` |
 | `negate` (field line) | The request sends the opposite of the boolean field, for example `enabled` sent as `disabled`. | `Policy.RequestNegated`, `Field.Negated` |
-| `createNegate` (field line) | The Create body sends the opposite of the boolean field, and the Update body sends it as it is: `enabled` in Get and Update, `disabled` in Create. It needs `requestAs` (`requestAs: disabled`), and `updateAs: enabled` names the Update property when it differs from the field. Only a top-level field of the resource component, in a resource that users already have: a new resource fixes the contract instead. It cannot be set with `negate`, which negates the field in both bodies of a nested request object. | `Policy.CreateNegated`, `ResourceField.CreateNegated` |
+| `createNegate` (field line) | The Create body sends the opposite of the boolean field, and the Update body sends it as it is: `enabled` in Get and Update, `disabled` in Create. It needs `requestAs` (`requestAs: disabled`), and `updateAs: enabled` names the Update property when it differs from the field. Only a top-level field of the resource component, in a resource that users already have: a new resource fixes the contract instead. It cannot be set with `negate`, which negates the field in both bodies of a nested request object. | `Policy.CreateNegated`, `ResourceField.CreateNegated`; the manifest holds it as `requestShapes[path].negated` (format version 3) |
 
 An overwrite resource is a singleton: no call takes an id. Each field that the write sends is a list or a map, because Delete sends it empty (unless `api.overwrite.deleteMakesNoCall` states that Delete makes no call), and the list takes the item limits of the write: Get lists the items of every resource that its query can select. A required list that accepts `[]` is the contract here, not an issue.
 

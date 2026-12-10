@@ -220,7 +220,7 @@ func TestReadVersions(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, c := range map[string]struct{ from, to, code string }{
-		"version 3 is unknown":        {`"formatVersion": 2`, `"formatVersion": 3`, CodeVersionUnsupported},
+		"version 4 is unknown":        {`"formatVersion": 2`, `"formatVersion": 4`, CodeVersionUnsupported},
 		"a version 2 key in a v1":     {`"formatVersion": 2`, `"formatVersion": 1`, CodeVersionTooLow},
 		"an unknown key in version 2": {`"component"`, `"extra": 1, "component"`, CodeUnknownKey},
 		"an unknown key in the api":   {`"unwrap"`, `"extra": 1, "unwrap"`, CodeUnknownKey},
@@ -235,7 +235,7 @@ func TestReadVersions(t *testing.T) {
 	}
 	// The message names the range of the reader that rejects the version.
 	_, err = Read([]byte(strings.Replace(string(data), `"formatVersion": 2`, `"formatVersion": 9`, 1)))
-	if err == nil || !strings.Contains(err.Error(), "supports 1 to 2") {
+	if err == nil || !strings.Contains(err.Error(), "supports 1 to 3") {
 		t.Errorf("err = %v, want the supported range", err)
 	}
 }

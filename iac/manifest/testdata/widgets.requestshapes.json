@@ -1,0 +1,26 @@
+{
+  "formatVersion": 3,
+  "component": "WidgetList",
+  "target": {"type":"resource","name":"things_widgets"},
+  "api": {"operations":{"create":"WidgetsService_OverwriteKindAWidgets","get":"WidgetsService_ListWidgets","update":"WidgetsService_OverwriteKindAWidgets","delete":"WidgetsService_OverwriteKindAWidgets"},"overwrite":{"getQuery":{"kind":"WIDGET_KIND_A"}},"requestWrappers":{"Widget":"widget"},"requestNames":{"Widget.enabled":"disabled"},"requestNegated":["Widget.enabled"],"unwrap":["Retention"]},
+  "requestShapes": {
+    "widgets[].enabled": {"negated":true}
+  },
+  "fields": [
+    {"path":"widgets","target":"widgets","collection":"list"},
+    {"path":"widgets[].aRules","inline":true},
+    {"path":"widgets[].aRules.tags","target":"widgets[].tags","keyedBy":"key"},
+    {"path":"widgets[].aRules.tags[].key","omit":"key"},
+    {"path":"widgets[].aRules.tags[].note","target":"widgets[].tags{}.note"},
+    {"path":"widgets[].aRules.values","target":"widgets[].values","collection":"list"},
+    {"path":"widgets[].bRules","omit":"skipped"},
+    {"path":"widgets[].description","target":"widgets[].description"},
+    {"path":"widgets[].enabled","target":"widgets[].enabled"},
+    {"path":"widgets[].id","omit":"computed"},
+    {"path":"widgets[].matcher","inline":true},
+    {"path":"widgets[].matcher.names","target":"widgets[].matchers","collection":"set","joinedBy":","},
+    {"path":"widgets[].name","target":"widgets[].name"},
+    {"path":"widgets[].order","omit":"computed"},
+    {"path":"widgets[].retention.id","target":"widgets[].retention_id"}
+  ]
+}

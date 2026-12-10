@@ -281,7 +281,7 @@ func componentField(s string) bool {
 }
 
 // RequiredVersion returns the lowest format version that can hold the manifest. A manifest that
-// uses no fact of version 2 is version 1, and keeps its bytes.
+// uses no fact of version 2 or 3 is version 1, and keeps its bytes.
 func RequiredVersion(m *Manifest) int {
 	version, _ := requiredVersion(m)
 	return version
@@ -289,6 +289,9 @@ func RequiredVersion(m *Manifest) int {
 
 // requiredVersion also returns the first thing that needs the version.
 func requiredVersion(m *Manifest) (int, string) {
+	if len(m.RequestShapes) > 0 {
+		return 3, "the requestShapes block"
+	}
 	if m.API != nil {
 		return 2, "the api block"
 	}

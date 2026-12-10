@@ -18,7 +18,8 @@
 //
 // A renderer needs only the manifest and the model of the resource. So the manifest holds every
 // shape fact that the target applies when it reads the API. It holds nothing that the model
-// already holds (lifecycle, request paths, types, limits).
+// already holds (lifecycle, request paths, types, limits), except the facts of version 3 for a
+// reader that has no document to build the model from.
 //
 // A manifest is one JSON file for one resource and one target:
 //
@@ -107,6 +108,19 @@
 //
 // An empty list is already absent in the format, so a target that reads an empty list as null needs
 // no fact: leave absent out ("omit").
+//
+// # Format version 3
+//
+// Version 3 adds the top-level block requestShapes, for a reader that has the manifest and no
+// OpenAPI document of the resource: the model needs the document, and the facts about a Create
+// request are in the model. A manifest with no block keeps its version and its bytes.
+//
+//	requestShapes   by the path of the field in the model (a wrapper object that a target shows as
+//	                a value is not part of it), how the Create request holds the field when that
+//	                is not how the API returns it. See RequestShape. RequestShapesOf derives it.
+//	  negated       the request holds the opposite of the boolean.
+//
+// The block is a fact about the API, so two manifests of one resource hold the same one.
 package manifest
 
 import "encoding/json"
@@ -116,7 +130,7 @@ import "encoding/json"
 const FormatVersion = 1
 
 // MaxFormatVersion is the highest version that this package reads and writes.
-const MaxFormatVersion = 2
+const MaxFormatVersion = 3
 
 // Manifest is the content of one manifest file.
 type Manifest struct {
@@ -126,8 +140,12 @@ type Manifest struct {
 	Target    Target `json:"target"`
 	// API holds the facts that the model of the resource needs and the contract does not state
 	// (format version 2). nil means that the manifest has none.
-	API    *API    `json:"api,omitempty"`
-	Fields []Field `json:"fields"`
+	API *API `json:"api,omitempty"`
+	// RequestShapes holds, by the path of the field in the API, how the Create request holds a
+	// field that it does not hold as the API returns it (format version 3). nil means that the
+	// manifest has none.
+	RequestShapes map[string]RequestShape `json:"requestShapes,omitempty"`
+	Fields        []Field                 `json:"fields"`
 }
 
 // Kinds of target.

@@ -68,6 +68,7 @@ const (
 	CodeInlineInvalid        = "MANIFEST_INLINE_INVALID"
 	CodeKeyedByInvalid       = "MANIFEST_KEYED_BY_INVALID"
 	CodeAbsentWhenInvalid    = "MANIFEST_ABSENT_WHEN_SET_INVALID"
+	CodeRequestShapeInvalid  = "MANIFEST_REQUEST_SHAPE_INVALID"
 )
 
 var refuseCode = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
@@ -101,6 +102,7 @@ func Check(m *Manifest) issue.Report {
 	}
 	report = append(report, checkKeys(m)...)
 	report = append(report, checkAbsentWhenSet(m)...)
+	report = append(report, checkRequestShapes(m.RequestShapes)...)
 	return append(report, checkAPI(m.API)...)
 }
 
