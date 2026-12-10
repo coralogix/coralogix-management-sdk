@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// ApmFilterMatchOperator How each entry in the filter's `values` list is compared to the metric label named in `key`. Case-sensitive. IS: exact equality. STARTS_WITH: prefix. ENDS_WITH: suffix. INCLUDES: contains the value. Entries in `values` are literal strings (not caller regex); metacharacters are escaped in the PromQL label matcher. Multiple values are OR.
+// ApmFilterMatchOperator How each entry in the filter's `values` list is compared to the metric label named in `key`. Case-sensitive. IS: exact equality. STARTS_WITH: prefix. ENDS_WITH: suffix. INCLUDES: contains the value. Entries in `values` are literal text, not regular expressions. Multiple values are OR.
 type ApmFilterMatchOperator string
 
 // List of ApmFilterMatchOperator

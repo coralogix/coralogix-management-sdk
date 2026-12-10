@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the ApmWindowBasedAvailability type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ApmWindowBasedAvailability{}
 
-// ApmWindowBasedAvailability Window-based availability: each window's value is the ratio of spans without an error to all spans in it, from 0 to 1. A window is good when its value is >= `thresholdRatio`.
+// ApmWindowBasedAvailability Window-based availability: each window's value is the ratio of spans without an error to all spans in it, from 0 to 1. A window is good when its value is >= `thresholdRatio`. Spans of every kind count. To count only incoming requests, filter on the span kind label for the server and consumer kinds (`span_kind` IS `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER` on accounts whose APM source is span metrics; `spanKind` IS `server`, `consumer` on accounts whose APM source is E2M).
 type ApmWindowBasedAvailability struct {
 	// Availability threshold as a ratio from 0 to 1 (not a percentage). A window is good when its value is >= this value. Required.
 	ThresholdRatio float32 `json:"thresholdRatio"`

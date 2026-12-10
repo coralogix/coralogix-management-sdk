@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the ApmRequestBasedLatency type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ApmRequestBasedLatency{}
 
-// ApmRequestBasedLatency Request-based latency: the SLI is the ratio of spans with a duration <= `thresholdMs` to all spans.
+// ApmRequestBasedLatency Request-based latency: the SLI is the ratio of spans with a duration <= `thresholdMs` to all spans. Only server and consumer spans count, unless `selector.filters` filters on the span kind label (`span_kind` on accounts whose APM source is span metrics, `spanKind` on accounts whose APM source is E2M) explicitly, which then decides the span kinds instead.
 type ApmRequestBasedLatency struct {
 	// Latency threshold in milliseconds, greater than 0, with at most 3 decimal places (whole microseconds). A span is good when its duration is <= this value. Required.
 	ThresholdMs float64 `json:"thresholdMs"`

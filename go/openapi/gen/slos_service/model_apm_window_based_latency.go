@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the ApmWindowBasedLatency type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ApmWindowBasedLatency{}
 
-// ApmWindowBasedLatency Window-based latency: each window's value is the span duration aggregated by whichever of `quantile` or `average` is set, in milliseconds. A window is good when its value is <= `thresholdMs`. Exactly one of them must be set.
+// ApmWindowBasedLatency Window-based latency: each window's value is the span duration aggregated by whichever of `quantile` or `average` is set, in milliseconds. A window is good when its value is <= `thresholdMs`. Exactly one of them must be set. Only server and consumer spans count, always: a filter on the span kind label (`span_kind` on accounts whose APM source is span metrics, `spanKind` on accounts whose APM source is E2M) can narrow them further but not select other kinds.
 type ApmWindowBasedLatency struct {
 	// Aggregate by the mean span duration.
 	Average map[string]interface{} `json:"average,omitempty"`
