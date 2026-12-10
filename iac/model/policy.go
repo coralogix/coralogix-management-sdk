@@ -111,6 +111,12 @@ type Policy struct {
 	// RequestNegated lists "Component.field" of boolean fields that a request sends negated, under
 	// the name that RequestNames gives, for example enabled sent as disabled.
 	RequestNegated []string
+	// CreateNegated lists "Component.field" of boolean fields of the resource component that the
+	// Create body sends negated, under the name that RequestNames gives, for example enabled sent
+	// as disabled in Create while Update and Get hold enabled (a field line with createNegate).
+	// Only a top-level field of the resource: a nested request object is one type for both bodies,
+	// and RequestNegated negates it in both.
+	CreateNegated []string
 	// CustomMethods means Get, Update, and Delete are not the Create path with an id.
 	// Get and Delete each carry the same {id} path parameter. Update has no path
 	// parameter. New resources leave this false.
@@ -486,6 +492,11 @@ func (p Policy) fixedRequest(component, field string) bool {
 
 func (p Policy) released(component, field string) bool {
 	return p.Existing && component != "" && (slices.Contains(p.Released, component+"."+field) || slices.Contains(p.ClientRequired, component+"."+field))
+}
+
+// createNegates reports whether the Create body sends the top-level field negated.
+func (p Policy) createNegates(component, field string) bool {
+	return component != "" && slices.Contains(p.CreateNegated, component+"."+field)
 }
 
 // updateDefault returns the value that Create leaves in a field that only Update can set, from an

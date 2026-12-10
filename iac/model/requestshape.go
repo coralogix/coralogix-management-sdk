@@ -37,6 +37,9 @@ func (p Policy) updateIDOutsideWrapper() bool {
 // Validation and Build both read the bodies this way, so the field has the normal lifecycle and
 // its type is checked as usual. Without these keys it returns the bodies unchanged.
 func (p Policy) shapeRequests(name, id string, ops map[verb]foundOp, create, update, get *base.Schema) (c, u *base.Schema, report issue.Report) {
+	if issues := p.createNegatedKeyIssues(name, get); len(issues) != 0 {
+		return create, update, issues
+	}
 	if len(p.RequestNames) == 0 && len(p.UpdateNames) == 0 && !p.UpdateIDOutsideWrapper {
 		return create, update, nil
 	}
@@ -415,4 +418,23 @@ func (p Policy) requestNames(resource string) map[string]string {
 		}
 	}
 	return out
+}
+
+// createNegatedKeyIssues reports a createNegate line that names a field that is not a top-level
+// field of the resource component, or that the resource skips.
+func (p Policy) createNegatedKeyIssues(name string, get *base.Schema) issue.Report {
+	var report issue.Report
+	for _, key := range slices.Sorted(slices.Values(p.CreateNegated)) {
+		component, field, _ := strings.Cut(key, ".")
+		location := "behavior-overrides.yaml:types." + key + ".createNegate"
+		switch {
+		case component != name:
+			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNSUPPORTED", Location: location, Message: fmt.Sprintf("%s is not the resource component %s. A nested request object is one type for Create and Update.", component, name), Remediation: "Use createNegate on a top-level field of the resource, or negate a nested field in both bodies with negate."})
+		case propertyOf(get, field) == nil:
+			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNKNOWN_FIELD", Location: location, Message: fmt.Sprintf("%s has no property %q.", name, field), Remediation: "Name a property of the resource component, or delete the line."})
+		case p.skips(name, field):
+			report = append(report, issue.Issue{Code: "OVERRIDE_UNUSED", Location: location, Message: "The resource skips the field, so no request sends it.", Remediation: "Delete the createNegate line, or the skip line."})
+		}
+	}
+	return report
 }

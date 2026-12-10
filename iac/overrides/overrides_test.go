@@ -366,3 +366,31 @@ func TestMethodsCheck(t *testing.T) {
 		})
 	}
 }
+
+// createNegate is a field line of the shared overrides: it reaches the policy as a Create-only
+// negation, next to the requestAs and updateAs paths of the field.
+func TestPolicyStatesTheCreateNegateKey(t *testing.T) {
+	e := Exceptions{Fields: map[string]map[string]Field{"Thing": {
+		"enabled": {RequestAs: "disabled", UpdateAs: "enabled", CreateNegate: true},
+		"name":    {},
+	}}}
+	got := e.Policy()
+	if want := []string{"Thing.enabled"}; !reflect.DeepEqual(got.CreateNegated, want) {
+		t.Fatalf("CreateNegated = %v, want %v", got.CreateNegated, want)
+	}
+	if got.RequestNegated != nil {
+		t.Fatalf("RequestNegated = %v, want none: createNegate does not negate Update", got.RequestNegated)
+	}
+	if want := map[string]string{"Thing.enabled": "disabled"}; !reflect.DeepEqual(got.RequestNames, want) {
+		t.Fatalf("RequestNames = %v, want %v", got.RequestNames, want)
+	}
+	if p := (Exceptions{}).Policy(); p.CreateNegated != nil {
+		t.Fatalf("CreateNegated without the key = %v", p.CreateNegated)
+	}
+	if err := (Field{CreateNegate: true, Negate: true}).Check(); err == nil || !strings.Contains(err.Error(), "createNegate") {
+		t.Fatalf("Check() with negate and createNegate = %v, want a createNegate error", err)
+	}
+	if err := (Field{CreateNegate: true}).Check(); err != nil {
+		t.Fatalf("Check() = %v", err)
+	}
+}
