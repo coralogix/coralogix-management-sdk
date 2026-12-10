@@ -39,8 +39,9 @@ import (
 //	  "unwrap": ["Owner"]
 //	}
 //
-// The block says nothing about a target. Two manifests of one resource, for two targets, hold the
-// same block.
+// The block says nothing about a target, except for unwrap. Two manifests of one resource, for two
+// targets, hold the same block except for unwrap: which single-property components a target shows
+// as the value of that property is a choice of the target, so each target lists its own.
 type API struct {
 	// Operations names the operationIds that the contract does not resolve by name. The four
 	// lifecycle slots are set together, or not at all. List can stand alone.
@@ -57,7 +58,8 @@ type API struct {
 	// (Policy.RequestNegated).
 	RequestNegated []string `json:"requestNegated,omitempty"`
 	// Unwrap lists the components with one property that the target shows as the value of that
-	// property (Policy.Unwrap). The paths of the manifest hold the wrapper.
+	// property (Policy.Unwrap). The paths of the manifest hold the wrapper. It is the one key that
+	// is a choice of the target: two targets of one resource can list different components.
 	Unwrap []string `json:"unwrap,omitempty"`
 }
 
