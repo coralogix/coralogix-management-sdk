@@ -561,3 +561,20 @@ func TestAbsentWhenSetCodes(t *testing.T) {
 	entry(m, "widgets[].name").AbsentWhenSet = []string{"widgets[].aRules.values"}
 	wantCode(t, Validate(m, buildWidgets(t, widgetsPolicy(true))), CodeAbsentWhenInvalid)
 }
+
+// The default of a keyed list is a map in the target, whether the model keys the list (the
+// generator) or holds a list (the renderer).
+func TestKeyedByDefaultIsAMap(t *testing.T) {
+	for name, full := range map[string]bool{"generator": true, "renderer": false} {
+		r := buildWidgets(t, widgetsPolicy(full))
+		m := widgetManifest(false)
+		entry(m, "widgets[].aRules.tags").Default = []byte(`{}`)
+		if report := Validate(m, r); len(report) != 0 {
+			t.Errorf("%s: a map default: %s", name, report.Error())
+		}
+		entry(m, "widgets[].aRules.tags").Default = []byte(`[]`)
+		wantCode(t, Validate(m, r), CodeDefaultKindIncorrect)
+		entry(m, "widgets[].aRules.tags").Default = []byte(`{"a":{"note":"x"}}`)
+		wantCode(t, Validate(m, r), CodeDefaultUnsupported)
+	}
+}

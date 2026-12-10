@@ -244,6 +244,13 @@ func checkAgainstType(f Field, n node) issue.Report {
 	}
 	if f.Default != nil && n.arm && strings.TrimSpace(string(f.Default)) != "null" {
 		add(CodeDefaultOnArm, "A oneOf arm has no default: writing one selects the arm, and the arms exclude each other.", "Remove default.")
+	} else if f.Default != nil && keyed {
+		// The target shows a map, whether the model keyed the list or not.
+		item := t.Elem
+		if t.Keyed != nil {
+			item = t.Keyed.Item
+		}
+		report = append(report, checkDefault(f, &model.Type{Kind: model.Map, Elem: item})...)
 	} else if f.Default != nil && f.JoinedBy != "" && t.Kind == model.String {
 		pieces := &model.Type{Kind: model.List, Elem: &model.Type{Kind: model.String}}
 		if f.Collection == CollectionSet {

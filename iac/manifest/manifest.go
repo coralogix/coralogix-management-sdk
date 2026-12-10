@@ -97,6 +97,7 @@
 //	negate        true: the target shows the opposite of the API bool.
 //	keyedBy       the API holds a list of objects, and the target shows a map keyed by this string
 //	              property of the item. The property has the entry omit "key".
+//	              A default is a map (an object), in the shape of the target.
 //	absentWhenSet a list of paths of sibling fields. When the API holds a value for any of them in
 //	              the same object, this field reads as missing: the server filled it, and the user
 //	              never wrote it. "Holds a value" is the renderer's own rule for absent. The zero
