@@ -387,10 +387,13 @@ func TestPolicyStatesTheCreateNegateKey(t *testing.T) {
 	if p := (Exceptions{}).Policy(); p.CreateNegated != nil {
 		t.Fatalf("CreateNegated without the key = %v", p.CreateNegated)
 	}
-	if err := (Field{CreateNegate: true, Negate: true}).Check(); err == nil || !strings.Contains(err.Error(), "createNegate") {
+	if err := (Field{CreateNegate: true, Negate: true, RequestAs: "disabled"}).Check(); err == nil || !strings.Contains(err.Error(), "createNegate") {
 		t.Fatalf("Check() with negate and createNegate = %v, want a createNegate error", err)
 	}
-	if err := (Field{CreateNegate: true}).Check(); err != nil {
+	if err := (Field{CreateNegate: true}).Check(); err == nil || !strings.Contains(err.Error(), "requestAs") {
+		t.Fatalf("Check() without requestAs = %v, want a requestAs error", err)
+	}
+	if err := (Field{CreateNegate: true, RequestAs: "disabled"}).Check(); err != nil {
 		t.Fatalf("Check() = %v", err)
 	}
 }

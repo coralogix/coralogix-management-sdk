@@ -130,6 +130,14 @@ func TestCreateNegatedIssues(t *testing.T) {
 			edit: func(p *Policy) { p.CreateNegated = []string{"NegateThing.missing"} },
 			want: "CREATE_NEGATED_UNKNOWN_FIELD",
 		},
+		"new resource": {
+			edit: func(p *Policy) { p.Existing = false },
+			want: "CREATE_NEGATED_UNSUPPORTED",
+		},
+		"no requestAs": {
+			edit: func(p *Policy) { delete(p.RequestNames, "NegateThing.enabled") },
+			want: "CREATE_NEGATED_UNSUPPORTED",
+		},
 		"skipped field": {
 			edit: func(p *Policy) { p.Skip = []string{"NegateThing.enabled"} },
 			want: "OVERRIDE_UNUSED",

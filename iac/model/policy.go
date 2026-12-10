@@ -114,8 +114,9 @@ type Policy struct {
 	// CreateNegated lists "Component.field" of boolean fields of the resource component that the
 	// Create body sends negated, under the name that RequestNames gives, for example enabled sent
 	// as disabled in Create while Update and Get hold enabled (a field line with createNegate).
-	// Only a top-level field of the resource: a nested request object is one type for both bodies,
-	// and RequestNegated negates it in both.
+	// Only a top-level field of the resource, with a RequestNames entry for it, in a resource that
+	// users already have (Existing): a new resource fixes the contract instead. A nested request
+	// object is one type for both bodies, and RequestNegated negates it in both.
 	CreateNegated []string
 	// CustomMethods means Get, Update, and Delete are not the Create path with an id.
 	// Get and Delete each carry the same {id} path parameter. Update has no path

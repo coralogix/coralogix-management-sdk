@@ -420,20 +420,25 @@ func (p Policy) requestNames(resource string) map[string]string {
 	return out
 }
 
-// createNegatedKeyIssues reports a createNegate line that names a field that is not a top-level
-// field of the resource component, or that the resource skips.
+// createNegatedKeyIssues reports a createNegate line in a new resource (a new resource fixes the
+// contract), on a field that is not a top-level field of the resource component, without a
+// requestAs line, or that the resource skips.
 func (p Policy) createNegatedKeyIssues(name string, get *base.Schema) issue.Report {
 	var report issue.Report
 	for _, key := range slices.Sorted(slices.Values(p.CreateNegated)) {
 		component, field, _ := strings.Cut(key, ".")
 		location := "behavior-overrides.yaml:types." + key + ".createNegate"
 		switch {
+		case !p.Existing:
+			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNSUPPORTED", Location: location, Message: "createNegate is for a resource that users already have.", Remediation: "Make the Create and Update bodies name the field alike in the contract, or delete the createNegate line."})
 		case component != name:
 			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNSUPPORTED", Location: location, Message: fmt.Sprintf("%s is not the resource component %s. A nested request object is one type for Create and Update.", component, name), Remediation: "Use createNegate on a top-level field of the resource, or negate a nested field in both bodies with negate."})
 		case propertyOf(get, field) == nil:
 			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNKNOWN_FIELD", Location: location, Message: fmt.Sprintf("%s has no property %q.", name, field), Remediation: "Name a property of the resource component, or delete the line."})
 		case p.skips(name, field):
 			report = append(report, issue.Issue{Code: "OVERRIDE_UNUSED", Location: location, Message: "The resource skips the field, so no request sends it.", Remediation: "Delete the createNegate line, or the skip line."})
+		case p.RequestNames[key] == "":
+			report = append(report, issue.Issue{Code: "CREATE_NEGATED_UNSUPPORTED", Location: location, Message: "The field has no requestAs line, so Create would send it under the name of the resource field with the opposite meaning.", Remediation: "Name the Create property with requestAs, or delete the createNegate line."})
 		}
 	}
 	return report

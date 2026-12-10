@@ -232,7 +232,8 @@ type Field struct {
 	// CreateNegate: the Create body sends the opposite of this boolean field, under the name that
 	// requestAs gives, and the Update body sends the field as it is, under the name that updateAs
 	// gives (enabled in Get and Update, disabled in Create). Only a field of the resource
-	// component. negate says the same for both bodies.
+	// component of a resource that users already have, and it needs requestAs. negate says the same
+	// for both bodies.
 	CreateNegate bool `yaml:"createNegate"`
 	// Collection: set says that the order of a list of the contract has no meaning. The API
 	// keeps the order.
@@ -393,6 +394,9 @@ func (l Field) Check() error {
 	}
 	if l.UpdateAs != "" && slices.Contains(strings.Split(l.UpdateAs, "."), "") {
 		return fmt.Errorf("updateAs is a request path of dot-separated names; %q is not one", l.UpdateAs)
+	}
+	if l.CreateNegate && l.RequestAs == "" {
+		return errors.New("createNegate needs requestAs, the name that the Create body gives the field: without it Create sends the field under its own name with the opposite meaning")
 	}
 	if l.CreateNegate && l.Negate {
 		return errors.New("negate negates the field in both bodies, so createNegate cannot be set with it")
