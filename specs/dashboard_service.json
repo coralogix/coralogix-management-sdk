@@ -2695,7 +2695,7 @@
             "x-coralogix-presence": true
           },
           "slugName": {
-            "description": "A unique slug name serving as an alias for accessing the dashboard",
+            "description": "Unique slug name that serves as an alias for accessing the dashboard using the `/dashboards/<slugName>` pattern. Slug must adhere to the required character pattern.\n\nIn addition, the slug cannot be `new`, `s`, or match the shape of a dashboard ID, of 21 lowercase letters and digits.",
             "examples": [
               "system-health-monitoring"
             ],
