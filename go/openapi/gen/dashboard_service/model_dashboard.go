@@ -54,7 +54,7 @@ type Dashboard struct {
 	OneMinute map[string]interface{} `json:"oneMinute,omitempty"`
 	// Relative time frame specifying a duration from the current time
 	RelativeTimeFrame *string `json:"relativeTimeFrame,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// A unique slug name serving as an alias for accessing the dashboard
+	// Unique slug name that serves as an alias for accessing the dashboard using the `/dashboards/<slugName>` pattern. Slug must adhere to the required character pattern.  In addition, the slug cannot be `new`, `s`, or match the shape of a dashboard ID, of 21 lowercase letters and digits.
 	SlugName *string `json:"slugName,omitempty" validate:"regexp=^[a-z0-9]+(?:[-_]+[a-z0-9]+)*$"`
 	// Auto refresh two minutes.
 	TwoMinutes map[string]interface{} `json:"twoMinutes,omitempty"`
