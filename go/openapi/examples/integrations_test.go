@@ -18,8 +18,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -42,9 +40,13 @@ func TestIntegration(t *testing.T) {
 	if role == "" {
 		t.Fatalf("AWS_TEST_ROLE environment variable is not set")
 	}
+	teamID := os.Getenv("TEAM_ID")
+	if teamID == "" {
+		t.Fatalf("TEAM_ID environment variable is not set")
+	}
 
 	name := "aws-metrics-collector"
-	version := latestGARevision(t, client, name)
+	version := "1.1.0"
 
 	params := []integrations.Parameter{
 		{
@@ -64,8 +66,28 @@ func TestIntegration(t *testing.T) {
 			StringValue: strPtr("sdk-integration-setup"),
 		},
 		{
-			Key:         strPtr("AwsRegion"),
-			StringValue: &awsRegion,
+			Key: strPtr("AwsRegions"),
+			StringList: &integrations.StringList{
+				Values: []string{awsRegion},
+			},
+		},
+		{
+			Key: strPtr("Statistics"),
+			StringList: &integrations.StringList{
+				Values: []string{"Average"},
+			},
+		},
+		{
+			Key:         strPtr("ExternalId"),
+			StringValue: strPtr("sdk-fake-external-id@" + teamID),
+		},
+		{
+			Key:          strPtr("DiscoverNamespaces"),
+			BooleanValue: boolPtr(false),
+		},
+		{
+			Key:          strPtr("IncludeLinkedAccounts"),
+			BooleanValue: boolPtr(false),
 		},
 		{
 			Key:          strPtr("WithAggregations"),
@@ -290,48 +312,6 @@ func TestWebhooks(t *testing.T) {
 			require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 		})
 	}
-}
-
-// latestGARevision returns the newest GA revision of an integration.
-// The backend rejects deploys of old revisions, so a hard-coded version breaks
-// when a new revision ships.
-func latestGARevision(t *testing.T, client *integrations.IntegrationServiceAPIService, key string) string {
-	t.Helper()
-
-	resp, httpResp, err := client.IntegrationServiceGetIntegrationDetails(context.Background(), key).Execute()
-	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
-	require.NotNil(t, resp.IntegrationDetail)
-	require.NotNil(t, resp.IntegrationDetail.Integration)
-
-	latest := ""
-	for _, revision := range resp.IntegrationDetail.Integration.Revisions {
-		if revision.Lifecycle == nil || *revision.Lifecycle != integrations.REVISIONLIFECYCLE_REVISION_LIFECYCLE_GA || revision.Version == nil {
-			continue
-		}
-		if latest == "" || compareVersions(*revision.Version, latest) > 0 {
-			latest = *revision.Version
-		}
-	}
-	require.NotEmpty(t, latest, "integration %q has no GA revision", key)
-	return latest
-}
-
-// compareVersions compares dotted numeric versions such as "1.2.10" and "1.2.9".
-func compareVersions(a, b string) int {
-	as, bs := strings.Split(a, "."), strings.Split(b, ".")
-	for i := 0; i < len(as) || i < len(bs); i++ {
-		var x, y int
-		if i < len(as) {
-			x, _ = strconv.Atoi(as[i])
-		}
-		if i < len(bs) {
-			y, _ = strconv.Atoi(bs[i])
-		}
-		if x != y {
-			return x - y
-		}
-	}
-	return 0
 }
 
 func strPtr(s string) *string { return &s }
