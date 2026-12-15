@@ -78,6 +78,10 @@ tags:
     description: >-
       Query billable data usage through the public Coralogix API using daily or
       hourly bucketed aggregations over supported labels.
+  - name: Dataset Service
+    description: >-
+      Find the datasets that a team can query, with their dataspace, pillar, and
+      entity type.
   - name: Enrichments Service
     description: Manage your enrichments.
   - name: Entities service
@@ -11194,6 +11198,81 @@ paths:
           minimum: 1
           type: integer
           x-coralogix-presence: true
+  /dataengine/datasets/v1:
+    post:
+      description: >-
+        Returns the datasets of the team that the caller can query, latest
+        version only. Each entry has the dataspace and dataset to use in a
+        DataPrime query: `source <dataspace>/<dataset>`. An optional DataPrime
+        Expression language (DPXL) filter narrows the list. All matching
+        datasets are returned in one response; there is no pagination.
+
+
+        Requires the following permissions:
+
+        - `team-datasets:ReadData`
+
+        - `system-datasets:ReadData`
+      operationId: DatasetService_ListDatasets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              description: Request to list the team's datasets.
+              properties:
+                dpxlFilter:
+                  allOf:
+                    - $ref: '#/components/schemas/DpxlDatasetFilter'
+                  description: >-
+                    Return only the datasets that match this DataPrime
+                    Expression language (DPXL) expression. If not set, returns
+                    every dataset of the team that the caller can query.
+              type: object
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                datasets:
+                  - dataset: logs
+                    dataspace: default
+                    entityType: logs
+                    pillar: logs
+                    teamId: 123456
+                    version: 1
+                  - dataset: rum.events
+                    dataspace: default
+                    entityType: browserLogs/v2
+                    pillar: logs
+                    teamId: 123456
+                    version: 1
+              schema:
+                $ref: '#/components/schemas/ListDatasetsResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The body is malformed or the DPXL filter is invalid.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized request
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Internal server error
+      summary: List datasets
+      tags:
+        - Dataset Service
+      x-coralogixPermissions:
+        - team-datasets:ReadData
+        - system-datasets:ReadData
   /dataengine/reserved-fields/v1/dataspaces/{dataspace}/datasets/{dataset}:
     get:
       description: >-
@@ -37278,6 +37357,74 @@ components:
       description: >-
         Range strategy: uses start and end timestamp fields to define the
         annotation span.
+    DatasetMetadata:
+      required:
+        - teamId
+        - dataspace
+        - dataset
+        - version
+        - pillar
+        - entityType
+      type: object
+      properties:
+        dataset:
+          maxLength: 300
+          minLength: 1
+          pattern: ^[\s\S]+$
+          type: string
+          description: >-
+            The name of the dataset inside its dataspace, such as "logs" or
+            "rum.events".
+          examples:
+            - rum.events
+        dataspace:
+          maxLength: 300
+          minLength: 1
+          pattern: ^[\s\S]+$
+          type: string
+          description: >-
+            The dataspace that contains the dataset, such as "default",
+            "system", or "frequentsearch".
+          examples:
+            - default
+        entityType:
+          maxLength: 300
+          minLength: 1
+          pattern: ^[\s\S]+$
+          type: string
+          description: >-
+            A narrower kind of data within the pillar, such as "logs", "spans",
+            "browserLogs/v2", or "jsonData". It sets the schema that the
+            dataset's records are guaranteed to have.
+          examples:
+            - browserLogs/v2
+        pillar:
+          maxLength: 300
+          minLength: 1
+          pattern: ^[\s\S]+$
+          type: string
+          description: >-
+            The broad kind of data in the dataset: "logs", "spans", "metrics",
+            "profiles", "binary", or "data".
+          examples:
+            - logs
+        teamId:
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: The ID of the team that the dataset belongs to.
+          format: int64
+          examples:
+            - 123456
+        version:
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: The latest version of the dataset.
+          format: int64
+          examples:
+            - 1
+      description: A dataset the caller can query.
     DatasetScope:
       enum:
         - DATASET_SCOPE_UNSPECIFIED
@@ -38203,6 +38350,26 @@ components:
           examples:
             - - 123e4567-e89b-12d3-a456-426614174000
       description: A response containing the downloaded alert data
+    DpxlDatasetFilter:
+      required:
+        - value
+      type: object
+      properties:
+        value:
+          maxLength: 10000
+          minLength: 1
+          pattern: ^[\s\S]+$
+          type: string
+          description: >-
+            The DPXL expression. It must start with the version tag `<v1>`, for
+            example `<v1> $d.dataspace == 'default'`. A missing tag or an empty
+            value returns 400.
+          examples:
+            - <v1> $d.dataspace == 'default' && $d.pillar == 'logs'
+      description: >-
+        A DataPrime Expression language (DPXL) expression over the dataset
+        fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and
+        `$d.teamId`.
     DurationFrequency:
       enum:
         - DURATION_FREQUENCY_UNSPECIFIED
@@ -48639,6 +48806,17 @@ components:
         description: Find out more Dashboards in our documentation.
         url: >-
           https://coralogix.com/docs/user-guides/custom-dashboards/getting-started/
+    ListDatasetsResponse:
+      type: object
+      properties:
+        datasets:
+          maxItems: 10000
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetMetadata'
+          description: The matching datasets.
+      description: The team's datasets that the caller can query.
     ListE2MResponse:
       title: List E2M Response
       required:
