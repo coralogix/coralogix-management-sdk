@@ -36,13 +36,16 @@ func TestIntegration(t *testing.T) {
 	if awsRegion == "" {
 		t.Fatalf("AWS_REGION environment variable is not set")
 	}
-	role := os.Getenv("AWS_TEST_ROLE")
-	if role == "" {
-		t.Fatalf("AWS_TEST_ROLE environment variable is not set")
+	// A role that does not exist. The backend rejects a real role that it can
+	// assume without an ExternalId.
+	role := "arn:aws:iam::123456789012:role/example-role"
+	teamID := os.Getenv("TEAM_ID")
+	if teamID == "" {
+		t.Fatalf("TEAM_ID environment variable is not set")
 	}
 
 	name := "aws-metrics-collector"
-	version := "0.1.0"
+	version := "1.1.0"
 
 	params := []integrations.Parameter{
 		{
@@ -62,8 +65,28 @@ func TestIntegration(t *testing.T) {
 			StringValue: strPtr("sdk-integration-setup"),
 		},
 		{
-			Key:         strPtr("AwsRegion"),
-			StringValue: &awsRegion,
+			Key: strPtr("AwsRegions"),
+			StringList: &integrations.StringList{
+				Values: []string{awsRegion},
+			},
+		},
+		{
+			Key: strPtr("Statistics"),
+			StringList: &integrations.StringList{
+				Values: []string{"Average"},
+			},
+		},
+		{
+			Key:         strPtr("ExternalId"),
+			StringValue: strPtr("sdk-fake-external-id@" + teamID),
+		},
+		{
+			Key:          strPtr("DiscoverNamespaces"),
+			BooleanValue: boolPtr(false),
+		},
+		{
+			Key:          strPtr("IncludeLinkedAccounts"),
+			BooleanValue: boolPtr(false),
 		},
 		{
 			Key:          strPtr("WithAggregations"),

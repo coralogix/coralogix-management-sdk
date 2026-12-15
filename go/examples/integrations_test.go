@@ -70,17 +70,27 @@ func TestIntegration(t *testing.T) {
 	creator := cxsdk.NewSDKCallPropertiesCreator(region, authContext)
 
 	c := cxsdk.NewIntegrationsClient(creator)
-	role := os.Getenv("AWS_TEST_ROLE")
+	// A role that does not exist. The backend rejects a real role that it can
+	// assume without an ExternalId.
+	role := "arn:aws:iam::123456789012:role/example-role"
+	teamID := os.Getenv("TEAM_ID")
+	if teamID == "" {
+		t.Fatalf("TEAM_ID environment variable is not set")
+	}
 
 	name := "aws-metrics-collector"
-	version := "0.1.0"
+	version := "1.1.0"
 	params := []*cxsdk.IntegrationParameter{
 		sp("ApplicationName", "cxsdk"),
 		sp("SubsystemName", "aws-metrics-collector"),
 		sl("MetricNamespaces", []string{"AWS/S3"}),
 		sp("AwsRoleArn", role),
 		sp("IntegrationName", "sdk-integration-setup"),
-		sp("AwsRegion", awsRegion),
+		sl("AwsRegions", []string{awsRegion}),
+		sl("Statistics", []string{"Average"}),
+		sp("ExternalId", "sdk-fake-external-id@"+teamID),
+		bp("DiscoverNamespaces", false),
+		bp("IncludeLinkedAccounts", false),
 		bp("WithAggregations", false),
 		bp("EnrichWithTags", true),
 	}

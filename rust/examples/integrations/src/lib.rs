@@ -88,17 +88,25 @@ mod tests {
         )
         .unwrap();
 
-        let role = env::var("AWS_TEST_ROLE").unwrap();
+        // A role that does not exist. The backend rejects a real role that it can
+        // assume without an ExternalId.
+        let role = "arn:aws:iam::123456789012:role/example-role".to_string();
+        let team_id = env::var("TEAM_ID").expect("TEAM_ID environment variable is not set");
+        assert!(!team_id.is_empty(), "TEAM_ID environment variable is not set");
         let _ = client.list(false).await.unwrap();
         let name: String = "aws-metrics-collector".into();
-        let version: String = "0.1.0".into();
+        let version: String = "1.1.0".into();
         let params = vec![
             sp("ApplicationName", "cxsdk"),
             sp("SubsystemName", "aws-metrics-collector"),
             sl("MetricNamespaces", vec!["AWS/S3"]),
             sp("AwsRoleArn", &role),
             sp("IntegrationName", "sdk-integration-setup"),
-            sp("AwsRegion", &aws_region),
+            sl("AwsRegions", vec![aws_region.as_str()]),
+            sl("Statistics", vec!["Average"]),
+            sp("ExternalId", &format!("sdk-fake-external-id@{team_id}")),
+            bp("DiscoverNamespaces", false),
+            bp("IncludeLinkedAccounts", false),
             bp("WithAggregations", false),
             bp("EnrichWithTags", true),
         ];
