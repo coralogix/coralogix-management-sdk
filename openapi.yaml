@@ -2053,6 +2053,7 @@ paths:
                   description: List of IP access entries to replace.
                   items:
                     $ref: '#/components/schemas/IpAccess'
+                  maxItems: 5000
                   minItems: 0
                   type: array
               title: Replace company IP access settings request
@@ -2106,6 +2107,7 @@ paths:
                   description: List of IP access entries to create.
                   items:
                     $ref: '#/components/schemas/IpAccess'
+                  maxItems: 5000
                   minItems: 0
                   type: array
               title: Create company IP access settings request
@@ -26155,8 +26157,9 @@ components:
             - $ref: '#/components/schemas/AlertDefCaseSettingsOverrides'
           description: >-
             Case settings that this alert sets for the cases that it creates.
-            When omitted, the company case settings apply. Replace is a full
-            overwrite: omitting overrides removes the overrides.
+            When omitted, the value from the labels or the company case settings
+            applies. Replace is a full overwrite: omitting overrides removes the
+            overrides.
       description: Settings controlling how the alert interacts with cases.
     AlertDefCaseSettingsOverrides:
       title: Alert definition case settings overrides
@@ -26167,22 +26170,21 @@ components:
             - $ref: '#/components/schemas/AlertDefCaseKpis'
           description: >-
             KPI thresholds for the cases that this alert creates. When omitted,
-            the company KPI settings apply. When present, the value replaces the
-            company KPI settings as a whole for these cases. An empty thresholds
-            list turns off all KPI timers of these cases.
+            the value from the labels or the company case settings applies. When
+            present, the value replaces it as a whole for these cases. An empty
+            thresholds list turns off all KPI timers of these cases.
         priorityEscalation:
           allOf:
             - $ref: '#/components/schemas/AlertDefCasePriorityEscalation'
           description: >-
             Priority escalation settings for the cases that this alert creates.
-            When omitted, the company priority escalation settings apply. When
-            present, the value replaces the company settings as a whole for
-            these cases. enabled set to false turns off escalation for these
-            cases.
+            When omitted, the value from the labels or the company case settings
+            applies. When present, the value replaces it as a whole for these
+            cases. enabled set to false turns off escalation for these cases.
       description: >-
-        Case settings that replace the company case settings for the cases that
-        the alert creates. Each omitted part keeps the company settings for that
-        part.
+        Case settings that this alert sets for the cases that it creates. Each
+        present part replaces the value from the labels or the company case
+        settings as a whole. Each omitted part keeps that value.
     AlertDefDataSource:
       type: object
       properties:
@@ -33175,6 +33177,7 @@ components:
           examples:
             - d662a2f1-21c3-493c-8f8a-595d3ab05ef3
         ipAccess:
+          maxProperties: 5000
           type: object
           additionalProperties:
             $ref: '#/components/schemas/IpAccess'
