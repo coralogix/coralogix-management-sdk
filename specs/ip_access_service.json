@@ -104,6 +104,7 @@
                     "items": {
                       "$ref": "#/components/schemas/IpAccess"
                     },
+                    "maxItems": 5000,
                     "minItems": 0,
                     "type": "array"
                   }
@@ -186,6 +187,7 @@
                     "items": {
                       "$ref": "#/components/schemas/IpAccess"
                     },
+                    "maxItems": 5000,
                     "minItems": 0,
                     "type": "array"
                   }
@@ -338,6 +340,7 @@
             ]
           },
           "ipAccess": {
+            "maxProperties": 5000,
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/IpAccess"

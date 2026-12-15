@@ -20,11 +20,11 @@ var _ = bytes.MinRead
 // checks if the AlertDefCaseSettingsOverrides type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AlertDefCaseSettingsOverrides{}
 
-// AlertDefCaseSettingsOverrides Case settings that replace the company case settings for the cases that the alert creates. Each omitted part keeps the company settings for that part.
+// AlertDefCaseSettingsOverrides Case settings that this alert sets for the cases that it creates. Each present part replaces the value from the labels or the company case settings as a whole. Each omitted part keeps that value.
 type AlertDefCaseSettingsOverrides struct {
-	// KPI thresholds for the cases that this alert creates. When omitted, the company KPI settings apply. When present, the value replaces the company KPI settings as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases.
+	// KPI thresholds for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases.
 	Kpi *AlertDefCaseKpis `json:"kpi,omitempty"`
-	// Priority escalation settings for the cases that this alert creates. When omitted, the company priority escalation settings apply. When present, the value replaces the company settings as a whole for these cases. enabled set to false turns off escalation for these cases.
+	// Priority escalation settings for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. enabled set to false turns off escalation for these cases.
 	PriorityEscalation *AlertDefCasePriorityEscalation `json:"priorityEscalation,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
