@@ -70,7 +70,9 @@ func TestIntegration(t *testing.T) {
 	creator := cxsdk.NewSDKCallPropertiesCreator(region, authContext)
 
 	c := cxsdk.NewIntegrationsClient(creator)
-	role := os.Getenv("AWS_TEST_ROLE")
+	// A role that does not exist. The backend rejects a real role that it can
+	// assume without an ExternalId.
+	role := "arn:aws:iam::123456789012:role/example-role"
 	teamID := os.Getenv("TEAM_ID")
 	if teamID == "" {
 		t.Fatalf("TEAM_ID environment variable is not set")

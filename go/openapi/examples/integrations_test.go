@@ -36,10 +36,9 @@ func TestIntegration(t *testing.T) {
 	if awsRegion == "" {
 		t.Fatalf("AWS_REGION environment variable is not set")
 	}
-	role := os.Getenv("AWS_TEST_ROLE")
-	if role == "" {
-		t.Fatalf("AWS_TEST_ROLE environment variable is not set")
-	}
+	// A role that does not exist. The backend rejects a real role that it can
+	// assume without an ExternalId.
+	role := "arn:aws:iam::123456789012:role/example-role"
 	teamID := os.Getenv("TEAM_ID")
 	if teamID == "" {
 		t.Fatalf("TEAM_ID environment variable is not set")
