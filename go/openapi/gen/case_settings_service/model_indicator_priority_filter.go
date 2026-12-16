@@ -20,13 +20,14 @@ var _ = bytes.MinRead
 // checks if the IndicatorPriorityFilter type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &IndicatorPriorityFilter{}
 
-// IndicatorPriorityFilter Select all priorities or a specific list of IndicatorPriority values.
+// IndicatorPriorityFilter Select all priorities or a specific list of IndicatorPriority values. Set exactly one of all and values: an empty object ({}) returns 400.
 type IndicatorPriorityFilter struct {
 	// Represents selection of all items in the filter
 	All map[string]interface{} `json:"all,omitempty"`
 	Values *IndicatorPriorityFilterValues `json:"values,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
+	requiredOneOfGroup0FromUnmarshalWithoutKnownArm bool
 }
 
 type _IndicatorPriorityFilter IndicatorPriorityFilter
@@ -128,15 +129,20 @@ func (o IndicatorPriorityFilter) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Values) {
 		toSerialize["values"] = o.Values
 	}
-	optionalOneOfGroup0Matches := 0
+	requiredOneOfGroup0Matches := 0
 	if _, exists := toSerialize["all"]; exists {
-		optionalOneOfGroup0Matches++
+		requiredOneOfGroup0Matches++
 	}
 	if _, exists := toSerialize["values"]; exists {
-		optionalOneOfGroup0Matches++
+		requiredOneOfGroup0Matches++
 	}
-	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [all, values] may be set"}
+	if requiredOneOfGroup0Matches == 0 {
+		if !o.requiredOneOfGroup0FromUnmarshalWithoutKnownArm || len(o.AdditionalProperties) == 0 {
+			return map[string]interface{}{}, GenericOpenAPIError{error: "exactly one of [all, values] must be set"}
+		}
+	}
+	if requiredOneOfGroup0Matches > 1 {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "exactly one of [all, values] must be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["all"]; exists {
@@ -168,14 +174,14 @@ func (o *IndicatorPriorityFilter) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		optionalOneOfGroup0MatchesInPayload := 0
+		requiredOneOfGroup0MatchesInPayload := 0
 		if _, exists := additionalProperties["all"]; exists {
-			optionalOneOfGroup0MatchesInPayload++
+			requiredOneOfGroup0MatchesInPayload++
 		}
 		if _, exists := additionalProperties["values"]; exists {
-			optionalOneOfGroup0MatchesInPayload++
+			requiredOneOfGroup0MatchesInPayload++
 		}
-		if optionalOneOfGroup0MatchesInPayload > 1 {
+		if requiredOneOfGroup0MatchesInPayload > 1 {
 			return GenericOpenAPIError{error: "at most one of [all, values] may be set"}
 		}
 
@@ -183,6 +189,7 @@ func (o *IndicatorPriorityFilter) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "values")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
+		o.requiredOneOfGroup0FromUnmarshalWithoutKnownArm = requiredOneOfGroup0MatchesInPayload == 0 && len(additionalProperties) > 0
 	}
 
 	return err
