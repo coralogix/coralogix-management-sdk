@@ -41,7 +41,7 @@ func (r ApiCaseSettingsServiceCreateCaseSettingsRequest) Execute() (*CaseSetting
 /*
 CaseSettingsServiceCreateCaseSettings Create a case settings team configuration
 
-Create a new case settings team configuration with an optional display name and settings. A team has at most one configuration: when one exists, the request is rejected with 400 and a message that names the existing configuration; update that configuration instead. In caseLifecycle, suppressionPeriod, resolutionSnoozePeriod, autoResolve (enabled and inactivePeriod) and alertSuppressionStrategy are required. Optional omitted values are stored as: enabled false, order 0, and the defaults that each field describes.
+Create a new case settings team configuration with an optional display name and settings. A team has at most one configuration: when one exists, the request is rejected with 400 and a message that names the existing configuration. The error details hold the same id: an entry of type google.rpc.ErrorInfo with the reason CASE_SETTINGS_ALREADY_EXIST and the metadata key existingConfigId. Update that configuration instead. In caseLifecycle, suppressionPeriod, resolutionSnoozePeriod, autoResolve (enabled and inactivePeriod), alertSuppressionStrategy, kpi, autoClose, resolutionCodes, priorityEscalationSettings and priorityUpdatesSettings are required. Optional omitted values are stored as: enabled false, order 0, and the defaults that each field describes. The response holds the configuration as stored, like get: resolutionCodes.defaultCodes lists only the kinds that were sent.
 
 Requires the following permissions:
 - `case-config:Update`
@@ -346,7 +346,7 @@ func (r ApiCaseSettingsServiceGetActiveCaseSettingsRequest) Execute() (*GetActiv
 /*
 CaseSettingsServiceGetActiveCaseSettings Get the active case settings team configuration
 
-Retrieve the case settings team configuration of the team, without its id. A team has at most one configuration, and this call returns it: the same one that a second create reports in its 400. Unlike Get by id, which returns the configuration as the response body, this call returns it wrapped: the body is {"caseSettings": {...}}. It answers 404 when the team has none.
+Retrieve the case settings team configuration of the team, without its id. A team has at most one configuration, and this call returns it: the same one that a second create reports in its 400. Unlike Get by id, which returns the configuration as the response body, this call returns it wrapped: the body is {"caseSettings": {...}}. It holds exactly what the team stored: a setting that the team never set is absent, and nothing is merged in from the system defaults. The values that apply to cases come from POST /cases/cases/case-settings/v1/configs:resolve, and the system defaults from GET /cases/cases/case-settings/v1/configs:getSystemDefaults. It answers 404 when the team has none.
 
 Requires the following permissions:
 - `case-config:Read`
@@ -492,7 +492,7 @@ func (r ApiCaseSettingsServiceGetCaseSettingsRequest) Execute() (*CaseSettings, 
 /*
 CaseSettingsServiceGetCaseSettings Get a case settings team configuration
 
-Retrieve a single case settings team configuration by its identifier. The configuration is the response body, not wrapped (getActive wraps it in caseSettings).
+Retrieve a single case settings team configuration by its identifier. The configuration is the response body, not wrapped (getActive wraps it in caseSettings). It holds exactly what the team stored: a setting that the team never set is absent, and nothing is merged in from the system defaults. The values that apply to cases come from POST /cases/cases/case-settings/v1/configs:resolve, and the system defaults from GET /cases/cases/case-settings/v1/configs:getSystemDefaults.
 
 Requires the following permissions:
 - `case-config:Read`
@@ -951,7 +951,7 @@ func (r ApiCaseSettingsServiceUpdateCaseSettingsRequest) Execute() (*CaseSetting
 /*
 CaseSettingsServiceUpdateCaseSettings Update a case settings team configuration
 
-Update the display name and/or settings of an existing case settings team configuration. The id is the id of the configuration (getActive finds it).
+Update the display name and/or settings of an existing case settings team configuration. The id is the id of the configuration (getActive finds it). The response holds the configuration as stored, like get.
 
 Requires the following permissions:
 - `case-config:Update`

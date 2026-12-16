@@ -25,7 +25,7 @@ var _ MappedNullable = &UpdateCaseSettingsCustomResolutionCode{}
 type UpdateCaseSettingsCustomResolutionCode struct {
 	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Identifier of the custom resolution code. Send the id of a stored code to keep it: its label, enabled state and order are updated. A code without an id is new and gets a new id. A code that a request leaves out is deleted. An id that is not a UUID returns 400, and so do two codes with the same id. An id that no stored code has is kept for a new code.
+	// Identifier of the custom resolution code, assigned by the server and returned by get. Any id in a request is ignored. A code keeps the id of the stored code that has the same label, ignoring case, and otherwise gets the id that the server derives from the company and the label, so a code with a changed label is a new code. A code that a request leaves out is deleted. Two codes with the same label return 400.
 	Id *string `json:"id,omitempty" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// Label of the custom resolution code.
 	Label string `json:"label" validate:"regexp=^[\\s\\S]*$"`

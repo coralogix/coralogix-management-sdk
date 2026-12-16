@@ -25,7 +25,7 @@ var _ MappedNullable = &UpdateCaseSettingsLabelOverride{}
 type UpdateCaseSettingsLabelOverride struct {
 	// The case lifecycle settings that this override changes. At least one field must be set.
 	CaseLifecycle CaseLifecycleOverride `json:"caseLifecycle"`
-	// Identifier of the label override. Send the id of a stored override to keep it: its label and lifecycle settings are replaced by the ones in the request. An override without an id is new and gets a new id. An override that a request leaves out is deleted. An id that is not a UUID returns 400, and so do two overrides with the same id. An id that no stored override has is kept for a new override.
+	// Identifier of the label override, assigned by the server and returned by get. Any id in a request is ignored. An override keeps the id of the stored override that has the same label, and otherwise gets the id that the server derives from the company and the label. An override that a request leaves out is deleted. Two overrides with the same label return 400.
 	Id *string `json:"id,omitempty" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// The label that a case must have for this override to apply. The match is exact and case-sensitive.
 	Label LabelOverrideLabel `json:"label"`
