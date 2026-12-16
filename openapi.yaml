@@ -39084,21 +39084,14 @@ components:
         - required:
             - values
           type: object
-        - type: object
-          not:
-            anyOf:
-              - required:
-                  - all
-                type: object
-              - required:
-                  - values
-                type: object
       properties:
         all:
           $ref: '#/components/schemas/All'
         values:
           $ref: '#/components/schemas/EntityLabelFilter.Values'
-      description: Select all items from a specific list of EntityLabels (Key/Values).
+      description: >-
+        Select all items from a specific list of EntityLabels (Key/Values). Set
+        exactly one of all and values: an empty object ({}) returns 400.
     EntityLabelFilter.Values:
       type: object
       properties:
@@ -46543,21 +46536,14 @@ components:
         - required:
             - values
           type: object
-        - type: object
-          not:
-            anyOf:
-              - required:
-                  - all
-                type: object
-              - required:
-                  - values
-                type: object
       properties:
         all:
           $ref: '#/components/schemas/All'
         values:
           $ref: '#/components/schemas/IndicatorPriorityFilter.Values'
-      description: Select all priorities or a specific list of IndicatorPriority values.
+      description: >-
+        Select all priorities or a specific list of IndicatorPriority values.
+        Set exactly one of all and values: an empty object ({}) returns 400.
     IndicatorPriorityFilter.Values:
       type: object
       properties:
