@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the CreateCaseSettingsCustomResolutionCode type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCaseSettingsCustomResolutionCode{}
 
-// CreateCaseSettingsCustomResolutionCode A user-defined resolution code in a create request. The server assigns its id.
+// CreateCaseSettingsCustomResolutionCode A user-defined resolution code in a create request. The server derives its id from the company and the label, ignoring case, so the same label always gets the same id.
 type CreateCaseSettingsCustomResolutionCode struct {
 	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`

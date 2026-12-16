@@ -25,19 +25,19 @@ var _ MappedNullable = &CaseLifecycle{}
 type CaseLifecycle struct {
 	// Configuration for how cases process suppressed alerts.
 	AlertSuppressionStrategy AlertSuppressionStrategy `json:"alertSuppressionStrategy"`
-	// Configuration for automatically closing resolved cases after a certain period. If not defined, it will fallback to auto closure after 1 week.
-	AutoClose AutoCloseConfig `json:"autoClose"`
+	// Configuration for automatically closing resolved cases after a certain period. Required when the configuration is created or replaced. Absent from a read of a configuration that was saved before it was required; cases of such a team close after the system default, 1 week, and the :resolve response always has the value that applies.
+	AutoClose *AutoCloseConfig `json:"autoClose,omitempty"`
 	// Configuration for inactive cases resolution.
 	AutoResolve AutoResolveConfig `json:"autoResolve"`
 	// Configuration for automatic case reactivation. Omitted when none is stored.
 	CaseReactivationSettings *CaseReactivationSettings `json:"caseReactivationSettings,omitempty"`
 	// KPI thresholds for acknowledgement and resolution, grouped by case priority.
 	Kpi CaseKPIs `json:"kpi"`
-	// Configuration for automatic priority escalation of unacknowledged cases. Always present in responses: {enabled: false} when nothing is stored, so no case is escalated. A rule escalates to a more severe priority than its fromPriority.
+	// Configuration for automatic priority escalation of unacknowledged cases. Required when the configuration is created or replaced. Present in every response; a configuration saved without it reads back as {enabled: false}, so no case is escalated. A rule escalates to a more severe priority than its fromPriority.
 	PriorityEscalationSettings PriorityEscalationSettings `json:"priorityEscalationSettings"`
-	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Always present in responses; the default is returned when nothing is stored.
+	// Configuration for case priority changes driven by indicator updates. Required when the configuration is created or replaced. allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change. Present in every response; a configuration saved without it reads back as the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}.
 	PriorityUpdatesSettings CasePriorityUpdatesSettings `json:"priorityUpdatesSettings"`
-	// Configuration for resolution codes available when resolving or closing a case. Always present in responses: the system defaults (enforcement optional, all 10 default codes enabled) when nothing is stored.
+	// Configuration for resolution codes available when resolving or closing a case. Required when the configuration is created or replaced. Present in every response; a configuration saved without it reads back as the system defaults (enforcement optional, all 10 default codes enabled).
 	ResolutionCodes ResolutionCodeSettings `json:"resolutionCodes"`
 	// Period after resolution during which new cases are snoozed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	ResolutionSnoozePeriod string `json:"resolutionSnoozePeriod" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
@@ -53,10 +53,9 @@ type _CaseLifecycle CaseLifecycle
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCaseLifecycle(alertSuppressionStrategy AlertSuppressionStrategy, autoClose AutoCloseConfig, autoResolve AutoResolveConfig, kpi CaseKPIs, priorityEscalationSettings PriorityEscalationSettings, priorityUpdatesSettings CasePriorityUpdatesSettings, resolutionCodes ResolutionCodeSettings, resolutionSnoozePeriod string, suppressionPeriod string) *CaseLifecycle {
+func NewCaseLifecycle(alertSuppressionStrategy AlertSuppressionStrategy, autoResolve AutoResolveConfig, kpi CaseKPIs, priorityEscalationSettings PriorityEscalationSettings, priorityUpdatesSettings CasePriorityUpdatesSettings, resolutionCodes ResolutionCodeSettings, resolutionSnoozePeriod string, suppressionPeriod string) *CaseLifecycle {
 	this := CaseLifecycle{}
 	this.AlertSuppressionStrategy = alertSuppressionStrategy
-	this.AutoClose = autoClose
 	this.AutoResolve = autoResolve
 	this.Kpi = kpi
 	this.PriorityEscalationSettings = priorityEscalationSettings
@@ -99,28 +98,36 @@ func (o *CaseLifecycle) SetAlertSuppressionStrategy(v AlertSuppressionStrategy) 
 	o.AlertSuppressionStrategy = v
 }
 
-// GetAutoClose returns the AutoClose field value
+// GetAutoClose returns the AutoClose field value if set, zero value otherwise.
 func (o *CaseLifecycle) GetAutoClose() AutoCloseConfig {
-	if o == nil {
+	if o == nil || IsNil(o.AutoClose) {
 		var ret AutoCloseConfig
 		return ret
 	}
-
-	return o.AutoClose
+	return *o.AutoClose
 }
 
-// GetAutoCloseOk returns a tuple with the AutoClose field value
+// GetAutoCloseOk returns a tuple with the AutoClose field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *CaseLifecycle) GetAutoCloseOk() (*AutoCloseConfig, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.AutoClose) {
 		return nil, false
 	}
-	return &o.AutoClose, true
+	return o.AutoClose, true
 }
 
-// SetAutoClose sets field value
+// HasAutoClose returns a boolean if a field has been set.
+func (o *CaseLifecycle) HasAutoClose() bool {
+	if o != nil && !IsNil(o.AutoClose) {
+		return true
+	}
+
+	return false
+}
+
+// SetAutoClose gets a reference to the given AutoCloseConfig and assigns it to the AutoClose field.
 func (o *CaseLifecycle) SetAutoClose(v AutoCloseConfig) {
-	o.AutoClose = v
+	o.AutoClose = &v
 }
 
 // GetAutoResolve returns the AutoResolve field value
@@ -334,7 +341,9 @@ func (o CaseLifecycle) MarshalJSON() ([]byte, error) {
 func (o CaseLifecycle) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["alertSuppressionStrategy"] = o.AlertSuppressionStrategy
-	toSerialize["autoClose"] = o.AutoClose
+	if !IsNil(o.AutoClose) {
+		toSerialize["autoClose"] = o.AutoClose
+	}
 	toSerialize["autoResolve"] = o.AutoResolve
 	if !IsNil(o.CaseReactivationSettings) {
 		toSerialize["caseReactivationSettings"] = o.CaseReactivationSettings
@@ -359,7 +368,6 @@ func (o *CaseLifecycle) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"alertSuppressionStrategy",
-		"autoClose",
 		"autoResolve",
 		"kpi",
 		"priorityEscalationSettings",

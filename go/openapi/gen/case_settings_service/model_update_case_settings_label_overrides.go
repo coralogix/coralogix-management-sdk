@@ -22,7 +22,7 @@ var _ MappedNullable = &UpdateCaseSettingsLabelOverrides{}
 
 // UpdateCaseSettingsLabelOverrides Ordered list of label overrides for an update request. It replaces the stored list.
 type UpdateCaseSettingsLabelOverrides struct {
-	// Label overrides in the order of evaluation. Each label key and value pair appears at most one time. More than 10 items, a repeated label key and value pair or a repeated id returns 400. Omitting it is equivalent to an empty list, which removes all label overrides.
+	// Label overrides in the order of evaluation. Each label key and value pair appears at most one time. More than 10 items, or a repeated label key and value pair returns 400. An id in a request is ignored. Omitting it is equivalent to an empty list, which removes all label overrides.
 	Items []UpdateCaseSettingsLabelOverride `json:"items,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

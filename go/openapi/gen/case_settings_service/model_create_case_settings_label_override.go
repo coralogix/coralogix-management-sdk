@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the CreateCaseSettingsLabelOverride type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCaseSettingsLabelOverride{}
 
-// CreateCaseSettingsLabelOverride Label override in a create request. The server assigns the id.
+// CreateCaseSettingsLabelOverride Label override in a create request. The server derives the id from the company and the label, so the same label always gets the same id.
 type CreateCaseSettingsLabelOverride struct {
 	// The case lifecycle settings that this override changes. At least one field must be set.
 	CaseLifecycle CaseLifecycleOverride `json:"caseLifecycle"`

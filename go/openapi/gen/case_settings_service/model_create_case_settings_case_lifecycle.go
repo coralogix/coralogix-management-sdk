@@ -25,20 +25,20 @@ var _ MappedNullable = &CreateCaseSettingsCaseLifecycle{}
 type CreateCaseSettingsCaseLifecycle struct {
 	// Configuration for how cases process suppressed alerts.
 	AlertSuppressionStrategy AlertSuppressionStrategy `json:"alertSuppressionStrategy"`
-	// Configuration for automatically closing resolved cases after a certain period. If not defined, it will fallback to auto closure after 1 week.
-	AutoClose *AutoCloseConfig `json:"autoClose,omitempty"`
+	// Configuration for automatically closing resolved cases after a certain period. Required: a request without it returns 400. It is stored and returned as sent.
+	AutoClose AutoCloseConfig `json:"autoClose"`
 	// Configuration for inactive cases resolution.
 	AutoResolve CreateCaseSettingsAutoResolveConfig `json:"autoResolve"`
 	// Configuration for automatic case reactivation. Optional; when it is sent, duration and mode are required (400 otherwise) and an omitted enabled is false.
 	CaseReactivationSettings *CaseReactivationSettings `json:"caseReactivationSettings,omitempty"`
-	// KPI thresholds for acknowledgement and resolution, grouped by case priority.
-	Kpi *CaseKPIs `json:"kpi,omitempty"`
-	// Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated. In each rule toPriority must be more severe than fromPriority, else the request returns 400.
-	PriorityEscalationSettings *PriorityEscalationSettings `json:"priorityEscalationSettings,omitempty"`
-	// Configuration for case priority changes driven by indicator updates. New setting, optional in requests: when it is omitted, the system applies the default {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]}, so only escalations are allowed. When it is provided, allowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change.
-	PriorityUpdatesSettings *CasePriorityUpdatesSettings `json:"priorityUpdatesSettings,omitempty"`
-	// Configuration for resolution codes available when resolving or closing a case.
-	ResolutionCodes *CreateCaseSettingsResolutionCodeSettings `json:"resolutionCodes,omitempty"`
+	// KPI thresholds for acknowledgement and resolution, grouped by case priority. Required: a request without it returns 400.
+	Kpi CaseKPIs `json:"kpi"`
+	// Configuration for automatic priority escalation of unacknowledged cases. Required: a request without it returns 400; send {enabled: false} to escalate no case. In each rule toPriority must be more severe than fromPriority, else the request returns 400.
+	PriorityEscalationSettings PriorityEscalationSettings `json:"priorityEscalationSettings"`
+	// Configuration for case priority changes driven by indicator updates. Required: a request without it returns 400; send {allowedUpdates: [CASE_PRIORITY_UPDATE_SETTING_ESCALATION]} to allow only escalations. AllowedUpdates must not be null; omitting it is equivalent to an empty list, which is accepted and means no priority update results in a priority change.
+	PriorityUpdatesSettings CasePriorityUpdatesSettings `json:"priorityUpdatesSettings"`
+	// Configuration for resolution codes available when resolving or closing a case. Required: a request without it returns 400.
+	ResolutionCodes CreateCaseSettingsResolutionCodeSettings `json:"resolutionCodes"`
 	// Period after resolution during which new cases are snoozed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
 	ResolutionSnoozePeriod string `json:"resolutionSnoozePeriod" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	// Default period during which duplicate or related cases are suppressed. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
@@ -53,10 +53,15 @@ type _CreateCaseSettingsCaseLifecycle CreateCaseSettingsCaseLifecycle
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewCreateCaseSettingsCaseLifecycle(alertSuppressionStrategy AlertSuppressionStrategy, autoResolve CreateCaseSettingsAutoResolveConfig, resolutionSnoozePeriod string, suppressionPeriod string) *CreateCaseSettingsCaseLifecycle {
+func NewCreateCaseSettingsCaseLifecycle(alertSuppressionStrategy AlertSuppressionStrategy, autoClose AutoCloseConfig, autoResolve CreateCaseSettingsAutoResolveConfig, kpi CaseKPIs, priorityEscalationSettings PriorityEscalationSettings, priorityUpdatesSettings CasePriorityUpdatesSettings, resolutionCodes CreateCaseSettingsResolutionCodeSettings, resolutionSnoozePeriod string, suppressionPeriod string) *CreateCaseSettingsCaseLifecycle {
 	this := CreateCaseSettingsCaseLifecycle{}
 	this.AlertSuppressionStrategy = alertSuppressionStrategy
+	this.AutoClose = autoClose
 	this.AutoResolve = autoResolve
+	this.Kpi = kpi
+	this.PriorityEscalationSettings = priorityEscalationSettings
+	this.PriorityUpdatesSettings = priorityUpdatesSettings
+	this.ResolutionCodes = resolutionCodes
 	this.ResolutionSnoozePeriod = resolutionSnoozePeriod
 	this.SuppressionPeriod = suppressionPeriod
 	return &this
@@ -94,36 +99,28 @@ func (o *CreateCaseSettingsCaseLifecycle) SetAlertSuppressionStrategy(v AlertSup
 	o.AlertSuppressionStrategy = v
 }
 
-// GetAutoClose returns the AutoClose field value if set, zero value otherwise.
+// GetAutoClose returns the AutoClose field value
 func (o *CreateCaseSettingsCaseLifecycle) GetAutoClose() AutoCloseConfig {
-	if o == nil || IsNil(o.AutoClose) {
+	if o == nil {
 		var ret AutoCloseConfig
 		return ret
 	}
-	return *o.AutoClose
+
+	return o.AutoClose
 }
 
-// GetAutoCloseOk returns a tuple with the AutoClose field value if set, nil otherwise
+// GetAutoCloseOk returns a tuple with the AutoClose field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsCaseLifecycle) GetAutoCloseOk() (*AutoCloseConfig, bool) {
-	if o == nil || IsNil(o.AutoClose) {
+	if o == nil {
 		return nil, false
 	}
-	return o.AutoClose, true
+	return &o.AutoClose, true
 }
 
-// HasAutoClose returns a boolean if a field has been set.
-func (o *CreateCaseSettingsCaseLifecycle) HasAutoClose() bool {
-	if o != nil && !IsNil(o.AutoClose) {
-		return true
-	}
-
-	return false
-}
-
-// SetAutoClose gets a reference to the given AutoCloseConfig and assigns it to the AutoClose field.
+// SetAutoClose sets field value
 func (o *CreateCaseSettingsCaseLifecycle) SetAutoClose(v AutoCloseConfig) {
-	o.AutoClose = &v
+	o.AutoClose = v
 }
 
 // GetAutoResolve returns the AutoResolve field value
@@ -182,132 +179,100 @@ func (o *CreateCaseSettingsCaseLifecycle) SetCaseReactivationSettings(v CaseReac
 	o.CaseReactivationSettings = &v
 }
 
-// GetKpi returns the Kpi field value if set, zero value otherwise.
+// GetKpi returns the Kpi field value
 func (o *CreateCaseSettingsCaseLifecycle) GetKpi() CaseKPIs {
-	if o == nil || IsNil(o.Kpi) {
+	if o == nil {
 		var ret CaseKPIs
 		return ret
 	}
-	return *o.Kpi
+
+	return o.Kpi
 }
 
-// GetKpiOk returns a tuple with the Kpi field value if set, nil otherwise
+// GetKpiOk returns a tuple with the Kpi field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsCaseLifecycle) GetKpiOk() (*CaseKPIs, bool) {
-	if o == nil || IsNil(o.Kpi) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Kpi, true
+	return &o.Kpi, true
 }
 
-// HasKpi returns a boolean if a field has been set.
-func (o *CreateCaseSettingsCaseLifecycle) HasKpi() bool {
-	if o != nil && !IsNil(o.Kpi) {
-		return true
-	}
-
-	return false
-}
-
-// SetKpi gets a reference to the given CaseKPIs and assigns it to the Kpi field.
+// SetKpi sets field value
 func (o *CreateCaseSettingsCaseLifecycle) SetKpi(v CaseKPIs) {
-	o.Kpi = &v
+	o.Kpi = v
 }
 
-// GetPriorityEscalationSettings returns the PriorityEscalationSettings field value if set, zero value otherwise.
+// GetPriorityEscalationSettings returns the PriorityEscalationSettings field value
 func (o *CreateCaseSettingsCaseLifecycle) GetPriorityEscalationSettings() PriorityEscalationSettings {
-	if o == nil || IsNil(o.PriorityEscalationSettings) {
+	if o == nil {
 		var ret PriorityEscalationSettings
 		return ret
 	}
-	return *o.PriorityEscalationSettings
+
+	return o.PriorityEscalationSettings
 }
 
-// GetPriorityEscalationSettingsOk returns a tuple with the PriorityEscalationSettings field value if set, nil otherwise
+// GetPriorityEscalationSettingsOk returns a tuple with the PriorityEscalationSettings field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsCaseLifecycle) GetPriorityEscalationSettingsOk() (*PriorityEscalationSettings, bool) {
-	if o == nil || IsNil(o.PriorityEscalationSettings) {
+	if o == nil {
 		return nil, false
 	}
-	return o.PriorityEscalationSettings, true
+	return &o.PriorityEscalationSettings, true
 }
 
-// HasPriorityEscalationSettings returns a boolean if a field has been set.
-func (o *CreateCaseSettingsCaseLifecycle) HasPriorityEscalationSettings() bool {
-	if o != nil && !IsNil(o.PriorityEscalationSettings) {
-		return true
-	}
-
-	return false
-}
-
-// SetPriorityEscalationSettings gets a reference to the given PriorityEscalationSettings and assigns it to the PriorityEscalationSettings field.
+// SetPriorityEscalationSettings sets field value
 func (o *CreateCaseSettingsCaseLifecycle) SetPriorityEscalationSettings(v PriorityEscalationSettings) {
-	o.PriorityEscalationSettings = &v
+	o.PriorityEscalationSettings = v
 }
 
-// GetPriorityUpdatesSettings returns the PriorityUpdatesSettings field value if set, zero value otherwise.
+// GetPriorityUpdatesSettings returns the PriorityUpdatesSettings field value
 func (o *CreateCaseSettingsCaseLifecycle) GetPriorityUpdatesSettings() CasePriorityUpdatesSettings {
-	if o == nil || IsNil(o.PriorityUpdatesSettings) {
+	if o == nil {
 		var ret CasePriorityUpdatesSettings
 		return ret
 	}
-	return *o.PriorityUpdatesSettings
+
+	return o.PriorityUpdatesSettings
 }
 
-// GetPriorityUpdatesSettingsOk returns a tuple with the PriorityUpdatesSettings field value if set, nil otherwise
+// GetPriorityUpdatesSettingsOk returns a tuple with the PriorityUpdatesSettings field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsCaseLifecycle) GetPriorityUpdatesSettingsOk() (*CasePriorityUpdatesSettings, bool) {
-	if o == nil || IsNil(o.PriorityUpdatesSettings) {
+	if o == nil {
 		return nil, false
 	}
-	return o.PriorityUpdatesSettings, true
+	return &o.PriorityUpdatesSettings, true
 }
 
-// HasPriorityUpdatesSettings returns a boolean if a field has been set.
-func (o *CreateCaseSettingsCaseLifecycle) HasPriorityUpdatesSettings() bool {
-	if o != nil && !IsNil(o.PriorityUpdatesSettings) {
-		return true
-	}
-
-	return false
-}
-
-// SetPriorityUpdatesSettings gets a reference to the given CasePriorityUpdatesSettings and assigns it to the PriorityUpdatesSettings field.
+// SetPriorityUpdatesSettings sets field value
 func (o *CreateCaseSettingsCaseLifecycle) SetPriorityUpdatesSettings(v CasePriorityUpdatesSettings) {
-	o.PriorityUpdatesSettings = &v
+	o.PriorityUpdatesSettings = v
 }
 
-// GetResolutionCodes returns the ResolutionCodes field value if set, zero value otherwise.
+// GetResolutionCodes returns the ResolutionCodes field value
 func (o *CreateCaseSettingsCaseLifecycle) GetResolutionCodes() CreateCaseSettingsResolutionCodeSettings {
-	if o == nil || IsNil(o.ResolutionCodes) {
+	if o == nil {
 		var ret CreateCaseSettingsResolutionCodeSettings
 		return ret
 	}
-	return *o.ResolutionCodes
+
+	return o.ResolutionCodes
 }
 
-// GetResolutionCodesOk returns a tuple with the ResolutionCodes field value if set, nil otherwise
+// GetResolutionCodesOk returns a tuple with the ResolutionCodes field value
 // and a boolean to check if the value has been set.
 func (o *CreateCaseSettingsCaseLifecycle) GetResolutionCodesOk() (*CreateCaseSettingsResolutionCodeSettings, bool) {
-	if o == nil || IsNil(o.ResolutionCodes) {
+	if o == nil {
 		return nil, false
 	}
-	return o.ResolutionCodes, true
+	return &o.ResolutionCodes, true
 }
 
-// HasResolutionCodes returns a boolean if a field has been set.
-func (o *CreateCaseSettingsCaseLifecycle) HasResolutionCodes() bool {
-	if o != nil && !IsNil(o.ResolutionCodes) {
-		return true
-	}
-
-	return false
-}
-
-// SetResolutionCodes gets a reference to the given CreateCaseSettingsResolutionCodeSettings and assigns it to the ResolutionCodes field.
+// SetResolutionCodes sets field value
 func (o *CreateCaseSettingsCaseLifecycle) SetResolutionCodes(v CreateCaseSettingsResolutionCodeSettings) {
-	o.ResolutionCodes = &v
+	o.ResolutionCodes = v
 }
 
 // GetResolutionSnoozePeriod returns the ResolutionSnoozePeriod field value
@@ -369,25 +334,15 @@ func (o CreateCaseSettingsCaseLifecycle) MarshalJSON() ([]byte, error) {
 func (o CreateCaseSettingsCaseLifecycle) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["alertSuppressionStrategy"] = o.AlertSuppressionStrategy
-	if !IsNil(o.AutoClose) {
-		toSerialize["autoClose"] = o.AutoClose
-	}
+	toSerialize["autoClose"] = o.AutoClose
 	toSerialize["autoResolve"] = o.AutoResolve
 	if !IsNil(o.CaseReactivationSettings) {
 		toSerialize["caseReactivationSettings"] = o.CaseReactivationSettings
 	}
-	if !IsNil(o.Kpi) {
-		toSerialize["kpi"] = o.Kpi
-	}
-	if !IsNil(o.PriorityEscalationSettings) {
-		toSerialize["priorityEscalationSettings"] = o.PriorityEscalationSettings
-	}
-	if !IsNil(o.PriorityUpdatesSettings) {
-		toSerialize["priorityUpdatesSettings"] = o.PriorityUpdatesSettings
-	}
-	if !IsNil(o.ResolutionCodes) {
-		toSerialize["resolutionCodes"] = o.ResolutionCodes
-	}
+	toSerialize["kpi"] = o.Kpi
+	toSerialize["priorityEscalationSettings"] = o.PriorityEscalationSettings
+	toSerialize["priorityUpdatesSettings"] = o.PriorityUpdatesSettings
+	toSerialize["resolutionCodes"] = o.ResolutionCodes
 	toSerialize["resolutionSnoozePeriod"] = o.ResolutionSnoozePeriod
 	toSerialize["suppressionPeriod"] = o.SuppressionPeriod
 
@@ -404,7 +359,12 @@ func (o *CreateCaseSettingsCaseLifecycle) UnmarshalJSON(data []byte) (err error)
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"alertSuppressionStrategy",
+		"autoClose",
 		"autoResolve",
+		"kpi",
+		"priorityEscalationSettings",
+		"priorityUpdatesSettings",
+		"resolutionCodes",
 		"resolutionSnoozePeriod",
 		"suppressionPeriod",
 	}
