@@ -23,7 +23,7 @@ var _ MappedNullable = &CreateCaseSettingsLabelOverride{}
 
 // CreateCaseSettingsLabelOverride Label override in a create request. The server derives the id from the company and the label, so the same label always gets the same id.
 type CreateCaseSettingsLabelOverride struct {
-	// The case lifecycle settings that this override changes. At least one field must be set.
+	// The case lifecycle settings that this override changes. At least one field must be set: an empty object ({}) returns 400.
 	CaseLifecycle CaseLifecycleOverride `json:"caseLifecycle"`
 	// The label that a case must have for this override to apply. The match is exact and case-sensitive.
 	Label LabelOverrideLabel `json:"label"`

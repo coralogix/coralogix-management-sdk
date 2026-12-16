@@ -13,6 +13,7 @@ package case_settings_service
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -20,14 +21,14 @@ var _ = bytes.MinRead
 // checks if the IndicatorFilter type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &IndicatorFilter{}
 
-// IndicatorFilter Object for filtering signals to be processed by the cases pipeline. The filters will be AND'ed together.
+// IndicatorFilter Object for filtering signals to be processed by the cases pipeline. The filters will be AND'ed together. Both the priorities and the entity labels must be sent: a request without one returns 400. Send {\"all\": {}} to select everything.
 type IndicatorFilter struct {
 	// Enable/disable this filter. An omitted value is stored as false, and a response returns it as false.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Selected entity labels for filtering
-	EntityLabels *EntityLabelFilter `json:"entityLabels,omitempty"`
-	// Selected priorities for filtering
-	Priorities *IndicatorPriorityFilter `json:"priorities,omitempty"`
+	// Selected entity labels for filtering. Required: send {\"all\": {}} to select all entity labels.
+	EntityLabels EntityLabelFilter `json:"entityLabels"`
+	// Selected priorities for filtering. Required: send {\"all\": {}} to select all priorities.
+	Priorities IndicatorPriorityFilter `json:"priorities"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -38,8 +39,10 @@ type _IndicatorFilter IndicatorFilter
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewIndicatorFilter() *IndicatorFilter {
+func NewIndicatorFilter(entityLabels EntityLabelFilter, priorities IndicatorPriorityFilter) *IndicatorFilter {
 	this := IndicatorFilter{}
+	this.EntityLabels = entityLabels
+	this.Priorities = priorities
 	return &this
 }
 
@@ -83,68 +86,52 @@ func (o *IndicatorFilter) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetEntityLabels returns the EntityLabels field value if set, zero value otherwise.
+// GetEntityLabels returns the EntityLabels field value
 func (o *IndicatorFilter) GetEntityLabels() EntityLabelFilter {
-	if o == nil || IsNil(o.EntityLabels) {
+	if o == nil {
 		var ret EntityLabelFilter
 		return ret
 	}
-	return *o.EntityLabels
+
+	return o.EntityLabels
 }
 
-// GetEntityLabelsOk returns a tuple with the EntityLabels field value if set, nil otherwise
+// GetEntityLabelsOk returns a tuple with the EntityLabels field value
 // and a boolean to check if the value has been set.
 func (o *IndicatorFilter) GetEntityLabelsOk() (*EntityLabelFilter, bool) {
-	if o == nil || IsNil(o.EntityLabels) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EntityLabels, true
+	return &o.EntityLabels, true
 }
 
-// HasEntityLabels returns a boolean if a field has been set.
-func (o *IndicatorFilter) HasEntityLabels() bool {
-	if o != nil && !IsNil(o.EntityLabels) {
-		return true
-	}
-
-	return false
-}
-
-// SetEntityLabels gets a reference to the given EntityLabelFilter and assigns it to the EntityLabels field.
+// SetEntityLabels sets field value
 func (o *IndicatorFilter) SetEntityLabels(v EntityLabelFilter) {
-	o.EntityLabels = &v
+	o.EntityLabels = v
 }
 
-// GetPriorities returns the Priorities field value if set, zero value otherwise.
+// GetPriorities returns the Priorities field value
 func (o *IndicatorFilter) GetPriorities() IndicatorPriorityFilter {
-	if o == nil || IsNil(o.Priorities) {
+	if o == nil {
 		var ret IndicatorPriorityFilter
 		return ret
 	}
-	return *o.Priorities
+
+	return o.Priorities
 }
 
-// GetPrioritiesOk returns a tuple with the Priorities field value if set, nil otherwise
+// GetPrioritiesOk returns a tuple with the Priorities field value
 // and a boolean to check if the value has been set.
 func (o *IndicatorFilter) GetPrioritiesOk() (*IndicatorPriorityFilter, bool) {
-	if o == nil || IsNil(o.Priorities) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Priorities, true
+	return &o.Priorities, true
 }
 
-// HasPriorities returns a boolean if a field has been set.
-func (o *IndicatorFilter) HasPriorities() bool {
-	if o != nil && !IsNil(o.Priorities) {
-		return true
-	}
-
-	return false
-}
-
-// SetPriorities gets a reference to the given IndicatorPriorityFilter and assigns it to the Priorities field.
+// SetPriorities sets field value
 func (o *IndicatorFilter) SetPriorities(v IndicatorPriorityFilter) {
-	o.Priorities = &v
+	o.Priorities = v
 }
 
 func (o IndicatorFilter) MarshalJSON() ([]byte, error) {
@@ -160,12 +147,8 @@ func (o IndicatorFilter) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	if !IsNil(o.EntityLabels) {
-		toSerialize["entityLabels"] = o.EntityLabels
-	}
-	if !IsNil(o.Priorities) {
-		toSerialize["priorities"] = o.Priorities
-	}
+	toSerialize["entityLabels"] = o.EntityLabels
+	toSerialize["priorities"] = o.Priorities
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -175,6 +158,28 @@ func (o IndicatorFilter) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *IndicatorFilter) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"entityLabels",
+		"priorities",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varIndicatorFilter := _IndicatorFilter{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

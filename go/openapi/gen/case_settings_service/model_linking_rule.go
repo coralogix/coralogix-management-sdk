@@ -23,7 +23,7 @@ var _ MappedNullable = &LinkingRule{}
 
 // LinkingRule A single auto-linking rule. matchLabels conditions are AND-evaluated. Rules in CaseLinkingOptions are OR-evaluated.
 type LinkingRule struct {
-	// Enable or disable this rule. An omitted value is false.
+	// Enable or disable this rule. An omitted value is false. An enabled rule needs at least one entry in matchLabels, else the request returns 400.
 	Enabled bool `json:"enabled"`
 	// Label conditions that a case must satisfy for this rule to apply. AND-evaluated. Must not be empty when enabled is true: an empty or omitted list returns 400 then. A disabled rule accepts an empty list and an omitted matchLabels.
 	MatchLabels []LinkingLabelRule `json:"matchLabels,omitempty"`

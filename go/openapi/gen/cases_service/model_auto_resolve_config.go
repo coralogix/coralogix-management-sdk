@@ -13,6 +13,7 @@ package cases_service
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -25,7 +26,7 @@ type AutoResolveConfig struct {
 	// Enable/disable automatic resolution. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Period of inactivity after which cases are automatically resolved. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
-	InactivePeriod *string `json:"inactivePeriod,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
+	InactivePeriod string `json:"inactivePeriod" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -36,8 +37,9 @@ type _AutoResolveConfig AutoResolveConfig
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewAutoResolveConfig() *AutoResolveConfig {
+func NewAutoResolveConfig(inactivePeriod string) *AutoResolveConfig {
 	this := AutoResolveConfig{}
+	this.InactivePeriod = inactivePeriod
 	return &this
 }
 
@@ -81,36 +83,28 @@ func (o *AutoResolveConfig) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetInactivePeriod returns the InactivePeriod field value if set, zero value otherwise.
+// GetInactivePeriod returns the InactivePeriod field value
 func (o *AutoResolveConfig) GetInactivePeriod() string {
-	if o == nil || IsNil(o.InactivePeriod) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.InactivePeriod
+
+	return o.InactivePeriod
 }
 
-// GetInactivePeriodOk returns a tuple with the InactivePeriod field value if set, nil otherwise
+// GetInactivePeriodOk returns a tuple with the InactivePeriod field value
 // and a boolean to check if the value has been set.
 func (o *AutoResolveConfig) GetInactivePeriodOk() (*string, bool) {
-	if o == nil || IsNil(o.InactivePeriod) {
+	if o == nil {
 		return nil, false
 	}
-	return o.InactivePeriod, true
+	return &o.InactivePeriod, true
 }
 
-// HasInactivePeriod returns a boolean if a field has been set.
-func (o *AutoResolveConfig) HasInactivePeriod() bool {
-	if o != nil && !IsNil(o.InactivePeriod) {
-		return true
-	}
-
-	return false
-}
-
-// SetInactivePeriod gets a reference to the given string and assigns it to the InactivePeriod field.
+// SetInactivePeriod sets field value
 func (o *AutoResolveConfig) SetInactivePeriod(v string) {
-	o.InactivePeriod = &v
+	o.InactivePeriod = v
 }
 
 func (o AutoResolveConfig) MarshalJSON() ([]byte, error) {
@@ -126,9 +120,7 @@ func (o AutoResolveConfig) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	if !IsNil(o.InactivePeriod) {
-		toSerialize["inactivePeriod"] = o.InactivePeriod
-	}
+	toSerialize["inactivePeriod"] = o.InactivePeriod
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -138,6 +130,27 @@ func (o AutoResolveConfig) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *AutoResolveConfig) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"inactivePeriod",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varAutoResolveConfig := _AutoResolveConfig{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
