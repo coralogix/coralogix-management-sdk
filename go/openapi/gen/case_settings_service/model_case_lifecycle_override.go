@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the CaseLifecycleOverride type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CaseLifecycleOverride{}
 
-// CaseLifecycleOverride Case lifecycle settings that a label override changes. Each field is optional. A field that is omitted keeps the value of the team configuration. At least one field must be set; an override without a field returns 400. Filter rules, case linking and the list of resolution codes cannot be overridden.
+// CaseLifecycleOverride Case lifecycle settings that a label override changes. Each field is optional. A field that is omitted keeps the value of the team configuration. At least one field must be set: an override with an empty caseLifecycle ({}) returns 400. Filter rules, case linking and the list of resolution codes cannot be overridden.
 type CaseLifecycleOverride struct {
 	// How cases process suppressed alerts. ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED returns 400; omit the field to keep the value of the team configuration.
 	AlertSuppressionStrategy *AlertSuppressionStrategy `json:"alertSuppressionStrategy,omitempty"`

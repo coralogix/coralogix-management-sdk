@@ -6506,10 +6506,9 @@ paths:
       description: >-
         Create a new case settings team configuration with an optional display
         name and settings. A team has at most one configuration: when one
-        exists, the request is rejected with 400 and a message that names the
-        existing configuration. The error details hold the same id: an entry of
-        type google.rpc.ErrorInfo with the reason CASE_SETTINGS_ALREADY_EXIST
-        and the metadata key existingConfigId. Update that configuration
+        exists, the request is rejected with 400 and a message that names the id
+        of the existing configuration. The REST error body holds only code and
+        message, so read the id from the message. Update that configuration
         instead. In caseLifecycle, suppressionPeriod, resolutionSnoozePeriod,
         autoResolve (enabled and inactivePeriod), alertSuppressionStrategy, kpi,
         autoClose, resolutionCodes, priorityEscalationSettings and
@@ -29526,6 +29525,8 @@ components:
       description: Auto refresh two minutes.
     AutoResolveConfig:
       title: Auto resolve config
+      required:
+        - inactivePeriod
       type: object
       properties:
         enabled:
@@ -31945,9 +31946,9 @@ components:
       description: >-
         Case lifecycle settings that a label override changes. Each field is
         optional. A field that is omitted keeps the value of the team
-        configuration. At least one field must be set; an override without a
-        field returns 400. Filter rules, case linking and the list of resolution
-        codes cannot be overridden.
+        configuration. At least one field must be set: an override with an empty
+        caseLifecycle ({}) returns 400. Filter rules, case linking and the list
+        of resolution codes cannot be overridden.
     CaseLifecycleSources:
       title: Case lifecycle sources
       required:
@@ -35220,7 +35221,7 @@ components:
             - $ref: '#/components/schemas/CaseLifecycleOverride'
           description: >-
             The case lifecycle settings that this override changes. At least one
-            field must be set.
+            field must be set: an empty object ({}) returns 400.
         label:
           allOf:
             - $ref: '#/components/schemas/LabelOverrideLabel'
@@ -35344,10 +35345,13 @@ components:
             $ref: '#/components/schemas/DefaultResolutionCode'
           description: >-
             Built-in resolution codes and their enablement state. The list may
-            be partial or empty. It is stored and returned as sent. Each of the
-            10 kinds that it leaves out applies with enabled true and with the
-            next orders after the highest order in the list, in the order of the
-            kind enum (an empty list gives the 10 kinds the orders 0 to 9). GET
+            be partial or empty. It is stored and returned as sent. An omitted
+            list, null and an empty list are the same, in a create and in an
+            update that replaces resolutionCodes: no kind is stored, and every
+            kind applies with its default. Each of the 10 kinds that it leaves
+            out applies with enabled true and with the next orders after the
+            highest order in the list, in the order of the kind enum (an empty
+            list gives the 10 kinds the orders 0 to 9). GET
             /cases/cases/case-settings/v1/configs:getSystemDefaults lists all 10
             kinds. A kind listed twice, or two codes with the same order,
             returns 400.
@@ -46491,6 +46495,9 @@ components:
             - incident_status
     IndicatorFilter:
       title: Indicator filter
+      required:
+        - priorities
+        - entityLabels
       type: object
       properties:
         enabled:
@@ -46501,14 +46508,20 @@ components:
         entityLabels:
           allOf:
             - $ref: '#/components/schemas/EntityLabelFilter'
-          description: Selected entity labels for filtering
+          description: >-
+            Selected entity labels for filtering. Required: send {"all": {}} to
+            select all entity labels.
         priorities:
           allOf:
             - $ref: '#/components/schemas/IndicatorPriorityFilter'
-          description: Selected priorities for filtering
+          description: >-
+            Selected priorities for filtering. Required: send {"all": {}} to
+            select all priorities.
       description: >-
         Object for filtering signals to be processed by the cases pipeline. The
-        filters will be AND'ed together.
+        filters will be AND'ed together. Both the priorities and the entity
+        labels must be sent: a request without one returns 400. Send {"all": {}}
+        to select everything.
     IndicatorPriority:
       title: Indicator priority
       enum:
@@ -47528,6 +47541,10 @@ components:
       description: Case priority level used when evaluating KPIs.
     KPISettings:
       title: KPI threshold entry
+      required:
+        - priority
+        - type
+        - threshold
       type: object
       properties:
         enabled:
@@ -47563,7 +47580,10 @@ components:
             resolution).
           examples:
             - KPI_TYPE_TIME_TO_ACKNOWLEDGE
-      description: Single KPI breach threshold for a specific case priority.
+      description: >-
+        Single KPI breach threshold for a specific case priority. The priority,
+        the type and the threshold must be sent: a request without one returns
+        400.
     KPIType:
       enum:
         - KPI_TYPE_UNSPECIFIED
@@ -48578,7 +48598,10 @@ components:
       properties:
         enabled:
           type: boolean
-          description: Enable or disable this rule. An omitted value is false.
+          description: >-
+            Enable or disable this rule. An omitted value is false. An enabled
+            rule needs at least one entry in matchLabels, else the request
+            returns 400.
           default: false
         matchLabels:
           maxItems: 100
@@ -57389,10 +57412,13 @@ components:
             $ref: '#/components/schemas/DefaultResolutionCode'
           description: >-
             Built-in resolution codes and their enablement state. The list may
-            be partial or empty. It is stored and returned as sent. Each of the
-            10 kinds that it leaves out applies with enabled true and with the
-            next orders after the highest order in the list, in the order of the
-            kind enum (an empty list gives the 10 kinds the orders 0 to 9). GET
+            be partial or empty. It is stored and returned as sent. An omitted
+            list, null and an empty list are the same, in a create and in an
+            update that replaces resolutionCodes: no kind is stored, and every
+            kind applies with its default. Each of the 10 kinds that it leaves
+            out applies with enabled true and with the next orders after the
+            highest order in the list, in the order of the kind enum (an empty
+            list gives the 10 kinds the orders 0 to 9). GET
             /cases/cases/case-settings/v1/configs:getSystemDefaults lists all 10
             kinds. A kind listed twice, or two codes with the same order,
             returns 400.
@@ -63342,6 +63368,7 @@ components:
           maxLength: 36
           minLength: 36
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+          readOnly: true
           type: string
           x-coralogix-presence: true
         label:
@@ -63372,7 +63399,7 @@ components:
             - $ref: '#/components/schemas/CaseLifecycleOverride'
           description: >-
             The case lifecycle settings that this override changes. At least one
-            field must be set.
+            field must be set: an empty object ({}) returns 400.
         id:
           description: >-
             Identifier of the label override, assigned by the server and
@@ -63386,6 +63413,7 @@ components:
           maxLength: 36
           minLength: 36
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+          readOnly: true
           type: string
           x-coralogix-presence: true
         label:
@@ -63512,10 +63540,13 @@ components:
             $ref: '#/components/schemas/DefaultResolutionCode'
           description: >-
             Built-in resolution codes and their enablement state. The list may
-            be partial or empty. It is stored and returned as sent. Each of the
-            10 kinds that it leaves out applies with enabled true and with the
-            next orders after the highest order in the list, in the order of the
-            kind enum (an empty list gives the 10 kinds the orders 0 to 9). GET
+            be partial or empty. It is stored and returned as sent. An omitted
+            list, null and an empty list are the same, in a create and in an
+            update that replaces resolutionCodes: no kind is stored, and every
+            kind applies with its default. Each of the 10 kinds that it leaves
+            out applies with enabled true and with the next orders after the
+            highest order in the list, in the order of the kind enum (an empty
+            list gives the 10 kinds the orders 0 to 9). GET
             /cases/cases/case-settings/v1/configs:getSystemDefaults lists all 10
             kinds. A kind listed twice, or two codes with the same order,
             returns 400.

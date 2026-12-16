@@ -13,6 +13,7 @@ package cases_service
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 )
 
 var _ = bytes.MinRead
@@ -20,16 +21,16 @@ var _ = bytes.MinRead
 // checks if the KPISettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &KPISettings{}
 
-// KPISettings Single KPI breach threshold for a specific case priority.
+// KPISettings Single KPI breach threshold for a specific case priority. The priority, the type and the threshold must be sent: a request without one returns 400.
 type KPISettings struct {
 	// Enable or disable this threshold entry. An omitted value is false, not true.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Case priority level for which this threshold applies.
-	Priority *CasePriority `json:"priority,omitempty"`
+	Priority CasePriority `json:"priority"`
 	// Elapsed time after which the KPI is considered breached. A number of seconds with the suffix s, for example 300s or 1.5s; units such as 5m or 1h are rejected.
-	Threshold *string `json:"threshold,omitempty" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
+	Threshold string `json:"threshold" validate:"regexp=^[0-9]+(\\\\.[0-9]{1,9})?s$"`
 	// Type of KPI this threshold applies to (acknowledgement or resolution).
-	Type *KPIType `json:"type,omitempty"`
+	Type KPIType `json:"type"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -40,8 +41,11 @@ type _KPISettings KPISettings
 // This constructor makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
 // It does not set properties that have a default: the server fills them in.
-func NewKPISettings() *KPISettings {
+func NewKPISettings(priority CasePriority, threshold string, type_ KPIType) *KPISettings {
 	this := KPISettings{}
+	this.Priority = priority
+	this.Threshold = threshold
+	this.Type = type_
 	return &this
 }
 
@@ -85,100 +89,76 @@ func (o *KPISettings) SetEnabled(v bool) {
 	o.Enabled = &v
 }
 
-// GetPriority returns the Priority field value if set, zero value otherwise.
+// GetPriority returns the Priority field value
 func (o *KPISettings) GetPriority() CasePriority {
-	if o == nil || IsNil(o.Priority) {
+	if o == nil {
 		var ret CasePriority
 		return ret
 	}
-	return *o.Priority
+
+	return o.Priority
 }
 
-// GetPriorityOk returns a tuple with the Priority field value if set, nil otherwise
+// GetPriorityOk returns a tuple with the Priority field value
 // and a boolean to check if the value has been set.
 func (o *KPISettings) GetPriorityOk() (*CasePriority, bool) {
-	if o == nil || IsNil(o.Priority) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Priority, true
+	return &o.Priority, true
 }
 
-// HasPriority returns a boolean if a field has been set.
-func (o *KPISettings) HasPriority() bool {
-	if o != nil && !IsNil(o.Priority) {
-		return true
-	}
-
-	return false
-}
-
-// SetPriority gets a reference to the given CasePriority and assigns it to the Priority field.
+// SetPriority sets field value
 func (o *KPISettings) SetPriority(v CasePriority) {
-	o.Priority = &v
+	o.Priority = v
 }
 
-// GetThreshold returns the Threshold field value if set, zero value otherwise.
+// GetThreshold returns the Threshold field value
 func (o *KPISettings) GetThreshold() string {
-	if o == nil || IsNil(o.Threshold) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.Threshold
+
+	return o.Threshold
 }
 
-// GetThresholdOk returns a tuple with the Threshold field value if set, nil otherwise
+// GetThresholdOk returns a tuple with the Threshold field value
 // and a boolean to check if the value has been set.
 func (o *KPISettings) GetThresholdOk() (*string, bool) {
-	if o == nil || IsNil(o.Threshold) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Threshold, true
+	return &o.Threshold, true
 }
 
-// HasThreshold returns a boolean if a field has been set.
-func (o *KPISettings) HasThreshold() bool {
-	if o != nil && !IsNil(o.Threshold) {
-		return true
-	}
-
-	return false
-}
-
-// SetThreshold gets a reference to the given string and assigns it to the Threshold field.
+// SetThreshold sets field value
 func (o *KPISettings) SetThreshold(v string) {
-	o.Threshold = &v
+	o.Threshold = v
 }
 
-// GetType returns the Type field value if set, zero value otherwise.
+// GetType returns the Type field value
 func (o *KPISettings) GetType() KPIType {
-	if o == nil || IsNil(o.Type) {
+	if o == nil {
 		var ret KPIType
 		return ret
 	}
-	return *o.Type
+
+	return o.Type
 }
 
-// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
+// GetTypeOk returns a tuple with the Type field value
 // and a boolean to check if the value has been set.
 func (o *KPISettings) GetTypeOk() (*KPIType, bool) {
-	if o == nil || IsNil(o.Type) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Type, true
+	return &o.Type, true
 }
 
-// HasType returns a boolean if a field has been set.
-func (o *KPISettings) HasType() bool {
-	if o != nil && !IsNil(o.Type) {
-		return true
-	}
-
-	return false
-}
-
-// SetType gets a reference to the given KPIType and assigns it to the Type field.
+// SetType sets field value
 func (o *KPISettings) SetType(v KPIType) {
-	o.Type = &v
+	o.Type = v
 }
 
 func (o KPISettings) MarshalJSON() ([]byte, error) {
@@ -194,15 +174,9 @@ func (o KPISettings) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Enabled) {
 		toSerialize["enabled"] = o.Enabled
 	}
-	if !IsNil(o.Priority) {
-		toSerialize["priority"] = o.Priority
-	}
-	if !IsNil(o.Threshold) {
-		toSerialize["threshold"] = o.Threshold
-	}
-	if !IsNil(o.Type) {
-		toSerialize["type"] = o.Type
-	}
+	toSerialize["priority"] = o.Priority
+	toSerialize["threshold"] = o.Threshold
+	toSerialize["type"] = o.Type
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -212,6 +186,29 @@ func (o KPISettings) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *KPISettings) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"priority",
+		"threshold",
+		"type",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err;
+	}
+
+	for _, requiredProperty := range(requiredProperties) {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varKPISettings := _KPISettings{}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

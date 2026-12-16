@@ -25,7 +25,7 @@ var _ MappedNullable = &CreateCaseSettingsResolutionCodeSettings{}
 type CreateCaseSettingsResolutionCodeSettings struct {
 	// User-defined resolution codes and their enablement state. The order values must be unique within the list: two codes with the same order, also two codes that omit it, return 400. A label that another code has, ignoring case, returns 400.
 	CustomCodes []CreateCaseSettingsCustomResolutionCode `json:"customCodes,omitempty"`
-	// Built-in resolution codes and their enablement state. The list may be partial or empty. It is stored and returned as sent. Each of the 10 kinds that it leaves out applies with enabled true and with the next orders after the highest order in the list, in the order of the kind enum (an empty list gives the 10 kinds the orders 0 to 9). GET /cases/cases/case-settings/v1/configs:getSystemDefaults lists all 10 kinds. A kind listed twice, or two codes with the same order, returns 400.
+	// Built-in resolution codes and their enablement state. The list may be partial or empty. It is stored and returned as sent. An omitted list, null and an empty list are the same, in a create and in an update that replaces resolutionCodes: no kind is stored, and every kind applies with its default. Each of the 10 kinds that it leaves out applies with enabled true and with the next orders after the highest order in the list, in the order of the kind enum (an empty list gives the 10 kinds the orders 0 to 9). GET /cases/cases/case-settings/v1/configs:getSystemDefaults lists all 10 kinds. A kind listed twice, or two codes with the same order, returns 400.
 	DefaultCodes []DefaultResolutionCode `json:"defaultCodes,omitempty"`
 	// Enforcement policy for resolution codes.
 	Enforcement ResolutionCodeEnforcement `json:"enforcement"`
