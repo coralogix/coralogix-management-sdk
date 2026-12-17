@@ -1568,60 +1568,86 @@ func (a *ConnectorsServiceAPIService) ConnectorsServiceListConnectorsExecute(r A
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiConnectorsServiceReplaceConnectorRequest struct {
+type ApiConnectorsServiceUpdateConnectorRequest struct {
 	ctx context.Context
 	ApiService *ConnectorsServiceAPIService
-	replaceConnectorRequest *ReplaceConnectorRequest
+	id string
+	updateMask *string
+	connectorUpdate *ConnectorUpdate
 }
 
-func (r ApiConnectorsServiceReplaceConnectorRequest) ReplaceConnectorRequest(replaceConnectorRequest ReplaceConnectorRequest) ApiConnectorsServiceReplaceConnectorRequest {
-	r.replaceConnectorRequest = &replaceConnectorRequest
+// Comma-separated JSON field names of the connector to update: name, description, connectorConfig, configOverrides, allowDestinationOverrides. Fields outside the mask stay unchanged. * and an empty mask return 400.
+func (r ApiConnectorsServiceUpdateConnectorRequest) UpdateMask(updateMask string) ApiConnectorsServiceUpdateConnectorRequest {
+	r.updateMask = &updateMask
 	return r
 }
 
-func (r ApiConnectorsServiceReplaceConnectorRequest) Execute() (*ReplaceConnectorResponse, *http.Response, error) {
-	return r.ApiService.ConnectorsServiceReplaceConnectorExecute(r)
+func (r ApiConnectorsServiceUpdateConnectorRequest) ConnectorUpdate(connectorUpdate ConnectorUpdate) ApiConnectorsServiceUpdateConnectorRequest {
+	r.connectorUpdate = &connectorUpdate
+	return r
+}
+
+func (r ApiConnectorsServiceUpdateConnectorRequest) Execute() (*Connector, *http.Response, error) {
+	return r.ApiService.ConnectorsServiceUpdateConnectorExecute(r)
 }
 
 /*
-ConnectorsServiceReplaceConnector Replace a Connector
+ConnectorsServiceUpdateConnector Update a Connector
 
-Updates an existing notification connector.
+Updates an existing notification connector. Only the fields listed in update_mask are changed; all other fields keep their stored values.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiConnectorsServiceReplaceConnectorRequest
+ @param id Unique identifier of the connector.
+ @return ApiConnectorsServiceUpdateConnectorRequest
 */
-func (a *ConnectorsServiceAPIService) ConnectorsServiceReplaceConnector(ctx context.Context) ApiConnectorsServiceReplaceConnectorRequest {
-	return ApiConnectorsServiceReplaceConnectorRequest{
+func (a *ConnectorsServiceAPIService) ConnectorsServiceUpdateConnector(ctx context.Context, id string) ApiConnectorsServiceUpdateConnectorRequest {
+	return ApiConnectorsServiceUpdateConnectorRequest{
 		ApiService: a,
 		ctx: ctx,
+		id: id,
 	}
 }
 
 // Execute executes the request
-//  @return ReplaceConnectorResponse
-func (a *ConnectorsServiceAPIService) ConnectorsServiceReplaceConnectorExecute(r ApiConnectorsServiceReplaceConnectorRequest) (*ReplaceConnectorResponse, *http.Response, error) {
+//  @return Connector
+func (a *ConnectorsServiceAPIService) ConnectorsServiceUpdateConnectorExecute(r ApiConnectorsServiceUpdateConnectorRequest) (*Connector, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = http.MethodPut
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *ReplaceConnectorResponse
+		localVarReturnValue  *Connector
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ConnectorsServiceAPIService.ConnectorsServiceReplaceConnector")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ConnectorsServiceAPIService.ConnectorsServiceUpdateConnector")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/notifications/notification-center/v1/connectors"
+	localVarPath := localBasePath + "/notifications/notification-center/v1/connectors/{id}"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.replaceConnectorRequest == nil {
-		return localVarReturnValue, nil, reportError("replaceConnectorRequest is required and must be specified")
+	if strlen(r.id) < 1 {
+		return localVarReturnValue, nil, reportError("id must have at least 1 elements")
+	}
+	if strlen(r.id) > 128 {
+		return localVarReturnValue, nil, reportError("id must have less than 128 elements")
+	}
+	if r.updateMask == nil {
+		return localVarReturnValue, nil, reportError("updateMask is required and must be specified")
+	}
+	if strlen(*r.updateMask) < 1 {
+		return localVarReturnValue, nil, reportError("updateMask must have at least 1 elements")
+	}
+	if strlen(*r.updateMask) > 512 {
+		return localVarReturnValue, nil, reportError("updateMask must have less than 512 elements")
 	}
 
+	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
+		return localVarReturnValue, nil, err
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -1640,7 +1666,7 @@ func (a *ConnectorsServiceAPIService) ConnectorsServiceReplaceConnectorExecute(r
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.replaceConnectorRequest
+	localVarPostBody = r.connectorUpdate
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
