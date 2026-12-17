@@ -225,18 +225,7 @@
         "operationId": "ContextualDataIntegrationService_GetContextualDataIntegrationDefinition",
         "parameters": [
           {
-            "description": "The unique identifier of the contextual data integration definition.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "description": "The unique identifier of the contextual data integration definition.",
-              "maxLength": 65535,
-              "minLength": 0,
-              "pattern": "^[\\s\\S]*$",
-              "type": "string",
-              "x-coralogix-presence": true
-            }
+            "$ref": "#/components/parameters/id_4"
           },
           {
             "description": "Whether to include testing integrations in the results.",
@@ -390,25 +379,11 @@
     },
     "/integrations/contextual-data/v1/{id}": {
       "get": {
-        "description": "Returns the details of the specified contextual data integration.\n\nRequires the following permissions:\n- `contextual-data:ReadConfig`",
+        "description": "Returns the details of the specified contextual data integration type.\n\nRequires the following permissions:\n- `contextual-data:ReadConfig`",
         "operationId": "ContextualDataIntegrationService_GetContextualDataIntegrationDetails",
         "parameters": [
           {
-            "description": "The unique identifier of the contextual data integration.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "description": "The unique identifier of the contextual data integration.",
-              "examples": [
-                "076f4188-05e0-4ed3-afeb-653ad182ccb7"
-              ],
-              "maxLength": 65535,
-              "minLength": 0,
-              "pattern": "^[\\s\\S]*$",
-              "type": "string",
-              "x-coralogix-presence": true
-            }
+            "$ref": "#/components/parameters/id_4"
           },
           {
             "description": "Whether to include testing revisions in the results.",
@@ -3013,6 +2988,25 @@
         ],
         "type": "string",
         "description": "Filter operator."
+      }
+    },
+    "parameters": {
+      "id_4": {
+        "name": "id",
+        "in": "path",
+        "description": "The integration type key, such as `gitlab` or `slack`.",
+        "required": true,
+        "schema": {
+          "description": "The integration type key, such as `gitlab` or `slack`.",
+          "examples": [
+            "gitlab"
+          ],
+          "maxLength": 65535,
+          "minLength": 0,
+          "pattern": "^[\\s\\S]*$",
+          "type": "string",
+          "x-coralogix-presence": true
+        }
       }
     }
   }

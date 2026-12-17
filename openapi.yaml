@@ -16866,19 +16866,7 @@ paths:
         - `contextual-data:ReadConfig`
       operationId: ContextualDataIntegrationService_GetContextualDataIntegrationDefinition
       parameters:
-        - description: The unique identifier of the contextual data integration definition.
-          in: path
-          name: id
-          required: true
-          schema:
-            description: >-
-              The unique identifier of the contextual data integration
-              definition.
-            maxLength: 65535
-            minLength: 0
-            pattern: ^[\s\S]*$
-            type: string
-            x-coralogix-presence: true
+        - $ref: '#/components/parameters/id_4'
         - description: Whether to include testing integrations in the results.
           in: query
           name: include_testing_integrations
@@ -16981,25 +16969,13 @@ paths:
   /integrations/contextual-data/v1/{id}:
     get:
       description: |-
-        Returns the details of the specified contextual data integration.
+        Returns the details of the specified contextual data integration type.
 
         Requires the following permissions:
         - `contextual-data:ReadConfig`
       operationId: ContextualDataIntegrationService_GetContextualDataIntegrationDetails
       parameters:
-        - description: The unique identifier of the contextual data integration.
-          in: path
-          name: id
-          required: true
-          schema:
-            description: The unique identifier of the contextual data integration.
-            examples:
-              - 076f4188-05e0-4ed3-afeb-653ad182ccb7
-            maxLength: 65535
-            minLength: 0
-            pattern: ^[\s\S]*$
-            type: string
-            x-coralogix-presence: true
+        - $ref: '#/components/parameters/id_4'
         - description: Whether to include testing revisions in the results.
           in: query
           name: include_testing_revisions
@@ -18778,7 +18754,7 @@ paths:
         - `outbound-webhooks:UpdateConfig`
       operationId: OutgoingWebhooksService_DeleteOutgoingWebhook
       parameters:
-        - $ref: '#/components/parameters/id_5'
+        - $ref: '#/components/parameters/id_6'
       responses:
         '200':
           content:
@@ -18818,7 +18794,7 @@ paths:
         - `outbound-webhooks:ReadConfig`
       operationId: OutgoingWebhooksService_TestExistingOutgoingWebhook
       parameters:
-        - $ref: '#/components/parameters/id_5'
+        - $ref: '#/components/parameters/id_6'
       responses:
         '200':
           content:
@@ -19507,7 +19483,7 @@ paths:
       description: Returns the details of the specified notification connector.
       operationId: ConnectorsService_GetConnector
       parameters:
-        - $ref: '#/components/parameters/id_4'
+        - $ref: '#/components/parameters/id_5'
       responses:
         '200':
           content:
@@ -19522,7 +19498,7 @@ paths:
       description: Deletes the notification connector with the specified ID.
       operationId: ConnectorsService_DeleteConnector
       parameters:
-        - $ref: '#/components/parameters/id_6'
+        - $ref: '#/components/parameters/id_7'
       responses:
         '200':
           content:
@@ -19644,7 +19620,7 @@ paths:
         connector; secret values never pass through this API.
       operationId: ConnectorsService_GetConnectorEditLink
       parameters:
-        - $ref: '#/components/parameters/id_4'
+        - $ref: '#/components/parameters/id_5'
       responses:
         '200':
           content:
@@ -19687,7 +19663,7 @@ paths:
       description: Returns a secret-free summary of a single connector.
       operationId: ConnectorsService_GetConnectorSummary
       parameters:
-        - $ref: '#/components/parameters/id_4'
+        - $ref: '#/components/parameters/id_5'
       responses:
         '200':
           content:
@@ -20109,7 +20085,7 @@ paths:
       description: Deletes the custom notification preset with the specified ID.
       operationId: PresetsService_DeleteCustomPreset
       parameters:
-        - $ref: '#/components/parameters/id_6'
+        - $ref: '#/components/parameters/id_7'
       responses:
         '200':
           content:
@@ -20687,7 +20663,7 @@ paths:
       description: Deletes the notification router with the specified ID.
       operationId: GlobalRoutersService_DeleteGlobalRouter
       parameters:
-        - $ref: '#/components/parameters/id_6'
+        - $ref: '#/components/parameters/id_7'
       responses:
         '200':
           content:
@@ -68693,6 +68669,20 @@ components:
     id_4:
       name: id
       in: path
+      description: The integration type key, such as `gitlab` or `slack`.
+      required: true
+      schema:
+        description: The integration type key, such as `gitlab` or `slack`.
+        examples:
+          - gitlab
+        maxLength: 65535
+        minLength: 0
+        pattern: ^[\s\S]*$
+        type: string
+        x-coralogix-presence: true
+    id_5:
+      name: id
+      in: path
       description: The unique identifier of the connector.
       required: true
       schema:
@@ -68701,7 +68691,7 @@ components:
         pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*$
         type: string
         description: The unique identifier of the connector.
-    id_5:
+    id_6:
       name: id
       in: path
       description: Unique identifier.
@@ -68713,7 +68703,7 @@ components:
         minLength: 0
         type: string
         x-coralogix-presence: true
-    id_6:
+    id_7:
       name: id
       in: path
       description: Unique identifier.

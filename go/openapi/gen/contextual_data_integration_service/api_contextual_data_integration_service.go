@@ -193,7 +193,7 @@ Requires the following permissions:
 - `contextual-data:ReadConfig`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id The unique identifier of the contextual data integration definition.
+ @param id The integration type key, such as `gitlab` or `slack`.
  @return ApiContextualDataIntegrationServiceGetContextualDataIntegrationDefinitionRequest
 */
 func (a *ContextualDataIntegrationServiceAPIService) ContextualDataIntegrationServiceGetContextualDataIntegrationDefinition(ctx context.Context, id string) ApiContextualDataIntegrationServiceGetContextualDataIntegrationDefinitionRequest {
@@ -343,13 +343,13 @@ func (r ApiContextualDataIntegrationServiceGetContextualDataIntegrationDetailsRe
 /*
 ContextualDataIntegrationServiceGetContextualDataIntegrationDetails Get contextual data integration details
 
-Returns the details of the specified contextual data integration.
+Returns the details of the specified contextual data integration type.
 
 Requires the following permissions:
 - `contextual-data:ReadConfig`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id The unique identifier of the contextual data integration.
+ @param id The integration type key, such as `gitlab` or `slack`.
  @return ApiContextualDataIntegrationServiceGetContextualDataIntegrationDetailsRequest
 */
 func (a *ContextualDataIntegrationServiceAPIService) ContextualDataIntegrationServiceGetContextualDataIntegrationDetails(ctx context.Context, id string) ApiContextualDataIntegrationServiceGetContextualDataIntegrationDetailsRequest {

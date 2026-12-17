@@ -314,7 +314,7 @@
         "operationId": "ConnectorsService_GetConnector",
         "parameters": [
           {
-            "$ref": "#/components/parameters/id_4"
+            "$ref": "#/components/parameters/id_5"
           }
         ],
         "responses": {
@@ -339,7 +339,7 @@
         "operationId": "ConnectorsService_DeleteConnector",
         "parameters": [
           {
-            "$ref": "#/components/parameters/id_6"
+            "$ref": "#/components/parameters/id_7"
           }
         ],
         "responses": {
@@ -492,7 +492,7 @@
         "operationId": "ConnectorsService_GetConnectorEditLink",
         "parameters": [
           {
-            "$ref": "#/components/parameters/id_4"
+            "$ref": "#/components/parameters/id_5"
           }
         ],
         "responses": {
@@ -562,7 +562,7 @@
         "operationId": "ConnectorsService_GetConnectorSummary",
         "parameters": [
           {
-            "$ref": "#/components/parameters/id_4"
+            "$ref": "#/components/parameters/id_5"
           }
         ],
         "responses": {
@@ -1687,7 +1687,7 @@
       }
     },
     "parameters": {
-      "id_4": {
+      "id_5": {
         "name": "id",
         "in": "path",
         "description": "The unique identifier of the connector.",
@@ -1700,7 +1700,7 @@
           "description": "The unique identifier of the connector."
         }
       },
-      "id_6": {
+      "id_7": {
         "name": "id",
         "in": "path",
         "description": "Unique identifier.",
