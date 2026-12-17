@@ -90,7 +90,7 @@ Class | Method | HTTP request | Description
 *ConnectorsServiceAPI* | [**ConnectorsServiceInitializeConnectorUpdate**](docs/ConnectorsServiceAPI.md#connectorsserviceinitializeconnectorupdate) | **Post** /notifications/notification-center/v1/connectors:initializeUpdate | Initialize a Connector Update
 *ConnectorsServiceAPI* | [**ConnectorsServiceListConnectorSummaries**](docs/ConnectorsServiceAPI.md#connectorsservicelistconnectorsummaries) | **Get** /notifications/notification-center/v1/connectors/list/summaries | List Connector Summaries
 *ConnectorsServiceAPI* | [**ConnectorsServiceListConnectors**](docs/ConnectorsServiceAPI.md#connectorsservicelistconnectors) | **Get** /notifications/notification-center/v1/connectors | List Connectors
-*ConnectorsServiceAPI* | [**ConnectorsServiceReplaceConnector**](docs/ConnectorsServiceAPI.md#connectorsservicereplaceconnector) | **Put** /notifications/notification-center/v1/connectors | Replace a Connector
+*ConnectorsServiceAPI* | [**ConnectorsServiceUpdateConnector**](docs/ConnectorsServiceAPI.md#connectorsserviceupdateconnector) | **Patch** /notifications/notification-center/v1/connectors/{id} | Update a Connector
 
 
 ## Documentation For Models
@@ -101,6 +101,7 @@ Class | Method | HTTP request | Description
  - [ConnectorConfig](docs/ConnectorConfig.md)
  - [ConnectorSummary](docs/ConnectorSummary.md)
  - [ConnectorTypeSummary](docs/ConnectorTypeSummary.md)
+ - [ConnectorUpdate](docs/ConnectorUpdate.md)
  - [ConnectorView](docs/ConnectorView.md)
  - [CreateConnectorRequest](docs/CreateConnectorRequest.md)
  - [CreateConnectorResponse](docs/CreateConnectorResponse.md)
@@ -126,8 +127,6 @@ Class | Method | HTTP request | Description
  - [NotificationCenterConnectorConfigField](docs/NotificationCenterConnectorConfigField.md)
  - [NotificationCenterConnectorType](docs/NotificationCenterConnectorType.md)
  - [NotificationCenterEntityType](docs/NotificationCenterEntityType.md)
- - [ReplaceConnectorRequest](docs/ReplaceConnectorRequest.md)
- - [ReplaceConnectorResponse](docs/ReplaceConnectorResponse.md)
  - [TemplatedConnectorConfigField](docs/TemplatedConnectorConfigField.md)
  - [V3FilterOperator](docs/V3FilterOperator.md)
 

@@ -24,6 +24,8 @@ var _ MappedNullable = &ConnectorSummary{}
 
 // ConnectorSummary A summary of a connector, excluding sensitive configuration values.
 type ConnectorSummary struct {
+	// Whether routers may override this connector's destination (for example a different Slack channel or email address).
+	AllowDestinationOverrides *bool `json:"allowDestinationOverrides,omitempty"`
 	// The config overrides. Omitted in the `BASIC` List view.
 	ConfigOverrides []EntityTypeConfigOverrides `json:"configOverrides,omitempty"`
 	// The connector config. Omitted in the `BASIC` List view.
@@ -66,6 +68,38 @@ func NewConnectorSummary(name string, type_ NotificationCenterConnectorType) *Co
 func NewConnectorSummaryWithDefaults() *ConnectorSummary {
 	this := ConnectorSummary{}
 	return &this
+}
+
+// GetAllowDestinationOverrides returns the AllowDestinationOverrides field value if set, zero value otherwise.
+func (o *ConnectorSummary) GetAllowDestinationOverrides() bool {
+	if o == nil || IsNil(o.AllowDestinationOverrides) {
+		var ret bool
+		return ret
+	}
+	return *o.AllowDestinationOverrides
+}
+
+// GetAllowDestinationOverridesOk returns a tuple with the AllowDestinationOverrides field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConnectorSummary) GetAllowDestinationOverridesOk() (*bool, bool) {
+	if o == nil || IsNil(o.AllowDestinationOverrides) {
+		return nil, false
+	}
+	return o.AllowDestinationOverrides, true
+}
+
+// HasAllowDestinationOverrides returns a boolean if a field has been set.
+func (o *ConnectorSummary) HasAllowDestinationOverrides() bool {
+	if o != nil && !IsNil(o.AllowDestinationOverrides) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowDestinationOverrides gets a reference to the given bool and assigns it to the AllowDestinationOverrides field.
+func (o *ConnectorSummary) SetAllowDestinationOverrides(v bool) {
+	o.AllowDestinationOverrides = &v
 }
 
 // GetConfigOverrides returns the ConfigOverrides field value if set, zero value otherwise.
@@ -382,6 +416,9 @@ func (o ConnectorSummary) MarshalJSON() ([]byte, error) {
 
 func (o ConnectorSummary) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AllowDestinationOverrides) {
+		toSerialize["allowDestinationOverrides"] = o.AllowDestinationOverrides
+	}
 	if !IsNil(o.ConfigOverrides) {
 		toSerialize["configOverrides"] = o.ConfigOverrides
 	}
@@ -453,6 +490,7 @@ func (o *ConnectorSummary) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "allowDestinationOverrides")
 		delete(additionalProperties, "configOverrides")
 		delete(additionalProperties, "connectorConfig")
 		delete(additionalProperties, "createTime")

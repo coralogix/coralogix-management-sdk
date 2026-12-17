@@ -19336,32 +19336,6 @@ paths:
       summary: List Connectors
       tags:
         - Connectors service
-    put:
-      description: Updates an existing notification connector.
-      operationId: ConnectorsService_ReplaceConnector
-      requestBody:
-        content:
-          application/json:
-            schema:
-              description: Request to replace an existing connector
-              properties:
-                connector:
-                  $ref: '#/components/schemas/Connector'
-              required:
-                - connector
-              title: Replace Connector Request
-              type: object
-        required: true
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReplaceConnectorResponse'
-          description: ''
-      summary: Replace a Connector
-      tags:
-        - Connectors service
     post:
       description: Creates a new notification connector.
       operationId: ConnectorsService_CreateConnector
@@ -19557,6 +19531,109 @@ paths:
                 $ref: '#/components/schemas/DeleteConnectorResponse'
           description: ''
       summary: Delete a Connector
+      tags:
+        - Connectors service
+    patch:
+      description: >-
+        Updates an existing notification connector. Only the fields listed in
+        update_mask are changed; all other fields keep their stored values.
+      operationId: ConnectorsService_UpdateConnector
+      parameters:
+        - description: Unique identifier of the connector.
+          in: path
+          name: id
+          required: true
+          schema:
+            description: Unique identifier of the connector.
+            maxLength: 128
+            minLength: 1
+            pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*$
+            type: string
+        - description: >-
+            Comma-separated JSON field names of the connector to update: name,
+            description, connectorConfig, configOverrides,
+            allowDestinationOverrides. Fields outside the mask stay unchanged. *
+            and an empty mask return 400.
+          in: query
+          name: update_mask
+          required: true
+          schema:
+            description: >-
+              Comma-separated JSON field names of the connector to update: name,
+              description, connectorConfig, configOverrides,
+              allowDestinationOverrides. Fields outside the mask stay unchanged.
+              * and an empty mask return 400.
+            maxLength: 512
+            minLength: 1
+            pattern: ^[A-Za-z_][A-Za-z0-9_.]*(,[A-Za-z_][A-Za-z0-9_.]*)*$
+            type: string
+            x-coralogix-presence: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              description: >-
+                Connector field values for an update. Only fields listed in
+                update_mask are applied.
+              properties:
+                allowDestinationOverrides:
+                  default: false
+                  description: >-
+                    Whether routers may override this connector's destination
+                    (for example a different Slack channel or email address).
+                    When listed in update_mask, omitting the value sets false.
+                  type: boolean
+                  x-coralogix-presence: true
+                configOverrides:
+                  description: The config overrides. Replaces the whole list.
+                  items:
+                    $ref: '#/components/schemas/EntityTypeConfigOverrides'
+                  maxItems: 100
+                  minItems: 0
+                  type: array
+                connectorConfig:
+                  allOf:
+                    - $ref: '#/components/schemas/ConnectorConfig'
+                  description: The connector config.
+                description:
+                  description: Human-readable description.
+                  maxLength: 5000
+                  minLength: 0
+                  pattern: ^[\s\S]*$
+                  type: string
+                name:
+                  description: Display name.
+                  maxLength: 200
+                  minLength: 1
+                  pattern: ^[\s\S]+$
+                  type: string
+              title: Connector Update
+              type: object
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                allowDestinationOverrides: true
+                connectorConfig:
+                  fields:
+                    - fieldName: integrationId
+                      value: slack-prod
+                    - fieldName: channel
+                      value: prod-alerts
+                createTime: '2025-09-22T10:30:00Z'
+                description: Connector for team notifications
+                id: a16e24c8-4db2-4abf-ba3c-c9e1fc35a3b9
+                name: My Slack Connector
+                teamId: 12345
+                type: SLACK
+                updateTime: '2025-09-23T08:15:00Z'
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Connector'
+                description: The updated connector.
+          description: ''
+      summary: Update a Connector
       tags:
         - Connectors service
   /notifications/notification-center/v1/connectors/{id}/edit-link:
@@ -34284,6 +34361,17 @@ components:
         - type
       type: object
       properties:
+        allowDestinationOverrides:
+          default: false
+          description: >-
+            Whether routers may override this connector's destination (for
+            example a different Slack channel or email address). Defaults to
+            false on create. On replace (PUT), leaving it out keeps the stored
+            value. On update (PATCH), it changes only when
+            `allowDestinationOverrides` is in `update_mask`, and omitting its
+            value there sets false.
+          type: boolean
+          x-coralogix-presence: true
         configOverrides:
           maxItems: 100
           minItems: 0
@@ -34526,6 +34614,12 @@ components:
         - type
       type: object
       properties:
+        allowDestinationOverrides:
+          description: >-
+            Whether routers may override this connector's destination (for
+            example a different Slack channel or email address).
+          type: boolean
+          x-coralogix-presence: true
         configOverrides:
           maxItems: 100
           minItems: 0
@@ -56949,17 +57043,6 @@ components:
       description: >-
         This data structure represents the response to replace company IP access
         settings.
-    ReplaceConnectorResponse:
-      title: Replace Connector Response
-      type: object
-      properties:
-        connector:
-          $ref: '#/components/schemas/Connector'
-      description: Response containing the updated connector
-      externalDocs:
-        description: Find out more about notification center
-        url: >-
-          https://coralogix.com/docs/user-guides/notification-center/introduction/welcome/
     ReplaceCustomPresetResponse:
       title: Replace Custom Preset Response
       type: object
