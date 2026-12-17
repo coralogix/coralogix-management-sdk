@@ -25,7 +25,7 @@ var _ MappedNullable = &CustomResolutionCode{}
 type CustomResolutionCode struct {
 	// Whether this resolution code is available for selection. An omitted value is false.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id.
+	// Unique identifier of the custom resolution code. The server assigns it, and every read returns it. A code keeps its id while its label stays the same, ignoring case. A code with a changed label gets a new id.
 	Id string `json:"id" validate:"regexp=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"`
 	// Label of the custom resolution code.
 	Label string `json:"label" validate:"regexp=^[\\s\\S]*$"`
