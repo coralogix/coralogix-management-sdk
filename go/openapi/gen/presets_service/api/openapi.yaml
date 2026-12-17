@@ -52,7 +52,7 @@
         "operationId": "PresetsService_DeleteCustomPreset",
         "parameters": [
           {
-            "$ref": "#/components/parameters/id_6"
+            "$ref": "#/components/parameters/id_7"
           }
         ],
         "responses": {
@@ -1134,7 +1134,7 @@
       }
     },
     "parameters": {
-      "id_6": {
+      "id_7": {
         "name": "id",
         "in": "path",
         "description": "Unique identifier.",
