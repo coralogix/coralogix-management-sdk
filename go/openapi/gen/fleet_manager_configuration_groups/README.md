@@ -89,7 +89,10 @@ Class | Method | HTTP request | Description
 
  - [AgentSelectorRequest](docs/AgentSelectorRequest.md)
  - [AgentSelectorResponse](docs/AgentSelectorResponse.md)
+ - [BatchedCollectorRollout](docs/BatchedCollectorRollout.md)
  - [ChartName](docs/ChartName.md)
+ - [CollectorRollout](docs/CollectorRollout.md)
+ - [CollectorUpgrade](docs/CollectorUpgrade.md)
  - [ConfigurationFamily](docs/ConfigurationFamily.md)
  - [ConfigurationFamilyCreate](docs/ConfigurationFamilyCreate.md)
  - [ConfigurationFamilySource](docs/ConfigurationFamilySource.md)

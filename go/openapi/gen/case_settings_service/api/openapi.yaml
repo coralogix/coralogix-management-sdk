@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "",
+    "title": "Coralogix Management API",
     "version": "1.0.0"
   },
   "paths": {
@@ -1888,12 +1888,14 @@
         "type": "object",
         "properties": {
           "items": {
-            "minItems": 0,
-            "type": "array",
+            "description": "List of EntityLabels (Key/Value) to filter to, as a set: duplicates are rejected, and the response returns the items sorted by key and then value. Passing empty list here means no alerts will be processed.",
             "items": {
               "$ref": "#/components/schemas/v1.KeyValue"
             },
-            "description": "List of EntityLabels (Key/Value) to filter to. Passing empty list here means no alerts will be processed."
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-coralogix-collection": "set"
           }
         },
         "description": "An explicit list of entity label key-value pairs to include in the filter."
@@ -2127,12 +2129,14 @@
         "type": "object",
         "properties": {
           "items": {
-            "minItems": 0,
-            "type": "array",
+            "description": "List of IndicatorPriorities to filter to, as a set: duplicates are rejected, and the response returns the items in priority order. Passing empty list here means no alerts will be processed.",
             "items": {
               "$ref": "#/components/schemas/IndicatorPriority"
             },
-            "description": "List of IndicatorPriorities to filter to. Passing empty list here means no alerts will be processed."
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-coralogix-collection": "set"
           }
         },
         "description": "Entity label filter.values."

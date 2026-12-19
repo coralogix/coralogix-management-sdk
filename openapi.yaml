@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: ''
+  title: Coralogix Management API
   version: 1.0.0
 security:
   - apiKeyAuth: []
@@ -145,6 +145,10 @@ tags:
     externalDocs:
       description: Find out more about incident management in our documentation
       url: https://coralogix.com/docs/user-guides/alerting/incidents/
+  - name: Infrastructure Health Rules Service
+    description: >-
+      Manage infrastructure health rules: which built-in health policies run on
+      which resources.
   - name: Integration service
     description: A service that enables querying for integration information.
     externalDocs:
@@ -9710,9 +9714,9 @@ paths:
       description: >-
         Checks a dashboard definition or an existing dashboard by id and returns
         validation issues without persisting changes. Create and replace don't
-        run these query checks: they enforce the dashboard's schema and field
-        rules, but a definition this endpoint rejects is still saved, and the
-        widget then fails in the dashboard.
+        reject a definition for these issues: they enforce the dashboard's
+        schema and field rules, but a definition this endpoint reports issues
+        for is still saved, and the widget then fails in the dashboard.
 
 
         Requires the following permissions:
@@ -9812,11 +9816,10 @@ paths:
         request is stored; one equal to the stored policy is accepted and leaves
         it unchanged. Policies are compared as JSON, so formatting alone is not
         a change. A request that sends only `accessPolicy` creates no new
-        dashboard version. Create and replace don't check your queries: they
-        enforce the dashboard's schema and field rules, but they don't compile
-        widget query text or resolve variable references. A definition that
-        `POST /dashboards/check/v1` rejects for a broken query or an undefined
-        variable is still saved, and the widget then fails in the dashboard.
+        dashboard version. A broken query doesn't block create or replace: they
+        enforce the dashboard's schema and field rules, and a definition that
+        `POST /dashboards/check/v1` reports a broken query or an undefined
+        variable for is still saved, and the widget then fails in the dashboard.
         Call check first.
 
 
@@ -9940,12 +9943,11 @@ paths:
         - access-policies:UpdateAll
     post:
       description: >-
-        Creates a new dashboard. Create and replace don't check your queries:
-        they enforce the dashboard's schema and field rules, but they don't
-        compile widget query text or resolve variable references. A definition
-        that `POST /dashboards/check/v1` rejects for a broken query or an
-        undefined variable is still saved, and the widget then fails in the
-        dashboard. Call check first.
+        Creates a new dashboard. A broken query doesn't block create or replace:
+        they enforce the dashboard's schema and field rules, and a definition
+        that `POST /dashboards/check/v1` reports a broken query or an undefined
+        variable for is still saved, and the widget then fails in the dashboard.
+        Call check first.
 
 
         Requires the following permissions:
@@ -15519,44 +15521,12 @@ paths:
             properties:
               contextualLabels:
                 additionalProperties:
-                  description: Represents contextual label values for filtering incidents
-                  properties:
-                    contextualLabelValues:
-                      description: The contextual label values.
-                      items:
-                        description: The contextual label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - contextualLabelValues
-                  title: Contextual label values
-                  type: object
+                  $ref: '#/components/schemas/ContextualLabelValues'
                 description: The contextual labels of the incident
                 type: object
               displayLabels:
                 additionalProperties:
-                  description: Represents display label values for filtering incidents
-                  properties:
-                    displayLabelValues:
-                      description: The display label values.
-                      items:
-                        description: The display label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - displayLabelValues
-                  title: Display label values
-                  type: object
+                  $ref: '#/components/schemas/DisplayLabelValues'
                 description: The display labels of the incident
                 type: object
               isMuted:
@@ -15589,25 +15559,9 @@ paths:
                 minItems: 0
                 type: array
               timestamp:
-                description: Represents a time range with start and end timestamps
-                properties:
-                  endTime:
-                    description: End time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                  startTime:
-                    description: Start time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                required:
-                  - startTime
-                  - endTime
-                title: Time range
-                type: object
+                allOf:
+                  - $ref: '#/components/schemas/v1.TimeRange'
+                description: The time range of the incident
             title: Incident event query filter
             type: object
         - description: >-
@@ -15710,44 +15664,12 @@ paths:
             properties:
               contextualLabels:
                 additionalProperties:
-                  description: Represents contextual label values for filtering incidents
-                  properties:
-                    contextualLabelValues:
-                      description: The contextual label values.
-                      items:
-                        description: The contextual label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - contextualLabelValues
-                  title: Contextual label values
-                  type: object
+                  $ref: '#/components/schemas/ContextualLabelValues'
                 description: The contextual labels of the incident
                 type: object
               displayLabels:
                 additionalProperties:
-                  description: Represents display label values for filtering incidents
-                  properties:
-                    displayLabelValues:
-                      description: The display label values.
-                      items:
-                        description: The display label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - displayLabelValues
-                  title: Display label values
-                  type: object
+                  $ref: '#/components/schemas/DisplayLabelValues'
                 description: The display labels of the incident
                 type: object
               isMuted:
@@ -15780,25 +15702,9 @@ paths:
                 minItems: 0
                 type: array
               timestamp:
-                description: Represents a time range with start and end timestamps
-                properties:
-                  endTime:
-                    description: End time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                  startTime:
-                    description: Start time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                required:
-                  - startTime
-                  - endTime
-                title: Time range
-                type: object
+                allOf:
+                  - $ref: '#/components/schemas/v1.TimeRange'
+                description: The time range of the incident
             title: Incident event query filter
             type: object
       responses:
@@ -16034,44 +15940,12 @@ paths:
             properties:
               contextualLabels:
                 additionalProperties:
-                  description: Represents contextual label values for filtering incidents
-                  properties:
-                    contextualLabelValues:
-                      description: The contextual label values.
-                      items:
-                        description: The contextual label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - contextualLabelValues
-                  title: Contextual label values
-                  type: object
+                  $ref: '#/components/schemas/ContextualLabelValues'
                 description: The contextual labels of the incident
                 type: object
               displayLabels:
                 additionalProperties:
-                  description: Represents display label values for filtering incidents
-                  properties:
-                    displayLabelValues:
-                      description: The display label values.
-                      items:
-                        description: The display label values.
-                        maxLength: 4096
-                        minLength: 0
-                        pattern: ^[\s\S]*$
-                        type: string
-                      maxItems: 1000
-                      minItems: 0
-                      type: array
-                  required:
-                    - displayLabelValues
-                  title: Display label values
-                  type: object
+                  $ref: '#/components/schemas/DisplayLabelValues'
                 description: The display labels of the incident
                 type: object
               isMuted:
@@ -16104,25 +15978,9 @@ paths:
                 minItems: 0
                 type: array
               timestamp:
-                description: Represents a time range with start and end timestamps
-                properties:
-                  endTime:
-                    description: End time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                  startTime:
-                    description: Start time of the range
-                    format: date-time
-                    minLength: 0
-                    type: string
-                    x-coralogix-presence: true
-                required:
-                  - startTime
-                  - endTime
-                title: Time range
-                type: object
+                allOf:
+                  - $ref: '#/components/schemas/v1.TimeRange'
+                description: The time range of the incident
             title: Incident event query filter
             type: object
       responses:
@@ -16706,6 +16564,84 @@ paths:
         - Incidents service
       x-coralogixPermissions:
         - incidents:read
+  /infrastructure/health-policies/v1:
+    get:
+      description: >-
+        Lists the built-in health policies, all of them or those of one resource
+        type. A health rule links these policies by ID.
+
+
+        Requires the following permissions:
+
+        - `infrastructure-health-rules:Read`
+      operationId: HealthPolicyService_ListBuiltInHealthPolicies
+      parameters:
+        - description: >-
+            Return only the policies of this resource type, such as
+            k8s_cluster_name:k8s_deployment_name:k8s_namespace_name. Omitted:
+            every built-in policy.
+          in: query
+          name: resource_type
+          required: false
+          schema:
+            description: >-
+              Return only the policies of this resource type, such as
+              k8s_cluster_name:k8s_deployment_name:k8s_namespace_name. Omitted:
+              every built-in policy.
+            maxLength: 256
+            minLength: 1
+            pattern: ^[\s\S]*$
+            type: string
+            x-coralogix-presence: true
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                policies:
+                  - description: >-
+                      The pods of the deployment use more than the threshold of
+                      their CPU limits.
+                    enabled: true
+                    id: 0193c2a4-5b6c-7d8e-9f01-23456789ab01
+                    name: Pod CPU utilization high
+                    resourceType: k8s_cluster_name:k8s_deployment_name:k8s_namespace_name
+                    semanticKey: cpu_utilization_threshold
+                    threshold: 0.8
+                    thresholdUnit: THRESHOLD_UNIT_RATIO
+              schema:
+                $ref: '#/components/schemas/ListBuiltInHealthPoliciesResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Unauthorized request
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Internal server error
+      summary: List built-in health policies
+      tags:
+        - Infrastructure Health Rules Service
+      x-coralogixPermissions:
+        - infrastructure-health-rules:Read
+      x-stability: preview
   /integrations/contextual-data/v1:
     get:
       description: |-
@@ -30288,6 +30224,26 @@ components:
             $ref: '#/components/schemas/Slo'
           description: The slos.
       description: Response containing a batch of SLOs and any IDs not found.
+    BatchedCollectorRollout:
+      required:
+        - stepPercent
+      type: object
+      properties:
+        stepPercent:
+          description: Percentage of matching agents admitted per batch.
+          examples:
+            - 25
+          format: int32
+          maximum: 100
+          minimum: 1
+          type: integer
+          x-coralogix-iac:
+            examples:
+              - 25
+              - 50
+      description: >-
+        Upgrades matching agents in batches. The next batch opens only when
+        every agent of the current batch succeeded.
     BlockParameters:
       required:
         - rule
@@ -30487,6 +30443,74 @@ components:
             - $ref: '#/components/schemas/UsageTimestampRange'
           description: Half-open timestamp range for this bucket.
       description: A single time bucket of grouped usage entries.
+    BuiltInHealthPolicy:
+      required:
+        - id
+        - resourceType
+        - name
+        - enabled
+      type: object
+      properties:
+        description:
+          description: What the policy checks.
+          maxLength: 4096
+          minLength: 0
+          pattern: ^[\s\S]*$
+          type: string
+          x-coralogix-presence: true
+        enabled:
+          type: boolean
+          description: Whether the policy is enabled in the catalog.
+        id:
+          maxLength: 36
+          minLength: 36
+          pattern: >-
+            ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+          type: string
+          description: Built-in policy ID.
+        name:
+          maxLength: 256
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: Display name of the policy.
+        resourceType:
+          maxLength: 256
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          description: >-
+            Resource type the policy applies to. The identity keys of the
+            resource, sorted and joined with ':', such as
+            k8s_cluster_name:k8s_deployment_name:k8s_namespace_name for
+            Kubernetes deployments or host_id for hosts.
+        semanticKey:
+          description: >-
+            Key of the policy's threshold, such as cpu_utilization_threshold. A
+            health rule that overrides the threshold names it by this key.
+            Absent when the policy has no threshold to override.
+          maxLength: 256
+          minLength: 1
+          pattern: ^[\s\S]*$
+          type: string
+          x-coralogix-presence: true
+        threshold:
+          description: >-
+            Default threshold of the policy, in the unit that thresholdUnit
+            names. Set only when a health rule can override it; absent when the
+            policy has no threshold to override.
+          format: double
+          type: number
+          x-coralogix-presence: true
+        thresholdUnit:
+          allOf:
+            - $ref: '#/components/schemas/ThresholdUnit'
+          description: >-
+            Unit of threshold, and of the value a health rule sends to override
+            it. THRESHOLD_UNIT_UNSPECIFIED when the threshold is a plain number
+            with no unit, such as a count of restarts, and when the policy has
+            no threshold to override.
+      description: A built-in health policy.
     BulkAcknowledgeResponse:
       title: Bulk acknowledge response
       required:
@@ -32956,6 +32980,89 @@ components:
         - UNAVAILABLE
         - DATA_LOSS
       type: string
+    CollectorRollout:
+      required:
+        - pending
+        - inProgress
+        - succeeded
+        - failed
+      type: object
+      properties:
+        estimatedTotalAgents:
+          description: >-
+            Estimated number of agents the upgrade targets. Absent while the
+            estimate is not yet known.
+          examples:
+            - '100'
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          x-coralogix-presence: true
+        failed:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: >-
+            Agents whose install or configuration failed. A failed agent blocks
+            the next batch.
+          examples:
+            - '2'
+        inProgress:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: >-
+            Agents offered the upgrade that are downloading or installing it, or
+            have not applied the family's configuration yet.
+          examples:
+            - '10'
+        pending:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: Agents waiting for a batch.
+          examples:
+            - '40'
+        succeeded:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: >-
+            Agents running the target version with the family's configuration
+            applied.
+          examples:
+            - '48'
+      description: >-
+        Agent counts of a Collector upgrade. Only agents that reported in the
+        last 6 minutes are counted.
+    CollectorUpgrade:
+      type: object
+      oneOf:
+        - required:
+            - simple
+          type: object
+        - required:
+            - batched
+          type: object
+      properties:
+        batched:
+          allOf:
+            - $ref: '#/components/schemas/BatchedCollectorRollout'
+          description: Offers the upgrade to a percentage of matching agents per batch.
+        simple:
+          allOf:
+            - $ref: '#/components/schemas/SimpleCollectorRollout'
+          description: Offers the upgrade to every matching agent at once.
+      description: >-
+        Upgrades matching agents to the family's Collector version. Agents need
+        a Supervisor that installs OpAMP packages and network access to
+        github.com, where the release binaries are hosted. The version must have
+        a published Collector package.
     ColorApplyTarget:
       enum:
         - COLOR_APPLY_TARGET_UNSPECIFIED
@@ -33501,6 +33608,13 @@ components:
           description: >-
             Inputs of a configuration family defined directly by its remote
             configurations; present when the family has no chartName.
+        rollout:
+          allOf:
+            - $ref: '#/components/schemas/CollectorRollout'
+          description: >-
+            Upgrade progress of this family's agents. Returned only by Get
+            configuration group, for a family with an upgrade.
+          readOnly: true
         sources:
           maxItems: 128
           minItems: 0
@@ -33508,6 +33622,12 @@ components:
           items:
             $ref: '#/components/schemas/ConfigurationFamilySource'
           description: Immutable inputs that produced this configuration family version.
+        upgrade:
+          allOf:
+            - $ref: '#/components/schemas/CollectorUpgrade'
+          description: >-
+            Collector upgrade setting of this family; absent when the family
+            does not upgrade agents.
         version:
           maxLength: 256
           minLength: 1
@@ -33561,6 +33681,17 @@ components:
           description: >-
             Configuration family defined directly by its remote configurations,
             each with an OTel Collector configuration and an agent selector.
+        upgrade:
+          allOf:
+            - $ref: '#/components/schemas/CollectorUpgrade'
+          description: >-
+            Upgrades matching agents to the family's Collector version when the
+            family is active. A raw family needs collectorVersion; a preset
+            family upgrades to the Collector version of its chartVersion. With
+            an upgrade, agent selectors do not need to match service.version, so
+            agents on older versions match the family. When omitted, agents are
+            not upgraded and only agents on the family's Collector version match
+            it.
       description: >-
         An initial version of the group's configurations. Supply raw Collector
         configurations or preset template settings. The family starts inactive
@@ -33623,6 +33754,19 @@ components:
           description: >-
             Configuration family defined directly by its remote configurations,
             each with an OTel Collector configuration and an agent selector.
+        upgrade:
+          allOf:
+            - $ref: '#/components/schemas/CollectorUpgrade'
+          description: >-
+            Collector upgrade setting of the latest family. Include
+            family.upgrade in update_mask to set or replace it; listed without a
+            value, it turns upgrades off, and a raw family then needs agent
+            selectors whose service.version matches collectorVersion.
+            family.upgrade.simple and family.upgrade.batched switch the
+            strategy, and family.upgrade.batched.stepPercent changes the batch
+            size of a batched upgrade. A change creates a new configuration
+            family version with a new rollout. When family.upgrade is not in
+            update_mask, a new family version keeps the current upgrade setting.
       description: >-
         Latest configuration family field values for an update. Only fields
         listed in update_mask are applied.
@@ -39167,13 +39311,17 @@ components:
       type: object
       properties:
         items:
-          minItems: 0
-          type: array
+          description: >-
+            List of EntityLabels (Key/Value) to filter to, as a set: duplicates
+            are rejected, and the response returns the items sorted by key and
+            then value. Passing empty list here means no alerts will be
+            processed.
           items:
             $ref: '#/components/schemas/v1.KeyValue'
-          description: >-
-            List of EntityLabels (Key/Value) to filter to. Passing empty list
-            here means no alerts will be processed.
+          minItems: 0
+          type: array
+          uniqueItems: true
+          x-coralogix-collection: set
       description: >-
         An explicit list of entity label key-value pairs to include in the
         filter.
@@ -46619,13 +46767,16 @@ components:
       type: object
       properties:
         items:
-          minItems: 0
-          type: array
+          description: >-
+            List of IndicatorPriorities to filter to, as a set: duplicates are
+            rejected, and the response returns the items in priority order.
+            Passing empty list here means no alerts will be processed.
           items:
             $ref: '#/components/schemas/IndicatorPriority'
-          description: >-
-            List of IndicatorPriorities to filter to. Passing empty list here
-            means no alerts will be processed.
+          minItems: 0
+          type: array
+          uniqueItems: true
+          x-coralogix-collection: set
       description: Entity label filter.values.
     IndicatorState:
       title: Indicator state
@@ -48764,6 +48915,19 @@ components:
             $ref: '#/components/schemas/OutgoingWebhookExtendedSummary'
           description: The deployed.
       description: Response containing a list of all outgoing webhooks.
+    ListBuiltInHealthPoliciesResponse:
+      required:
+        - policies
+      type: object
+      properties:
+        policies:
+          maxItems: 1000
+          minItems: 0
+          type: array
+          items:
+            $ref: '#/components/schemas/BuiltInHealthPolicy'
+          description: The built-in policies.
+      description: Built-in health policies.
     ListCasesResponse:
       title: List cases response
       required:
@@ -59400,6 +59564,10 @@ components:
       type: object
       additionalProperties: false
       description: Configuration for the Sexism evaluation (no fields).
+    SimpleCollectorRollout:
+      type: object
+      additionalProperties: false
+      description: Upgrades every matching agent at once.
     SingleBooleanValue:
       title: Single boolean value
       type: object
@@ -62133,6 +62301,18 @@ components:
         - THRESHOLD_TYPE_ABSOLUTE
       type: string
       description: Threshold type.
+    ThresholdUnit:
+      enum:
+        - THRESHOLD_UNIT_UNSPECIFIED
+        - THRESHOLD_UNIT_RATIO
+        - THRESHOLD_UNIT_MILLICORES
+        - THRESHOLD_UNIT_BYTES
+      type: string
+      description: >-
+        Unit of a policy threshold. THRESHOLD_UNIT_RATIO: a fraction from 0 to
+        1, so 0.9 is 90%. THRESHOLD_UNIT_MILLICORES: thousandths of a CPU core.
+        THRESHOLD_UNIT_BYTES: bytes. THRESHOLD_UNIT_UNSPECIFIED: a plain number
+        with no unit, or no threshold.
     TimeDuration:
       title: Time duration
       type: object

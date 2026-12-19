@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "",
+    "title": "Coralogix Management API",
     "version": "1.0.0"
   },
   "paths": {
@@ -760,6 +760,31 @@
         "additionalProperties": false,
         "description": "Empty response returned after archiving a fleet-manager configuration group."
       },
+      "BatchedCollectorRollout": {
+        "required": [
+          "stepPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "stepPercent": {
+            "description": "Percentage of matching agents admitted per batch.",
+            "examples": [
+              25
+            ],
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "x-coralogix-iac": {
+              "examples": [
+                25,
+                50
+              ]
+            }
+          }
+        },
+        "description": "Upgrades matching agents in batches. The next batch opens only when every agent of the current batch succeeded."
+      },
       "ChartName": {
         "title": "Fleet-manager chart name",
         "enum": [
@@ -773,6 +798,105 @@
         ],
         "type": "string",
         "description": "Helm chart name for fleet-manager configuration families."
+      },
+      "CollectorRollout": {
+        "required": [
+          "pending",
+          "inProgress",
+          "succeeded",
+          "failed"
+        ],
+        "type": "object",
+        "properties": {
+          "estimatedTotalAgents": {
+            "description": "Estimated number of agents the upgrade targets. Absent while the estimate is not yet known.",
+            "examples": [
+              "100"
+            ],
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "failed": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents whose install or configuration failed. A failed agent blocks the next batch.",
+            "examples": [
+              "2"
+            ]
+          },
+          "inProgress": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents offered the upgrade that are downloading or installing it, or have not applied the family's configuration yet.",
+            "examples": [
+              "10"
+            ]
+          },
+          "pending": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents waiting for a batch.",
+            "examples": [
+              "40"
+            ]
+          },
+          "succeeded": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents running the target version with the family's configuration applied.",
+            "examples": [
+              "48"
+            ]
+          }
+        },
+        "description": "Agent counts of a Collector upgrade. Only agents that reported in the last 6 minutes are counted."
+      },
+      "CollectorUpgrade": {
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "simple"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "batched"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "batched": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BatchedCollectorRollout"
+              }
+            ],
+            "description": "Offers the upgrade to a percentage of matching agents per batch."
+          },
+          "simple": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SimpleCollectorRollout"
+              }
+            ],
+            "description": "Offers the upgrade to every matching agent at once."
+          }
+        },
+        "description": "Upgrades matching agents to the family's Collector version. Agents need a Supervisor that installs OpAMP packages and network access to github.com, where the release binaries are hosted. The version must have a published Collector package."
       },
       "ConfigurationFamily": {
         "required": [
@@ -879,6 +1003,15 @@
             ],
             "description": "Inputs of a configuration family defined directly by its remote configurations; present when the family has no chartName."
           },
+          "rollout": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectorRollout"
+              }
+            ],
+            "description": "Upgrade progress of this family's agents. Returned only by Get configuration group, for a family with an upgrade.",
+            "readOnly": true
+          },
           "sources": {
             "maxItems": 128,
             "minItems": 0,
@@ -887,6 +1020,14 @@
               "$ref": "#/components/schemas/ConfigurationFamilySource"
             },
             "description": "Immutable inputs that produced this configuration family version."
+          },
+          "upgrade": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectorUpgrade"
+              }
+            ],
+            "description": "Collector upgrade setting of this family; absent when the family does not upgrade agents."
           },
           "version": {
             "maxLength": 256,
@@ -950,6 +1091,14 @@
               }
             ],
             "description": "Configuration family defined directly by its remote configurations, each with an OTel Collector configuration and an agent selector."
+          },
+          "upgrade": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectorUpgrade"
+              }
+            ],
+            "description": "Upgrades matching agents to the family's Collector version when the family is active. A raw family needs collectorVersion; a preset family upgrades to the Collector version of its chartVersion. With an upgrade, agent selectors do not need to match service.version, so agents on older versions match the family. When omitted, agents are not upgraded and only agents on the family's Collector version match it."
           }
         },
         "description": "An initial version of the group's configurations. Supply raw Collector configurations or preset template settings. The family starts inactive unless active is true."
@@ -1039,6 +1188,14 @@
               }
             ],
             "description": "Configuration family defined directly by its remote configurations, each with an OTel Collector configuration and an agent selector."
+          },
+          "upgrade": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectorUpgrade"
+              }
+            ],
+            "description": "Collector upgrade setting of the latest family. Include family.upgrade in update_mask to set or replace it; listed without a value, it turns upgrades off, and a raw family then needs agent selectors whose service.version matches collectorVersion. family.upgrade.simple and family.upgrade.batched switch the strategy, and family.upgrade.batched.stepPercent changes the batch size of a batched upgrade. A change creates a new configuration family version with a new rollout. When family.upgrade is not in update_mask, a new family version keeps the current upgrade setting."
           }
         },
         "description": "Latest configuration family field values for an update. Only fields listed in update_mask are applied."
@@ -1765,6 +1922,11 @@
           }
         },
         "description": "A complete remote configuration in a replacement collection. Supply the YAML; entries are not patched by name. The agent selector is optional: an omitted or empty selector matches all agents."
+      },
+      "SimpleCollectorRollout": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Upgrades every matching agent at once."
       },
       "events.v3.FilterMatcher": {
         "enum": [
