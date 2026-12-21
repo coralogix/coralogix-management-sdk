@@ -4585,7 +4585,7 @@
           "UNIT_BITS_IEC_PER_SECOND"
         ],
         "type": "string",
-        "description": "Type of unit the gauge applies to query results.\n\nYou must provide a concrete value. Setting `UNIT_UNSPECIFIED` results in an error."
+        "description": "Unit the gauge applies to query results.\n\n`UNIT_NUMBER` is available on gauges only. \n\n`UNIT_DATETIME_ISO` reads the value as milliseconds elapsed the Unix epoch and renders an ISO 8601 date-time string."
       },
       "Geomap": {
         "type": "object",
@@ -15640,7 +15640,7 @@
           "UNIT_BITS_IEC_PER_SECOND"
         ],
         "type": "string",
-        "description": "Type of unit in which to return query results.\n\nSet `UNIT_CUSTOM` to use the widget's `customUnit` string."
+        "description": "Type of unit in which to return query results.\n\nSet `UNIT_CUSTOM` to use the widget's `customUnit` string.\n\n`UNIT_DATETIME_ISO` reads the value as milliseconds since the Unix epoch and renders an ISO 8601 date-time string.\n\nThere is no `UNIT_NUMBER` here — it belongs to the gauge's own `Unit` enum, and sending it to any other widget is rejected as an invalid enum value."
       },
       "events.v3.FilterMatcher": {
         "enum": [
@@ -15927,7 +15927,7 @@
                 "$ref": "#/components/schemas/Gauge.Unit"
               }
             ],
-            "description": "Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.\n\nTo set a plain number without specifying a unit, set `UNIT_NUMBER`.",
+            "description": "Value unit as defined in `Gauge.Unit`. \n\nSet `UNIT_CUSTOM` to append the gauge's `customUnit` string, or `UNIT_CUSTOM_PREFIX` to show it before the value. To set a plain number without specifying a unit, set `UNIT_NUMBER`.",
             "examples": [
               "3"
             ]

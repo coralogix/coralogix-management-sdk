@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// CommonUnit Type of unit in which to return query results.  Set `UNIT_CUSTOM` to use the widget's `customUnit` string.
+// CommonUnit Type of unit in which to return query results.  Set `UNIT_CUSTOM` to use the widget's `customUnit` string.  `UNIT_DATETIME_ISO` reads the value as milliseconds since the Unix epoch and renders an ISO 8601 date-time string.  There is no `UNIT_NUMBER` here — it belongs to the gauge's own `Unit` enum, and sending it to any other widget is rejected as an invalid enum value.
 type CommonUnit string
 
 // List of common.Unit
