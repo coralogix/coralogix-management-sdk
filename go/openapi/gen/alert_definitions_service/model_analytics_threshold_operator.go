@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// AnalyticsThresholdOperator The comparison operator applied to analytics threshold rules.
+// AnalyticsThresholdOperator Deprecated: use the `DATAPRIME_THRESHOLD_OPERATOR_*` values, in `operator` of `dataprimeResultCount` and in `condition.operator` of each `dataprimeThreshold` rule; `ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`. The comparison operator applied to analytics threshold rules.
 type AnalyticsThresholdOperator string
 
 // List of AnalyticsThresholdOperator

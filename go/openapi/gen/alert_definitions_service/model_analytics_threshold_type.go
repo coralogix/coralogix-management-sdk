@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsThresholdType type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsThresholdType{}
 
-// AnalyticsThresholdType Configuration for alerts that fire when a numeric column in a DataPrime query result violates a threshold
+// AnalyticsThresholdType Deprecated: use `dataprimeThreshold`. Move `operator` and `targetColumn` into each rule's `condition.operator` and `condition.targetExpression`, with `DATAPRIME_THRESHOLD_OPERATOR_*` values (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`); move the evaluation period from `evaluationPeriodMinutes` to `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert definition; drop `useRowsAsPermutations`, which is inferred from the query. Configuration for alerts that fire when a numeric column in a DataPrime query result violates a threshold
 type AnalyticsThresholdType struct {
 	// The DataPrime query to evaluate
 	DataprimeQuery *DataprimeAlertQuery `json:"dataprimeQuery,omitempty"`

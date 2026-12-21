@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsResultCountRule type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsResultCountRule{}
 
-// AnalyticsResultCountRule A rule that triggers the alert at its own priority when the number of query result rows meeting its condition compares to its count threshold as the alert's operator says
+// AnalyticsResultCountRule Deprecated: use the rules of `dataprimeResultCount`. A rule that triggers the alert at its own priority when the number of query result rows meeting its condition compares to its count threshold as the alert's operator says
 type AnalyticsResultCountRule struct {
 	// Which result rows the rule counts and the count it is compared against. When omitted, every result row counts and the count threshold is 0.
 	Condition *AnalyticsResultCountRuleCondition `json:"condition,omitempty"`

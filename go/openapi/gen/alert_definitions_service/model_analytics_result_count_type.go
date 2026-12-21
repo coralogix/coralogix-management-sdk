@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsResultCountType type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsResultCountType{}
 
-// AnalyticsResultCountType Configuration for analytics result count alerts that fire when the number of results a DataPrime query returns meets a condition, by default when it returns any result
+// AnalyticsResultCountType Deprecated: use `dataprimeResultCount`. Its `operator` takes `DATAPRIME_THRESHOLD_OPERATOR_*` values (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`), and the evaluation period moves from `evaluationPeriodMinutes` to `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert definition. Configuration for analytics result count alerts that fire when the number of results a DataPrime query returns meets a condition, by default when it returns any result
 type AnalyticsResultCountType struct {
 	// The DataPrime query to evaluate
 	DataprimeQuery *DataprimeAlertQuery `json:"dataprimeQuery,omitempty"`

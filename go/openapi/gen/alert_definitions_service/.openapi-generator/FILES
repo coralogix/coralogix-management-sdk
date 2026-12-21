@@ -76,6 +76,13 @@ model_burn_rate_type_single.go
 model_create_alert_def_response.go
 model_create_alert_definition_request.go
 model_dataprime_alert_query.go
+model_dataprime_result_count_rule.go
+model_dataprime_result_count_rule_condition.go
+model_dataprime_result_count_type.go
+model_dataprime_threshold_operator.go
+model_dataprime_threshold_rule.go
+model_dataprime_threshold_rule_condition.go
+model_dataprime_threshold_type.go
 model_day_of_week.go
 model_download_alerts_response.go
 model_duration_unit.go
@@ -83,6 +90,7 @@ model_enabled_count.go
 model_entity_label_count.go
 model_error.go
 model_error_budget_threshold.go
+model_evaluation_schedule.go
 model_events_v3_filter_matcher.go
 model_failed_to_create_alert_def.go
 model_failed_to_replace_alert_def.go
@@ -164,6 +172,7 @@ model_notification_destination.go
 model_notification_router.go
 model_notification_routing.go
 model_notify_on.go
+model_periodic_schedule.go
 model_priority_count.go
 model_recipients.go
 model_replace_alert_def_response.go

@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsResultCountRuleCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsResultCountRuleCondition{}
 
-// AnalyticsResultCountRuleCondition Defines which rows of the query result the rule counts and the count threshold they are compared against
+// AnalyticsResultCountRuleCondition Deprecated: use the rule conditions of `dataprimeResultCount`. Defines which rows of the query result the rule counts and the count threshold they are compared against
 type AnalyticsResultCountRuleCondition struct {
 	// The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.
 	CountThreshold *int64 `json:"countThreshold,omitempty"`

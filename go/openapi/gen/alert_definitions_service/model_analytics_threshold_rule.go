@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsThresholdRule type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsThresholdRule{}
 
-// AnalyticsThresholdRule A rule that defines a threshold condition and its priority override
+// AnalyticsThresholdRule Deprecated: use the rules of `dataprimeThreshold`, whose condition also takes the `operator` and the `targetExpression` of the rule. A rule that defines a threshold condition and its priority override
 type AnalyticsThresholdRule struct {
 	// The condition for the threshold rule
 	Condition *AnalyticsThresholdRuleCondition `json:"condition,omitempty"`
