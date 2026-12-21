@@ -70,98 +70,6 @@
           "IP access service"
         ]
       },
-      "put": {
-        "description": "Updates the IP access restrictions for the team.",
-        "operationId": "IpAccessService_ReplaceCompanyIpAccessSettings",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "description": "This data structure represents the request to replace company IP access settings.",
-                "properties": {
-                  "enableCoralogixCustomerSupportAccess": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/CoralogixCustomerSupportAccess"
-                      }
-                    ],
-                    "description": "The Coralogix customer support access setting. Defaults to DISABLED if not provided.",
-                    "examples": [
-                      "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED"
-                    ]
-                  },
-                  "id": {
-                    "description": "Unique identifier of the existing IP access settings resource to replace.",
-                    "examples": [
-                      "d662a2f1-21c3-493c-8f8a-595d3ab05ef3"
-                    ],
-                    "minLength": 0,
-                    "type": "string",
-                    "x-coralogix-presence": true
-                  },
-                  "ipAccess": {
-                    "description": "List of IP access entries to replace.",
-                    "items": {
-                      "$ref": "#/components/schemas/IpAccess"
-                    },
-                    "maxItems": 5000,
-                    "minItems": 0,
-                    "type": "array"
-                  }
-                },
-                "title": "Replace company IP access settings request",
-                "type": "object"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReplaceCompanyIpAccessSettingsResponse"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Bad request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Unauthorized request"
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "description": "Internal server error"
-          }
-        },
-        "summary": "Replace company IP access settings",
-        "tags": [
-          "IP access service"
-        ]
-      },
       "post": {
         "description": "Sets the IP access restrictions for the team.",
         "operationId": "IpAccessService_CreateCompanyIpAccessSettings",
@@ -308,6 +216,148 @@
           }
         },
         "summary": "Delete company IP access settings",
+        "tags": [
+          "IP access service"
+        ]
+      },
+      "patch": {
+        "description": "Updates the fields of the team's IP access settings listed in `update_mask`. Fields outside the mask keep their stored values.",
+        "operationId": "IpAccessService_UpdateCompanyIpAccessSettings",
+        "parameters": [
+          {
+            "description": "Comma-separated JSON field names to update: `ipAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
+            "in": "query",
+            "name": "update_mask",
+            "required": true,
+            "schema": {
+              "description": "Comma-separated JSON field names to update: `ipAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.]*(,[A-Za-z_][A-Za-z0-9_.]*)*$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
+          },
+          {
+            "description": "Unique identifier of the existing IP access settings resource to update. If it's not provided, the id will be derived from the authorization header.",
+            "in": "query",
+            "name": "id",
+            "required": false,
+            "schema": {
+              "description": "Unique identifier of the existing IP access settings resource to update. If it's not provided, the id will be derived from the authorization header.",
+              "examples": [
+                "d662a2f1-21c3-493c-8f8a-595d3ab05ef3"
+              ],
+              "maxLength": 36,
+              "minLength": 0,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
+          },
+          {
+            "description": "When true, the server runs every check of the request and stores nothing. Returns the settings that the request would store.",
+            "in": "query",
+            "name": "validate_only",
+            "required": false,
+            "schema": {
+              "description": "When true, the server runs every check of the request and stores nothing. Returns the settings that the request would store.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "IP access settings fields for an update. Only the fields listed in `update_mask` are applied.",
+                "properties": {
+                  "enableCoralogixCustomerSupportAccess": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/CoralogixCustomerSupportAccess"
+                      }
+                    ],
+                    "description": "The Coralogix customer support access setting. With its path in the mask, an omitted or unspecified value sets it to `CORALOGIX_CUSTOMER_SUPPORT_ACCESS_DISABLED`.",
+                    "examples": [
+                      "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED"
+                    ]
+                  },
+                  "ipAccess": {
+                    "description": "The complete list of IP access entries. With `ipAccess` in the mask it replaces every stored entry, and an empty list removes them all.",
+                    "items": {
+                      "$ref": "#/components/schemas/IpAccess"
+                    },
+                    "maxItems": 5000,
+                    "minItems": 0,
+                    "type": "array"
+                  }
+                },
+                "title": "Company IP access settings update",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "settings": {
+                    "enableCoralogixCustomerSupportAccess": "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_DISABLED",
+                    "id": "d662a2f1-21c3-493c-8f8a-595d3ab05ef3",
+                    "ipAccess": {
+                      "0b8a7c3e-6f2d-4e1a-9c5b-2d4f6e8a1b3c": {
+                        "enabled": true,
+                        "ipRange": "192.168.0.1/24",
+                        "name": "Office Network",
+                        "scopes": [
+                          "IP_ACCESS_SCOPE_WEB_APP"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCompanyIpAccessSettingsResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Update company IP access settings",
         "tags": [
           "IP access service"
         ]
@@ -511,6 +561,22 @@
             "examples": [
               "Office Network"
             ]
+          },
+          "scopes": {
+            "description": "The credential types this entry is enforced against. A non-empty list means exactly the listed types, is stored and returned as the same types in any order, and does not pick up types added later. Empty or omitted means every credential type, including types added later, on create and on update, and reads return such an entry with an empty list, so a read-then-write round trip keeps it. On replace, empty or omitted leaves the stored types unchanged, matched by `ipRange`, so a read/replace round trip cannot alter them and changing an entry's `ipRange` resets them. `IP_ACCESS_SCOPE_UNSPECIFIED` is never returned and is rejected if sent.",
+            "examples": [
+              [
+                "IP_ACCESS_SCOPE_WEB_APP",
+                "IP_ACCESS_SCOPE_OAUTH2"
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IpAccessScope"
+            },
+            "maxItems": 4,
+            "minItems": 0,
+            "type": "array",
+            "x-coralogix-collection": "set"
           }
         },
         "description": "Represents a single IP access entry.",
@@ -518,6 +584,16 @@
           "description": "Find out more about IP access control in our documentation",
           "url": "https://coralogix.com/docs/user-guides/account-management/account-settings/ip-access-control/"
         }
+      },
+      "IpAccessScope": {
+        "enum": [
+          "IP_ACCESS_SCOPE_UNSPECIFIED",
+          "IP_ACCESS_SCOPE_WEB_APP",
+          "IP_ACCESS_SCOPE_TEAM_API_KEY",
+          "IP_ACCESS_SCOPE_PERSONAL_API_KEY",
+          "IP_ACCESS_SCOPE_OAUTH2"
+        ],
+        "type": "string"
       },
       "MultipleValues": {
         "type": "object",
@@ -535,8 +611,11 @@
           }
         }
       },
-      "ReplaceCompanyIpAccessSettingsResponse": {
-        "title": "Replace company IP access settings response",
+      "UpdateCompanyIpAccessSettingsResponse": {
+        "title": "Update company IP access settings response",
+        "required": [
+          "settings"
+        ],
         "type": "object",
         "properties": {
           "settings": {
@@ -545,10 +624,10 @@
                 "$ref": "#/components/schemas/CompanyIpAccessSettings"
               }
             ],
-            "description": "The replaced company IP access settings."
+            "description": "The updated company IP access settings."
           }
         },
-        "description": "This data structure represents the response to replace company IP access settings."
+        "description": "This data structure represents the response to update company IP access settings."
       },
       "events.v3.FilterMatcher": {
         "enum": [

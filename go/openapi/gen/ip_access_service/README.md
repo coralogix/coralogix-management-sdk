@@ -81,11 +81,12 @@ Class | Method | HTTP request | Description
 *IPAccessServiceAPI* | [**IpAccessServiceCreateCompanyIpAccessSettings**](docs/IPAccessServiceAPI.md#ipaccessservicecreatecompanyipaccesssettings) | **Post** /aaa/team-sec-ip-access/v1 | Create company IP access settings
 *IPAccessServiceAPI* | [**IpAccessServiceDeleteCompanyIpAccessSettings**](docs/IPAccessServiceAPI.md#ipaccessservicedeletecompanyipaccesssettings) | **Delete** /aaa/team-sec-ip-access/v1 | Delete company IP access settings
 *IPAccessServiceAPI* | [**IpAccessServiceGetCompanyIpAccessSettings**](docs/IPAccessServiceAPI.md#ipaccessservicegetcompanyipaccesssettings) | **Get** /aaa/team-sec-ip-access/v1 | Get company IP access settings
-*IPAccessServiceAPI* | [**IpAccessServiceReplaceCompanyIpAccessSettings**](docs/IPAccessServiceAPI.md#ipaccessservicereplacecompanyipaccesssettings) | **Put** /aaa/team-sec-ip-access/v1 | Replace company IP access settings
+*IPAccessServiceAPI* | [**IpAccessServiceUpdateCompanyIpAccessSettings**](docs/IPAccessServiceAPI.md#ipaccessserviceupdatecompanyipaccesssettings) | **Patch** /aaa/team-sec-ip-access/v1 | Update company IP access settings
 
 
 ## Documentation For Models
 
+ - [CompanyIPAccessSettingsUpdate](docs/CompanyIPAccessSettingsUpdate.md)
  - [CompanyIpAccessSettings](docs/CompanyIpAccessSettings.md)
  - [CoralogixCustomerSupportAccess](docs/CoralogixCustomerSupportAccess.md)
  - [CreateCompanyIPAccessSettingsRequest](docs/CreateCompanyIPAccessSettingsRequest.md)
@@ -96,9 +97,9 @@ Class | Method | HTTP request | Description
  - [Filters](docs/Filters.md)
  - [GetCompanyIpAccessSettingsResponse](docs/GetCompanyIpAccessSettingsResponse.md)
  - [IpAccess](docs/IpAccess.md)
+ - [IpAccessScope](docs/IpAccessScope.md)
  - [MultipleValues](docs/MultipleValues.md)
- - [ReplaceCompanyIPAccessSettingsRequest](docs/ReplaceCompanyIPAccessSettingsRequest.md)
- - [ReplaceCompanyIpAccessSettingsResponse](docs/ReplaceCompanyIpAccessSettingsResponse.md)
+ - [UpdateCompanyIpAccessSettingsResponse](docs/UpdateCompanyIpAccessSettingsResponse.md)
  - [V3FilterOperator](docs/V3FilterOperator.md)
 
 
