@@ -9,7 +9,10 @@ configuration.go
 git_push.sh
 model_agent_selector_request.go
 model_agent_selector_response.go
+model_batched_collector_rollout.go
 model_chart_name.go
+model_collector_rollout.go
+model_collector_upgrade.go
 model_configuration_family.go
 model_configuration_family_create.go
 model_configuration_family_source.go

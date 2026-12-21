@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -138,6 +139,34 @@ func TestIntegration(t *testing.T) {
 	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 }
 
+// eventBridgeTarget returns the event bus ARN and the role name for an AWS
+// EventBridge webhook. The API needs an ExternalId on a new EventBridge webhook
+// (CX-74509) and assumes the role with it, so a fake role fails. The test uses
+// the CI AWS role (AWS_TEST_ROLE, a role ARN) and its ExternalId secret.
+//   - The API builds the role ARN as arn:aws:iam::<bus account>:role/<roleName>,
+//     so the bus is the default bus of the role's account.
+//   - The SDK has no externalId field, so roleName carries it as
+//     ROLE:SECRET@COMPANY_ID.
+//
+// Never log the return values: this is a public repository.
+func eventBridgeTarget(t *testing.T) (eventBusArn string, roleName string) {
+	t.Helper()
+	role := os.Getenv("AWS_TEST_ROLE")
+	secret := os.Getenv("AWS_TEST_EXTERNAL_ID_SECRET")
+	teamID := os.Getenv("TEAM_ID")
+	if role == "" || secret == "" || teamID == "" {
+		t.Fatal("AWS_TEST_ROLE, AWS_TEST_EXTERNAL_ID_SECRET and TEAM_ID must be set")
+	}
+	arnParts := strings.Split(role, ":")
+	nameStart := strings.LastIndex(role, "/")
+	if len(arnParts) != 6 || nameStart < 0 {
+		t.Fatal("AWS_TEST_ROLE is not an IAM role ARN")
+	}
+	eventBusArn = fmt.Sprintf("arn:aws:events:eu-north-1:%s:event-bus/default", arnParts[4])
+	roleName = fmt.Sprintf("%s:%s@%s", role[nameStart+1:], secret, teamID)
+	return eventBusArn, roleName
+}
+
 func TestWebhooks(t *testing.T) {
 	cfg := newTestConfig()
 	client := cxsdk.NewWebhooksClient(cfg)
@@ -145,6 +174,7 @@ func TestWebhooks(t *testing.T) {
 	_, httpResp, err := client.OutgoingWebhooksServiceListAllOutgoingWebhooks(context.Background()).Execute()
 	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 
+	eventBusArn, roleName := eventBridgeTarget(t)
 	tests := []struct {
 		name string
 		data webhooks.OutgoingWebhookInputData
@@ -260,11 +290,11 @@ func TestWebhooks(t *testing.T) {
 				Type: webhooks.WEBHOOKTYPE_AWS_EVENT_BRIDGE.Ptr(),
 				Url:  webhooks.PtrString("https://aws.amazon.com"),
 				AwsEventBridge: &webhooks.AwsEventBridgeConfig{
-					EventBusArn: "arn:aws:events:us-east-1:123456789012:event-bus/default",
+					EventBusArn: eventBusArn,
 					Detail:      "example-detail",
 					DetailType:  "example-detail-type",
 					Source:      "example-source",
-					RoleName:    "example-role",
+					RoleName:    roleName,
 				},
 			},
 		},

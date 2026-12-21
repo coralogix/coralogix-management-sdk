@@ -59,9 +59,20 @@ jobs:
       - uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.GRPC_GATEWAY_DEPLOY_KEY }}
+      - name: Mask the parts of the CI AWS role
+        # The EventBridge webhook test sends the account ID and the name of the
+        # role. GitHub masks only whole secrets, so mask these parts as well.
+        env:
+          AWS_TEST_ROLE: ${{ secrets.AWS_TEST_ROLE }}
+        run: |
+          if [ -n "$AWS_TEST_ROLE" ]; then
+            echo "::add-mask::$(cut -d: -f5 <<<"$AWS_TEST_ROLE")"
+            echo "::add-mask::${AWS_TEST_ROLE##*/}"
+          fi
       - name: Run Examples
         env:
           AWS_TEST_ROLE: ${{ secrets.AWS_TEST_ROLE }}
+          AWS_TEST_EXTERNAL_ID_SECRET: ${{ secrets.AWS_TEST_EXTERNAL_ID_SECRET }}
           CORALOGIX_TEAM_API_KEY: ${{ secrets.CORALOGIX_TEAM_API_KEY }}
           CORALOGIX_USER_API_KEY: ${{ secrets.CORALOGIX_USER_API_KEY }}
           CORALOGIX_REGION: ${{ secrets.CORALOGIX_REGION }}
@@ -89,9 +100,20 @@ jobs:
       - uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.GRPC_GATEWAY_DEPLOY_KEY }}
+      - name: Mask the parts of the CI AWS role
+        # The EventBridge webhook test sends the account ID and the name of the
+        # role. GitHub masks only whole secrets, so mask these parts as well.
+        env:
+          AWS_TEST_ROLE: ${{ secrets.AWS_TEST_ROLE }}
+        run: |
+          if [ -n "$AWS_TEST_ROLE" ]; then
+            echo "::add-mask::$(cut -d: -f5 <<<"$AWS_TEST_ROLE")"
+            echo "::add-mask::${AWS_TEST_ROLE##*/}"
+          fi
       - name: Run OpenAPI Examples
         env:
           AWS_TEST_ROLE: ${{ secrets.AWS_TEST_ROLE }}
+          AWS_TEST_EXTERNAL_ID_SECRET: ${{ secrets.AWS_TEST_EXTERNAL_ID_SECRET }}
           CORALOGIX_API_KEY: ${{ secrets.CORALOGIX_TEAM_API_KEY }}
           CORALOGIX_REGION: ${{ secrets.CORALOGIX_REGION }}
           TEAM_ID: ${{ secrets.TEAM_ID }}

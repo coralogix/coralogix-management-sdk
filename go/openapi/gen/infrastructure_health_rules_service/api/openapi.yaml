@@ -1,0 +1,325 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Coralogix Management API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/infrastructure/health-policies/v1": {
+      "get": {
+        "description": "Lists the built-in health policies, all of them or those of one resource type. A health rule links these policies by ID.\n\nRequires the following permissions:\n- `infrastructure-health-rules:Read`",
+        "operationId": "HealthPolicyService_ListBuiltInHealthPolicies",
+        "parameters": [
+          {
+            "description": "Return only the policies of this resource type, such as k8s_cluster_name:k8s_deployment_name:k8s_namespace_name. Omitted: every built-in policy.",
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "description": "Return only the policies of this resource type, such as k8s_cluster_name:k8s_deployment_name:k8s_namespace_name. Omitted: every built-in policy.",
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "policies": [
+                    {
+                      "description": "The pods of the deployment use more than the threshold of their CPU limits.",
+                      "enabled": true,
+                      "id": "0193c2a4-5b6c-7d8e-9f01-23456789ab01",
+                      "name": "Pod CPU utilization high",
+                      "resourceType": "k8s_cluster_name:k8s_deployment_name:k8s_namespace_name",
+                      "semanticKey": "cpu_utilization_threshold",
+                      "threshold": 0.8,
+                      "thresholdUnit": "THRESHOLD_UNIT_RATIO"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ListBuiltInHealthPoliciesResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error"
+          }
+        },
+        "summary": "List built-in health policies",
+        "tags": [
+          "Infrastructure Health Rules Service"
+        ],
+        "x-coralogixPermissions": [
+          "infrastructure-health-rules:Read"
+        ],
+        "x-stability": "preview"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BuiltInHealthPolicy": {
+        "required": [
+          "id",
+          "resourceType",
+          "name",
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "What the policy checks.",
+            "maxLength": 4096,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the policy is enabled in the catalog."
+          },
+          "id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string",
+            "description": "Built-in policy ID."
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Display name of the policy."
+          },
+          "resourceType": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Resource type the policy applies to. The identity keys of the resource, sorted and joined with ':', such as k8s_cluster_name:k8s_deployment_name:k8s_namespace_name for Kubernetes deployments or host_id for hosts."
+          },
+          "semanticKey": {
+            "description": "Key of the policy's threshold, such as cpu_utilization_threshold. A health rule that overrides the threshold names it by this key. Absent when the policy has no threshold to override.",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "x-coralogix-presence": true
+          },
+          "threshold": {
+            "description": "Default threshold of the policy, in the unit that thresholdUnit names. Set only when a health rule can override it; absent when the policy has no threshold to override.",
+            "format": "double",
+            "type": "number",
+            "x-coralogix-presence": true
+          },
+          "thresholdUnit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThresholdUnit"
+              }
+            ],
+            "description": "Unit of threshold, and of the value a health rule sends to override it. THRESHOLD_UNIT_UNSPECIFIED when the threshold is a plain number with no unit, such as a count of restarts, and when the policy has no threshold to override."
+          }
+        },
+        "description": "A built-in health policy."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "maximum": 599,
+            "minimum": 100,
+            "type": "integer",
+            "description": "HTTP status code of the error (for example 400, 404, 500).",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 4096,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Human-readable description of the error."
+          }
+        },
+        "description": "Standard error response body returned for a failed request."
+      },
+      "FilterPathAndValues": {
+        "title": "FilterPathAndValues",
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "multipleValues"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "filters"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Filters"
+              }
+            ],
+            "description": "The filters."
+          },
+          "multipleValues": {
+            "$ref": "#/components/schemas/MultipleValues"
+          },
+          "path": {
+            "examples": [
+              "test"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "This data structure represents a filter path and values"
+      },
+      "Filters": {
+        "title": "Filters",
+        "required": [
+          "pathAndValues"
+        ],
+        "type": "object",
+        "properties": {
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v3.FilterOperator"
+              }
+            ],
+            "examples": [
+              "FILTER_OPERATOR_OR"
+            ]
+          },
+          "pathAndValues": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterPathAndValues"
+            }
+          }
+        },
+        "description": "This data structure represents a filter"
+      },
+      "ListBuiltInHealthPoliciesResponse": {
+        "required": [
+          "policies"
+        ],
+        "type": "object",
+        "properties": {
+          "policies": {
+            "maxItems": 1000,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuiltInHealthPolicy"
+            },
+            "description": "The built-in policies."
+          }
+        },
+        "description": "Built-in health policies."
+      },
+      "MultipleValues": {
+        "type": "object",
+        "properties": {
+          "matcher": {
+            "$ref": "#/components/schemas/events.v3.FilterMatcher"
+          },
+          "values": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ThresholdUnit": {
+        "enum": [
+          "THRESHOLD_UNIT_UNSPECIFIED",
+          "THRESHOLD_UNIT_RATIO",
+          "THRESHOLD_UNIT_MILLICORES",
+          "THRESHOLD_UNIT_BYTES"
+        ],
+        "type": "string",
+        "description": "Unit of a policy threshold. THRESHOLD_UNIT_RATIO: a fraction from 0 to 1, so 0.9 is 90%. THRESHOLD_UNIT_MILLICORES: thousandths of a CPU core. THRESHOLD_UNIT_BYTES: bytes. THRESHOLD_UNIT_UNSPECIFIED: a plain number with no unit, or no threshold."
+      },
+      "events.v3.FilterMatcher": {
+        "enum": [
+          "FILTER_MATCHER_TEXT_OR_UNSPECIFIED",
+          "FILTER_MATCHER_REGEXP"
+        ],
+        "type": "string"
+      },
+      "v3.FilterOperator": {
+        "enum": [
+          "FILTER_OPERATOR_AND_OR_UNSPECIFIED",
+          "FILTER_OPERATOR_OR"
+        ],
+        "type": "string",
+        "description": "Filter operator."
+      }
+    }
+  }
+}
