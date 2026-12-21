@@ -28,6 +28,8 @@ type IpAccess struct {
 	IpRange *string `json:"ipRange,omitempty"`
 	// The name of the IP access entry.
 	Name *string `json:"name,omitempty"`
+	// The credential types this entry is enforced against. A non-empty list means exactly the listed types, is stored and returned as the same types in any order, and does not pick up types added later. Empty or omitted means every credential type, including types added later, on create and on update, and reads return such an entry with an empty list, so a read-then-write round trip keeps it. On replace, empty or omitted leaves the stored types unchanged, matched by `ipRange`, so a read/replace round trip cannot alter them and changing an entry's `ipRange` resets them. `IP_ACCESS_SCOPE_UNSPECIFIED` is never returned and is rejected if sent.
+	Scopes []IpAccessScope `json:"scopes,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -147,6 +149,38 @@ func (o *IpAccess) SetName(v string) {
 	o.Name = &v
 }
 
+// GetScopes returns the Scopes field value if set, zero value otherwise.
+func (o *IpAccess) GetScopes() []IpAccessScope {
+	if o == nil || IsNil(o.Scopes) {
+		var ret []IpAccessScope
+		return ret
+	}
+	return o.Scopes
+}
+
+// GetScopesOk returns a tuple with the Scopes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *IpAccess) GetScopesOk() ([]IpAccessScope, bool) {
+	if o == nil || IsNil(o.Scopes) {
+		return nil, false
+	}
+	return o.Scopes, true
+}
+
+// HasScopes returns a boolean if a field has been set.
+func (o *IpAccess) HasScopes() bool {
+	if o != nil && !IsNil(o.Scopes) {
+		return true
+	}
+
+	return false
+}
+
+// SetScopes gets a reference to the given []IpAccessScope and assigns it to the Scopes field.
+func (o *IpAccess) SetScopes(v []IpAccessScope) {
+	o.Scopes = v
+}
+
 func (o IpAccess) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -165,6 +199,9 @@ func (o IpAccess) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Scopes) {
+		toSerialize["scopes"] = o.Scopes
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -192,6 +229,7 @@ func (o *IpAccess) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "ipRange")
 		delete(additionalProperties, "name")
+		delete(additionalProperties, "scopes")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

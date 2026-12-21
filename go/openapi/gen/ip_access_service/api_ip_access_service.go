@@ -447,47 +447,68 @@ func (a *IPAccessServiceAPIService) IpAccessServiceGetCompanyIpAccessSettingsExe
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest struct {
+type ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest struct {
 	ctx context.Context
 	ApiService *IPAccessServiceAPIService
-	replaceCompanyIPAccessSettingsRequest *ReplaceCompanyIPAccessSettingsRequest
+	updateMask *string
+	id *string
+	validateOnly *bool
+	companyIPAccessSettingsUpdate *CompanyIPAccessSettingsUpdate
 }
 
-func (r ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest) ReplaceCompanyIPAccessSettingsRequest(replaceCompanyIPAccessSettingsRequest ReplaceCompanyIPAccessSettingsRequest) ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest {
-	r.replaceCompanyIPAccessSettingsRequest = &replaceCompanyIPAccessSettingsRequest
+// Comma-separated JSON field names to update: &#x60;ipAccess&#x60;, &#x60;enableCoralogixCustomerSupportAccess&#x60;. Fields outside the mask keep their stored values. &#x60;*&#x60;, an unknown path and an empty mask return 400.
+func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) UpdateMask(updateMask string) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
+	r.updateMask = &updateMask
 	return r
 }
 
-func (r ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest) Execute() (*ReplaceCompanyIpAccessSettingsResponse, *http.Response, error) {
-	return r.ApiService.IpAccessServiceReplaceCompanyIpAccessSettingsExecute(r)
+// Unique identifier of the existing IP access settings resource to update. If it&#39;s not provided, the id will be derived from the authorization header.
+func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) Id(id string) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
+	r.id = &id
+	return r
+}
+
+// When true, the server runs every check of the request and stores nothing. Returns the settings that the request would store.
+func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) ValidateOnly(validateOnly bool) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
+	r.validateOnly = &validateOnly
+	return r
+}
+
+func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) CompanyIPAccessSettingsUpdate(companyIPAccessSettingsUpdate CompanyIPAccessSettingsUpdate) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
+	r.companyIPAccessSettingsUpdate = &companyIPAccessSettingsUpdate
+	return r
+}
+
+func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) Execute() (*UpdateCompanyIpAccessSettingsResponse, *http.Response, error) {
+	return r.ApiService.IpAccessServiceUpdateCompanyIpAccessSettingsExecute(r)
 }
 
 /*
-IpAccessServiceReplaceCompanyIpAccessSettings Replace company IP access settings
+IpAccessServiceUpdateCompanyIpAccessSettings Update company IP access settings
 
-Updates the IP access restrictions for the team.
+Updates the fields of the team's IP access settings listed in `update_mask`. Fields outside the mask keep their stored values.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest
+ @return ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest
 */
-func (a *IPAccessServiceAPIService) IpAccessServiceReplaceCompanyIpAccessSettings(ctx context.Context) ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest {
-	return ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest{
+func (a *IPAccessServiceAPIService) IpAccessServiceUpdateCompanyIpAccessSettings(ctx context.Context) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
+	return ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
 }
 
 // Execute executes the request
-//  @return ReplaceCompanyIpAccessSettingsResponse
-func (a *IPAccessServiceAPIService) IpAccessServiceReplaceCompanyIpAccessSettingsExecute(r ApiIpAccessServiceReplaceCompanyIpAccessSettingsRequest) (*ReplaceCompanyIpAccessSettingsResponse, *http.Response, error) {
+//  @return UpdateCompanyIpAccessSettingsResponse
+func (a *IPAccessServiceAPIService) IpAccessServiceUpdateCompanyIpAccessSettingsExecute(r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) (*UpdateCompanyIpAccessSettingsResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = http.MethodPut
+		localVarHTTPMethod   = http.MethodPatch
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *ReplaceCompanyIpAccessSettingsResponse
+		localVarReturnValue  *UpdateCompanyIpAccessSettingsResponse
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IPAccessServiceAPIService.IpAccessServiceReplaceCompanyIpAccessSettings")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IPAccessServiceAPIService.IpAccessServiceUpdateCompanyIpAccessSettings")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
@@ -497,7 +518,29 @@ func (a *IPAccessServiceAPIService) IpAccessServiceReplaceCompanyIpAccessSetting
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.updateMask == nil {
+		return localVarReturnValue, nil, reportError("updateMask is required and must be specified")
+	}
+	if strlen(*r.updateMask) < 1 {
+		return localVarReturnValue, nil, reportError("updateMask must have at least 1 elements")
+	}
+	if strlen(*r.updateMask) > 128 {
+		return localVarReturnValue, nil, reportError("updateMask must have less than 128 elements")
+	}
 
+	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
+		return localVarReturnValue, nil, err
+	}
+	if r.id != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "id", r.id, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -516,7 +559,7 @@ func (a *IPAccessServiceAPIService) IpAccessServiceReplaceCompanyIpAccessSetting
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.replaceCompanyIPAccessSettingsRequest
+	localVarPostBody = r.companyIPAccessSettingsUpdate
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

@@ -144,9 +144,7 @@ func TestIpAccess(t *testing.T) {
 	enabled := false
 	ipRange1 := "31.154.215.114/32"
 	ipRange2 := "198.51.100.0/24"
-	// replace without ID, so it will create a new settings in case it doesn't exist
-	// if it exists, it will replace the existing settings
-	createReq := ipaccess.ReplaceCompanyIPAccessSettingsRequest{
+	createReq := ipaccess.CreateCompanyIPAccessSettingsRequest{
 		IpAccess: []ipaccess.IpAccess{
 			{
 				Name:    ipaccess.PtrString("Office Network"),
@@ -163,8 +161,8 @@ func TestIpAccess(t *testing.T) {
 	}
 
 	createRes, httpResp, err := client.
-		IpAccessServiceReplaceCompanyIpAccessSettings(context.Background()).
-		ReplaceCompanyIPAccessSettingsRequest(createReq).
+		IpAccessServiceCreateCompanyIpAccessSettings(context.Background()).
+		CreateCompanyIPAccessSettingsRequest(createReq).
 		Execute()
 	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 
@@ -174,7 +172,9 @@ func TestIpAccess(t *testing.T) {
 	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 	require.Equal(t, createRes.Settings.Id, getRes.Settings.Id)
 
-	updateReq := ipaccess.ReplaceCompanyIPAccessSettingsRequest{
+	// The PUT (Replace) method is deprecated and no longer published. PATCH
+	// changes only the fields in the update mask.
+	updateReq := ipaccess.CompanyIPAccessSettingsUpdate{
 		IpAccess: []ipaccess.IpAccess{
 			{
 				Name:    ipaccess.PtrString("Office Network"),
@@ -190,14 +190,15 @@ func TestIpAccess(t *testing.T) {
 		EnableCoralogixCustomerSupportAccess: ipaccess.CORALOGIXCUSTOMERSUPPORTACCESS_CORALOGIX_CUSTOMER_SUPPORT_ACCESS_DISABLED.Ptr(),
 	}
 
-	replaceRes, httpResp, err := client.
-		IpAccessServiceReplaceCompanyIpAccessSettings(context.Background()).
-		ReplaceCompanyIPAccessSettingsRequest(updateReq).
+	updateRes, httpResp, err := client.
+		IpAccessServiceUpdateCompanyIpAccessSettings(context.Background()).
+		UpdateMask("ipAccess,enableCoralogixCustomerSupportAccess").
+		CompanyIPAccessSettingsUpdate(updateReq).
 		Execute()
 	require.NoError(t, cxsdk.NewAPIError(httpResp, err))
 
 	found := false
-	for _, ipAccess := range replaceRes.Settings.IpAccess {
+	for _, ipAccess := range updateRes.Settings.IpAccess {
 		if ipAccess.Name != nil && *ipAccess.Name == "VPN" {
 			found = true
 			require.Equal(t, *ipAccess.IpRange, "198.51.100.0/18")
