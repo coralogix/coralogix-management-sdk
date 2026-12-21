@@ -216,8 +216,6 @@ jobs:
           body: |
             Automated sync of OpenAPI clients from `${{ env.FACADE_REPO }}` `${{ env.FACADE_SPEC_PATH }}`.
 
-            Jira: [CX-42158](https://coralogix.atlassian.net/browse/CX-42158) (umbrella ticket for automated OpenAPI SDK syncs)
-
             Source commit: [`${{ needs.build.outputs.short_sha }}`](https://github.com/${{ env.FACADE_REPO }}/commit/${{ needs.build.outputs.sha }})
 
             Regenerated:
