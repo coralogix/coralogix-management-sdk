@@ -26721,6 +26721,12 @@ components:
         - required:
             - analyticsThreshold
           type: object
+        - required:
+            - dataprimeResultCount
+          type: object
+        - required:
+            - dataprimeThreshold
+          type: object
         - type: object
           not:
             anyOf:
@@ -26769,6 +26775,12 @@ components:
               - required:
                   - analyticsThreshold
                 type: object
+              - required:
+                  - dataprimeResultCount
+                type: object
+              - required:
+                  - dataprimeThreshold
+                type: object
       properties:
         activeOn:
           allOf:
@@ -26777,12 +26789,30 @@ components:
         analyticsResultCount:
           allOf:
             - $ref: '#/components/schemas/AnalyticsResultCountType'
-          description: Configuration for analytics result count alerts
+          deprecated: true
+          description: >-
+            Deprecated: use `dataprimeResultCount`. Its `operator` takes
+            `DATAPRIME_THRESHOLD_OPERATOR_*` values
+            (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes
+            `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`), and the evaluation period
+            moves from `evaluationPeriodMinutes` to
+            `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert
+            definition. Configuration for analytics result count alerts
           x-stability: preview
         analyticsThreshold:
           allOf:
             - $ref: '#/components/schemas/AnalyticsThresholdType'
-          description: Configuration for analytics threshold alerts
+          deprecated: true
+          description: >-
+            Deprecated: use `dataprimeThreshold`. Move `operator` and
+            `targetColumn` into each rule's `condition.operator` and
+            `condition.targetExpression`, with `DATAPRIME_THRESHOLD_OPERATOR_*`
+            values (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED`
+            becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`); move the
+            evaluation period from `evaluationPeriodMinutes` to
+            `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert
+            definition; drop `useRowsAsPermutations`, which is inferred from the
+            query. Configuration for analytics threshold alerts
           x-stability: preview
         caseSettings:
           allOf:
@@ -26802,6 +26832,16 @@ components:
           items:
             $ref: '#/components/schemas/AlertDefDataSource'
           description: The sources from which to sample logs
+        dataprimeResultCount:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeResultCountType'
+          description: Configuration for DataPrime result count alerts
+          x-stability: preview
+        dataprimeThreshold:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeThresholdType'
+          description: Configuration for DataPrime threshold alerts
+          x-stability: preview
         deleted:
           default: false
           description: Whether the alert has been marked as deleted
@@ -26833,6 +26873,28 @@ components:
             minLength: 0
             type: string
           description: Labels used to identify and categorize the alert entity
+        evaluationSchedule:
+          allOf:
+            - $ref: '#/components/schemas/EvaluationSchedule'
+          description: >-
+            When the alert is evaluated. When omitted, the alert is evaluated
+            continuously, at the evaluation period of its type. Supported on the
+            DataPrime alert types, and on the deprecated analytics ones, only: a
+            request that sets it on another alert type is rejected. The schedule
+            carries its own evaluation period: on an analytics alert type, a
+            request that sets `evaluationPeriodMinutes` on the alert type
+            together with this field is rejected.
+            `effectiveEvaluationPeriodMinutes` of a DataPrime alert type returns
+            the evaluation period in use. Independent of `activeOn`, which
+            decides when the alert may notify and does not stop evaluation: an
+            alert may set both. Replace is a full overwrite: omitting this field
+            on replace removes the evaluation schedule. In read responses, this
+            field is absent when the alert has no evaluation schedule.
+          x-coralogix-iac:
+            conflictsWith:
+              - analyticsResultCount
+              - analyticsThreshold
+          x-stability: preview
         flow:
           allOf:
             - $ref: '#/components/schemas/FlowType'
@@ -27087,11 +27149,15 @@ components:
         - ALERT_DEF_TYPE_SLO_THRESHOLD
         - ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT
         - ALERT_DEF_TYPE_ANALYTICS_THRESHOLD
+        - ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT
+        - ALERT_DEF_TYPE_DATAPRIME_THRESHOLD
       type: string
       description: |-
         Alert def type.
         - ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT: preview
         - ALERT_DEF_TYPE_ANALYTICS_THRESHOLD: preview
+        - ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT: preview
+        - ALERT_DEF_TYPE_DATAPRIME_THRESHOLD: preview
     AlertDefTypeFilter:
       title: AlertDef Type Filter
       type: object
@@ -28142,9 +28208,10 @@ components:
             The priority the alert triggers at when the rule holds. A rule that
             sets no priority triggers at P5, the lowest.
       description: >-
-        A rule that triggers the alert at its own priority when the number of
-        query result rows meeting its condition compares to its count threshold
-        as the alert's operator says
+        Deprecated: use the rules of `dataprimeResultCount`. A rule that
+        triggers the alert at its own priority when the number of query result
+        rows meeting its condition compares to its count threshold as the
+        alert's operator says
     AnalyticsResultCountRuleCondition:
       title: Analytics result count rule condition
       type: object
@@ -28178,8 +28245,9 @@ components:
               - errors > 100
           x-coralogix-presence: true
       description: >-
-        Defines which rows of the query result the rule counts and the count
-        threshold they are compared against
+        Deprecated: use the rule conditions of `dataprimeResultCount`. Defines
+        which rows of the query result the rule counts and the count threshold
+        they are compared against
     AnalyticsResultCountType:
       title: Analytics result count alert type
       type: object
@@ -28252,9 +28320,15 @@ components:
           type: integer
           x-coralogix-presence: true
       description: >-
-        Configuration for analytics result count alerts that fire when the
-        number of results a DataPrime query returns meets a condition, by
-        default when it returns any result
+        Deprecated: use `dataprimeResultCount`. Its `operator` takes
+        `DATAPRIME_THRESHOLD_OPERATOR_*` values
+        (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes
+        `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`), and the evaluation period
+        moves from `evaluationPeriodMinutes` to
+        `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert
+        definition. Configuration for analytics result count alerts that fire
+        when the number of results a DataPrime query returns meets a condition,
+        by default when it returns any result
     AnalyticsThresholdOperator:
       enum:
         - ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED
@@ -28264,7 +28338,13 @@ components:
         - ANALYTICS_THRESHOLD_OPERATOR_EQUALS
         - ANALYTICS_THRESHOLD_OPERATOR_NOT_EQUALS
       type: string
-      description: The comparison operator applied to analytics threshold rules.
+      description: >-
+        Deprecated: use the `DATAPRIME_THRESHOLD_OPERATOR_*` values, in
+        `operator` of `dataprimeResultCount` and in `condition.operator` of each
+        `dataprimeThreshold` rule;
+        `ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes
+        `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`. The comparison operator
+        applied to analytics threshold rules.
     AnalyticsThresholdRule:
       title: Analytics threshold rule
       type: object
@@ -28277,7 +28357,10 @@ components:
           allOf:
             - $ref: '#/components/schemas/AlertDefOverride'
           description: The override settings for the alert
-      description: A rule that defines a threshold condition and its priority override
+      description: >-
+        Deprecated: use the rules of `dataprimeThreshold`, whose condition also
+        takes the `operator` and the `targetExpression` of the rule. A rule that
+        defines a threshold condition and its priority override
     AnalyticsThresholdRuleCondition:
       title: Analytics threshold rule condition
       type: object
@@ -28289,7 +28372,10 @@ components:
           format: double
           type: number
           x-coralogix-presence: true
-      description: Defines the threshold value to compare against
+      description: >-
+        Deprecated: use the rule conditions of `dataprimeThreshold`, which also
+        take the `operator` and the `targetExpression` of the rule. Defines the
+        threshold value to compare against
     AnalyticsThresholdType:
       title: Analytics threshold alert type
       type: object
@@ -28373,8 +28459,16 @@ components:
           type: boolean
           x-coralogix-presence: true
       description: >-
-        Configuration for alerts that fire when a numeric column in a DataPrime
-        query result violates a threshold
+        Deprecated: use `dataprimeThreshold`. Move `operator` and `targetColumn`
+        into each rule's `condition.operator` and `condition.targetExpression`,
+        with `DATAPRIME_THRESHOLD_OPERATOR_*` values
+        (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes
+        `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`); move the evaluation period
+        from `evaluationPeriodMinutes` to
+        `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert
+        definition; drop `useRowsAsPermutations`, which is inferred from the
+        query. Configuration for alerts that fire when a numeric column in a
+        DataPrime query result violates a threshold
     Annotation:
       type: object
       properties:
@@ -37663,6 +37757,143 @@ components:
       description: >-
         Discriminated union specifying the type of Dataprime query used to fetch
         variable values.
+    DataprimeResultCountRule:
+      title: DataPrime result count rule
+      required:
+        - override
+      type: object
+      properties:
+        condition:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeResultCountRuleCondition'
+          description: >-
+            Which result rows the rule counts and the count it is compared
+            against. When omitted, every result row counts and the count
+            threshold is 0.
+        override:
+          allOf:
+            - $ref: '#/components/schemas/AlertDefOverride'
+          description: >-
+            The priority the alert triggers at when the rule holds. A rule that
+            sets no priority triggers at P5, the lowest.
+      description: >-
+        A rule that triggers the alert at its own priority when the number of
+        query result rows meeting its condition compares to its count threshold
+        as the alert's operator says
+    DataprimeResultCountRuleCondition:
+      title: DataPrime result count rule condition
+      type: object
+      properties:
+        countThreshold:
+          default: 0
+          description: >-
+            The number of result rows meeting the rule that the alert's operator
+            compares against. With the default operator the rule triggers when
+            more rows than this meet it. When omitted, 0.
+          examples:
+            - 10
+          format: int64
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          x-coralogix-presence: true
+        expression:
+          description: >-
+            A DataPrime boolean expression over the columns of the query result.
+            Only rows it holds for are counted. When omitted or empty, every
+            result row counts.
+          examples:
+            - error_rate > 20 && requests_per_minute > 100
+          maxLength: 4096
+          minLength: 0
+          pattern: ^[\s\S]*$
+          type: string
+          x-coralogix-iac:
+            examples:
+              - errors > 100
+          x-coralogix-presence: true
+      description: >-
+        Defines which rows of the query result the rule counts and the count
+        threshold they are compared against
+    DataprimeResultCountType:
+      title: DataPrime result count alert type
+      type: object
+      properties:
+        dataprimeQuery:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeAlertQuery'
+          description: The DataPrime query to evaluate
+        effectiveEvaluationPeriodMinutes:
+          description: >-
+            How often the alert is evaluated, in minutes: the evaluation period
+            of `evaluationSchedule` when the alert has one, otherwise the
+            default, min(10, timeframeMinutes). Not returned for an alert whose
+            evaluation schedule has no fixed evaluation period. Read-only: set
+            by the server, and a value sent by the client is ignored.
+          examples:
+            - 10
+          format: int32
+          maximum: 1440
+          minimum: 1
+          readOnly: true
+          type: integer
+          x-coralogix-presence: true
+          x-stability: preview
+        evaluationDelayMs:
+          description: The delay in milliseconds before evaluating the alert condition
+          examples:
+            - 300000
+          format: int32
+          maximum: 10800000
+          minimum: 0
+          type: integer
+          x-coralogix-presence: true
+        noDataPolicy:
+          allOf:
+            - $ref: '#/components/schemas/NoDataPolicy'
+          description: >-
+            Configuration for how to treat and what state to give to an alert
+            with no data
+        operator:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeThresholdOperator'
+          default: DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN
+          description: >-
+            The comparison operator applied to the row count of every rule. With
+            grouping, rows are counted per group. When omitted,
+            `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.
+          examples:
+            - DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN
+          x-stability: preview
+        rules:
+          description: >-
+            The per-priority trigger rules. Each rule compares the number of
+            result rows meeting its condition to its count threshold. When
+            several rules hold for the same result, the highest priority wins.
+            When omitted or empty, the alert has one rule at its own priority
+            with a count threshold of 0.
+          items:
+            $ref: '#/components/schemas/DataprimeResultCountRule'
+          maxItems: 5
+          minItems: 0
+          type: array
+          x-coralogix-iac:
+            requires:
+              - field: operator
+          x-stability: preview
+        timeframeMinutes:
+          description: The evaluation window duration in minutes
+          examples:
+            - 60
+          format: int32
+          maximum: 2147483647
+          minimum: 1
+          type: integer
+          x-coralogix-presence: true
+      description: >-
+        Configuration for DataPrime result count alerts that fire when the
+        number of results a DataPrime query returns meets a condition, by
+        default when it returns any result
     DataprimeSource:
       type: object
       properties:
@@ -37753,6 +37984,131 @@ components:
       description: >-
         Range strategy: uses start and end timestamp fields to define the
         annotation span.
+    DataprimeThresholdOperator:
+      enum:
+        - DATAPRIME_THRESHOLD_OPERATOR_UNSPECIFIED
+        - DATAPRIME_THRESHOLD_OPERATOR_LESS_THAN
+        - DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN_OR_EQUALS
+        - DATAPRIME_THRESHOLD_OPERATOR_LESS_THAN_OR_EQUALS
+        - DATAPRIME_THRESHOLD_OPERATOR_EQUALS
+        - DATAPRIME_THRESHOLD_OPERATOR_NOT_EQUALS
+        - DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN
+      type: string
+      description: >-
+        The comparison operator applied to DataPrime threshold rules and to the
+        row count of DataPrime result count rules.
+        `DATAPRIME_THRESHOLD_OPERATOR_UNSPECIFIED` is treated as
+        `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.
+    DataprimeThresholdRule:
+      title: DataPrime threshold rule
+      type: object
+      properties:
+        condition:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeThresholdRuleCondition'
+          description: The condition for the threshold rule
+        override:
+          allOf:
+            - $ref: '#/components/schemas/AlertDefOverride'
+          description: The override settings for the alert
+      description: A rule that defines a threshold condition and its priority override
+    DataprimeThresholdRuleCondition:
+      title: DataPrime threshold rule condition
+      type: object
+      properties:
+        operator:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeThresholdOperator'
+          default: DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN
+          description: >-
+            Specifies the comparison operator for this threshold condition. When
+            omitted, `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.
+          examples:
+            - DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN
+          x-coralogix-presence: true
+          x-stability: preview
+        targetExpression:
+          description: >-
+            A DataPrime expression over the query result that returns the number
+            to compare to the threshold, for example a result column name.
+            Returned as it was set
+          examples:
+            - error_count + 1
+          maxLength: 255
+          minLength: 1
+          pattern: ^.+$
+          type: string
+          x-coralogix-iac:
+            examples:
+              - errors
+          x-coralogix-presence: true
+          x-stability: preview
+        threshold:
+          description: The threshold value to compare against
+          examples:
+            - 100
+          format: double
+          type: number
+          x-coralogix-presence: true
+      description: Defines the threshold value to compare against
+    DataprimeThresholdType:
+      title: DataPrime threshold alert type
+      type: object
+      properties:
+        dataprimeQuery:
+          allOf:
+            - $ref: '#/components/schemas/DataprimeAlertQuery'
+          description: The DataPrime query to evaluate
+        effectiveEvaluationPeriodMinutes:
+          description: >-
+            How often the alert is evaluated, in minutes: the evaluation period
+            of `evaluationSchedule` when the alert has one, otherwise the
+            default, min(10, timeframeMinutes). Not returned for an alert whose
+            evaluation schedule has no fixed evaluation period. Read-only: set
+            by the server, and a value sent by the client is ignored.
+          examples:
+            - 10
+          format: int32
+          maximum: 1440
+          minimum: 1
+          readOnly: true
+          type: integer
+          x-coralogix-presence: true
+          x-stability: preview
+        evaluationDelayMs:
+          description: The delay in milliseconds before evaluating the alert condition
+          examples:
+            - 300000
+          format: int32
+          maximum: 10800000
+          minimum: 0
+          type: integer
+          x-coralogix-presence: true
+        noDataPolicy:
+          allOf:
+            - $ref: '#/components/schemas/NoDataPolicy'
+          description: >-
+            Configuration for how to treat and what state to give to an alert
+            with no data
+        rules:
+          maxItems: 5
+          minItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/DataprimeThresholdRule'
+          description: The per-priority threshold rules
+        timeframeMinutes:
+          description: The evaluation window duration in minutes
+          examples:
+            - 60
+          format: int32
+          maximum: 2147483647
+          minimum: 1
+          type: integer
+          x-coralogix-presence: true
+      description: >-
+        Configuration for alerts that fire when a numeric column in a DataPrime
+        query result violates a threshold
     DatasetMetadata:
       required:
         - teamId
@@ -39714,6 +40070,20 @@ components:
       description: >-
         Type-specific configuration for an evaluation. Exactly one variant is
         set.
+    EvaluationSchedule:
+      title: Alert evaluation schedule
+      required:
+        - periodic
+      type: object
+      properties:
+        periodic:
+          allOf:
+            - $ref: '#/components/schemas/PeriodicSchedule'
+          description: Evaluate the alert at an evaluation period.
+      description: >-
+        Defines when an alert is evaluated. Exactly one mode is set. An alert
+        without an evaluation schedule is evaluated continuously, at the
+        evaluation period of its type.
     EvaluationTarget:
       enum:
         - PROMPT
@@ -53934,6 +54304,24 @@ components:
           type: number
           x-coralogix-presence: true
       description: Percentile.
+    PeriodicSchedule:
+      title: Periodic evaluation schedule
+      required:
+        - evaluationPeriodMinutes
+      type: object
+      properties:
+        evaluationPeriodMinutes:
+          maximum: 1440
+          minimum: 1
+          type: integer
+          description: >-
+            How often the alert is evaluated, in minutes. Required. May exceed
+            the timeframe of the alert, in which case data between evaluations
+            is not covered by any evaluation.
+          format: int32
+          examples:
+            - 10
+      description: Evaluates an alert at an evaluation period
     PermanentAccess:
       title: PermanentAccess
       type: object

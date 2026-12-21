@@ -24,14 +24,20 @@ var _ MappedNullable = &AlertDefProperties{}
 type AlertDefProperties struct {
 	// The schedule defining when the alert should be active
 	ActiveOn *ActivitySchedule `json:"activeOn,omitempty"`
-	// Configuration for analytics result count alerts
+	// Deprecated: use `dataprimeResultCount`. Its `operator` takes `DATAPRIME_THRESHOLD_OPERATOR_*` values (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`), and the evaluation period moves from `evaluationPeriodMinutes` to `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert definition. Configuration for analytics result count alerts
+	// Deprecated
 	AnalyticsResultCount *AnalyticsResultCountType `json:"analyticsResultCount,omitempty"`
-	// Configuration for analytics threshold alerts
+	// Deprecated: use `dataprimeThreshold`. Move `operator` and `targetColumn` into each rule's `condition.operator` and `condition.targetExpression`, with `DATAPRIME_THRESHOLD_OPERATOR_*` values (`ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED` becomes `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`); move the evaluation period from `evaluationPeriodMinutes` to `evaluationSchedule.periodic.evaluationPeriodMinutes` of the alert definition; drop `useRowsAsPermutations`, which is inferred from the query. Configuration for analytics threshold alerts
+	// Deprecated
 	AnalyticsThreshold *AnalyticsThresholdType `json:"analyticsThreshold,omitempty"`
 	// Settings controlling how the alert interacts with cases. When omitted on create, defaults apply (case auto-resolve enabled, no enrichment queries, no case destinations). Replace is a full overwrite: omitting this field on replace resets any previously configured case settings to those defaults. In read responses, this field is absent when no case settings were configured, meaning those same defaults are in effect.
 	CaseSettings *AlertDefCaseSettings `json:"caseSettings,omitempty"`
 	// The sources from which to sample logs
 	DataSources []AlertDefDataSource `json:"dataSources,omitempty"`
+	// Configuration for DataPrime result count alerts
+	DataprimeResultCount *DataprimeResultCountType `json:"dataprimeResultCount,omitempty"`
+	// Configuration for DataPrime threshold alerts
+	DataprimeThreshold *DataprimeThresholdType `json:"dataprimeThreshold,omitempty"`
 	// Whether the alert has been marked as deleted
 	Deleted *bool `json:"deleted,omitempty"`
 	// A detailed description of what the alert monitors and when it triggers
@@ -40,6 +46,8 @@ type AlertDefProperties struct {
 	Enabled *bool `json:"enabled,omitempty"`
 	// Labels used to identify and categorize the alert entity
 	EntityLabels map[string]string `json:"entityLabels,omitempty"`
+	// When the alert is evaluated. When omitted, the alert is evaluated continuously, at the evaluation period of its type. Supported on the DataPrime alert types, and on the deprecated analytics ones, only: a request that sets it on another alert type is rejected. The schedule carries its own evaluation period: on an analytics alert type, a request that sets `evaluationPeriodMinutes` on the alert type together with this field is rejected. `effectiveEvaluationPeriodMinutes` of a DataPrime alert type returns the evaluation period in use. Independent of `activeOn`, which decides when the alert may notify and does not stop evaluation: an alert may set both. Replace is a full overwrite: omitting this field on replace removes the evaluation schedule. In read responses, this field is absent when the alert has no evaluation schedule.
+	EvaluationSchedule *EvaluationSchedule `json:"evaluationSchedule,omitempty"`
 	// Configuration for flow-based alerts
 	Flow *FlowType `json:"flow,omitempty"`
 	// Keys used to group and aggregate alert data
@@ -138,6 +146,7 @@ func (o *AlertDefProperties) SetActiveOn(v ActivitySchedule) {
 }
 
 // GetAnalyticsResultCount returns the AnalyticsResultCount field value if set, zero value otherwise.
+// Deprecated
 func (o *AlertDefProperties) GetAnalyticsResultCount() AnalyticsResultCountType {
 	if o == nil || IsNil(o.AnalyticsResultCount) {
 		var ret AnalyticsResultCountType
@@ -148,6 +157,7 @@ func (o *AlertDefProperties) GetAnalyticsResultCount() AnalyticsResultCountType 
 
 // GetAnalyticsResultCountOk returns a tuple with the AnalyticsResultCount field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *AlertDefProperties) GetAnalyticsResultCountOk() (*AnalyticsResultCountType, bool) {
 	if o == nil || IsNil(o.AnalyticsResultCount) {
 		return nil, false
@@ -165,11 +175,13 @@ func (o *AlertDefProperties) HasAnalyticsResultCount() bool {
 }
 
 // SetAnalyticsResultCount gets a reference to the given AnalyticsResultCountType and assigns it to the AnalyticsResultCount field.
+// Deprecated
 func (o *AlertDefProperties) SetAnalyticsResultCount(v AnalyticsResultCountType) {
 	o.AnalyticsResultCount = &v
 }
 
 // GetAnalyticsThreshold returns the AnalyticsThreshold field value if set, zero value otherwise.
+// Deprecated
 func (o *AlertDefProperties) GetAnalyticsThreshold() AnalyticsThresholdType {
 	if o == nil || IsNil(o.AnalyticsThreshold) {
 		var ret AnalyticsThresholdType
@@ -180,6 +192,7 @@ func (o *AlertDefProperties) GetAnalyticsThreshold() AnalyticsThresholdType {
 
 // GetAnalyticsThresholdOk returns a tuple with the AnalyticsThreshold field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *AlertDefProperties) GetAnalyticsThresholdOk() (*AnalyticsThresholdType, bool) {
 	if o == nil || IsNil(o.AnalyticsThreshold) {
 		return nil, false
@@ -197,6 +210,7 @@ func (o *AlertDefProperties) HasAnalyticsThreshold() bool {
 }
 
 // SetAnalyticsThreshold gets a reference to the given AnalyticsThresholdType and assigns it to the AnalyticsThreshold field.
+// Deprecated
 func (o *AlertDefProperties) SetAnalyticsThreshold(v AnalyticsThresholdType) {
 	o.AnalyticsThreshold = &v
 }
@@ -263,6 +277,70 @@ func (o *AlertDefProperties) HasDataSources() bool {
 // SetDataSources gets a reference to the given []AlertDefDataSource and assigns it to the DataSources field.
 func (o *AlertDefProperties) SetDataSources(v []AlertDefDataSource) {
 	o.DataSources = v
+}
+
+// GetDataprimeResultCount returns the DataprimeResultCount field value if set, zero value otherwise.
+func (o *AlertDefProperties) GetDataprimeResultCount() DataprimeResultCountType {
+	if o == nil || IsNil(o.DataprimeResultCount) {
+		var ret DataprimeResultCountType
+		return ret
+	}
+	return *o.DataprimeResultCount
+}
+
+// GetDataprimeResultCountOk returns a tuple with the DataprimeResultCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefProperties) GetDataprimeResultCountOk() (*DataprimeResultCountType, bool) {
+	if o == nil || IsNil(o.DataprimeResultCount) {
+		return nil, false
+	}
+	return o.DataprimeResultCount, true
+}
+
+// HasDataprimeResultCount returns a boolean if a field has been set.
+func (o *AlertDefProperties) HasDataprimeResultCount() bool {
+	if o != nil && !IsNil(o.DataprimeResultCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetDataprimeResultCount gets a reference to the given DataprimeResultCountType and assigns it to the DataprimeResultCount field.
+func (o *AlertDefProperties) SetDataprimeResultCount(v DataprimeResultCountType) {
+	o.DataprimeResultCount = &v
+}
+
+// GetDataprimeThreshold returns the DataprimeThreshold field value if set, zero value otherwise.
+func (o *AlertDefProperties) GetDataprimeThreshold() DataprimeThresholdType {
+	if o == nil || IsNil(o.DataprimeThreshold) {
+		var ret DataprimeThresholdType
+		return ret
+	}
+	return *o.DataprimeThreshold
+}
+
+// GetDataprimeThresholdOk returns a tuple with the DataprimeThreshold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefProperties) GetDataprimeThresholdOk() (*DataprimeThresholdType, bool) {
+	if o == nil || IsNil(o.DataprimeThreshold) {
+		return nil, false
+	}
+	return o.DataprimeThreshold, true
+}
+
+// HasDataprimeThreshold returns a boolean if a field has been set.
+func (o *AlertDefProperties) HasDataprimeThreshold() bool {
+	if o != nil && !IsNil(o.DataprimeThreshold) {
+		return true
+	}
+
+	return false
+}
+
+// SetDataprimeThreshold gets a reference to the given DataprimeThresholdType and assigns it to the DataprimeThreshold field.
+func (o *AlertDefProperties) SetDataprimeThreshold(v DataprimeThresholdType) {
+	o.DataprimeThreshold = &v
 }
 
 // GetDeleted returns the Deleted field value if set, zero value otherwise.
@@ -391,6 +469,38 @@ func (o *AlertDefProperties) HasEntityLabels() bool {
 // SetEntityLabels gets a reference to the given map[string]string and assigns it to the EntityLabels field.
 func (o *AlertDefProperties) SetEntityLabels(v map[string]string) {
 	o.EntityLabels = v
+}
+
+// GetEvaluationSchedule returns the EvaluationSchedule field value if set, zero value otherwise.
+func (o *AlertDefProperties) GetEvaluationSchedule() EvaluationSchedule {
+	if o == nil || IsNil(o.EvaluationSchedule) {
+		var ret EvaluationSchedule
+		return ret
+	}
+	return *o.EvaluationSchedule
+}
+
+// GetEvaluationScheduleOk returns a tuple with the EvaluationSchedule field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefProperties) GetEvaluationScheduleOk() (*EvaluationSchedule, bool) {
+	if o == nil || IsNil(o.EvaluationSchedule) {
+		return nil, false
+	}
+	return o.EvaluationSchedule, true
+}
+
+// HasEvaluationSchedule returns a boolean if a field has been set.
+func (o *AlertDefProperties) HasEvaluationSchedule() bool {
+	if o != nil && !IsNil(o.EvaluationSchedule) {
+		return true
+	}
+
+	return false
+}
+
+// SetEvaluationSchedule gets a reference to the given EvaluationSchedule and assigns it to the EvaluationSchedule field.
+func (o *AlertDefProperties) SetEvaluationSchedule(v EvaluationSchedule) {
+	o.EvaluationSchedule = &v
 }
 
 // GetFlow returns the Flow field value if set, zero value otherwise.
@@ -1090,6 +1200,12 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DataSources) {
 		toSerialize["dataSources"] = o.DataSources
 	}
+	if !IsNil(o.DataprimeResultCount) {
+		toSerialize["dataprimeResultCount"] = o.DataprimeResultCount
+	}
+	if !IsNil(o.DataprimeThreshold) {
+		toSerialize["dataprimeThreshold"] = o.DataprimeThreshold
+	}
 	if !IsNil(o.Deleted) {
 		toSerialize["deleted"] = o.Deleted
 	}
@@ -1101,6 +1217,9 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.EntityLabels) {
 		toSerialize["entityLabels"] = o.EntityLabels
+	}
+	if !IsNil(o.EvaluationSchedule) {
+		toSerialize["evaluationSchedule"] = o.EvaluationSchedule
 	}
 	if !IsNil(o.Flow) {
 		toSerialize["flow"] = o.Flow
@@ -1211,8 +1330,14 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	if _, exists := toSerialize["analyticsThreshold"]; exists {
 		optionalOneOfGroup0Matches++
 	}
+	if _, exists := toSerialize["dataprimeResultCount"]; exists {
+		optionalOneOfGroup0Matches++
+	}
+	if _, exists := toSerialize["dataprimeThreshold"]; exists {
+		optionalOneOfGroup0Matches++
+	}
 	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold] may be set"}
+		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, dataprimeResultCount, dataprimeThreshold] may be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["logsImmediate"]; exists {
@@ -1259,6 +1384,12 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	}
 	if _, exists := o.AdditionalProperties["analyticsThreshold"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field analyticsThreshold must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["dataprimeResultCount"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field dataprimeResultCount must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["dataprimeThreshold"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field dataprimeThreshold must be set through the typed field, not AdditionalProperties"}
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -1329,8 +1460,14 @@ func (o *AlertDefProperties) UnmarshalJSON(data []byte) (err error) {
 		if _, exists := additionalProperties["analyticsThreshold"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
+		if _, exists := additionalProperties["dataprimeResultCount"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
+		if _, exists := additionalProperties["dataprimeThreshold"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
 		if optionalOneOfGroup0MatchesInPayload > 1 {
-			return GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold] may be set"}
+			return GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, dataprimeResultCount, dataprimeThreshold] may be set"}
 		}
 
 		delete(additionalProperties, "activeOn")
@@ -1338,10 +1475,13 @@ func (o *AlertDefProperties) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "analyticsThreshold")
 		delete(additionalProperties, "caseSettings")
 		delete(additionalProperties, "dataSources")
+		delete(additionalProperties, "dataprimeResultCount")
+		delete(additionalProperties, "dataprimeThreshold")
 		delete(additionalProperties, "deleted")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "enabled")
 		delete(additionalProperties, "entityLabels")
+		delete(additionalProperties, "evaluationSchedule")
 		delete(additionalProperties, "flow")
 		delete(additionalProperties, "groupByKeys")
 		delete(additionalProperties, "incidentsSettings")

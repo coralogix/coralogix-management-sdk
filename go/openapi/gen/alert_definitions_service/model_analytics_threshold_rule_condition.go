@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AnalyticsThresholdRuleCondition type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AnalyticsThresholdRuleCondition{}
 
-// AnalyticsThresholdRuleCondition Defines the threshold value to compare against
+// AnalyticsThresholdRuleCondition Deprecated: use the rule conditions of `dataprimeThreshold`, which also take the `operator` and the `targetExpression` of the rule. Defines the threshold value to compare against
 type AnalyticsThresholdRuleCondition struct {
 	// The threshold value to compare against
 	Threshold *float64 `json:"threshold,omitempty"`
