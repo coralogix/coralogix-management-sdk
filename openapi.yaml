@@ -2201,8 +2201,9 @@ paths:
                 ipAccess:
                   description: >-
                     The complete list of IP access entries. With `ipAccess` in
-                    the mask it replaces every stored entry, and an empty list
-                    removes them all.
+                    the mask it replaces every stored IP range entry, and an
+                    empty list removes them all. VPC endpoint entries are not
+                    affected.
                   items:
                     $ref: '#/components/schemas/IpAccess'
                   maxItems: 5000

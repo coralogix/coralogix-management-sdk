@@ -24,7 +24,7 @@ var _ MappedNullable = &CompanyIPAccessSettingsUpdate{}
 type CompanyIPAccessSettingsUpdate struct {
 	// The Coralogix customer support access setting. With its path in the mask, an omitted or unspecified value sets it to `CORALOGIX_CUSTOMER_SUPPORT_ACCESS_DISABLED`.
 	EnableCoralogixCustomerSupportAccess *CoralogixCustomerSupportAccess `json:"enableCoralogixCustomerSupportAccess,omitempty"`
-	// The complete list of IP access entries. With `ipAccess` in the mask it replaces every stored entry, and an empty list removes them all.
+	// The complete list of IP access entries. With `ipAccess` in the mask it replaces every stored IP range entry, and an empty list removes them all. VPC endpoint entries are not affected.
 	IpAccess []IpAccess `json:"ipAccess,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
