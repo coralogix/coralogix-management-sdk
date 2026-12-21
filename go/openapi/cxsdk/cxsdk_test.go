@@ -102,6 +102,14 @@ func TestClientSetCaseSettings(t *testing.T) {
 	}
 }
 
+func TestClientSetInfrastructureHealthRules(t *testing.T) {
+	clientSet := NewClientSet(NewConfigBuilder().WithURL("https://example.test").Build())
+
+	if clientSet.InfrastructureHealthRules() == nil {
+		t.Error("InfrastructureHealthRules() returned nil")
+	}
+}
+
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) {
