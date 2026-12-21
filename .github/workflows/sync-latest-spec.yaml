@@ -9,6 +9,9 @@ name: Sync and Generate OpenAPI SDK
 #
 # The `approve` job then approves the PR once its checks pass, which is the one review that the
 # armed auto-merge waits for (see that job for the gates).
+#
+# A failed run alerts in Slack (the `notify-failure` job), and sync-watchdog.yml alerts
+# when the PR stays open.
 
 on:
   repository_dispatch:
@@ -312,3 +315,57 @@ jobs:
           gh api "repos/$GH_REPO/pulls/$PR/reviews" -f commit_id="$HEAD_SHA" -f event=APPROVE \
             -f body="Generated sync PR: only generated spec and client files changed, none removed or renamed, and every check passed." >/dev/null
           echo "Approved $HEAD_SHA of #$PR" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Runs only when a job failed. A run cancelled by a newer sync (see
+  # concurrency) has no failed job, and a skipped job is not a failure,
+  # so neither of them alerts.
+  notify-failure:
+    name: Notify Slack on failure
+    needs: [build, open-pr, approve]
+    if: ${{ always() && contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    # The workflow-level permissions are write. This job needs no token.
+    permissions: {}
+
+    steps:
+      - name: Post to Slack
+        env:
+          # Slack incoming webhook URL. Anyone with it can post to the channel, so the URL
+          # goes into a 0600 curl config file, never into argv, echo, jq, or `set -x`.
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_CI_WEBHOOK_URL }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          OPEN_PR_RESULT: ${{ needs.open-pr.result }}
+          APPROVE_RESULT: ${{ needs.approve.result }}
+          # Empty when the build failed before it resolved the commit.
+          SHA: ${{ needs.build.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
+            echo "::warning::SLACK_CI_WEBHOOK_URL is not set; skipping the Slack notification."
+            exit 0
+          fi
+          umask 077
+          curl_config="$(mktemp)"
+          trap 'rm -f "$curl_config"' EXIT
+          printf 'url = "%s"\n' "$SLACK_WEBHOOK_URL" > "$curl_config"
+
+          failed_jobs=()
+          if [ "$BUILD_RESULT" = "failure" ]; then failed_jobs+=("\`build\`"); fi
+          if [ "$OPEN_PR_RESULT" = "failure" ]; then failed_jobs+=("\`open-pr\`"); fi
+          if [ "$APPROVE_RESULT" = "failure" ]; then failed_jobs+=("\`approve\`"); fi
+          jobs_text=$(printf '%s, ' "${failed_jobs[@]}")
+          jobs_text="${jobs_text%, }"
+
+          title=":rotating_light: coralogix-management-sdk OpenAPI sync failed"
+          body="*<${RUN_URL}|The OpenAPI SDK sync>* failed in job ${jobs_text}."
+          if [ -n "$SHA" ]; then
+            body="${body}"$'\n'"*openapi-facade commit:* <https://github.com/coralogix/openapi-facade/commit/${SHA}|\`${SHA:0:7}\`>"
+          else
+            body="${body}"$'\n'"*openapi-facade commit:* unknown"
+          fi
+          jq -n --arg title "$title" --arg body "$body" '{
+            text: $title,
+            blocks: [{ type: "section", text: { type: "mrkdwn", text: $body } }]
+          }' | curl --fail --silent --show-error --config "$curl_config" \
+            -H 'Content-Type: application/json' --data-binary @- > /dev/null
