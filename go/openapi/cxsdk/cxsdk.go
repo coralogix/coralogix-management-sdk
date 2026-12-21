@@ -34,6 +34,7 @@ import (
 	viewsfolders "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/folders_for_views_service"
 	globalrouters "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/global_routers_service"
 	identity "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/identity_service"
+	healthrules "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/infrastructure_health_rules_service"
 	integrations "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/integration_service"
 	ipaccess "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/ip_access_service"
 	archivemetrics "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/metrics_data_archive_service"
@@ -72,6 +73,7 @@ type ClientSet struct {
 	archiveMetrics           *archivemetrics.MetricsDataArchiveServiceAPIService
 	archiveRetentions        *archiveretention.RetentionsServiceAPIService
 	caseSettings             *casesettings.CaseSettingsServiceAPIService
+	healthRules              *healthrules.InfrastructureHealthRulesServiceAPIService
 	connectors               *connectors.ConnectorsServiceAPIService
 	configGroups             *configgroups.FleetManagerConfigurationGroupsAPIService
 	ipAccess                 *ipaccess.IPAccessServiceAPIService
@@ -148,6 +150,11 @@ func (c *ClientSet) ArchiveRetentions() *archiveretention.RetentionsServiceAPISe
 // CaseSettings returns the CaseSettingsServiceAPIService client.
 func (c *ClientSet) CaseSettings() *casesettings.CaseSettingsServiceAPIService {
 	return c.caseSettings
+}
+
+// InfrastructureHealthRules returns the InfrastructureHealthRulesServiceAPIService client.
+func (c *ClientSet) InfrastructureHealthRules() *healthrules.InfrastructureHealthRulesServiceAPIService {
+	return c.healthRules
 }
 
 // APIKeys returns the APIKeysServiceAPIService client.
@@ -323,6 +330,7 @@ func NewClientSet(c *Config) *ClientSet {
 		archiveLogs:              NewArchiveLogsClient(c),
 		archiveRetentions:        NewArchiveRetentionsClient(c),
 		caseSettings:             NewCaseSettingsClient(c),
+		healthRules:              NewInfrastructureHealthRulesClient(c),
 		ipAccess:                 NewIPAccessClient(c),
 		connectors:               NewConnectorsClient(c),
 		configGroups:             NewConfigGroupsClient(c),
@@ -407,6 +415,19 @@ func NewCaseSettingsClient(c *Config) *casesettings.CaseSettingsServiceAPIServic
 		cfg.AddDefaultHeader(k, v)
 	}
 	return casesettings.NewAPIClient(cfg).CaseSettingsServiceAPI
+}
+
+// NewInfrastructureHealthRulesClient builds a new InfrastructureHealthRulesServiceAPIService from CallPropertiesCreator.
+func NewInfrastructureHealthRulesClient(c *Config) *healthrules.InfrastructureHealthRulesServiceAPIService {
+	cfg := healthrules.NewConfiguration()
+	if c.httpClient != nil {
+		cfg.HTTPClient = c.httpClient
+	}
+	cfg.Servers = healthrules.ServerConfigurations{{URL: c.url}}
+	for k, v := range c.headers {
+		cfg.AddDefaultHeader(k, v)
+	}
+	return healthrules.NewAPIClient(cfg).InfrastructureHealthRulesServiceAPI
 }
 
 // NewAlertsClient builds a new AlertDefinitionsServiceAPIService from CallPropertiesCreator.
