@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// GaugeUnit Type of unit the gauge applies to query results.  You must provide a concrete value. Setting `UNIT_UNSPECIFIED` results in an error.
+// GaugeUnit Unit the gauge applies to query results.  `UNIT_NUMBER` is available on gauges only.   `UNIT_DATETIME_ISO` reads the value as milliseconds elapsed the Unix epoch and renders an ISO 8601 date-time string.
 type GaugeUnit string
 
 // List of Gauge.Unit
