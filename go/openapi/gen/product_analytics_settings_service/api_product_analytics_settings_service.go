@@ -162,12 +162,19 @@ type ApiSettingsServiceUpdateSettingsRequest struct {
 	ctx context.Context
 	ApiService *ProductAnalyticsSettingsServiceAPIService
 	updateMask *string
+	validateOnly *bool
 	settingsServiceUpdateSettingsRequest *SettingsServiceUpdateSettingsRequest
 }
 
 // Comma-separated JSON paths of the fields to update: &#x60;enabled&#x60;.  A listed field must be in the body. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. Unknown and nested paths, and &#x60;*&#x60; are not accepted.
 func (r ApiSettingsServiceUpdateSettingsRequest) UpdateMask(updateMask string) ApiSettingsServiceUpdateSettingsRequest {
 	r.updateMask = &updateMask
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the settings that the request would store.
+func (r ApiSettingsServiceUpdateSettingsRequest) ValidateOnly(validateOnly bool) ApiSettingsServiceUpdateSettingsRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -232,6 +239,11 @@ func (a *ProductAnalyticsSettingsServiceAPIService) SettingsServiceUpdateSetting
 
 	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
 		return localVarReturnValue, nil, err
+	}
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}

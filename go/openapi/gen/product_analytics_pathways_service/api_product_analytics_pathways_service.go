@@ -28,10 +28,17 @@ type ApiPathwaysServiceCreateSavedPathwayRequest struct {
 	ctx context.Context
 	ApiService *ProductAnalyticsPathwaysServiceAPIService
 	pathwaysServiceCreateSavedPathwayRequest *PathwaysServiceCreateSavedPathwayRequest
+	validateOnly *bool
 }
 
 func (r ApiPathwaysServiceCreateSavedPathwayRequest) PathwaysServiceCreateSavedPathwayRequest(pathwaysServiceCreateSavedPathwayRequest PathwaysServiceCreateSavedPathwayRequest) ApiPathwaysServiceCreateSavedPathwayRequest {
 	r.pathwaysServiceCreateSavedPathwayRequest = &pathwaysServiceCreateSavedPathwayRequest
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the pathway that the request would create; id is empty.
+func (r ApiPathwaysServiceCreateSavedPathwayRequest) ValidateOnly(validateOnly bool) ApiPathwaysServiceCreateSavedPathwayRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -83,6 +90,11 @@ func (a *ProductAnalyticsPathwaysServiceAPIService) PathwaysServiceCreateSavedPa
 		return localVarReturnValue, nil, reportError("pathwaysServiceCreateSavedPathwayRequest is required and must be specified")
 	}
 
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -716,12 +728,19 @@ type ApiPathwaysServiceUpdateSavedPathwayRequest struct {
 	ApiService *ProductAnalyticsPathwaysServiceAPIService
 	updateMask *string
 	id string
+	validateOnly *bool
 	pathwaysServiceUpdateSavedPathwayRequest *PathwaysServiceUpdateSavedPathwayRequest
 }
 
 // Comma-separated JSON paths of the fields to update: &#x60;name&#x60;, &#x60;view&#x60;, &#x60;direction&#x60;, &#x60;pagesCount&#x60;, &#x60;topN&#x60;, &#x60;timeRange&#x60;, &#x60;filters&#x60;.  Both camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. When a listed field is empty in the body it is cleared or reset to its default: &#x60;direction&#x60; resets to &#x60;PATHWAY_DIRECTION_AFTER&#x60;, &#x60;pagesCount&#x60; to 5, &#x60;topN&#x60; to 20, and &#x60;filters&#x60; becomes empty. &#x60;name&#x60;, &#x60;view&#x60;, and &#x60;timeRange&#x60; can&#39;t be cleared. Nested, unknown, immutable, and server-generated paths, and &#x60;*&#x60; are not accepted.
 func (r ApiPathwaysServiceUpdateSavedPathwayRequest) UpdateMask(updateMask string) ApiPathwaysServiceUpdateSavedPathwayRequest {
 	r.updateMask = &updateMask
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the pathway that the request would store.
+func (r ApiPathwaysServiceUpdateSavedPathwayRequest) ValidateOnly(validateOnly bool) ApiPathwaysServiceUpdateSavedPathwayRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -797,6 +816,11 @@ func (a *ProductAnalyticsPathwaysServiceAPIService) PathwaysServiceUpdateSavedPa
 
 	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
 		return localVarReturnValue, nil, err
+	}
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}

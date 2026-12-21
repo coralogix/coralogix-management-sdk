@@ -21433,6 +21433,20 @@ paths:
 
         - `product-analytics:Manage`
       operationId: FunnelsService_CreateSavedFunnel
+      parameters:
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the funnel that the request
+            would create; id is empty.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the funnel that the
+              request would create; id is empty.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -21788,6 +21802,19 @@ paths:
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
             type: string
             x-coralogix-presence: true
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the funnel that the request
+            would store.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the funnel that the
+              request would store.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -22087,6 +22114,20 @@ paths:
 
         - `product-analytics:Manage`
       operationId: HeatmapsService_CreateSavedHeatmap
+      parameters:
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the heatmap that the
+            request would create; id is empty.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the heatmap that the
+              request would create; id is empty.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -22420,6 +22461,19 @@ paths:
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
             type: string
             x-coralogix-presence: true
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the heatmap that the
+            request would store.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the heatmap that the
+              request would store.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -22714,6 +22768,20 @@ paths:
 
         - `product-analytics:Manage`
       operationId: PathwaysService_CreateSavedPathway
+      parameters:
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the pathway that the
+            request would create; id is empty.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the pathway that the
+              request would create; id is empty.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -23052,6 +23120,19 @@ paths:
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
             type: string
             x-coralogix-presence: true
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the pathway that the
+            request would store.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the pathway that the
+              request would store.
+            type: boolean
       requestBody:
         content:
           application/json:
@@ -23284,6 +23365,19 @@ paths:
             pattern: ^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$
             type: string
             x-coralogix-presence: true
+        - description: >-
+            When true, the server runs every check of the request, including
+            permissions, and stores nothing. Returns the settings that the
+            request would store.
+          in: query
+          name: validate_only
+          required: false
+          schema:
+            description: >-
+              When true, the server runs every check of the request, including
+              permissions, and stores nothing. Returns the settings that the
+              request would store.
+            type: boolean
       requestBody:
         content:
           application/json:
