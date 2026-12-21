@@ -142,6 +142,18 @@
       "post": {
         "description": "Creates a heatmap.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "HeatmapsService_CreateSavedHeatmap",
+        "parameters": [
+          {
+            "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create; id is empty.",
+            "in": "query",
+            "name": "validate_only",
+            "required": false,
+            "schema": {
+              "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create; id is empty.",
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -495,6 +507,16 @@
               "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
               "type": "string",
               "x-coralogix-presence": true
+            }
+          },
+          {
+            "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would store.",
+            "in": "query",
+            "name": "validate_only",
+            "required": false,
+            "schema": {
+              "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would store.",
+              "type": "boolean"
             }
           }
         ],

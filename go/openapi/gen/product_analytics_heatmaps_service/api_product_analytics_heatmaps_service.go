@@ -28,10 +28,17 @@ type ApiHeatmapsServiceCreateSavedHeatmapRequest struct {
 	ctx context.Context
 	ApiService *ProductAnalyticsHeatmapsServiceAPIService
 	heatmapsServiceCreateSavedHeatmapRequest *HeatmapsServiceCreateSavedHeatmapRequest
+	validateOnly *bool
 }
 
 func (r ApiHeatmapsServiceCreateSavedHeatmapRequest) HeatmapsServiceCreateSavedHeatmapRequest(heatmapsServiceCreateSavedHeatmapRequest HeatmapsServiceCreateSavedHeatmapRequest) ApiHeatmapsServiceCreateSavedHeatmapRequest {
 	r.heatmapsServiceCreateSavedHeatmapRequest = &heatmapsServiceCreateSavedHeatmapRequest
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create; id is empty.
+func (r ApiHeatmapsServiceCreateSavedHeatmapRequest) ValidateOnly(validateOnly bool) ApiHeatmapsServiceCreateSavedHeatmapRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -83,6 +90,11 @@ func (a *ProductAnalyticsHeatmapsServiceAPIService) HeatmapsServiceCreateSavedHe
 		return localVarReturnValue, nil, reportError("heatmapsServiceCreateSavedHeatmapRequest is required and must be specified")
 	}
 
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -716,12 +728,19 @@ type ApiHeatmapsServiceUpdateSavedHeatmapRequest struct {
 	ApiService *ProductAnalyticsHeatmapsServiceAPIService
 	updateMask *string
 	id string
+	validateOnly *bool
 	heatmapsServiceUpdateSavedHeatmapRequest *HeatmapsServiceUpdateSavedHeatmapRequest
 }
 
 // Comma-separated JSON paths of the fields to update: &#x60;viewName&#x60;, &#x60;name&#x60;, &#x60;filters&#x60;, &#x60;snapshotId&#x60;, &#x60;timeRange&#x60;, &#x60;mode&#x60;, &#x60;actionNameFilter&#x60;.  Both camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. When a listed field is empty in the body it is cleared or reset to its default: &#x60;filters&#x60; becomes empty, &#x60;snapshotId&#x60; is removed, and &#x60;actionNameFilter&#x60; resets to &#x60;ACTION_NAME_FILTER_ALL_CLICKS&#x60;. &#x60;name&#x60;, &#x60;viewName&#x60;, &#x60;timeRange&#x60;, and &#x60;mode&#x60; can&#39;t be cleared. Nested, unknown, immutable, and server-generated paths, and &#x60;*&#x60; are not accepted.
 func (r ApiHeatmapsServiceUpdateSavedHeatmapRequest) UpdateMask(updateMask string) ApiHeatmapsServiceUpdateSavedHeatmapRequest {
 	r.updateMask = &updateMask
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would store.
+func (r ApiHeatmapsServiceUpdateSavedHeatmapRequest) ValidateOnly(validateOnly bool) ApiHeatmapsServiceUpdateSavedHeatmapRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -797,6 +816,11 @@ func (a *ProductAnalyticsHeatmapsServiceAPIService) HeatmapsServiceUpdateSavedHe
 
 	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
 		return localVarReturnValue, nil, err
+	}
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}

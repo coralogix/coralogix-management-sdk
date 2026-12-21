@@ -28,10 +28,17 @@ type ApiFunnelsServiceCreateSavedFunnelRequest struct {
 	ctx context.Context
 	ApiService *ProductAnalyticsFunnelsServiceAPIService
 	funnelsServiceCreateSavedFunnelRequest *FunnelsServiceCreateSavedFunnelRequest
+	validateOnly *bool
 }
 
 func (r ApiFunnelsServiceCreateSavedFunnelRequest) FunnelsServiceCreateSavedFunnelRequest(funnelsServiceCreateSavedFunnelRequest FunnelsServiceCreateSavedFunnelRequest) ApiFunnelsServiceCreateSavedFunnelRequest {
 	r.funnelsServiceCreateSavedFunnelRequest = &funnelsServiceCreateSavedFunnelRequest
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the funnel that the request would create; id is empty.
+func (r ApiFunnelsServiceCreateSavedFunnelRequest) ValidateOnly(validateOnly bool) ApiFunnelsServiceCreateSavedFunnelRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -83,6 +90,11 @@ func (a *ProductAnalyticsFunnelsServiceAPIService) FunnelsServiceCreateSavedFunn
 		return localVarReturnValue, nil, reportError("funnelsServiceCreateSavedFunnelRequest is required and must be specified")
 	}
 
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -716,12 +728,19 @@ type ApiFunnelsServiceUpdateSavedFunnelRequest struct {
 	ApiService *ProductAnalyticsFunnelsServiceAPIService
 	updateMask *string
 	id string
+	validateOnly *bool
 	funnelsServiceUpdateSavedFunnelRequest *FunnelsServiceUpdateSavedFunnelRequest
 }
 
 // Comma-separated JSON paths of the fields to update: &#x60;name&#x60;, &#x60;definition&#x60;, &#x60;filters&#x60;, &#x60;timeRange&#x60;, &#x60;breakdown&#x60;.  Both camelCase and snake_case names are accepted. A listed field is replaced as a whole, including a &#x60;oneOf&#x60; arm. When a listed field is empty in the body it is cleared: &#x60;breakdown&#x60; is removed and &#x60;filters&#x60; becomes empty. &#x60;name&#x60;, &#x60;definition&#x60;, and &#x60;timeRange&#x60; can&#39;t be cleared. Nested paths such as &#x60;definition.steps&#x60;, unknown, immutable, and server-generated paths, and &#x60;*&#x60; are not accepted.
 func (r ApiFunnelsServiceUpdateSavedFunnelRequest) UpdateMask(updateMask string) ApiFunnelsServiceUpdateSavedFunnelRequest {
 	r.updateMask = &updateMask
+	return r
+}
+
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the funnel that the request would store.
+func (r ApiFunnelsServiceUpdateSavedFunnelRequest) ValidateOnly(validateOnly bool) ApiFunnelsServiceUpdateSavedFunnelRequest {
+	r.validateOnly = &validateOnly
 	return r
 }
 
@@ -797,6 +816,11 @@ func (a *ProductAnalyticsFunnelsServiceAPIService) FunnelsServiceUpdateSavedFunn
 
 	if err := parameterAddToHeaderOrQuery(localVarQueryParams, "update_mask", r.updateMask, "form", ""); err != nil {
 		return localVarReturnValue, nil, err
+	}
+	if r.validateOnly != nil {
+		if err := parameterAddToHeaderOrQuery(localVarQueryParams, "validate_only", r.validateOnly, "form", ""); err != nil {
+			return localVarReturnValue, nil, err
+		}
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
