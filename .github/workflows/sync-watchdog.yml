@@ -1,0 +1,144 @@
+# Alerts in Slack when the sync PR is stuck: it stays open too long, or a check on it fails.
+# sync-latest-spec.yaml opens one PR on auto/facade-sync-latest and arms auto-merge. Nothing
+# else tells anyone when that PR does not merge.
+# In this repo the PR also waits for the review of the `approve` job. When that job does not
+# approve (it only logs a warning), this watchdog is what reports it.
+# GitHub runs scheduled workflows only from the default branch.
+# GitHub can also delay scheduled runs when load is high, so the timing is approximate.
+name: Sync PR watchdog
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Only send a test message to Slack, to check the webhook"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Two runs at once could both see no marker and send the alert twice.
+concurrency:
+  group: sync-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Posts the marker comment on the sync PR.
+      pull-requests: write
+      # Reads the check results on the sync PR.
+      checks: read
+      statuses: read
+      # gh's statusCheckRollup query also reads checkSuite.workflowRun.
+      # Without this, gh fails with "Resource not accessible by integration".
+      actions: read
+      # Reads earlier comments, to find the alert marker.
+      issues: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SYNC_BRANCH: auto/facade-sync-latest
+      LAG_LIMIT_MINUTES: "120"
+      # Slack incoming webhook URL. Anyone with it can post to the channel, so the URL
+      # goes into a 0600 curl config file, never into argv, echo, jq, or `set -x`.
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_CI_WEBHOOK_URL }}
+      TEST_ONLY: ${{ inputs.test || false }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - name: Check the sync PR
+        run: |
+          set -euo pipefail
+          # Stop before anything else when Slack is not set up. Otherwise we would
+          # write the marker for an alert that nobody got.
+          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then
+            echo "::warning::SLACK_CI_WEBHOOK_URL is not set; skipping the Slack notification."
+            exit 0
+          fi
+          umask 077
+          curl_config="$(mktemp)"
+          trap 'rm -f "$curl_config"' EXIT
+          printf 'url = "%s"\n' "$SLACK_WEBHOOK_URL" > "$curl_config"
+
+          post_to_slack() {
+            local title="$1" body="$2"
+            jq -n --arg title "$title" --arg body "$body" '{
+              text: $title,
+              blocks: [{ type: "section", text: { type: "mrkdwn", text: $body } }]
+            }' | curl --fail --silent --show-error --config "$curl_config" \
+              -H 'Content-Type: application/json' --data-binary @- > /dev/null
+          }
+
+          if [ "$TEST_ONLY" = "true" ]; then
+            post_to_slack \
+              ":white_check_mark: Test message from the coralogix-management-sdk sync watchdog" \
+              "Slack alerts from <${RUN_URL}|this workflow> work."
+            exit 0
+          fi
+
+          pr_json=$(gh pr list --repo "$REPO" --head "$SYNC_BRANCH" --state open --limit 1 \
+            --json number,url,createdAt,headRefOid,autoMergeRequest,statusCheckRollup)
+          if [ "$(jq 'length' <<< "$pr_json")" -eq 0 ]; then
+            echo "No open sync PR."
+            exit 0
+          fi
+
+          number=$(jq -r '.[0].number' <<< "$pr_json")
+          pr_url=$(jq -r '.[0].url' <<< "$pr_json")
+          created_at=$(jq -r '.[0].createdAt' <<< "$pr_json")
+          head_sha=$(jq -r '.[0].headRefOid' <<< "$pr_json")
+          if [ "$(jq -r '.[0].autoMergeRequest != null' <<< "$pr_json")" = "true" ]; then
+            auto_merge="on"
+          else
+            auto_merge="off"
+          fi
+
+          age_minutes=$(( ($(date -u +%s) - $(date -u -d "$created_at" +%s)) / 60 ))
+          age_text="$((age_minutes / 60))h $((age_minutes % 60))m"
+          limit_text="$((LAG_LIMIT_MINUTES / 60))h"
+
+          # A cancelled check is normal: a newer sync run cancels the older one.
+          failing=$(jq -r '
+            [ .[0].statusCheckRollup[]?
+              | select(
+                  (.__typename == "CheckRun" and
+                    (.conclusion | IN("FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE")))
+                  or
+                  (.__typename == "StatusContext" and (.state | IN("FAILURE", "ERROR")))
+                )
+              | (.name // .context // "unnamed check")
+            ] | unique | map("`" + . + "`") | join(", ")
+          ' <<< "$pr_json")
+
+          if [ "$age_minutes" -lt "$LAG_LIMIT_MINUTES" ] && [ -z "$failing" ]; then
+            echo "Sync PR #$number is fine: open for $age_text, no failing checks."
+            exit 0
+          fi
+
+          # Alert once per head commit. A new sync changes the head, so it can alert again.
+          marker="<!-- sync-watchdog:alerted:${head_sha} -->"
+          # No `grep -q`: it stops reading at the first match, gh then gets SIGPIPE on the
+          # next page, and pipefail turns the match into a miss.
+          if gh api "repos/$REPO/issues/$number/comments" --paginate --jq '.[].body' | grep -F "$marker" > /dev/null; then
+            echo "Already alerted for ${head_sha:0:7}."
+            exit 0
+          fi
+
+          title=":hourglass_flowing_sand: coralogix-management-sdk sync PR #${number} is stuck"
+          body="*<${pr_url}|Sync PR #${number}>* has been open for ${age_text} (limit ${limit_text})."
+          if [ -n "$failing" ]; then
+            body="${body}"$'\n'"*Failing checks:* ${failing}"
+          fi
+          body="${body}"$'\n'"*Auto-merge:* ${auto_merge}"$'\n'"*Head commit:* \`${head_sha:0:7}\`"
+
+          # Slack first, then the marker. If Slack fails, the step fails before
+          # the marker exists, so the next run tries to alert again.
+          post_to_slack "$title" "$body"
+
+          comment="${marker}"$'\n'"Sent a Slack alert: this sync PR is stuck (open ${age_text}; failing checks: ${failing:-none})."
+          gh pr comment "$number" --repo "$REPO" --body "$comment"
