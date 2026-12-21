@@ -56,11 +56,22 @@ jobs:
 
       - name: Resolve openapi-facade ref
         id: facade
+        # The dispatch payload and the input come in through env, never pasted into the
+        # script, so a crafted value cannot run shell in this job, which holds secrets.
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          DISPATCH_SHA: ${{ github.event.client_payload.commit_sha }}
+          INPUT_REF: ${{ github.event.inputs.facade_ref }}
         run: |
-          DISPATCH_SHA="${{ github.event.client_payload.commit_sha }}"
-          INPUT_REF="${{ github.event.inputs.facade_ref }}"
+          # Allow only characters of a commit SHA or a branch name. No newlines, so a value
+          # cannot add lines to $GITHUB_OUTPUT. No "..", so it cannot leave the API path.
+          for v in "$DISPATCH_SHA" "$INPUT_REF"; do
+            case "$v" in
+              *[!0-9A-Za-z._/-]* | *..*)
+                echo "::error::dispatch payload or input has a character that is not allowed"
+                exit 1 ;;
+            esac
+          done
           if [ -n "$DISPATCH_SHA" ]; then
             REF="$DISPATCH_SHA"
           elif [ -n "$INPUT_REF" ]; then
@@ -73,6 +84,11 @@ jobs:
             exit 1
           fi
           SHA=$(gh api "repos/${FACADE_REPO}/commits/${REF}" --jq .sha)
+          # Later steps paste the SHA into a script, so it must be a full commit hash.
+          if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::Resolved SHA is not a 40-char commit hash: '$SHA'"
+            exit 1
+          fi
           echo "Using openapi-facade SHA: $SHA"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
