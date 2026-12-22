@@ -26313,6 +26313,37 @@ components:
       description: >-
         The caller's access decision for an alert together with the alert's raw
         access policy
+    AlertDefCaseAutoResolve:
+      title: Alert definition case auto resolve
+      required:
+        - enabled
+        - inactivePeriod
+      type: object
+      properties:
+        enabled:
+          description: >-
+            Enable or disable inactivity auto resolution for these cases.
+            Required, also when false.
+          examples:
+            - true
+          type: boolean
+          x-coralogix-presence: true
+        inactivePeriod:
+          description: >-
+            Time without an update after which a case is resolved. Required,
+            also when enabled is false. Whole number of seconds from 0s to
+            7776000s (90 days), both included, for example 3600s is 1 hour. With
+            enabled true, 0s means that a case with no update is resolved the
+            next time the inactivity resolver runs.
+          examples:
+            - 3600s
+          maxLength: 8
+          minLength: 2
+          pattern: >-
+            ^(0|[1-9][0-9]{0,5}|[1-6][0-9]{6}|7[0-6][0-9]{5}|77[0-6][0-9]{4}|777[0-5][0-9]{3}|7776000)s$
+          type: string
+          x-coralogix-presence: true
+      description: Resolves a case of the alert after a period without updates.
     AlertDefCaseAutoResolveMode:
       enum:
         - ALERT_DEF_CASE_AUTO_RESOLVE_MODE_UNSPECIFIED
@@ -26624,6 +26655,19 @@ components:
       title: Alert definition case settings overrides
       type: object
       properties:
+        autoResolve:
+          allOf:
+            - $ref: '#/components/schemas/AlertDefCaseAutoResolve'
+          description: >-
+            Inactivity auto resolution of the cases that this alert creates:
+            when enabled, a case with no update for inactivePeriod is resolved.
+            This is not autoResolveMode, which resolves the case when the alert
+            resolves. It has no effect on cases of an alert whose
+            autoResolveMode is ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED. When
+            omitted, the value from the labels or the company case settings
+            applies. When present, the value replaces it as a whole. enabled set
+            to false turns off inactivity auto resolution for these cases.
+          x-stability: preview
         kpi:
           allOf:
             - $ref: '#/components/schemas/AlertDefCaseKpis'
@@ -26640,6 +26684,37 @@ components:
             When omitted, the value from the labels or the company case settings
             applies. When present, the value replaces it as a whole for these
             cases. enabled set to false turns off escalation for these cases.
+        resolutionSnoozePeriod:
+          description: >-
+            Time after a case of this alert is resolved during which new
+            triggers of the alert do not open a new case. When omitted, the
+            value from the labels or the company case settings applies. When
+            present, the value replaces it. 0s is valid and means that there is
+            no cooldown. Whole number of seconds, zero or more, for example 600s
+            is 10 minutes.
+          examples:
+            - 600s
+          maxLength: 12
+          minLength: 2
+          pattern: ^(0|[1-9][0-9]{0,10})s$
+          type: string
+          x-coralogix-presence: true
+          x-stability: preview
+        suppressionPeriod:
+          description: >-
+            Time that a new case of this alert waits before it becomes active.
+            When omitted, the value from the labels or the company case settings
+            applies. When present, the value replaces it. 0s is valid and means
+            that the case becomes active immediately. Whole number of seconds,
+            zero or more, for example 300s is 5 minutes.
+          examples:
+            - 300s
+          maxLength: 12
+          minLength: 2
+          pattern: ^(0|[1-9][0-9]{0,10})s$
+          type: string
+          x-coralogix-presence: true
+          x-stability: preview
       description: >-
         Case settings that this alert sets for the cases that it creates. Each
         present part replaces the value from the labels or the company case
@@ -33746,6 +33821,30 @@ components:
       type: object
       additionalProperties: false
       description: Colors by stack.
+    ColumnSort:
+      required:
+        - field
+        - orderDirection
+      type: object
+      properties:
+        field:
+          allOf:
+            - $ref: '#/components/schemas/ObservationField'
+          description: >-
+            The sorted column, identified the same way as a table column's
+            field: its keypath and dataset scope.
+        orderDirection:
+          allOf:
+            - $ref: '#/components/schemas/OrderDirection'
+          description: >-
+            Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC.
+            ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected.
+      description: >-
+        A single column sort entry. Both properties are required, so a partial
+        object is invalid; an unsorted table omits columnSort entirely rather
+        than sending a half-filled entry. orderDirection must be
+        ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC —
+        ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are not valid here.
     ColumnWidthEntry:
       type: object
       properties:
@@ -62400,6 +62499,10 @@ components:
     TableSettings:
       type: object
       properties:
+        columnSort:
+          allOf:
+            - $ref: '#/components/schemas/ColumnSort'
+          description: Persisted single-column sort for the table.
         columnWidths:
           maxItems: 1000
           minItems: 0

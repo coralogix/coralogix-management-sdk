@@ -2308,6 +2308,32 @@
         "additionalProperties": false,
         "description": "Colors by stack."
       },
+      "ColumnSort": {
+        "required": [
+          "field",
+          "orderDirection"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ObservationField"
+              }
+            ],
+            "description": "The sorted column, identified the same way as a table column's field: its keypath and dataset scope."
+          },
+          "orderDirection": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderDirection"
+              }
+            ],
+            "description": "Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected."
+          }
+        },
+        "description": "A single column sort entry. Both properties are required, so a partial object is invalid; an unsorted table omits columnSort entirely rather than sending a half-filled entry. orderDirection must be ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC — ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are not valid here."
+      },
       "ColumnWidthEntry": {
         "type": "object",
         "properties": {
@@ -12645,6 +12671,14 @@
       "TableSettings": {
         "type": "object",
         "properties": {
+          "columnSort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ColumnSort"
+              }
+            ],
+            "description": "Persisted single-column sort for the table."
+          },
           "columnWidths": {
             "maxItems": 1000,
             "minItems": 0,

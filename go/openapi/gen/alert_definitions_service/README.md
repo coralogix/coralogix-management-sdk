@@ -97,6 +97,7 @@ Class | Method | HTTP request | Description
  - [ActivitySchedule](docs/ActivitySchedule.md)
  - [AlertDef](docs/AlertDef.md)
  - [AlertDefAccess](docs/AlertDefAccess.md)
+ - [AlertDefCaseAutoResolve](docs/AlertDefCaseAutoResolve.md)
  - [AlertDefCaseAutoResolveMode](docs/AlertDefCaseAutoResolveMode.md)
  - [AlertDefCaseDestination](docs/AlertDefCaseDestination.md)
  - [AlertDefCaseEnrichmentQuery](docs/AlertDefCaseEnrichmentQuery.md)
