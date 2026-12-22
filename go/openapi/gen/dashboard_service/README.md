@@ -121,6 +121,7 @@ Class | Method | HTTP request | Description
  - [ColorLabelMappingValueMapping](docs/ColorLabelMappingValueMapping.md)
  - [ColorSolidType](docs/ColorSolidType.md)
  - [ColorsBy](docs/ColorsBy.md)
+ - [ColumnSort](docs/ColumnSort.md)
  - [ColumnWidthEntry](docs/ColumnWidthEntry.md)
  - [CommonAggregation](docs/CommonAggregation.md)
  - [CommonDataprimeQuery](docs/CommonDataprimeQuery.md)

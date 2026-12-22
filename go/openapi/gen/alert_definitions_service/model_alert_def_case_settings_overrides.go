@@ -22,10 +22,16 @@ var _ MappedNullable = &AlertDefCaseSettingsOverrides{}
 
 // AlertDefCaseSettingsOverrides Case settings that this alert sets for the cases that it creates. Each present part replaces the value from the labels or the company case settings as a whole. Each omitted part keeps that value.
 type AlertDefCaseSettingsOverrides struct {
+	// Inactivity auto resolution of the cases that this alert creates: when enabled, a case with no update for inactivePeriod is resolved. This is not autoResolveMode, which resolves the case when the alert resolves. It has no effect on cases of an alert whose autoResolveMode is ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole. enabled set to false turns off inactivity auto resolution for these cases.
+	AutoResolve *AlertDefCaseAutoResolve `json:"autoResolve,omitempty"`
 	// KPI thresholds for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases.
 	Kpi *AlertDefCaseKpis `json:"kpi,omitempty"`
 	// Priority escalation settings for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. enabled set to false turns off escalation for these cases.
 	PriorityEscalation *AlertDefCasePriorityEscalation `json:"priorityEscalation,omitempty"`
+	// Time after a case of this alert is resolved during which new triggers of the alert do not open a new case. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that there is no cooldown. Whole number of seconds, zero or more, for example 600s is 10 minutes.
+	ResolutionSnoozePeriod *string `json:"resolutionSnoozePeriod,omitempty" validate:"regexp=^(0|[1-9][0-9]{0,10})s$"`
+	// Time that a new case of this alert waits before it becomes active. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that the case becomes active immediately. Whole number of seconds, zero or more, for example 300s is 5 minutes.
+	SuppressionPeriod *string `json:"suppressionPeriod,omitempty" validate:"regexp=^(0|[1-9][0-9]{0,10})s$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -47,6 +53,38 @@ func NewAlertDefCaseSettingsOverrides() *AlertDefCaseSettingsOverrides {
 func NewAlertDefCaseSettingsOverridesWithDefaults() *AlertDefCaseSettingsOverrides {
 	this := AlertDefCaseSettingsOverrides{}
 	return &this
+}
+
+// GetAutoResolve returns the AutoResolve field value if set, zero value otherwise.
+func (o *AlertDefCaseSettingsOverrides) GetAutoResolve() AlertDefCaseAutoResolve {
+	if o == nil || IsNil(o.AutoResolve) {
+		var ret AlertDefCaseAutoResolve
+		return ret
+	}
+	return *o.AutoResolve
+}
+
+// GetAutoResolveOk returns a tuple with the AutoResolve field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefCaseSettingsOverrides) GetAutoResolveOk() (*AlertDefCaseAutoResolve, bool) {
+	if o == nil || IsNil(o.AutoResolve) {
+		return nil, false
+	}
+	return o.AutoResolve, true
+}
+
+// HasAutoResolve returns a boolean if a field has been set.
+func (o *AlertDefCaseSettingsOverrides) HasAutoResolve() bool {
+	if o != nil && !IsNil(o.AutoResolve) {
+		return true
+	}
+
+	return false
+}
+
+// SetAutoResolve gets a reference to the given AlertDefCaseAutoResolve and assigns it to the AutoResolve field.
+func (o *AlertDefCaseSettingsOverrides) SetAutoResolve(v AlertDefCaseAutoResolve) {
+	o.AutoResolve = &v
 }
 
 // GetKpi returns the Kpi field value if set, zero value otherwise.
@@ -113,6 +151,70 @@ func (o *AlertDefCaseSettingsOverrides) SetPriorityEscalation(v AlertDefCasePrio
 	o.PriorityEscalation = &v
 }
 
+// GetResolutionSnoozePeriod returns the ResolutionSnoozePeriod field value if set, zero value otherwise.
+func (o *AlertDefCaseSettingsOverrides) GetResolutionSnoozePeriod() string {
+	if o == nil || IsNil(o.ResolutionSnoozePeriod) {
+		var ret string
+		return ret
+	}
+	return *o.ResolutionSnoozePeriod
+}
+
+// GetResolutionSnoozePeriodOk returns a tuple with the ResolutionSnoozePeriod field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefCaseSettingsOverrides) GetResolutionSnoozePeriodOk() (*string, bool) {
+	if o == nil || IsNil(o.ResolutionSnoozePeriod) {
+		return nil, false
+	}
+	return o.ResolutionSnoozePeriod, true
+}
+
+// HasResolutionSnoozePeriod returns a boolean if a field has been set.
+func (o *AlertDefCaseSettingsOverrides) HasResolutionSnoozePeriod() bool {
+	if o != nil && !IsNil(o.ResolutionSnoozePeriod) {
+		return true
+	}
+
+	return false
+}
+
+// SetResolutionSnoozePeriod gets a reference to the given string and assigns it to the ResolutionSnoozePeriod field.
+func (o *AlertDefCaseSettingsOverrides) SetResolutionSnoozePeriod(v string) {
+	o.ResolutionSnoozePeriod = &v
+}
+
+// GetSuppressionPeriod returns the SuppressionPeriod field value if set, zero value otherwise.
+func (o *AlertDefCaseSettingsOverrides) GetSuppressionPeriod() string {
+	if o == nil || IsNil(o.SuppressionPeriod) {
+		var ret string
+		return ret
+	}
+	return *o.SuppressionPeriod
+}
+
+// GetSuppressionPeriodOk returns a tuple with the SuppressionPeriod field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefCaseSettingsOverrides) GetSuppressionPeriodOk() (*string, bool) {
+	if o == nil || IsNil(o.SuppressionPeriod) {
+		return nil, false
+	}
+	return o.SuppressionPeriod, true
+}
+
+// HasSuppressionPeriod returns a boolean if a field has been set.
+func (o *AlertDefCaseSettingsOverrides) HasSuppressionPeriod() bool {
+	if o != nil && !IsNil(o.SuppressionPeriod) {
+		return true
+	}
+
+	return false
+}
+
+// SetSuppressionPeriod gets a reference to the given string and assigns it to the SuppressionPeriod field.
+func (o *AlertDefCaseSettingsOverrides) SetSuppressionPeriod(v string) {
+	o.SuppressionPeriod = &v
+}
+
 func (o AlertDefCaseSettingsOverrides) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -123,11 +225,20 @@ func (o AlertDefCaseSettingsOverrides) MarshalJSON() ([]byte, error) {
 
 func (o AlertDefCaseSettingsOverrides) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AutoResolve) {
+		toSerialize["autoResolve"] = o.AutoResolve
+	}
 	if !IsNil(o.Kpi) {
 		toSerialize["kpi"] = o.Kpi
 	}
 	if !IsNil(o.PriorityEscalation) {
 		toSerialize["priorityEscalation"] = o.PriorityEscalation
+	}
+	if !IsNil(o.ResolutionSnoozePeriod) {
+		toSerialize["resolutionSnoozePeriod"] = o.ResolutionSnoozePeriod
+	}
+	if !IsNil(o.SuppressionPeriod) {
+		toSerialize["suppressionPeriod"] = o.SuppressionPeriod
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -152,8 +263,11 @@ func (o *AlertDefCaseSettingsOverrides) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "autoResolve")
 		delete(additionalProperties, "kpi")
 		delete(additionalProperties, "priorityEscalation")
+		delete(additionalProperties, "resolutionSnoozePeriod")
+		delete(additionalProperties, "suppressionPeriod")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

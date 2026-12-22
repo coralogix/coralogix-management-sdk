@@ -22,6 +22,8 @@ var _ MappedNullable = &TableSettings{}
 
 // TableSettings Table settings.
 type TableSettings struct {
+	// Persisted single-column sort for the table.
+	ColumnSort *ColumnSort `json:"columnSort,omitempty"`
 	// List of configured column widths
 	ColumnWidths []ColumnWidthEntry `json:"columnWidths,omitempty"`
 	// Type of row view style in the table
@@ -47,6 +49,38 @@ func NewTableSettings() *TableSettings {
 func NewTableSettingsWithDefaults() *TableSettings {
 	this := TableSettings{}
 	return &this
+}
+
+// GetColumnSort returns the ColumnSort field value if set, zero value otherwise.
+func (o *TableSettings) GetColumnSort() ColumnSort {
+	if o == nil || IsNil(o.ColumnSort) {
+		var ret ColumnSort
+		return ret
+	}
+	return *o.ColumnSort
+}
+
+// GetColumnSortOk returns a tuple with the ColumnSort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *TableSettings) GetColumnSortOk() (*ColumnSort, bool) {
+	if o == nil || IsNil(o.ColumnSort) {
+		return nil, false
+	}
+	return o.ColumnSort, true
+}
+
+// HasColumnSort returns a boolean if a field has been set.
+func (o *TableSettings) HasColumnSort() bool {
+	if o != nil && !IsNil(o.ColumnSort) {
+		return true
+	}
+
+	return false
+}
+
+// SetColumnSort gets a reference to the given ColumnSort and assigns it to the ColumnSort field.
+func (o *TableSettings) SetColumnSort(v ColumnSort) {
+	o.ColumnSort = &v
 }
 
 // GetColumnWidths returns the ColumnWidths field value if set, zero value otherwise.
@@ -123,6 +157,9 @@ func (o TableSettings) MarshalJSON() ([]byte, error) {
 
 func (o TableSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.ColumnSort) {
+		toSerialize["columnSort"] = o.ColumnSort
+	}
 	if !IsNil(o.ColumnWidths) {
 		toSerialize["columnWidths"] = o.ColumnWidths
 	}
@@ -152,6 +189,7 @@ func (o *TableSettings) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "columnSort")
 		delete(additionalProperties, "columnWidths")
 		delete(additionalProperties, "rowStyle")
 		o.AdditionalProperties = additionalProperties
