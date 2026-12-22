@@ -399,7 +399,15 @@
             "description": "The Coralogix customer support access setting.",
             "examples": [
               "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED"
-            ]
+            ],
+            "x-coralogix-iac": {
+              "valueRequires": [
+                {
+                  "untestable": "a live test must not turn on an access setting of the team",
+                  "value": "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED"
+                }
+              ]
+            }
           },
           "id": {
             "minLength": 0,
@@ -570,11 +578,16 @@
         "type": "object",
         "properties": {
           "enabled": {
-            "type": "boolean",
             "description": "Whether this IP access entry is enabled.",
             "examples": [
               true
-            ]
+            ],
+            "type": "boolean",
+            "x-coralogix-iac": {
+              "examples": [
+                false
+              ]
+            }
           },
           "ipRange": {
             "minLength": 0,
@@ -668,11 +681,16 @@
         "type": "object",
         "properties": {
           "enabled": {
-            "type": "boolean",
             "description": "Whether this entry is enabled.",
             "examples": [
               true
-            ]
+            ],
+            "type": "boolean",
+            "x-coralogix-iac": {
+              "examples": [
+                false
+              ]
+            }
           },
           "name": {
             "maxLength": 255,
