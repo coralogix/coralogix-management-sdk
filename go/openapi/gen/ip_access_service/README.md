@@ -101,6 +101,7 @@ Class | Method | HTTP request | Description
  - [MultipleValues](docs/MultipleValues.md)
  - [UpdateCompanyIpAccessSettingsResponse](docs/UpdateCompanyIpAccessSettingsResponse.md)
  - [V3FilterOperator](docs/V3FilterOperator.md)
+ - [VpcEndpointAccess](docs/VpcEndpointAccess.md)
 
 
 ## Documentation For Authorization
