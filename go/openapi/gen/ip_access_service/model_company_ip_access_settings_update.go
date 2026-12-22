@@ -26,6 +26,8 @@ type CompanyIPAccessSettingsUpdate struct {
 	EnableCoralogixCustomerSupportAccess *CoralogixCustomerSupportAccess `json:"enableCoralogixCustomerSupportAccess,omitempty"`
 	// The complete list of IP access entries. With `ipAccess` in the mask it replaces every stored IP range entry, and an empty list removes them all. VPC endpoint entries are not affected.
 	IpAccess []IpAccess `json:"ipAccess,omitempty"`
+	// The complete list of VPC endpoint entries. Its mask path is `vpcEndpointAccess`. It replaces every stored VPC endpoint entry, matched by `vpcEndpointId`, so an entry that stays keeps its identity; an empty list removes them all. `ipAccess` never changes VPC endpoint entries, and `PUT` keeps them. Two entries with the same `vpcEndpointId` return 400.
+	VpcEndpointAccess []VpcEndpointAccess `json:"vpcEndpointAccess,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -113,6 +115,38 @@ func (o *CompanyIPAccessSettingsUpdate) SetIpAccess(v []IpAccess) {
 	o.IpAccess = v
 }
 
+// GetVpcEndpointAccess returns the VpcEndpointAccess field value if set, zero value otherwise.
+func (o *CompanyIPAccessSettingsUpdate) GetVpcEndpointAccess() []VpcEndpointAccess {
+	if o == nil || IsNil(o.VpcEndpointAccess) {
+		var ret []VpcEndpointAccess
+		return ret
+	}
+	return o.VpcEndpointAccess
+}
+
+// GetVpcEndpointAccessOk returns a tuple with the VpcEndpointAccess field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompanyIPAccessSettingsUpdate) GetVpcEndpointAccessOk() ([]VpcEndpointAccess, bool) {
+	if o == nil || IsNil(o.VpcEndpointAccess) {
+		return nil, false
+	}
+	return o.VpcEndpointAccess, true
+}
+
+// HasVpcEndpointAccess returns a boolean if a field has been set.
+func (o *CompanyIPAccessSettingsUpdate) HasVpcEndpointAccess() bool {
+	if o != nil && !IsNil(o.VpcEndpointAccess) {
+		return true
+	}
+
+	return false
+}
+
+// SetVpcEndpointAccess gets a reference to the given []VpcEndpointAccess and assigns it to the VpcEndpointAccess field.
+func (o *CompanyIPAccessSettingsUpdate) SetVpcEndpointAccess(v []VpcEndpointAccess) {
+	o.VpcEndpointAccess = v
+}
+
 func (o CompanyIPAccessSettingsUpdate) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -128,6 +162,9 @@ func (o CompanyIPAccessSettingsUpdate) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.IpAccess) {
 		toSerialize["ipAccess"] = o.IpAccess
+	}
+	if !IsNil(o.VpcEndpointAccess) {
+		toSerialize["vpcEndpointAccess"] = o.VpcEndpointAccess
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -154,6 +191,7 @@ func (o *CompanyIPAccessSettingsUpdate) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "enableCoralogixCustomerSupportAccess")
 		delete(additionalProperties, "ipAccess")
+		delete(additionalProperties, "vpcEndpointAccess")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}

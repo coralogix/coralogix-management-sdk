@@ -98,6 +98,16 @@
                     "maxItems": 5000,
                     "minItems": 0,
                     "type": "array"
+                  },
+                  "vpcEndpointAccess": {
+                    "description": "The VPC endpoint entries to create. Omitted or empty creates none. Two entries with the same `vpcEndpointId` return 400.",
+                    "items": {
+                      "$ref": "#/components/schemas/VpcEndpointAccess"
+                    },
+                    "maxItems": 5000,
+                    "minItems": 0,
+                    "type": "array",
+                    "x-coralogix-collection": "set"
                   }
                 },
                 "title": "Create company IP access settings request",
@@ -225,12 +235,12 @@
         "operationId": "IpAccessService_UpdateCompanyIpAccessSettings",
         "parameters": [
           {
-            "description": "Comma-separated JSON field names to update: `ipAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
+            "description": "Comma-separated JSON field names to update: `ipAccess`, `vpcEndpointAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
             "in": "query",
             "name": "update_mask",
             "required": true,
             "schema": {
-              "description": "Comma-separated JSON field names to update: `ipAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
+              "description": "Comma-separated JSON field names to update: `ipAccess`, `vpcEndpointAccess`, `enableCoralogixCustomerSupportAccess`. Fields outside the mask keep their stored values. `*`, an unknown path and an empty mask return 400.",
               "maxLength": 128,
               "minLength": 1,
               "pattern": "^[A-Za-z_][A-Za-z0-9_.]*(,[A-Za-z_][A-Za-z0-9_.]*)*$",
@@ -291,6 +301,16 @@
                     "maxItems": 5000,
                     "minItems": 0,
                     "type": "array"
+                  },
+                  "vpcEndpointAccess": {
+                    "description": "The complete list of VPC endpoint entries. Its mask path is `vpcEndpointAccess`. It replaces every stored VPC endpoint entry, matched by `vpcEndpointId`, so an entry that stays keeps its identity; an empty list removes them all. `ipAccess` never changes VPC endpoint entries, and `PUT` keeps them. Two entries with the same `vpcEndpointId` return 400.",
+                    "items": {
+                      "$ref": "#/components/schemas/VpcEndpointAccess"
+                    },
+                    "maxItems": 5000,
+                    "minItems": 0,
+                    "type": "array",
+                    "x-coralogix-collection": "set"
                   }
                 },
                 "title": "Company IP access settings update",
@@ -396,6 +416,16 @@
               "$ref": "#/components/schemas/IpAccess"
             },
             "description": "The list of IP access entries."
+          },
+          "vpcEndpointAccess": {
+            "description": "The VPC endpoint entries, in any order. They are kept apart from `ipAccess`.",
+            "items": {
+              "$ref": "#/components/schemas/VpcEndpointAccess"
+            },
+            "maxItems": 5000,
+            "minItems": 0,
+            "type": "array",
+            "x-coralogix-collection": "set"
           }
         },
         "description": "This data structure represents the IP access settings for a company."
@@ -628,6 +658,107 @@
           }
         },
         "description": "This data structure represents the response to update company IP access settings."
+      },
+      "VpcEndpointAccess": {
+        "title": "VPC endpoint access",
+        "required": [
+          "vpcEndpointId",
+          "scopes"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this entry is enabled.",
+            "examples": [
+              true
+            ]
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "The name of the entry. Empty means no name.",
+            "examples": [
+              "Production VPC"
+            ]
+          },
+          "scopes": {
+            "description": "The credential types this entry is enforced against, stored and returned as the same types in any order. Required and non-empty: browsers do not use PrivateLink, so `IP_ACCESS_SCOPE_WEB_APP` is rejected, and an entry cannot stand for every credential type. `IP_ACCESS_SCOPE_UNSPECIFIED` is rejected.",
+            "examples": [
+              [
+                "IP_ACCESS_SCOPE_TEAM_API_KEY",
+                "IP_ACCESS_SCOPE_OAUTH2"
+              ]
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IpAccessScope"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "x-coralogix-collection": "set",
+            "x-coralogix-iac": {
+              "examples": [
+                [
+                  "IP_ACCESS_SCOPE_TEAM_API_KEY"
+                ],
+                [
+                  "IP_ACCESS_SCOPE_TEAM_API_KEY",
+                  "IP_ACCESS_SCOPE_OAUTH2"
+                ]
+              ],
+              "valueRequires": [
+                {
+                  "untestable": "the API rejects it on a VPC endpoint entry: browsers do not use PrivateLink",
+                  "value": "IP_ACCESS_SCOPE_WEB_APP"
+                },
+                {
+                  "requires": [
+                    {
+                      "field": "vpcEndpointId"
+                    }
+                  ],
+                  "value": "IP_ACCESS_SCOPE_TEAM_API_KEY"
+                },
+                {
+                  "requires": [
+                    {
+                      "field": "vpcEndpointId"
+                    }
+                  ],
+                  "value": "IP_ACCESS_SCOPE_PERSONAL_API_KEY"
+                },
+                {
+                  "requires": [
+                    {
+                      "field": "vpcEndpointId"
+                    }
+                  ],
+                  "value": "IP_ACCESS_SCOPE_OAUTH2"
+                }
+              ]
+            }
+          },
+          "vpcEndpointId": {
+            "description": "The VPC endpoint id, in lowercase. Identifies the entry: a team lists each endpoint at most once, and an update matches entries by it.",
+            "examples": [
+              "vpce-0a92c6e28c378469b"
+            ],
+            "maxLength": 22,
+            "minLength": 13,
+            "pattern": "^vpce-([0-9a-f]{8}|[0-9a-f]{17})$",
+            "type": "string",
+            "x-coralogix-iac": {
+              "examples": [
+                "vpce-0a92c6e28c378469b",
+                "vpce-0b13d7f39d489570c"
+              ]
+            }
+          }
+        },
+        "description": "An AWS PrivateLink VPC endpoint whose callers are allowed. PrivateLink callers share a private address range, so an IP range entry cannot identify them."
       },
       "events.v3.FilterMatcher": {
         "enum": [

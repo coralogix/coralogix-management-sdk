@@ -456,7 +456,7 @@ type ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest struct {
 	companyIPAccessSettingsUpdate *CompanyIPAccessSettingsUpdate
 }
 
-// Comma-separated JSON field names to update: &#x60;ipAccess&#x60;, &#x60;enableCoralogixCustomerSupportAccess&#x60;. Fields outside the mask keep their stored values. &#x60;*&#x60;, an unknown path and an empty mask return 400.
+// Comma-separated JSON field names to update: &#x60;ipAccess&#x60;, &#x60;vpcEndpointAccess&#x60;, &#x60;enableCoralogixCustomerSupportAccess&#x60;. Fields outside the mask keep their stored values. &#x60;*&#x60;, an unknown path and an empty mask return 400.
 func (r ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest) UpdateMask(updateMask string) ApiIpAccessServiceUpdateCompanyIpAccessSettingsRequest {
 	r.updateMask = &updateMask
 	return r

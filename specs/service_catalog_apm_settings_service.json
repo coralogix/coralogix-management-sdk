@@ -1,0 +1,405 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Coralogix Management API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/service-catalog/apm-settings/v2": {
+      "get": {
+        "description": "Gets the metrics source and the retention of the services and databases catalogs of the team of the API key.\n\nRequires the following permissions:\n- `service-catalog:Read`",
+        "operationId": "ApmSettingsService_GetApmSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "databaseCatalogRetentionDays": 30,
+                  "databaseCatalogSource": "APM_METRIC_SOURCE_SPAN_METRICS",
+                  "serviceCatalogRetentionDays": 30,
+                  "serviceCatalogSource": "APM_METRIC_SOURCE_SPAN_METRICS"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApmSettings"
+                    }
+                  ],
+                  "description": "Retrieved APM settings."
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Get APM settings",
+        "tags": [
+          "Service Catalog APM Settings Service"
+        ],
+        "x-coralogixPermissions": [
+          "service-catalog:Read"
+        ]
+      },
+      "patch": {
+        "description": "Updates the settings listed in `update_mask` for the team of the API key. Other settings keep their value.\n\nA catalog whose settings change is rebuilt right away. Switching to span metrics keeps the Events2Metrics rules of the catalog, so their data stays available in Custom Dashboards. Delete the rules in Events2Metrics to stop generating their metrics. Specifying the values a catalog already has succeeds and changes nothing.\n\nRequires the following permissions:\n- `service-catalog:Update`",
+        "operationId": "ApmSettingsService_UpdateApmSettings",
+        "parameters": [
+          {
+            "description": "Comma-separated JSON paths of the fields to update: `serviceCatalogSource`, `databaseCatalogSource`, `serviceCatalogRetentionDays`, `databaseCatalogRetentionDays`.\n\nA listed source must be in the body. A listed retention without a value keeps the entities of its catalog until they are deleted. Unknown and nested paths, and `*` are not accepted.",
+            "in": "query",
+            "name": "update_mask",
+            "required": true,
+            "schema": {
+              "description": "Comma-separated JSON paths of the fields to update: `serviceCatalogSource`, `databaseCatalogSource`, `serviceCatalogRetentionDays`, `databaseCatalogRetentionDays`.\n\nA listed source must be in the body. A listed retention without a value keeps the entities of its catalog until they are deleted. Unknown and nested paths, and `*` are not accepted.",
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string",
+              "x-coralogix-presence": true
+            }
+          },
+          {
+            "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the settings that the request would store.",
+            "in": "query",
+            "name": "validate_only",
+            "required": false,
+            "schema": {
+              "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the settings that the request would store.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Only the fields specified in `update_mask` take effect.",
+                "properties": {
+                  "databaseCatalogRetentionDays": {
+                    "description": "How many days a database stays in the catalog after it was last seen. Listed in `update_mask` and omitted, the catalog keeps databases until they are deleted.",
+                    "format": "int32",
+                    "maximum": 3650,
+                    "minimum": 1,
+                    "type": "integer",
+                    "x-coralogix-presence": true
+                  },
+                  "databaseCatalogSource": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ApmMetricSource"
+                      }
+                    ],
+                    "description": "The metrics source of the databases catalog."
+                  },
+                  "serviceCatalogRetentionDays": {
+                    "description": "How many days a service stays in the catalog after it was last seen. Listed in `update_mask` and omitted, the catalog keeps services until they are deleted.",
+                    "format": "int32",
+                    "maximum": 3650,
+                    "minimum": 1,
+                    "type": "integer",
+                    "x-coralogix-presence": true
+                  },
+                  "serviceCatalogSource": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/ApmMetricSource"
+                      }
+                    ],
+                    "description": "The metrics source of the services catalog."
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "databaseCatalogRetentionDays": 30,
+                  "databaseCatalogSource": "APM_METRIC_SOURCE_SPAN_METRICS",
+                  "serviceCatalogRetentionDays": 14,
+                  "serviceCatalogSource": "APM_METRIC_SOURCE_SPAN_METRICS"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApmSettings"
+                    }
+                  ],
+                  "description": "Updated APM settings."
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request.\n\n`update_mask` is omitted or specifies an unknown or nested path, or a source the body omits or sets to `APM_METRIC_SOURCE_UNSPECIFIED`."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Update APM settings",
+        "tags": [
+          "Service Catalog APM Settings Service"
+        ],
+        "x-coralogixPermissions": [
+          "service-catalog:Update"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApmMetricSource": {
+        "enum": [
+          "APM_METRIC_SOURCE_UNSPECIFIED",
+          "APM_METRIC_SOURCE_E2M",
+          "APM_METRIC_SOURCE_SPAN_METRICS"
+        ],
+        "type": "string",
+        "description": "The metrics APM reads for a catalog.\n\n- APM_METRIC_SOURCE_E2M: Events2Metrics rules that Coralogix creates from the spans. Deprecated as an APM source.\n- APM_METRIC_SOURCE_SPAN_METRICS: span metrics sent by the OpenTelemetry Collector or the Coralogix exporter."
+      },
+      "ApmSettings": {
+        "required": [
+          "serviceCatalogSource",
+          "databaseCatalogSource"
+        ],
+        "type": "object",
+        "properties": {
+          "databaseCatalogRetentionDays": {
+            "description": "How many days a database stays in the catalog after it was last seen. Omitted when the catalog keeps databases until they are deleted.",
+            "format": "int32",
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "integer",
+            "x-coralogix-presence": true
+          },
+          "databaseCatalogSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApmMetricSource"
+              }
+            ],
+            "description": "The metrics source of the databases catalog."
+          },
+          "serviceCatalogRetentionDays": {
+            "description": "How many days a service stays in the catalog after it was last seen. Omitted when the catalog keeps services until they are deleted.",
+            "format": "int32",
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "integer",
+            "x-coralogix-presence": true
+          },
+          "serviceCatalogSource": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApmMetricSource"
+              }
+            ],
+            "description": "The metrics source of the services catalog."
+          }
+        },
+        "description": "The APM settings of the services and databases catalogs of the team. A team that never changed them reads span metrics and keeps entities for 30 days."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "maximum": 599,
+            "minimum": 100,
+            "type": "integer",
+            "description": "HTTP status code of the error (for example 400, 404, 500).",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 4096,
+            "minLength": 0,
+            "pattern": "^[\\s\\S]*$",
+            "type": "string",
+            "description": "Human-readable description of the error."
+          }
+        },
+        "description": "Standard error response body returned for a failed request."
+      },
+      "FilterPathAndValues": {
+        "title": "FilterPathAndValues",
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "multipleValues"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "filters"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Filters"
+              }
+            ],
+            "description": "The filters."
+          },
+          "multipleValues": {
+            "$ref": "#/components/schemas/MultipleValues"
+          },
+          "path": {
+            "examples": [
+              "test"
+            ],
+            "minLength": 0,
+            "type": "string",
+            "x-coralogix-presence": true
+          }
+        },
+        "description": "This data structure represents a filter path and values"
+      },
+      "Filters": {
+        "title": "Filters",
+        "required": [
+          "pathAndValues"
+        ],
+        "type": "object",
+        "properties": {
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/v3.FilterOperator"
+              }
+            ],
+            "examples": [
+              "FILTER_OPERATOR_OR"
+            ]
+          },
+          "pathAndValues": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterPathAndValues"
+            }
+          }
+        },
+        "description": "This data structure represents a filter"
+      },
+      "MultipleValues": {
+        "type": "object",
+        "properties": {
+          "matcher": {
+            "$ref": "#/components/schemas/events.v3.FilterMatcher"
+          },
+          "values": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "events.v3.FilterMatcher": {
+        "enum": [
+          "FILTER_MATCHER_TEXT_OR_UNSPECIFIED",
+          "FILTER_MATCHER_REGEXP"
+        ],
+        "type": "string"
+      },
+      "v3.FilterOperator": {
+        "enum": [
+          "FILTER_OPERATOR_AND_OR_UNSPECIFIED",
+          "FILTER_OPERATOR_OR"
+        ],
+        "type": "string",
+        "description": "Filter operator."
+      }
+    }
+  }
+}

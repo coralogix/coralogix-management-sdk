@@ -28,6 +28,8 @@ type CompanyIpAccessSettings struct {
 	Id *string `json:"id,omitempty"`
 	// The list of IP access entries.
 	IpAccess map[string]IpAccess `json:"ipAccess,omitempty"`
+	// The VPC endpoint entries, in any order. They are kept apart from `ipAccess`.
+	VpcEndpointAccess []VpcEndpointAccess `json:"vpcEndpointAccess,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
 }
@@ -147,6 +149,38 @@ func (o *CompanyIpAccessSettings) SetIpAccess(v map[string]IpAccess) {
 	o.IpAccess = v
 }
 
+// GetVpcEndpointAccess returns the VpcEndpointAccess field value if set, zero value otherwise.
+func (o *CompanyIpAccessSettings) GetVpcEndpointAccess() []VpcEndpointAccess {
+	if o == nil || IsNil(o.VpcEndpointAccess) {
+		var ret []VpcEndpointAccess
+		return ret
+	}
+	return o.VpcEndpointAccess
+}
+
+// GetVpcEndpointAccessOk returns a tuple with the VpcEndpointAccess field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompanyIpAccessSettings) GetVpcEndpointAccessOk() ([]VpcEndpointAccess, bool) {
+	if o == nil || IsNil(o.VpcEndpointAccess) {
+		return nil, false
+	}
+	return o.VpcEndpointAccess, true
+}
+
+// HasVpcEndpointAccess returns a boolean if a field has been set.
+func (o *CompanyIpAccessSettings) HasVpcEndpointAccess() bool {
+	if o != nil && !IsNil(o.VpcEndpointAccess) {
+		return true
+	}
+
+	return false
+}
+
+// SetVpcEndpointAccess gets a reference to the given []VpcEndpointAccess and assigns it to the VpcEndpointAccess field.
+func (o *CompanyIpAccessSettings) SetVpcEndpointAccess(v []VpcEndpointAccess) {
+	o.VpcEndpointAccess = v
+}
+
 func (o CompanyIpAccessSettings) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -165,6 +199,9 @@ func (o CompanyIpAccessSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.IpAccess) {
 		toSerialize["ipAccess"] = o.IpAccess
+	}
+	if !IsNil(o.VpcEndpointAccess) {
+		toSerialize["vpcEndpointAccess"] = o.VpcEndpointAccess
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -192,6 +229,7 @@ func (o *CompanyIpAccessSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "enableCoralogixCustomerSupportAccess")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "ipAccess")
+		delete(additionalProperties, "vpcEndpointAccess")
 		o.AdditionalProperties = additionalProperties
 		o.additionalPropertiesFromUnmarshal = len(additionalProperties) > 0
 	}
