@@ -11085,7 +11085,7 @@
             "$ref": "#/components/schemas/QuerySource.MetricsQuery.StringOrVariable"
           }
         },
-        "description": "Fetches distinct values of a metric label. labelName is required and must be non-empty; metricName selects the metric to read the label from."
+        "description": "Fetches distinct values of a metric label. labelName is required and must be non-empty. Set metricName to read the label from a single metric."
       },
       "QuerySource.MetricsQuery.Type.MetricName": {
         "type": "object",

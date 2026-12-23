@@ -21,7 +21,7 @@ var _ = bytes.MinRead
 // checks if the QuerySourceMetricsQueryTypeLabelValue type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &QuerySourceMetricsQueryTypeLabelValue{}
 
-// QuerySourceMetricsQueryTypeLabelValue Fetches distinct values of a metric label. labelName is required and must be non-empty; metricName selects the metric to read the label from.
+// QuerySourceMetricsQueryTypeLabelValue Fetches distinct values of a metric label. labelName is required and must be non-empty. Set metricName to read the label from a single metric.
 type QuerySourceMetricsQueryTypeLabelValue struct {
 	// The label filters.
 	LabelFilters []QuerySourceMetricsQueryMetricsLabelFilter `json:"labelFilters,omitempty"`
