@@ -944,6 +944,15 @@
             "description": "Whether this family is eligible for delivery to matching agents. This is not confirmation that an agent has applied it.",
             "default": false
           },
+          "agentStatusCounts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfigurationFamilyAgentStatusCounts"
+              }
+            ],
+            "description": "Counts of agents by the last apply status they reported for this family. Returned while this family is active, by Get and by List except with the BASIC view; when it is absent, an older family can still be active. For a family with an upgrade, use rollout from Get: agents waiting for a batch are not counted here.",
+            "readOnly": true
+          },
           "basedOnConfigurationFamilyId": {
             "description": "Configuration family UUID v7 this family is based on.",
             "examples": [
@@ -1041,6 +1050,58 @@
           }
         },
         "description": "A versioned collection of Collector configurations and agent selectors. Family IDs identify versions; the group ID stays the same across updates."
+      },
+      "ConfigurationFamilyAgentStatusCounts": {
+        "required": [
+          "applying",
+          "failed",
+          "applied",
+          "unmanaged"
+        ],
+        "type": "object",
+        "properties": {
+          "applied": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents that reported that they applied the family's configuration.",
+            "examples": [
+              "46"
+            ]
+          },
+          "applying": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents that reported that they are applying the family's configuration. Agents that have not reported on it are not counted.",
+            "examples": [
+              "3"
+            ]
+          },
+          "failed": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents that reported that applying the family's configuration failed.",
+            "examples": [
+              "1"
+            ]
+          },
+          "unmanaged": {
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "type": "string",
+            "description": "Agents that match the family but do not accept remote configuration.",
+            "examples": [
+              "0"
+            ]
+          }
+        },
+        "description": "Agent counts of a configuration family by apply status. Only agents that reported in the last 6 minutes are counted."
       },
       "ConfigurationFamilyCreate": {
         "type": "object",

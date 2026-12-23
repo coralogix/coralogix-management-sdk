@@ -26,6 +26,8 @@ var _ MappedNullable = &ConfigurationFamily{}
 type ConfigurationFamily struct {
 	// Whether this family is eligible for delivery to matching agents. This is not confirmation that an agent has applied it.
 	Active bool `json:"active"`
+	// Counts of agents by the last apply status they reported for this family. Returned while this family is active, by Get and by List except with the BASIC view; when it is absent, an older family can still be active. For a family with an upgrade, use rollout from Get: agents waiting for a batch are not counted here.
+	AgentStatusCounts *ConfigurationFamilyAgentStatusCounts `json:"agentStatusCounts,omitempty"`
 	// Configuration family UUID v7 this family is based on.
 	BasedOnConfigurationFamilyId *string `json:"basedOnConfigurationFamilyId,omitempty" validate:"regexp=^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"`
 	// Human-readable description.
@@ -94,6 +96,38 @@ func (o *ConfigurationFamily) GetActiveOk() (*bool, bool) {
 // SetActive sets field value
 func (o *ConfigurationFamily) SetActive(v bool) {
 	o.Active = v
+}
+
+// GetAgentStatusCounts returns the AgentStatusCounts field value if set, zero value otherwise.
+func (o *ConfigurationFamily) GetAgentStatusCounts() ConfigurationFamilyAgentStatusCounts {
+	if o == nil || IsNil(o.AgentStatusCounts) {
+		var ret ConfigurationFamilyAgentStatusCounts
+		return ret
+	}
+	return *o.AgentStatusCounts
+}
+
+// GetAgentStatusCountsOk returns a tuple with the AgentStatusCounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConfigurationFamily) GetAgentStatusCountsOk() (*ConfigurationFamilyAgentStatusCounts, bool) {
+	if o == nil || IsNil(o.AgentStatusCounts) {
+		return nil, false
+	}
+	return o.AgentStatusCounts, true
+}
+
+// HasAgentStatusCounts returns a boolean if a field has been set.
+func (o *ConfigurationFamily) HasAgentStatusCounts() bool {
+	if o != nil && !IsNil(o.AgentStatusCounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentStatusCounts gets a reference to the given ConfigurationFamilyAgentStatusCounts and assigns it to the AgentStatusCounts field.
+func (o *ConfigurationFamily) SetAgentStatusCounts(v ConfigurationFamilyAgentStatusCounts) {
+	o.AgentStatusCounts = &v
 }
 
 // GetBasedOnConfigurationFamilyId returns the BasedOnConfigurationFamilyId field value if set, zero value otherwise.
@@ -411,6 +445,9 @@ func (o ConfigurationFamily) MarshalJSON() ([]byte, error) {
 func (o ConfigurationFamily) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["active"] = o.Active
+	if !IsNil(o.AgentStatusCounts) {
+		toSerialize["agentStatusCounts"] = o.AgentStatusCounts
+	}
 	if !IsNil(o.BasedOnConfigurationFamilyId) {
 		toSerialize["basedOnConfigurationFamilyId"] = o.BasedOnConfigurationFamilyId
 	}
@@ -523,6 +560,7 @@ func (o *ConfigurationFamily) UnmarshalJSON(data []byte) (err error) {
 		}
 
 		delete(additionalProperties, "active")
+		delete(additionalProperties, "agentStatusCounts")
 		delete(additionalProperties, "basedOnConfigurationFamilyId")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "id")

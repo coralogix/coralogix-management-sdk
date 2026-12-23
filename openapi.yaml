@@ -26647,9 +26647,11 @@ components:
             - $ref: '#/components/schemas/AlertDefCaseSettingsOverrides'
           description: >-
             Case settings that this alert sets for the cases that it creates.
-            When omitted, the value from the labels or the company case settings
-            applies. Replace is a full overwrite: omitting overrides removes the
-            overrides.
+            Each setting of a new case comes from these overrides first, then
+            from the first label override whose label matches, then from the
+            company case settings. When omitted, the label overrides and the
+            company case settings apply. Replace is a full overwrite: omitting
+            overrides removes the overrides.
       description: Settings controlling how the alert interacts with cases.
     AlertDefCaseSettingsOverrides:
       title: Alert definition case settings overrides
@@ -26717,8 +26719,10 @@ components:
           x-stability: preview
       description: >-
         Case settings that this alert sets for the cases that it creates. Each
-        present part replaces the value from the labels or the company case
-        settings as a whole. Each omitted part keeps that value.
+        present part wins over the first label override whose label matches and
+        over the company case settings, and replaces their value as a whole.
+        Each omitted part comes from the first matching label override, else
+        from the company case settings.
     AlertDefDataSource:
       type: object
       properties:
@@ -27022,6 +27026,9 @@ components:
             - analyticsThreshold
           type: object
         - required:
+            - ollyWatcher
+          type: object
+        - required:
             - dataprimeResultCount
           type: object
         - required:
@@ -27074,6 +27081,9 @@ components:
                 type: object
               - required:
                   - analyticsThreshold
+                type: object
+              - required:
+                  - ollyWatcher
                 type: object
               - required:
                   - dataprimeResultCount
@@ -27274,6 +27284,11 @@ components:
             $ref: '#/components/schemas/AlertDefNotificationGroup'
           description: Additional notification groups for alerts (deprecated)
           deprecated: true
+        ollyWatcher:
+          allOf:
+            - $ref: '#/components/schemas/OllyWatcherType'
+          description: Configuration for Olly watcher alerts
+          x-stability: preview
         phantomMode:
           default: false
           description: Whether the alert is in phantom mode (creating incidents or not)
@@ -27449,6 +27464,7 @@ components:
         - ALERT_DEF_TYPE_SLO_THRESHOLD
         - ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT
         - ALERT_DEF_TYPE_ANALYTICS_THRESHOLD
+        - ALERT_DEF_TYPE_OLLY_WATCHER
         - ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT
         - ALERT_DEF_TYPE_DATAPRIME_THRESHOLD
       type: string
@@ -27458,6 +27474,7 @@ components:
         - ALERT_DEF_TYPE_ANALYTICS_THRESHOLD: preview
         - ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT: preview
         - ALERT_DEF_TYPE_DATAPRIME_THRESHOLD: preview
+        - ALERT_DEF_TYPE_OLLY_WATCHER: preview
     AlertDefTypeFilter:
       title: AlertDef Type Filter
       type: object
@@ -34196,6 +34213,16 @@ components:
             Whether this family is eligible for delivery to matching agents.
             This is not confirmation that an agent has applied it.
           default: false
+        agentStatusCounts:
+          allOf:
+            - $ref: '#/components/schemas/ConfigurationFamilyAgentStatusCounts'
+          description: >-
+            Counts of agents by the last apply status they reported for this
+            family. Returned while this family is active, by Get and by List
+            except with the BASIC view; when it is absent, an older family can
+            still be active. For a family with an upgrade, use rollout from Get:
+            agents waiting for a batch are not counted here.
+          readOnly: true
         basedOnConfigurationFamilyId:
           description: Configuration family UUID v7 this family is based on.
           examples:
@@ -34280,6 +34307,53 @@ components:
         A versioned collection of Collector configurations and agent selectors.
         Family IDs identify versions; the group ID stays the same across
         updates.
+    ConfigurationFamilyAgentStatusCounts:
+      required:
+        - applying
+        - failed
+        - applied
+        - unmanaged
+      type: object
+      properties:
+        applied:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: Agents that reported that they applied the family's configuration.
+          examples:
+            - '46'
+        applying:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: >-
+            Agents that reported that they are applying the family's
+            configuration. Agents that have not reported on it are not counted.
+          examples:
+            - '3'
+        failed:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: >-
+            Agents that reported that applying the family's configuration
+            failed.
+          examples:
+            - '1'
+        unmanaged:
+          maxLength: 20
+          minLength: 1
+          pattern: ^[0-9]+$
+          type: string
+          description: Agents that match the family but do not accept remote configuration.
+          examples:
+            - '0'
+      description: >-
+        Agent counts of a configuration family by apply status. Only agents that
+        reported in the last 6 minutes are counted.
     ConfigurationFamilyCreate:
       type: object
       oneOf:
@@ -53786,6 +53860,68 @@ components:
         - STATUS_FAILED
       type: string
       description: Olly analysis outcome status.
+    OllyWatcherType:
+      title: Olly watcher alert type
+      required:
+        - services
+        - environments
+      type: object
+      properties:
+        environments:
+          description: >-
+            The names of the environments in which to monitor the services. At
+            least one environment is required. Olly monitors only the pairs
+            where a chosen service runs in a chosen environment. The order has
+            no meaning, and a repeated name counts once.
+          examples:
+            - - prod-eu
+          items:
+            maxLength: 256
+            minLength: 1
+            pattern: ^[\s\S]*$
+            type: string
+            description: >-
+              The names of the environments in which to monitor the services. At
+              least one environment is required. Olly monitors only the pairs
+              where a chosen service runs in a chosen environment. The order has
+              no meaning, and a repeated name counts once.
+          maxItems: 100
+          minItems: 1
+          type: array
+          x-coralogix-collection: set
+        noDataPolicy:
+          allOf:
+            - $ref: '#/components/schemas/NoDataPolicy'
+          description: >-
+            What happens to a service and environment pair that Olly cannot
+            check, for example because its telemetry stopped. A read returns
+            this field only when the client set it.
+        services:
+          description: >-
+            The names of the services to monitor. At least one service is
+            required. The order has no meaning, and a repeated name counts once.
+          examples:
+            - - checkout
+              - payments
+          items:
+            maxLength: 256
+            minLength: 1
+            pattern: ^[\s\S]*$
+            type: string
+            description: >-
+              The names of the services to monitor. At least one service is
+              required. The order has no meaning, and a repeated name counts
+              once.
+          maxItems: 100
+          minItems: 1
+          type: array
+          x-coralogix-collection: set
+      description: >-
+        Configuration for Olly watcher alerts. Olly monitors every chosen
+        service in every chosen environment where the service runs, and the
+        alert triggers for each service and environment pair that Olly finds
+        broken. The alert is grouped by service and environment; it takes no
+        query, threshold or time window.
     OnboardingMode:
       enum:
         - ONBOARDING_MODE_UNSPECIFIED

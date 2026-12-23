@@ -78,6 +78,8 @@ type AlertDefProperties struct {
 	NotificationGroup *AlertDefNotificationGroup `json:"notificationGroup,omitempty"`
 	// Additional notification groups for alerts (deprecated)
 	NotificationGroupExcess []AlertDefNotificationGroup `json:"notificationGroupExcess,omitempty"`
+	// Configuration for Olly watcher alerts
+	OllyWatcher *OllyWatcherType `json:"ollyWatcher,omitempty"`
 	// Whether the alert is in phantom mode (creating incidents or not)
 	PhantomMode *bool `json:"phantomMode,omitempty"`
 	// The priority level of the alert
@@ -983,6 +985,38 @@ func (o *AlertDefProperties) SetNotificationGroupExcess(v []AlertDefNotification
 	o.NotificationGroupExcess = v
 }
 
+// GetOllyWatcher returns the OllyWatcher field value if set, zero value otherwise.
+func (o *AlertDefProperties) GetOllyWatcher() OllyWatcherType {
+	if o == nil || IsNil(o.OllyWatcher) {
+		var ret OllyWatcherType
+		return ret
+	}
+	return *o.OllyWatcher
+}
+
+// GetOllyWatcherOk returns a tuple with the OllyWatcher field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AlertDefProperties) GetOllyWatcherOk() (*OllyWatcherType, bool) {
+	if o == nil || IsNil(o.OllyWatcher) {
+		return nil, false
+	}
+	return o.OllyWatcher, true
+}
+
+// HasOllyWatcher returns a boolean if a field has been set.
+func (o *AlertDefProperties) HasOllyWatcher() bool {
+	if o != nil && !IsNil(o.OllyWatcher) {
+		return true
+	}
+
+	return false
+}
+
+// SetOllyWatcher gets a reference to the given OllyWatcherType and assigns it to the OllyWatcher field.
+func (o *AlertDefProperties) SetOllyWatcher(v OllyWatcherType) {
+	o.OllyWatcher = &v
+}
+
 // GetPhantomMode returns the PhantomMode field value if set, zero value otherwise.
 func (o *AlertDefProperties) GetPhantomMode() bool {
 	if o == nil || IsNil(o.PhantomMode) {
@@ -1266,6 +1300,9 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.NotificationGroupExcess) {
 		toSerialize["notificationGroupExcess"] = o.NotificationGroupExcess
 	}
+	if !IsNil(o.OllyWatcher) {
+		toSerialize["ollyWatcher"] = o.OllyWatcher
+	}
 	if !IsNil(o.PhantomMode) {
 		toSerialize["phantomMode"] = o.PhantomMode
 	}
@@ -1330,6 +1367,9 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	if _, exists := toSerialize["analyticsThreshold"]; exists {
 		optionalOneOfGroup0Matches++
 	}
+	if _, exists := toSerialize["ollyWatcher"]; exists {
+		optionalOneOfGroup0Matches++
+	}
 	if _, exists := toSerialize["dataprimeResultCount"]; exists {
 		optionalOneOfGroup0Matches++
 	}
@@ -1337,7 +1377,7 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 		optionalOneOfGroup0Matches++
 	}
 	if optionalOneOfGroup0Matches > 1 {
-		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, dataprimeResultCount, dataprimeThreshold] may be set"}
+		return map[string]interface{}{}, GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, ollyWatcher, dataprimeResultCount, dataprimeThreshold] may be set"}
 	}
 
 	if _, exists := o.AdditionalProperties["logsImmediate"]; exists {
@@ -1384,6 +1424,9 @@ func (o AlertDefProperties) ToMap() (map[string]interface{}, error) {
 	}
 	if _, exists := o.AdditionalProperties["analyticsThreshold"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field analyticsThreshold must be set through the typed field, not AdditionalProperties"}
+	}
+	if _, exists := o.AdditionalProperties["ollyWatcher"]; exists {
+		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field ollyWatcher must be set through the typed field, not AdditionalProperties"}
 	}
 	if _, exists := o.AdditionalProperties["dataprimeResultCount"]; exists {
 		return map[string]interface{}{}, GenericOpenAPIError{error: "oneOf field dataprimeResultCount must be set through the typed field, not AdditionalProperties"}
@@ -1460,6 +1503,9 @@ func (o *AlertDefProperties) UnmarshalJSON(data []byte) (err error) {
 		if _, exists := additionalProperties["analyticsThreshold"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
+		if _, exists := additionalProperties["ollyWatcher"]; exists {
+			optionalOneOfGroup0MatchesInPayload++
+		}
 		if _, exists := additionalProperties["dataprimeResultCount"]; exists {
 			optionalOneOfGroup0MatchesInPayload++
 		}
@@ -1467,7 +1513,7 @@ func (o *AlertDefProperties) UnmarshalJSON(data []byte) (err error) {
 			optionalOneOfGroup0MatchesInPayload++
 		}
 		if optionalOneOfGroup0MatchesInPayload > 1 {
-			return GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, dataprimeResultCount, dataprimeThreshold] may be set"}
+			return GenericOpenAPIError{error: "at most one of [logsImmediate, tracingImmediate, logsThreshold, logsRatioThreshold, logsTimeRelativeThreshold, metricThreshold, tracingThreshold, flow, logsAnomaly, metricAnomaly, logsNewValue, logsUniqueCount, sloThreshold, analyticsResultCount, analyticsThreshold, ollyWatcher, dataprimeResultCount, dataprimeThreshold] may be set"}
 		}
 
 		delete(additionalProperties, "activeOn")
@@ -1497,6 +1543,7 @@ func (o *AlertDefProperties) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "notificationGroup")
 		delete(additionalProperties, "notificationGroupExcess")
+		delete(additionalProperties, "ollyWatcher")
 		delete(additionalProperties, "phantomMode")
 		delete(additionalProperties, "priority")
 		delete(additionalProperties, "sloThreshold")
