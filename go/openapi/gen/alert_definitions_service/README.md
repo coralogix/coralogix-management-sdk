@@ -259,6 +259,7 @@ Class | Method | HTTP request | Description
  - [NotificationRouter](docs/NotificationRouter.md)
  - [NotificationRouting](docs/NotificationRouting.md)
  - [NotifyOn](docs/NotifyOn.md)
+ - [OllyWatcherType](docs/OllyWatcherType.md)
  - [PeriodicSchedule](docs/PeriodicSchedule.md)
  - [PriorityCount](docs/PriorityCount.md)
  - [Recipients](docs/Recipients.md)

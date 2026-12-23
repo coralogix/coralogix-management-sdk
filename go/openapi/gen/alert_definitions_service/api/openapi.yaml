@@ -1686,7 +1686,7 @@
                 "$ref": "#/components/schemas/AlertDefCaseSettingsOverrides"
               }
             ],
-            "description": "Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides."
+            "description": "Case settings that this alert sets for the cases that it creates. Each setting of a new case comes from these overrides first, then from the first label override whose label matches, then from the company case settings. When omitted, the label overrides and the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides."
           }
         },
         "description": "Settings controlling how the alert interacts with cases."
@@ -1745,7 +1745,7 @@
             "x-stability": "preview"
           }
         },
-        "description": "Case settings that this alert sets for the cases that it creates. Each present part replaces the value from the labels or the company case settings as a whole. Each omitted part keeps that value."
+        "description": "Case settings that this alert sets for the cases that it creates. Each present part wins over the first label override whose label matches and over the company case settings, and replaces their value as a whole. Each omitted part comes from the first matching label override, else from the company case settings."
       },
       "AlertDefDataSource": {
         "type": "object",
@@ -2170,6 +2170,12 @@
           },
           {
             "required": [
+              "ollyWatcher"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
               "dataprimeResultCount"
             ],
             "type": "object"
@@ -2271,6 +2277,12 @@
                 {
                   "required": [
                     "analyticsThreshold"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "ollyWatcher"
                   ],
                   "type": "object"
                 },
@@ -2542,6 +2554,15 @@
             "description": "Additional notification groups for alerts (deprecated)",
             "deprecated": true
           },
+          "ollyWatcher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OllyWatcherType"
+              }
+            ],
+            "description": "Configuration for Olly watcher alerts",
+            "x-stability": "preview"
+          },
           "phantomMode": {
             "default": false,
             "description": "Whether the alert is in phantom mode (creating incidents or not)",
@@ -2756,11 +2777,12 @@
           "ALERT_DEF_TYPE_SLO_THRESHOLD",
           "ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT",
           "ALERT_DEF_TYPE_ANALYTICS_THRESHOLD",
+          "ALERT_DEF_TYPE_OLLY_WATCHER",
           "ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT",
           "ALERT_DEF_TYPE_DATAPRIME_THRESHOLD"
         ],
         "type": "string",
-        "description": "Alert def type.\n- ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT: preview\n- ALERT_DEF_TYPE_ANALYTICS_THRESHOLD: preview\n- ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT: preview\n- ALERT_DEF_TYPE_DATAPRIME_THRESHOLD: preview"
+        "description": "Alert def type.\n- ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT: preview\n- ALERT_DEF_TYPE_ANALYTICS_THRESHOLD: preview\n- ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT: preview\n- ALERT_DEF_TYPE_DATAPRIME_THRESHOLD: preview\n- ALERT_DEF_TYPE_OLLY_WATCHER: preview"
       },
       "AlertDefTypeFilter": {
         "title": "AlertDef Type Filter",
@@ -6139,6 +6161,64 @@
         ],
         "type": "string",
         "description": "Notify on."
+      },
+      "OllyWatcherType": {
+        "title": "Olly watcher alert type",
+        "required": [
+          "services",
+          "environments"
+        ],
+        "type": "object",
+        "properties": {
+          "environments": {
+            "description": "The names of the environments in which to monitor the services. At least one environment is required. Olly monitors only the pairs where a chosen service runs in a chosen environment. The order has no meaning, and a repeated name counts once.",
+            "examples": [
+              [
+                "prod-eu"
+              ]
+            ],
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "The names of the environments in which to monitor the services. At least one environment is required. Olly monitors only the pairs where a chosen service runs in a chosen environment. The order has no meaning, and a repeated name counts once."
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "x-coralogix-collection": "set"
+          },
+          "noDataPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoDataPolicy"
+              }
+            ],
+            "description": "What happens to a service and environment pair that Olly cannot check, for example because its telemetry stopped. A read returns this field only when the client set it."
+          },
+          "services": {
+            "description": "The names of the services to monitor. At least one service is required. The order has no meaning, and a repeated name counts once.",
+            "examples": [
+              [
+                "checkout",
+                "payments"
+              ]
+            ],
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string",
+              "description": "The names of the services to monitor. At least one service is required. The order has no meaning, and a repeated name counts once."
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "x-coralogix-collection": "set"
+          }
+        },
+        "description": "Configuration for Olly watcher alerts. Olly monitors every chosen service in every chosen environment where the service runs, and the alert triggers for each service and environment pair that Olly finds broken. The alert is grouped by service and environment; it takes no query, threshold or time window."
       },
       "PeriodicSchedule": {
         "title": "Periodic evaluation schedule",

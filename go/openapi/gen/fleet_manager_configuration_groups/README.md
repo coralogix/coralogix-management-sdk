@@ -94,6 +94,7 @@ Class | Method | HTTP request | Description
  - [CollectorRollout](docs/CollectorRollout.md)
  - [CollectorUpgrade](docs/CollectorUpgrade.md)
  - [ConfigurationFamily](docs/ConfigurationFamily.md)
+ - [ConfigurationFamilyAgentStatusCounts](docs/ConfigurationFamilyAgentStatusCounts.md)
  - [ConfigurationFamilyCreate](docs/ConfigurationFamilyCreate.md)
  - [ConfigurationFamilySource](docs/ConfigurationFamilySource.md)
  - [ConfigurationFamilyUpdate](docs/ConfigurationFamilyUpdate.md)

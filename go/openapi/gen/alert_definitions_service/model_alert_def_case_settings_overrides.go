@@ -20,7 +20,7 @@ var _ = bytes.MinRead
 // checks if the AlertDefCaseSettingsOverrides type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AlertDefCaseSettingsOverrides{}
 
-// AlertDefCaseSettingsOverrides Case settings that this alert sets for the cases that it creates. Each present part replaces the value from the labels or the company case settings as a whole. Each omitted part keeps that value.
+// AlertDefCaseSettingsOverrides Case settings that this alert sets for the cases that it creates. Each present part wins over the first label override whose label matches and over the company case settings, and replaces their value as a whole. Each omitted part comes from the first matching label override, else from the company case settings.
 type AlertDefCaseSettingsOverrides struct {
 	// Inactivity auto resolution of the cases that this alert creates: when enabled, a case with no update for inactivePeriod is resolved. This is not autoResolveMode, which resolves the case when the alert resolves. It has no effect on cases of an alert whose autoResolveMode is ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole. enabled set to false turns off inactivity auto resolution for these cases.
 	AutoResolve *AlertDefCaseAutoResolve `json:"autoResolve,omitempty"`

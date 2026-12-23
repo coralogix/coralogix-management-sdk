@@ -173,6 +173,7 @@ model_notification_destination.go
 model_notification_router.go
 model_notification_routing.go
 model_notify_on.go
+model_olly_watcher_type.go
 model_periodic_schedule.go
 model_priority_count.go
 model_recipients.go

@@ -14,6 +14,7 @@ model_chart_name.go
 model_collector_rollout.go
 model_collector_upgrade.go
 model_configuration_family.go
+model_configuration_family_agent_status_counts.go
 model_configuration_family_create.go
 model_configuration_family_source.go
 model_configuration_family_update.go

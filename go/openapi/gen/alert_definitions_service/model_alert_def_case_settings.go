@@ -28,7 +28,7 @@ type AlertDefCaseSettings struct {
 	Destinations []AlertDefCaseDestination `json:"destinations,omitempty"`
 	// Queries used to enrich the case created by this alert
 	EnrichmentQueries []AlertDefCaseEnrichmentQuery `json:"enrichmentQueries,omitempty"`
-	// Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides.
+	// Case settings that this alert sets for the cases that it creates. Each setting of a new case comes from these overrides first, then from the first label override whose label matches, then from the company case settings. When omitted, the label overrides and the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides.
 	Overrides *AlertDefCaseSettingsOverrides `json:"overrides,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
