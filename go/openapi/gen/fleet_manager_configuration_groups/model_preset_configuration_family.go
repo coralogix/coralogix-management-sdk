@@ -23,6 +23,8 @@ var _ MappedNullable = &PresetConfigurationFamily{}
 
 // PresetConfigurationFamily Configuration template settings of a configuration family.
 type PresetConfigurationFamily struct {
+	// Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{\"cx.cluster.name\":\"production-eu2\"}`.
+	AgentSelectorOverride map[string]string `json:"agentSelectorOverride,omitempty"`
 	// Configuration template type: CHART_NAME_OTEL_INTEGRATION for Kubernetes, CHART_NAME_OTEL_ECS_EC2 for ECS on EC2, or CHART_NAME_OTEL_LINUX_STANDALONE, CHART_NAME_OTEL_WINDOWS_STANDALONE, or CHART_NAME_OTEL_MACOS_STANDALONE for hosts.
 	ChartName ChartName `json:"chartName"`
 	// Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected.
@@ -63,6 +65,38 @@ func NewPresetConfigurationFamily(chartName ChartName, chartVersion string, coll
 func NewPresetConfigurationFamilyWithDefaults() *PresetConfigurationFamily {
 	this := PresetConfigurationFamily{}
 	return &this
+}
+
+// GetAgentSelectorOverride returns the AgentSelectorOverride field value if set, zero value otherwise.
+func (o *PresetConfigurationFamily) GetAgentSelectorOverride() map[string]string {
+	if o == nil || IsNil(o.AgentSelectorOverride) {
+		var ret map[string]string
+		return ret
+	}
+	return o.AgentSelectorOverride
+}
+
+// GetAgentSelectorOverrideOk returns a tuple with the AgentSelectorOverride field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PresetConfigurationFamily) GetAgentSelectorOverrideOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.AgentSelectorOverride) {
+		return map[string]string{}, false
+	}
+	return o.AgentSelectorOverride, true
+}
+
+// HasAgentSelectorOverride returns a boolean if a field has been set.
+func (o *PresetConfigurationFamily) HasAgentSelectorOverride() bool {
+	if o != nil && !IsNil(o.AgentSelectorOverride) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentSelectorOverride gets a reference to the given map[string]string and assigns it to the AgentSelectorOverride field.
+func (o *PresetConfigurationFamily) SetAgentSelectorOverride(v map[string]string) {
+	o.AgentSelectorOverride = v
 }
 
 // GetChartName returns the ChartName field value
@@ -259,6 +293,9 @@ func (o PresetConfigurationFamily) MarshalJSON() ([]byte, error) {
 
 func (o PresetConfigurationFamily) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AgentSelectorOverride) {
+		toSerialize["agentSelectorOverride"] = o.AgentSelectorOverride
+	}
 	toSerialize["chartName"] = o.ChartName
 	toSerialize["chartVersion"] = o.ChartVersion
 	toSerialize["collectorVersion"] = o.CollectorVersion
@@ -318,6 +355,7 @@ func (o *PresetConfigurationFamily) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "agentSelectorOverride")
 		delete(additionalProperties, "chartName")
 		delete(additionalProperties, "chartVersion")
 		delete(additionalProperties, "collectorVersion")

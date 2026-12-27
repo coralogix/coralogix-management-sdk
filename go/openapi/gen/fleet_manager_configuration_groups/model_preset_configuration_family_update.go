@@ -20,8 +20,10 @@ var _ = bytes.MinRead
 // checks if the PresetConfigurationFamilyUpdate type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PresetConfigurationFamilyUpdate{}
 
-// PresetConfigurationFamilyUpdate Configuration template settings of the latest configuration family. With family.preset in update_mask, chartName, chartVersion, and observabilityFeatures are required and the settings replace the stored ones; omitted metadata is cleared. With a field path, only that field is needed and changes. A new configuration family version is created only when the settings change.
+// PresetConfigurationFamilyUpdate Configuration template settings of the latest configuration family. With family.preset in update_mask, chartName, chartVersion, and observabilityFeatures are required and the settings replace the stored ones; omitted metadata and agentSelectorOverride are cleared. With a field path, only that field is needed and changes. A new configuration family version is created only when the settings change.
 type PresetConfigurationFamilyUpdate struct {
+	// Agent attributes that replace the generated agent selector on every remote configuration of this preset; all must match. A service.version set here stays fixed, so agents can stop matching after a chartVersion change or an upgrade. cx.agent.type is added only for CHART_NAME_OTEL_INTEGRATION, where setting it is rejected. When this field or family.preset is in update_mask, an omitted or empty map restores the generated selector. Example: `{\"cx.cluster.name\":\"production-eu2\"}`.
+	AgentSelectorOverride map[string]string `json:"agentSelectorOverride,omitempty"`
 	// Configuration template type: CHART_NAME_OTEL_INTEGRATION for Kubernetes, CHART_NAME_OTEL_ECS_EC2 for ECS on EC2, or CHART_NAME_OTEL_LINUX_STANDALONE, CHART_NAME_OTEL_WINDOWS_STANDALONE, or CHART_NAME_OTEL_MACOS_STANDALONE for hosts.
 	ChartName *ChartName `json:"chartName,omitempty"`
 	// Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected.
@@ -53,6 +55,38 @@ func NewPresetConfigurationFamilyUpdate() *PresetConfigurationFamilyUpdate {
 func NewPresetConfigurationFamilyUpdateWithDefaults() *PresetConfigurationFamilyUpdate {
 	this := PresetConfigurationFamilyUpdate{}
 	return &this
+}
+
+// GetAgentSelectorOverride returns the AgentSelectorOverride field value if set, zero value otherwise.
+func (o *PresetConfigurationFamilyUpdate) GetAgentSelectorOverride() map[string]string {
+	if o == nil || IsNil(o.AgentSelectorOverride) {
+		var ret map[string]string
+		return ret
+	}
+	return o.AgentSelectorOverride
+}
+
+// GetAgentSelectorOverrideOk returns a tuple with the AgentSelectorOverride field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PresetConfigurationFamilyUpdate) GetAgentSelectorOverrideOk() (map[string]string, bool) {
+	if o == nil || IsNil(o.AgentSelectorOverride) {
+		return map[string]string{}, false
+	}
+	return o.AgentSelectorOverride, true
+}
+
+// HasAgentSelectorOverride returns a boolean if a field has been set.
+func (o *PresetConfigurationFamilyUpdate) HasAgentSelectorOverride() bool {
+	if o != nil && !IsNil(o.AgentSelectorOverride) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentSelectorOverride gets a reference to the given map[string]string and assigns it to the AgentSelectorOverride field.
+func (o *PresetConfigurationFamilyUpdate) SetAgentSelectorOverride(v map[string]string) {
+	o.AgentSelectorOverride = v
 }
 
 // GetChartName returns the ChartName field value if set, zero value otherwise.
@@ -225,6 +259,9 @@ func (o PresetConfigurationFamilyUpdate) MarshalJSON() ([]byte, error) {
 
 func (o PresetConfigurationFamilyUpdate) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AgentSelectorOverride) {
+		toSerialize["agentSelectorOverride"] = o.AgentSelectorOverride
+	}
 	if !IsNil(o.ChartName) {
 		toSerialize["chartName"] = o.ChartName
 	}
@@ -263,6 +300,7 @@ func (o *PresetConfigurationFamilyUpdate) UnmarshalJSON(data []byte) (err error)
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "agentSelectorOverride")
 		delete(additionalProperties, "chartName")
 		delete(additionalProperties, "chartVersion")
 		delete(additionalProperties, "integrationVersion")
