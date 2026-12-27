@@ -1159,7 +1159,7 @@
                 "$ref": "#/components/schemas/CollectorUpgrade"
               }
             ],
-            "description": "Upgrades matching agents to the family's Collector version when the family is active. A raw family needs collectorVersion; a preset family upgrades to the Collector version of its chartVersion. With an upgrade, agent selectors do not need to match service.version, so agents on older versions match the family. When omitted, agents are not upgraded and only agents on the family's Collector version match it."
+            "description": "Upgrades matching agents to the family's Collector version when the family is active. A raw family needs collectorVersion; a preset family upgrades to the Collector version of its chartVersion. With an upgrade, agent selectors do not need to match service.version, so agents on older versions match the family. When omitted, agents are not upgraded and only agents on the family's Collector version match it. A preset with agentSelectorOverride matches agents by that selector instead."
           }
         },
         "description": "An initial version of the group's configurations. Supply raw Collector configurations or preset template settings. The family starts inactive unless active is true."
@@ -1539,6 +1539,17 @@
         ],
         "type": "object",
         "properties": {
+          "agentSelectorOverride": {
+            "maxProperties": 64,
+            "type": "object",
+            "additionalProperties": {
+              "maxLength": 4096,
+              "minLength": 0,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string"
+            },
+            "description": "Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{\"cx.cluster.name\":\"production-eu2\"}`."
+          },
           "chartName": {
             "allOf": [
               {
@@ -1619,6 +1630,17 @@
         ],
         "type": "object",
         "properties": {
+          "agentSelectorOverride": {
+            "maxProperties": 64,
+            "type": "object",
+            "additionalProperties": {
+              "maxLength": 4096,
+              "minLength": 0,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string"
+            },
+            "description": "Agent attributes that replace the generated agent selector on every remote configuration of this preset; all must match. A service.version set here stays fixed, so agents can stop matching after a chartVersion change or an upgrade. cx.agent.type is added only for CHART_NAME_OTEL_INTEGRATION, where setting it is rejected. Omit it or send an empty map to use the generated selector. Example: `{\"cx.cluster.name\":\"production-eu2\"}`."
+          },
           "chartName": {
             "allOf": [
               {
@@ -1666,6 +1688,17 @@
       "PresetConfigurationFamilyUpdate": {
         "type": "object",
         "properties": {
+          "agentSelectorOverride": {
+            "maxProperties": 64,
+            "type": "object",
+            "additionalProperties": {
+              "maxLength": 4096,
+              "minLength": 0,
+              "pattern": "^[\\s\\S]*$",
+              "type": "string"
+            },
+            "description": "Agent attributes that replace the generated agent selector on every remote configuration of this preset; all must match. A service.version set here stays fixed, so agents can stop matching after a chartVersion change or an upgrade. cx.agent.type is added only for CHART_NAME_OTEL_INTEGRATION, where setting it is rejected. When this field or family.preset is in update_mask, an omitted or empty map restores the generated selector. Example: `{\"cx.cluster.name\":\"production-eu2\"}`."
+          },
           "chartName": {
             "allOf": [
               {
@@ -1708,7 +1741,7 @@
             "description": "Observability feature settings for the configuration template, as a JSON object string; the available features depend on chartName and integrationVersion. Example: `{\"logs\":{\"enabled\":true}}`."
           }
         },
-        "description": "Configuration template settings of the latest configuration family. With family.preset in update_mask, chartName, chartVersion, and observabilityFeatures are required and the settings replace the stored ones; omitted metadata is cleared. With a field path, only that field is needed and changes. A new configuration family version is created only when the settings change."
+        "description": "Configuration template settings of the latest configuration family. With family.preset in update_mask, chartName, chartVersion, and observabilityFeatures are required and the settings replace the stored ones; omitted metadata and agentSelectorOverride are cleared. With a field path, only that field is needed and changes. A new configuration family version is created only when the settings change."
       },
       "RawConfigurationFamily": {
         "required": [

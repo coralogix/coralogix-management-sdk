@@ -30,7 +30,7 @@ type ConfigurationFamilyCreate struct {
 	Preset *PresetConfigurationFamilyCreate `json:"preset,omitempty"`
 	// Configuration family defined directly by its remote configurations, each with an OTel Collector configuration and an agent selector.
 	Raw *RawConfigurationFamilyCreate `json:"raw,omitempty"`
-	// Upgrades matching agents to the family's Collector version when the family is active. A raw family needs collectorVersion; a preset family upgrades to the Collector version of its chartVersion. With an upgrade, agent selectors do not need to match service.version, so agents on older versions match the family. When omitted, agents are not upgraded and only agents on the family's Collector version match it.
+	// Upgrades matching agents to the family's Collector version when the family is active. A raw family needs collectorVersion; a preset family upgrades to the Collector version of its chartVersion. With an upgrade, agent selectors do not need to match service.version, so agents on older versions match the family. When omitted, agents are not upgraded and only agents on the family's Collector version match it. A preset with agentSelectorOverride matches agents by that selector instead.
 	Upgrade *CollectorUpgrade `json:"upgrade,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool
