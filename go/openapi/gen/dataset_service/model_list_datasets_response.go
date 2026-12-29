@@ -20,9 +20,9 @@ var _ = bytes.MinRead
 // checks if the ListDatasetsResponse type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListDatasetsResponse{}
 
-// ListDatasetsResponse The team's datasets that the caller can query.
+// ListDatasetsResponse Datasets the caller can query.
 type ListDatasetsResponse struct {
-	// The matching datasets.
+	// Matching datasets, one entry per dataset at its latest version.
 	Datasets []DatasetMetadata `json:"datasets,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

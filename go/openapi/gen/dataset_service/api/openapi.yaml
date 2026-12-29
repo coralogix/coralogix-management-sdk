@@ -7,13 +7,13 @@
   "paths": {
     "/dataengine/datasets/v1": {
       "post": {
-        "description": "Returns the datasets of the team that the caller can query, latest version only. Each entry has the dataspace and dataset to use in a DataPrime query: `source <dataspace>/<dataset>`. An optional DataPrime Expression language (DPXL) filter narrows the list. All matching datasets are returned in one response; there is no pagination.\n\nRequires the following permissions:\n- `team-datasets:ReadData`\n- `system-datasets:ReadData`",
+        "description": "Returns the datasets of the team that the caller can query, latest version only. Each entry has the dataspace and dataset to use in a DataPrime query: `source <dataspace>/<dataset>`. An optional [DataPrime Expression language (DPXL)](https://www.coralogix.com/docs/dataprime/user-guide/dpxl/) filter narrows the list. All matching datasets are returned in one response; there is no pagination.\n\nDatasets that do not have data are not listed. To call this endpoint, you need both the `team-datasets:ReadData` and `system-datasets:ReadData` [permissions](https://www.coralogix.com/docs/user-guides/aaa/access-control/permissions/permissions-list/). Datasets not covered by the caller's permissions are not listed rather than rejected.\n\nRequires the following permissions:\n- `team-datasets:ReadData`\n- `system-datasets:ReadData`",
         "operationId": "DatasetService_ListDatasets",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "description": "Request to list the team's datasets.",
+                "description": "Request to list the team's datasets.\n\nTo list every dataset the caller can query, send `{}`.",
                 "properties": {
                   "dpxlFilter": {
                     "allOf": [
@@ -21,7 +21,7 @@
                         "$ref": "#/components/schemas/DpxlDatasetFilter"
                       }
                     ],
-                    "description": "Return only the datasets that match this DataPrime Expression language (DPXL) expression. If not set, returns every dataset of the team that the caller can query."
+                    "description": "Return only the datasets that match this DataPrime Expression language (DPXL) expression.\n\nWhen omitted, every dataset the caller can query is returned."
                   }
                 },
                 "type": "object"
@@ -68,7 +68,7 @@
                 }
               }
             },
-            "description": "The body is malformed or the DPXL filter is invalid."
+            "description": "Body is malformed, or the DPXL filter is invalid, such as an expression that omits its `<v1>` version tag."
           },
           "401": {
             "content": {
@@ -78,7 +78,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "500": {
             "content": {
@@ -88,7 +88,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "List datasets",
@@ -120,7 +120,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]+$",
             "type": "string",
-            "description": "The name of the dataset inside its dataspace, such as \"logs\" or \"rum.events\".",
+            "description": "Name of the dataset inside its dataspace, such as \"logs\" or \"rum.events\".",
             "examples": [
               "rum.events"
             ]
@@ -130,7 +130,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]+$",
             "type": "string",
-            "description": "The dataspace that contains the dataset, such as \"default\", \"system\", or \"frequentsearch\".",
+            "description": "Dataspace that contains the dataset, such as \"default\", \"system\", or \"frequentsearch\".",
             "examples": [
               "default"
             ]
@@ -140,7 +140,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]+$",
             "type": "string",
-            "description": "A narrower kind of data within the pillar, such as \"logs\", \"spans\", \"browserLogs/v2\", or \"jsonData\". It sets the schema that the dataset's records are guaranteed to have.",
+            "description": "Narrower kind of data within the pillar, such as \"logs\", \"spans\", \"browserLogs/v2\", or \"jsonData\". It sets the schema that the dataset's records are guaranteed to have. Learn more about [entity types](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them) and the [Coralogix data model concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).",
             "examples": [
               "browserLogs/v2"
             ]
@@ -150,7 +150,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]+$",
             "type": "string",
-            "description": "The broad kind of data in the dataset: \"logs\", \"spans\", \"metrics\", \"profiles\", \"binary\", or \"data\".",
+            "description": "Broad kind of data in the dataset: \"logs\", \"spans\", \"metrics\", \"profiles\", \"binary\", or \"data\". Learn more about [pillars](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them) and the [Coralogix data model concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).",
             "examples": [
               "logs"
             ]
@@ -159,7 +159,7 @@
             "maximum": 4294967295,
             "minimum": 0,
             "type": "integer",
-            "description": "The ID of the team that the dataset belongs to.",
+            "description": "ID of the team that the dataset belongs to.",
             "format": "int64",
             "examples": [
               123456
@@ -169,14 +169,14 @@
             "maximum": 4294967295,
             "minimum": 0,
             "type": "integer",
-            "description": "The latest version of the dataset.",
+            "description": "Version of the dataset. A dataset gets a new version when its schema mapping, its configuration, or where its data is stored changes.\n\nOnly the latest version of each dataset is listed.",
             "format": "int64",
             "examples": [
               1
             ]
           }
         },
-        "description": "A dataset the caller can query."
+        "description": "Dataset the caller can query."
       },
       "DpxlDatasetFilter": {
         "required": [
@@ -189,13 +189,13 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]+$",
             "type": "string",
-            "description": "The DPXL expression. It must start with the version tag `<v1>`, for example `<v1> $d.dataspace == 'default'`. A missing tag or an empty value returns 400.",
+            "description": "DPXL expression. It must start with the version tag `<v1>`, for example `<v1> $d.dataspace == 'default'`. A missing tag or an empty value returns 400.",
             "examples": [
               "<v1> $d.dataspace == 'default' && $d.pillar == 'logs'"
             ]
           }
         },
-        "description": "A DataPrime Expression language (DPXL) expression over the dataset fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and `$d.teamId`."
+        "description": "DataPrime Expression language (DPXL) expression over the dataset fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and `$d.teamId`."
       },
       "Error": {
         "type": "object",
@@ -297,10 +297,10 @@
             "items": {
               "$ref": "#/components/schemas/DatasetMetadata"
             },
-            "description": "The matching datasets."
+            "description": "Matching datasets, one entry per dataset at its latest version."
           }
         },
-        "description": "The team's datasets that the caller can query."
+        "description": "Datasets the caller can query."
       },
       "MultipleValues": {
         "type": "object",

@@ -27,7 +27,7 @@ type FunnelStep struct {
 	Conditions []StepCondition `json:"conditions"`
 	// Step display label. When empty, the step has no label.
 	Label *string `json:"label,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// Unique step ID as specified in the request.  Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
+	// Step ID, as specified in the request. Two steps of one funnel can't share the same ID.  A step saved in Coralogix without an ID reads as `s1`, `s2`, and so on, by its position in the funnel.
 	StepId string `json:"stepId" validate:"regexp=^[\\s\\S]*\\S[\\s\\S]*$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

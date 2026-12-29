@@ -21,13 +21,13 @@ var _ = bytes.MinRead
 // checks if the ReservedFields type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReservedFields{}
 
-// ReservedFields The reserved fields of one dataset.
+// ReservedFields struct for ReservedFields
 type ReservedFields struct {
-	// The dataset name inside its dataspace.
+	// Dataset name inside its dataspace.
 	Dataset string `json:"dataset" validate:"regexp=^[^\\/]+$"`
-	// The dataspace of the dataset.
+	// Dataspace that holds the dataset.
 	Dataspace string `json:"dataspace" validate:"regexp=^[^\\/]+$"`
-	// The reserved fields of the dataset. Order has no meaning. Empty when the dataset has no reserved fields.
+	// Reserved fields of the dataset, in any order. Empty when the dataset has no reserved fields.
 	Fields []ReservedField `json:"fields,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

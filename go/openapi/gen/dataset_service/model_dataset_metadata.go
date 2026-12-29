@@ -21,19 +21,19 @@ var _ = bytes.MinRead
 // checks if the DatasetMetadata type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DatasetMetadata{}
 
-// DatasetMetadata A dataset the caller can query.
+// DatasetMetadata Dataset the caller can query.
 type DatasetMetadata struct {
-	// The name of the dataset inside its dataspace, such as \"logs\" or \"rum.events\".
+	// Name of the dataset inside its dataspace, such as \"logs\" or \"rum.events\".
 	Dataset string `json:"dataset" validate:"regexp=^[\\s\\S]+$"`
-	// The dataspace that contains the dataset, such as \"default\", \"system\", or \"frequentsearch\".
+	// Dataspace that contains the dataset, such as \"default\", \"system\", or \"frequentsearch\".
 	Dataspace string `json:"dataspace" validate:"regexp=^[\\s\\S]+$"`
-	// A narrower kind of data within the pillar, such as \"logs\", \"spans\", \"browserLogs/v2\", or \"jsonData\". It sets the schema that the dataset's records are guaranteed to have.
+	// Narrower kind of data within the pillar, such as \"logs\", \"spans\", \"browserLogs/v2\", or \"jsonData\". It sets the schema that the dataset's records are guaranteed to have. Learn more about [entity types](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them) and the [Coralogix data model concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).
 	EntityType string `json:"entityType" validate:"regexp=^[\\s\\S]+$"`
-	// The broad kind of data in the dataset: \"logs\", \"spans\", \"metrics\", \"profiles\", \"binary\", or \"data\".
+	// Broad kind of data in the dataset: \"logs\", \"spans\", \"metrics\", \"profiles\", \"binary\", or \"data\". Learn more about [pillars](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them) and the [Coralogix data model concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).
 	Pillar string `json:"pillar" validate:"regexp=^[\\s\\S]+$"`
-	// The ID of the team that the dataset belongs to.
+	// ID of the team that the dataset belongs to.
 	TeamId int64 `json:"teamId"`
-	// The latest version of the dataset.
+	// Version of the dataset. A dataset gets a new version when its schema mapping, its configuration, or where its data is stored changes.  Only the latest version of each dataset is listed.
 	Version int64 `json:"version"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

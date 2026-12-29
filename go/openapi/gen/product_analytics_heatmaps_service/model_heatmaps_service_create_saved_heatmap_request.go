@@ -25,7 +25,7 @@ var _ MappedNullable = &HeatmapsServiceCreateSavedHeatmapRequest{}
 type HeatmapsServiceCreateSavedHeatmapRequest struct {
 	// Which clicks the heatmap includes. When empty or `ACTION_NAME_FILTER_UNSPECIFIED`, `ACTION_NAME_FILTER_ALL_CLICKS` is used.
 	ActionNameFilter *ActionNameFilter `json:"actionNameFilter,omitempty"`
-	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix. This can't be changed after the heatmap is created.
+	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix. This can't be changed after the heatmap is created.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the heatmap doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// Session filters, with an AND relationship between them. When empty, no session filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
@@ -33,7 +33,7 @@ type HeatmapsServiceCreateSavedHeatmapRequest struct {
 	Mode HeatmapMode `json:"mode"`
 	// Heatmap display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
+	// ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).  When omitted, the heatmap is not tied to a snapshot.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Heatmap time range.
 	TimeRange ViewTimeRange `json:"timeRange"`

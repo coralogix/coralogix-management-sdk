@@ -23,7 +23,7 @@ var _ MappedNullable = &FixedTimeRange{}
 
 // FixedTimeRange Absolute time range.
 type FixedTimeRange struct {
-	// Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+	// Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.
 	FromTimestampMs string `json:"fromTimestampMs" validate:"regexp=^[1-9][0-9]{0,18}$"`
 	// End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
 	ToTimestampMs string `json:"toTimestampMs" validate:"regexp=^[1-9][0-9]{0,18}$"`

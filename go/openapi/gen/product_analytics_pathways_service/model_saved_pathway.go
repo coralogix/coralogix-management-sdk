@@ -24,7 +24,7 @@ var _ MappedNullable = &SavedPathway{}
 
 // SavedPathway struct for SavedPathway
 type SavedPathway struct {
-	// Name of the RUM application the pathway belongs to, as it appears in Coralogix.
+	// Name of the RUM application the pathway belongs to, as it appears in Coralogix.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the pathway doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// When the pathway was created. Set by Coralogix.
 	CreatedAt time.Time `json:"createdAt"`
@@ -36,7 +36,7 @@ type SavedPathway struct {
 	Id string `json:"id" validate:"regexp=^[1-9][0-9]{0,18}$"`
 	// Pathway display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.
+	// User who created the pathway: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.  When omitted, the pathway has no recorded owner.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Number of pages after or before `view` in each path. The default is 5.
 	PagesCount int32 `json:"pagesCount"`

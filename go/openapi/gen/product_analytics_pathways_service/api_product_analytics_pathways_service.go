@@ -36,7 +36,7 @@ func (r ApiPathwaysServiceCreateSavedPathwayRequest) PathwaysServiceCreateSavedP
 	return r
 }
 
-// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the pathway that the request would create; id is empty.
+// When true, the server runs every check of the request, including permissions, and stores nothing. Returns the pathway that the request would create, with its &#x60;id&#x60; field empty.
 func (r ApiPathwaysServiceCreateSavedPathwayRequest) ValidateOnly(validateOnly bool) ApiPathwaysServiceCreateSavedPathwayRequest {
 	r.validateOnly = &validateOnly
 	return r
@@ -758,7 +758,7 @@ PathwaysServiceUpdateSavedPathway Update pathway
 
 Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-pathways-service/update-pathway/#query-parameters-update-mask). Other fields remain unchanged.
 
-When a listed field is empty, it is cleared or reset to its default. Increments `version` by 1.
+A listed field that is empty in the body is cleared or reset to its default, except `name`, `view`, and `timeRange`, which can't be cleared. Increments `version` by 1.
 
 When Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).
 

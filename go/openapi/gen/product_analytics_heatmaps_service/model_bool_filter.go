@@ -25,7 +25,7 @@ var _ MappedNullable = &BoolFilter{}
 type BoolFilter struct {
 	// Boolean field to filter on.
 	Field BoolFilterField `json:"field"`
-	// Value of `field` by which to filter.
+	// Value that `field` must have to match.
 	Value bool `json:"value"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

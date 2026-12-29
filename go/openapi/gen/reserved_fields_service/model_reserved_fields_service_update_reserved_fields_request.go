@@ -20,9 +20,9 @@ var _ = bytes.MinRead
 // checks if the ReservedFieldsServiceUpdateReservedFieldsRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReservedFieldsServiceUpdateReservedFieldsRequest{}
 
-// ReservedFieldsServiceUpdateReservedFieldsRequest Reserved fields for an update. Only fields listed in update_mask are applied.
+// ReservedFieldsServiceUpdateReservedFieldsRequest New reserved fields of the dataset. Only the fields specified in `update_mask` take effect.
 type ReservedFieldsServiceUpdateReservedFieldsRequest struct {
-	// The reserved fields of the dataset. Order has no meaning. Replaces the whole list.
+	// Reserved fields of the dataset, in any order.  The list replaces the stored list as a whole:  - Omitted or empty: every reserved field is removed. - Two entries with the same path and type: stored as one. - The team's reserved-fields limit caps how many entries the list can hold. - A path and each of its parents must have one type across the whole dataset, including fields that Coralogix detected from your data and that are not in this list. When the dataset has `user.email`, reserving `user` as a string returns 400.
 	Fields []ReservedField `json:"fields,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

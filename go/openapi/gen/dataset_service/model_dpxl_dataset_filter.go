@@ -21,9 +21,9 @@ var _ = bytes.MinRead
 // checks if the DpxlDatasetFilter type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DpxlDatasetFilter{}
 
-// DpxlDatasetFilter A DataPrime Expression language (DPXL) expression over the dataset fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and `$d.teamId`.
+// DpxlDatasetFilter DataPrime Expression language (DPXL) expression over the dataset fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and `$d.teamId`.
 type DpxlDatasetFilter struct {
-	// The DPXL expression. It must start with the version tag `<v1>`, for example `<v1> $d.dataspace == 'default'`. A missing tag or an empty value returns 400.
+	// DPXL expression. It must start with the version tag `<v1>`, for example `<v1> $d.dataspace == 'default'`. A missing tag or an empty value returns 400.
 	Value string `json:"value" validate:"regexp=^[\\s\\S]+$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

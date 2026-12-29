@@ -40,7 +40,9 @@ func (r ApiDatasetServiceListDatasetsRequest) Execute() (*ListDatasetsResponse, 
 /*
 DatasetServiceListDatasets List datasets
 
-Returns the datasets of the team that the caller can query, latest version only. Each entry has the dataspace and dataset to use in a DataPrime query: `source <dataspace>/<dataset>`. An optional DataPrime Expression language (DPXL) filter narrows the list. All matching datasets are returned in one response; there is no pagination.
+Returns the datasets of the team that the caller can query, latest version only. Each entry has the dataspace and dataset to use in a DataPrime query: `source <dataspace>/<dataset>`. An optional [DataPrime Expression language (DPXL)](https://www.coralogix.com/docs/dataprime/user-guide/dpxl/) filter narrows the list. All matching datasets are returned in one response; there is no pagination.
+
+Datasets that do not have data are not listed. To call this endpoint, you need both the `team-datasets:ReadData` and `system-datasets:ReadData` [permissions](https://www.coralogix.com/docs/user-guides/aaa/access-control/permissions/permissions-list/). Datasets not covered by the caller's permissions are not listed rather than rejected.
 
 Requires the following permissions:
 - `team-datasets:ReadData`
