@@ -20,13 +20,13 @@ var _ = bytes.MinRead
 // checks if the ViewTimeRange type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ViewTimeRange{}
 
-// ViewTimeRange Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relative_minutes`, or `calendar`.
+// ViewTimeRange Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relativeMinutes`, or `calendar`.  A `relativeMinutes` or `calendar` range is resolved each time the saved object is opened, not when it is saved.
 type ViewTimeRange struct {
 	// Named calendar window.
 	Calendar *CalendarWindow `json:"calendar,omitempty"`
 	// Absolute time range between two timestamps.
 	Fixed *FixedTimeRange `json:"fixed,omitempty"`
-	// Number of minutes back from now.
+	// Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.
 	RelativeMinutes *string `json:"relativeMinutes,omitempty" validate:"regexp=^[1-9][0-9]{0,18}$"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -26,7 +26,7 @@ var _ MappedNullable = &SavedHeatmap{}
 type SavedHeatmap struct {
 	// Which clicks the heatmap includes. The default is `ACTION_NAME_FILTER_ALL_CLICKS`.
 	ActionNameFilter ActionNameFilter `json:"actionNameFilter"`
-	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix.
+	// Name of the RUM application the heatmap belongs to, as it appears in Coralogix.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the heatmap doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// When the heatmap was created. Set by Coralogix.
 	CreatedAt time.Time `json:"createdAt"`
@@ -38,9 +38,9 @@ type SavedHeatmap struct {
 	Mode HeatmapMode `json:"mode"`
 	// Heatmap display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// Email of the user who created the heatmap. Set by Coralogix. When omitted, the heatmap was saved before owners were recorded.
+	// User who created the heatmap: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.  When omitted, the heatmap has no recorded owner.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
+	// ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).  When omitted, the heatmap is not tied to a snapshot.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Heatmap time range.
 	TimeRange ViewTimeRange `json:"timeRange"`

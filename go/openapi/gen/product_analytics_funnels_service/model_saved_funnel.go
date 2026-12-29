@@ -24,7 +24,7 @@ var _ MappedNullable = &SavedFunnel{}
 
 // SavedFunnel struct for SavedFunnel
 type SavedFunnel struct {
-	// Name of the RUM application the funnel belongs to, as it appears in Coralogix.
+	// Name of the RUM application the funnel belongs to, as it appears in Coralogix.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the funnel doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// Funnel breakdown by session dimension. When omitted, the funnel has no breakdown.
 	Breakdown *FunnelBreakdown `json:"breakdown,omitempty"`
@@ -38,7 +38,7 @@ type SavedFunnel struct {
 	Id string `json:"id" validate:"regexp=^[1-9][0-9]{0,18}$"`
 	// Funnel display name.
 	Name string `json:"name" validate:"regexp=^[\\s\\S]*$"`
-	// Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.
+	// User who created the funnel: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.  When omitted, the funnel has no recorded owner.
 	Owner *string `json:"owner,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Funnel time range.
 	TimeRange ViewTimeRange `json:"timeRange"`

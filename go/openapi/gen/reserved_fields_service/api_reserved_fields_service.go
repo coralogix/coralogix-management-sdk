@@ -37,15 +37,17 @@ func (r ApiReservedFieldsServiceGetReservedFieldsRequest) Execute() (*ReservedFi
 /*
 ReservedFieldsServiceGetReservedFields Get reserved fields
 
-Returns the reserved fields of one dataset of the team. A dataset with no reserved fields returns an empty list. The caller needs `logs.reserved-fields:Read` or `logs.reserved-fields:Manage`.
+Returns the reserved fields of one dataset.
+
+A dataset with no reserved fields returns an empty `fields` list. To call this endpoint, you need the `logs.reserved-fields:Read` or `logs.reserved-fields:Manage` permission. Learn more about [reserved fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).
 
 Requires the following permissions:
 - `logs.reserved-fields:Read`
 - `logs.reserved-fields:Manage`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param dataspace The dataspace of the dataset.
- @param dataset The dataset name inside its dataspace.
+ @param dataspace Dataspace that holds the dataset.  The dataspaces and datasets of your team are listed in [Dataset Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/) and returned by [List datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).
+ @param dataset Dataset name inside its dataspace.
  @return ApiReservedFieldsServiceGetReservedFieldsRequest
 */
 func (a *ReservedFieldsServiceAPIService) ReservedFieldsServiceGetReservedFields(ctx context.Context, dataspace string, dataset string) ApiReservedFieldsServiceGetReservedFieldsRequest {
@@ -199,13 +201,13 @@ type ApiReservedFieldsServiceUpdateReservedFieldsRequest struct {
 	reservedFieldsServiceUpdateReservedFieldsRequest *ReservedFieldsServiceUpdateReservedFieldsRequest
 }
 
-// Comma-separated JSON paths of the fields to update. The only path is fields. With fields in the mask, the list in the body replaces the stored list, and a missing or empty list removes every reserved field. Unknown paths and * return 400.
+// Comma-separated JSON paths of the fields to update.  The mask must be exactly &#x60;fields&#x60;; any other value returns 400, including &#x60;*&#x60;, an unknown path, and &#x60;fields&#x60; alongside another path. The list in the body then replaces the stored list, and a body that omits the list or carries an empty one removes every reserved field.
 func (r ApiReservedFieldsServiceUpdateReservedFieldsRequest) UpdateMask(updateMask string) ApiReservedFieldsServiceUpdateReservedFieldsRequest {
 	r.updateMask = &updateMask
 	return r
 }
 
-// When true, the server runs every check of the request and stores nothing. Returns the reserved fields that the request would store.
+// When &#x60;true&#x60;, every check of the request runs and nothing is stored, and the response holds the list the request would have stored.  When omitted or &#x60;false&#x60;, the update is stored.
 func (r ApiReservedFieldsServiceUpdateReservedFieldsRequest) ValidateOnly(validateOnly bool) ApiReservedFieldsServiceUpdateReservedFieldsRequest {
 	r.validateOnly = &validateOnly
 	return r
@@ -223,14 +225,18 @@ func (r ApiReservedFieldsServiceUpdateReservedFieldsRequest) Execute() (*Reserve
 /*
 ReservedFieldsServiceUpdateReservedFields Update reserved fields
 
-Replaces the reserved fields of one dataset of the team with the list in the body, and returns the stored list. To add a field, send the current list plus the new field. To remove a field, send the current list without it. An empty list removes every reserved field. The team's reserved-fields limit applies. The caller needs `logs.reserved-fields:Manage`.
+Replaces the reserved fields of the specified dataset with the list in the request, and returns the stored result.
+
+To add a new reserved field, send the current list with the new field. Similarly, to remove an existing field, send the current list without it. You can retrieve the current list by calling [Get reserved fields](https://www.coralogix.com/docs/api-reference/v5/reserved-fields-service/get-reserved-fields/). Sending an empty list removes every reserved field.
+
+To call this endpoint, you need the `logs.reserved-fields:Manage` permission. Learn more about [reserved fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).
 
 Requires the following permissions:
 - `logs.reserved-fields:Manage`
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param dataspace The dataspace of the dataset.
- @param dataset The dataset name inside its dataspace.
+ @param dataspace Dataspace that holds the dataset.  The dataspaces and datasets of your team are listed in [Dataset Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/) and returned by [List datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).
+ @param dataset Dataset name inside its dataspace.
  @return ApiReservedFieldsServiceUpdateReservedFieldsRequest
 */
 func (a *ReservedFieldsServiceAPIService) ReservedFieldsServiceUpdateReservedFields(ctx context.Context, dataspace string, dataset string) ApiReservedFieldsServiceUpdateReservedFieldsRequest {

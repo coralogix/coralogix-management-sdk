@@ -24,7 +24,7 @@ var _ MappedNullable = &ViewCondition{}
 type ViewCondition struct {
 	// Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies.
 	Filters []ViewFilter `json:"filters,omitempty"`
-	// Condition on the page name. When omitted, matches any page view.
+	// Condition on the page path, such as `/cart`. When omitted, matches any page view.
 	Name *StringCondition `json:"name,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

@@ -190,6 +190,10 @@ tags:
 
       You can only retrieve funnel definitions. You can't run a funnel or
       retrieve its results using this API.
+
+
+      See
+      [Funnels](https://coralogix.com/docs/user-guides/product-analytics/funnels/).
   - name: Product Analytics Heatmaps Service
     description: >-
       Create, read, update, and delete saved Product Analytics heatmap
@@ -198,6 +202,10 @@ tags:
 
       You can only retrieve heatmap definitions. You can't run a heatmap or
       retrieve its results using this API.
+
+
+      See
+      [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).
   - name: Product Analytics Pathways Service
     description: >-
       Create, read, update, and delete saved Product Analytics pathway
@@ -206,6 +214,10 @@ tags:
 
       You can only retrieve pathway definitions. You can't run a pathway or
       retrieve its results using this API.
+
+
+      See
+      [Pathways](https://coralogix.com/docs/user-guides/product-analytics/pathways/).
   - name: Product Analytics Settings Service
     description: >-
       Read the Product Analytics settings of the team of the API key, and turn
@@ -11307,9 +11319,19 @@ paths:
       description: >-
         Returns the datasets of the team that the caller can query, latest
         version only. Each entry has the dataspace and dataset to use in a
-        DataPrime query: `source <dataspace>/<dataset>`. An optional DataPrime
-        Expression language (DPXL) filter narrows the list. All matching
-        datasets are returned in one response; there is no pagination.
+        DataPrime query: `source <dataspace>/<dataset>`. An optional [DataPrime
+        Expression language
+        (DPXL)](https://www.coralogix.com/docs/dataprime/user-guide/dpxl/)
+        filter narrows the list. All matching datasets are returned in one
+        response; there is no pagination.
+
+
+        Datasets that do not have data are not listed. To call this endpoint,
+        you need both the `team-datasets:ReadData` and
+        `system-datasets:ReadData`
+        [permissions](https://www.coralogix.com/docs/user-guides/aaa/access-control/permissions/permissions-list/).
+        Datasets not covered by the caller's permissions are not listed rather
+        than rejected.
 
 
         Requires the following permissions:
@@ -11322,15 +11344,21 @@ paths:
         content:
           application/json:
             schema:
-              description: Request to list the team's datasets.
+              description: |-
+                Request to list the team's datasets.
+
+                To list every dataset the caller can query, send `{}`.
               properties:
                 dpxlFilter:
                   allOf:
                     - $ref: '#/components/schemas/DpxlDatasetFilter'
                   description: >-
                     Return only the datasets that match this DataPrime
-                    Expression language (DPXL) expression. If not set, returns
-                    every dataset of the team that the caller can query.
+                    Expression language (DPXL) expression.
+
+
+                    When omitted, every dataset the caller can query is
+                    returned.
               type: object
       responses:
         '200':
@@ -11358,19 +11386,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: The body is malformed or the DPXL filter is invalid.
+          description: >-
+            Body is malformed, or the DPXL filter is invalid, such as an
+            expression that omits its `<v1>` version tag.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: List datasets
       tags:
         - Dataset Service
@@ -11380,9 +11410,13 @@ paths:
   /dataengine/reserved-fields/v1/dataspaces/{dataspace}/datasets/{dataset}:
     get:
       description: >-
-        Returns the reserved fields of one dataset of the team. A dataset with
-        no reserved fields returns an empty list. The caller needs
-        `logs.reserved-fields:Read` or `logs.reserved-fields:Manage`.
+        Returns the reserved fields of one dataset.
+
+
+        A dataset with no reserved fields returns an empty `fields` list. To
+        call this endpoint, you need the `logs.reserved-fields:Read` or
+        `logs.reserved-fields:Manage` permission. Learn more about [reserved
+        fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).
 
 
         Requires the following permissions:
@@ -11410,32 +11444,32 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ReservedFields'
-                description: The reserved fields of the dataset.
+                description: Reserved fields of the dataset.
           description: ''
         '400':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: The dataspace or the dataset is malformed.
+          description: '`dataspace` or `dataset` in the path is malformed.'
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: The dataset does not exist.
+          description: No dataset with this name exists in this dataspace for the team.
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Get reserved fields
       tags:
         - Reserved Fields Service
@@ -11444,12 +11478,20 @@ paths:
         - logs.reserved-fields:Manage
     patch:
       description: >-
-        Replaces the reserved fields of one dataset of the team with the list in
-        the body, and returns the stored list. To add a field, send the current
-        list plus the new field. To remove a field, send the current list
-        without it. An empty list removes every reserved field. The team's
-        reserved-fields limit applies. The caller needs
-        `logs.reserved-fields:Manage`.
+        Replaces the reserved fields of the specified dataset with the list in
+        the request, and returns the stored result.
+
+
+        To add a new reserved field, send the current list with the new field.
+        Similarly, to remove an existing field, send the current list without
+        it. You can retrieve the current list by calling [Get reserved
+        fields](https://www.coralogix.com/docs/api-reference/v5/reserved-fields-service/get-reserved-fields/).
+        Sending an empty list removes every reserved field.
+
+
+        To call this endpoint, you need the `logs.reserved-fields:Manage`
+        permission. Learn more about [reserved
+        fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).
 
 
         Requires the following permissions:
@@ -11458,19 +11500,26 @@ paths:
       operationId: ReservedFieldsService_UpdateReservedFields
       parameters:
         - description: >-
-            Comma-separated JSON paths of the fields to update. The only path is
-            fields. With fields in the mask, the list in the body replaces the
-            stored list, and a missing or empty list removes every reserved
-            field. Unknown paths and * return 400.
+            Comma-separated JSON paths of the fields to update.
+
+
+            The mask must be exactly `fields`; any other value returns 400,
+            including `*`, an unknown path, and `fields` alongside another path.
+            The list in the body then replaces the stored list, and a body that
+            omits the list or carries an empty one removes every reserved field.
           in: query
           name: update_mask
           required: true
           schema:
             description: >-
-              Comma-separated JSON paths of the fields to update. The only path
-              is fields. With fields in the mask, the list in the body replaces
-              the stored list, and a missing or empty list removes every
-              reserved field. Unknown paths and * return 400.
+              Comma-separated JSON paths of the fields to update.
+
+
+              The mask must be exactly `fields`; any other value returns 400,
+              including `*`, an unknown path, and `fields` alongside another
+              path. The list in the body then replaces the stored list, and a
+              body that omits the list or carries an empty one removes every
+              reserved field.
             examples:
               - fields
             maxLength: 512
@@ -11479,28 +11528,56 @@ paths:
             type: string
             x-coralogix-presence: true
         - description: >-
-            When true, the server runs every check of the request and stores
-            nothing. Returns the reserved fields that the request would store.
+            When `true`, every check of the request runs and nothing is stored,
+            and the response holds the list the request would have stored.
+
+
+            When omitted or `false`, the update is stored.
           in: query
           name: validate_only
           required: false
           schema:
             description: >-
-              When true, the server runs every check of the request and stores
-              nothing. Returns the reserved fields that the request would store.
+              When `true`, every check of the request runs and nothing is
+              stored, and the response holds the list the request would have
+              stored.
+
+
+              When omitted or `false`, the update is stored.
             type: boolean
       requestBody:
         content:
           application/json:
             schema:
               description: >-
-                Reserved fields for an update. Only fields listed in update_mask
-                are applied.
+                New reserved fields of the dataset. Only the fields specified in
+                `update_mask` take effect.
               properties:
                 fields:
                   description: >-
-                    The reserved fields of the dataset. Order has no meaning.
-                    Replaces the whole list.
+                    Reserved fields of the dataset, in any order.
+
+
+                    The list replaces the stored list as a whole:
+
+
+                    - Omitted or empty: every reserved field is removed.
+
+                    - Two entries with the same path and type: stored as one.
+
+                    - The team's reserved-fields limit caps how many entries the
+                    list can hold.
+
+                    - A path and each of its parents must have one type across
+                    the whole dataset, including fields that Coralogix detected
+                    from your data and that are not in this list. When the
+                    dataset has `user.email`, reserving `user` as a string
+                    returns 400.
+                  examples:
+                    - - path:
+                          - user
+                          - email
+                        type: RESERVED_FIELD_TYPE_STRING
                   items:
                     $ref: '#/components/schemas/ReservedField'
                   maxItems: 10000
@@ -11527,7 +11604,9 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ReservedFields'
-                description: The stored reserved fields of the dataset.
+                description: >-
+                  Reserved fields as stored by the request, or, with
+                  `validate_only`, as they would be stored.
           description: ''
         '400':
           content:
@@ -11535,28 +11614,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: >-
-            The update mask or a field is invalid, a field has a type other than
-            RESERVED_FIELD_TYPE_NUMBER, RESERVED_FIELD_TYPE_STRING or
-            RESERVED_FIELD_TYPE_BOOLEAN, two fields give one path different
-            types, or the list is over the team's reserved-fields limit.
+            `update_mask` is not exactly `fields`, a field entry is malformed, a
+            field has a type other than `RESERVED_FIELD_TYPE_NUMBER`,
+            `RESERVED_FIELD_TYPE_STRING` or `RESERVED_FIELD_TYPE_BOOLEAN`, two
+            fields disagree on the type of a path or of one of its parents, or
+            the list is over the team's reserved-fields limit.
         '401':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Unauthorized request
+          description: Unauthorized request.
         '404':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: The dataset does not exist.
+          description: No dataset with this name exists in this dataspace for the team.
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-          description: Internal server error
+          description: Internal server error.
       summary: Update reserved fields
       tags:
         - Reserved Fields Service
@@ -11565,26 +11645,40 @@ paths:
     parameters:
       - name: dataspace
         in: path
-        description: The dataspace of the dataset.
+        description: >-
+          Dataspace that holds the dataset.
+
+
+          The dataspaces and datasets of your team are listed in [Dataset
+          Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/)
+          and returned by [List
+          datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).
         required: true
         schema:
           maxLength: 300
           minLength: 1
           pattern: ^[^/]+$
           type: string
-          description: The dataspace of the dataset.
+          description: >-
+            Dataspace that holds the dataset.
+
+
+            The dataspaces and datasets of your team are listed in [Dataset
+            Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/)
+            and returned by [List
+            datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).
           examples:
             - default
       - name: dataset
         in: path
-        description: The dataset name inside its dataspace.
+        description: Dataset name inside its dataspace.
         required: true
         schema:
           maxLength: 300
           minLength: 1
           pattern: ^[^/]+$
           type: string
-          description: The dataset name inside its dataspace.
+          description: Dataset name inside its dataspace.
           examples:
             - logs
   /dataengine/retention-tags/v1:
@@ -21467,7 +21561,7 @@ paths:
         - description: >-
             When true, the server runs every check of the request, including
             permissions, and stores nothing. Returns the funnel that the request
-            would create; id is empty.
+            would create, with its `id` field empty.
           in: query
           name: validate_only
           required: false
@@ -21475,7 +21569,7 @@ paths:
             description: >-
               When true, the server runs every check of the request, including
               permissions, and stores nothing. Returns the funnel that the
-              request would create; id is empty.
+              request would create, with its `id` field empty.
             type: boolean
       requestBody:
         content:
@@ -21490,6 +21584,11 @@ paths:
                     Name of the RUM application the funnel belongs to, as it
                     appears in Coralogix. This can't be changed after the funnel
                     is created.
+
+
+                    The app name isn't verified against the team's apps. An app
+                    name that matches none is stored as it appears in the
+                    request, and the funnel doesn't match any session.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -21589,8 +21688,14 @@ paths:
             Bad Request.
 
 
-            Body is missing a required field, sets an enum field to its
-            `_UNSPECIFIED` value, or contains a value outside its valid range.
+            Body is missing a required field, sets a required enum to its
+            `_UNSPECIFIED` value, or carries a value outside its valid range.
+
+
+            Also returned when two steps share a `stepId`, when a step condition
+            sets `element` without `event`, when `fromTimestampMs` is at or
+            after `toTimestampMs`, or when a numeric range has a `lower` value
+            greater than its `upper` value.
         '401':
           content:
             application/json:
@@ -21785,8 +21890,9 @@ paths:
         Other fields remain unchanged.
 
 
-        When a listed field is empty, it is cleared or reset to its default.
-        Increments `version` by 1.
+        A listed field that is empty in the body is cleared or reset to its
+        default, except `name`, `definition`, and `timeRange`, which can't be
+        cleared. Increments `version` by 1.
 
 
         When Product Analytics is not enabled for the team, returns a 412
@@ -21947,8 +22053,14 @@ paths:
             `update_mask` is omitted, specifies an unknown, nested, immutable,
             or server-generated path, or specifies `name`, `definition`, or
             `timeRange` while the request omits that field. You can't clear
-            these three fields. Also returned when the request specifies a value
-            outside its valid range.
+            these three fields.
+
+
+            Also returned when the body carries a value outside its valid range,
+            when two steps share a `stepId`, when a step condition sets
+            `element` without `event`, when `fromTimestampMs` is at or after
+            `toTimestampMs`, or when a numeric range has a `lower` value greater
+            than its `upper` value.
         '401':
           content:
             application/json:
@@ -22148,7 +22260,7 @@ paths:
         - description: >-
             When true, the server runs every check of the request, including
             permissions, and stores nothing. Returns the heatmap that the
-            request would create; id is empty.
+            request would create, with its `id` field empty.
           in: query
           name: validate_only
           required: false
@@ -22156,7 +22268,7 @@ paths:
             description: >-
               When true, the server runs every check of the request, including
               permissions, and stores nothing. Returns the heatmap that the
-              request would create; id is empty.
+              request would create, with its `id` field empty.
             type: boolean
       requestBody:
         content:
@@ -22179,6 +22291,11 @@ paths:
                     Name of the RUM application the heatmap belongs to, as it
                     appears in Coralogix. This can't be changed after the
                     heatmap is created.
+
+
+                    The app name isn't verified against the team's apps. An app
+                    name that matches none is stored as it appears in the
+                    request, and the heatmap doesn't match any session.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22205,8 +22322,13 @@ paths:
                   type: string
                 snapshotId:
                   description: >-
-                    ID of the page snapshot the heatmap illustrates, as set in
-                    Coralogix. When omitted, the heatmap has no snapshot.
+                    ID of the page snapshot the heatmap is drawn over. Snapshots
+                    are the page screenshots captured by Session Replay, as
+                    selected in Coralogix. See
+                    [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).
+
+
+                    When omitted, the heatmap is not tied to a snapshot.
                   maxLength: 256
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22265,8 +22387,13 @@ paths:
             Bad Request.
 
 
-            Body is missing a required field, sets an enum field to its
-            `_UNSPECIFIED` value, or contains a value outside its valid range.
+            Body is missing a required field, sets a required enum to its
+            `_UNSPECIFIED` value, or carries a value outside its valid range.
+
+
+            Also returned when `fromTimestampMs` is at or after `toTimestampMs`,
+            or when a numeric range has a `lower` value greater than its `upper`
+            value.
         '401':
           content:
             application/json:
@@ -22440,8 +22567,9 @@ paths:
         Other fields remain unchanged.
 
 
-        When a listed field is empty, it is cleared or reset to its default.
-        Increments `version` by 1.
+        A listed field that is empty in the body is cleared or reset to its
+        default, except `name`, `viewName`, `timeRange`, and `mode`, which can't
+        be cleared. Increments `version` by 1.
 
 
         When Product Analytics is not enabled for the team, returns a 412
@@ -22543,8 +22671,13 @@ paths:
                   type: string
                 snapshotId:
                   description: >-
-                    ID of the page snapshot the heatmap illustrates, as set in
-                    Coralogix. When omitted, the snapshot is removed.
+                    ID of the page snapshot the heatmap is drawn over. Snapshots
+                    are the page screenshots captured by Session Replay, as
+                    selected in Coralogix. See
+                    [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).
+
+
+                    When omitted, the heatmap is no longer tied to a snapshot.
                   maxLength: 256
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22599,8 +22732,12 @@ paths:
             `update_mask` is omitted, specifies an unknown, nested, immutable,
             or server-generated path, or specifies `name`, `viewName`,
             `timeRange`, or `mode` while the request omits that field. You can't
-            clear these four fields. Also returned when the request specifies a
-            value outside its valid range.
+            clear these four fields.
+
+
+            Also returned when the body carries a value outside its valid range,
+            when `fromTimestampMs` is at or after `toTimestampMs`, or when a
+            numeric range has a `lower` value greater than its `upper` value.
         '401':
           content:
             application/json:
@@ -22802,7 +22939,7 @@ paths:
         - description: >-
             When true, the server runs every check of the request, including
             permissions, and stores nothing. Returns the pathway that the
-            request would create; id is empty.
+            request would create, with its `id` field empty.
           in: query
           name: validate_only
           required: false
@@ -22810,7 +22947,7 @@ paths:
             description: >-
               When true, the server runs every check of the request, including
               permissions, and stores nothing. Returns the pathway that the
-              request would create; id is empty.
+              request would create, with its `id` field empty.
             type: boolean
       requestBody:
         content:
@@ -22825,6 +22962,11 @@ paths:
                     Name of the RUM application the pathway belongs to, as it
                     appears in Coralogix. This can't be changed after the
                     pathway is created.
+
+
+                    The app name isn't verified against the team's apps. An app
+                    name that matches none is stored as it appears in the
+                    request, and the pathway doesn't match any session.
                   maxLength: 1024
                   minLength: 1
                   pattern: ^[\s\S]*$
@@ -22925,8 +23067,13 @@ paths:
             Bad Request.
 
 
-            Body is missing a required field, sets an enum field to its
-            `_UNSPECIFIED` value, or contains a value outside its valid range.
+            Body is missing a required field, sets a required enum to its
+            `_UNSPECIFIED` value, or carries a value outside its valid range.
+
+
+            Also returned when `fromTimestampMs` is at or after `toTimestampMs`,
+            or when a numeric range has a `lower` value greater than its `upper`
+            value.
         '401':
           content:
             application/json:
@@ -23102,7 +23249,8 @@ paths:
         Other fields remain unchanged.
 
 
-        When a listed field is empty, it is cleared or reset to its default.
+        A listed field that is empty in the body is cleared or reset to its
+        default, except `name`, `view`, and `timeRange`, which can't be cleared.
         Increments `version` by 1.
 
 
@@ -23263,8 +23411,12 @@ paths:
             `update_mask` is omitted, specifies an unknown, nested, immutable,
             or server-generated path, or specifies `name`, `view`, or
             `timeRange` while the request omits that field. You can't clear
-            these three fields. Also returned when the request specifies a value
-            outside its valid range.
+            these three fields.
+
+
+            Also returned when the body carries a value outside its valid range,
+            when `fromTimestampMs` is at or after `toTimestampMs`, or when a
+            numeric range has a `lower` value greater than its `upper` value.
         '401':
           content:
             application/json:
@@ -30896,7 +31048,7 @@ components:
           examples:
             - BOOL_FILTER_FIELD_HAS_SESSION_REPLAY
         value:
-          description: Value of `field` by which to filter.
+          description: Value that `field` must have to match.
           type: boolean
           x-coralogix-presence: true
       description: Filter on a boolean field.
@@ -31445,8 +31597,13 @@ components:
         - CALENDAR_WINDOW_YESTERDAY
       type: string
       description: >-
-        Named calendar window. `TODAY` runs from local midnight to now,
+        Named calendar window. `TODAY` runs from local midnight to now, while
         `YESTERDAY` covers the whole previous local day.
+
+
+        The window is stored as a label and resolved each time the saved funnel,
+        pathway, or heatmap is opened, in the time zone of the client that opens
+        it.
 
 
         - CALENDAR_WINDOW_UNSPECIFIED: not set
@@ -38590,7 +38747,7 @@ components:
           pattern: ^[\s\S]+$
           type: string
           description: >-
-            The name of the dataset inside its dataspace, such as "logs" or
+            Name of the dataset inside its dataspace, such as "logs" or
             "rum.events".
           examples:
             - rum.events
@@ -38600,8 +38757,8 @@ components:
           pattern: ^[\s\S]+$
           type: string
           description: >-
-            The dataspace that contains the dataset, such as "default",
-            "system", or "frequentsearch".
+            Dataspace that contains the dataset, such as "default", "system", or
+            "frequentsearch".
           examples:
             - default
         entityType:
@@ -38610,9 +38767,12 @@ components:
           pattern: ^[\s\S]+$
           type: string
           description: >-
-            A narrower kind of data within the pillar, such as "logs", "spans",
+            Narrower kind of data within the pillar, such as "logs", "spans",
             "browserLogs/v2", or "jsonData". It sets the schema that the
-            dataset's records are guaranteed to have.
+            dataset's records are guaranteed to have. Learn more about [entity
+            types](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them)
+            and the [Coralogix data model
+            concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).
           examples:
             - browserLogs/v2
         pillar:
@@ -38621,15 +38781,18 @@ components:
           pattern: ^[\s\S]+$
           type: string
           description: >-
-            The broad kind of data in the dataset: "logs", "spans", "metrics",
-            "profiles", "binary", or "data".
+            Broad kind of data in the dataset: "logs", "spans", "metrics",
+            "profiles", "binary", or "data". Learn more about
+            [pillars](https://www.coralogix.com/docs/user-guides/data-layer/entity-types/#pillars-and-the-entity-types-within-them)
+            and the [Coralogix data model
+            concepts](https://www.coralogix.com/docs/user-guides/data-layer/concepts/#pillar).
           examples:
             - logs
         teamId:
           maximum: 4294967295
           minimum: 0
           type: integer
-          description: The ID of the team that the dataset belongs to.
+          description: ID of the team that the dataset belongs to.
           format: int64
           examples:
             - 123456
@@ -38637,11 +38800,16 @@ components:
           maximum: 4294967295
           minimum: 0
           type: integer
-          description: The latest version of the dataset.
+          description: >-
+            Version of the dataset. A dataset gets a new version when its schema
+            mapping, its configuration, or where its data is stored changes.
+
+
+            Only the latest version of each dataset is listed.
           format: int64
           examples:
             - 1
-      description: A dataset the caller can query.
+      description: Dataset the caller can query.
     DatasetScope:
       enum:
         - DATASET_SCOPE_UNSPECIFIED
@@ -39578,14 +39746,14 @@ components:
           pattern: ^[\s\S]+$
           type: string
           description: >-
-            The DPXL expression. It must start with the version tag `<v1>`, for
+            DPXL expression. It must start with the version tag `<v1>`, for
             example `<v1> $d.dataspace == 'default'`. A missing tag or an empty
             value returns 400.
           examples:
             - <v1> $d.dataspace == 'default' && $d.pillar == 'logs'
       description: >-
-        A DataPrime Expression language (DPXL) expression over the dataset
-        fields `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and
+        DataPrime Expression language (DPXL) expression over the dataset fields
+        `$d.dataspace`, `$d.dataset`, `$d.pillar`, `$d.entityType` and
         `$d.teamId`.
     DurationFrequency:
       enum:
@@ -41960,7 +42128,7 @@ components:
           type: string
           description: >-
             Start of the range, in Unix milliseconds. Events that occurred at or
-            after this time are in range.
+            after this time are in range. Must be earlier than `toTimestampMs`.
           examples:
             - '1763251200000'
         toTimestampMs:
@@ -42236,10 +42404,13 @@ components:
           minLength: 1
           pattern: ^[\s\S]*\S[\s\S]*$
           type: string
-          description: |-
-            Unique step ID as specified in the request.
+          description: >-
+            Step ID, as specified in the request. Two steps of one funnel can't
+            share the same ID.
 
-            Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
+
+            A step saved in Coralogix without an ID reads as `s1`, `s2`, and so
+            on, by its position in the funnel.
       description: Funnel step. Reached when any of its conditions matches.
     Gauge.Aggregation:
       enum:
@@ -50107,8 +50278,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DatasetMetadata'
-          description: The matching datasets.
-      description: The team's datasets that the caller can query.
+          description: Matching datasets, one entry per dataset at its latest version.
+      description: Datasets the caller can query.
     ListE2MResponse:
       title: List E2M Response
       required:
@@ -58556,11 +58727,23 @@ components:
             pattern: ^[\s\S]+$
             type: string
             description: >-
-              The path of the field, one item per nesting level. The field
-              `user.email` is `["user", "email"]`.
+              Field path.
+
+
+              Each included item represents one nesting level. For example,
+              sending `["user", "email"]` represents the field `user.email`.
+
+
+              This field must contain at least one item.
           description: >-
-            The path of the field, one item per nesting level. The field
-            `user.email` is `["user", "email"]`.
+            Field path.
+
+
+            Each included item represents one nesting level. For example,
+            sending `["user", "email"]` represents the field `user.email`.
+
+
+            This field must contain at least one item.
           examples:
             - - user
               - email
@@ -58568,14 +58751,18 @@ components:
           allOf:
             - $ref: '#/components/schemas/ReservedFieldType'
           description: >-
-            The type the values of the field are stored as. Update accepts only
-            RESERVED_FIELD_TYPE_NUMBER, RESERVED_FIELD_TYPE_STRING and
-            RESERVED_FIELD_TYPE_BOOLEAN, and returns 400 for any other type.
+            Type the values of the field are stored as.
+
+
+            Update accepts only `RESERVED_FIELD_TYPE_NUMBER`,
+            `RESERVED_FIELD_TYPE_STRING` and `RESERVED_FIELD_TYPE_BOOLEAN`, and
+            returns 400 for any other value. A read returns the type the field
+            is reserved as.
           examples:
             - RESERVED_FIELD_TYPE_STRING
       description: >-
-        One reserved field: where it is in the event and the type its values are
-        stored as.
+        One reserved field, giving its location in the event and the type its
+        values are stored as.
     ReservedFieldType:
       enum:
         - RESERVED_FIELD_TYPE_UNSPECIFIED
@@ -58593,22 +58780,47 @@ components:
         - RESERVED_FIELD_TYPE_NULL_ARRAY
         - RESERVED_FIELD_TYPE_EMPTY_ARRAY
       type: string
-      description: |-
-        The type the values of a reserved field are stored as.
-         - RESERVED_FIELD_TYPE_UNSPECIFIED: Update returns 400.
-         - RESERVED_FIELD_TYPE_NUMBER: A number.
-         - RESERVED_FIELD_TYPE_STRING: A string.
-         - RESERVED_FIELD_TYPE_BOOLEAN: A boolean.
-         - RESERVED_FIELD_TYPE_UNTRACKED_ARRAY: An array whose item type is not known. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_OBJECT: An object. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_NUMBER_ARRAY: An array of numbers. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_STRING_ARRAY: An array of strings. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_BOOLEAN_ARRAY: An array of booleans. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_ARRAY_ARRAY: An array of arrays. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_OBJECT_ARRAY: An array of objects. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_NULL: The value null. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_NULL_ARRAY: An array of null values. Update returns 400 for it.
-         - RESERVED_FIELD_TYPE_EMPTY_ARRAY: An empty array. Update returns 400 for it.
+      description: >-
+        Type of reserved field values. Values marked below are returned by read
+        operations and rejected in write operations.
+
+
+        - RESERVED_FIELD_TYPE_UNSPECIFIED: Not set. Rejected in write
+        operations.
+
+        - RESERVED_FIELD_TYPE_NUMBER: Number value.
+
+        - RESERVED_FIELD_TYPE_STRING: String value.
+
+        - RESERVED_FIELD_TYPE_BOOLEAN: Boolean value.
+
+        - RESERVED_FIELD_TYPE_UNTRACKED_ARRAY: Array whose item type is unknown.
+        Rejected in write operations.
+
+        - RESERVED_FIELD_TYPE_OBJECT: Object. Rejected in write operations.
+
+        - RESERVED_FIELD_TYPE_NUMBER_ARRAY: Array of numbers. Rejected in write
+        operations.
+
+        - RESERVED_FIELD_TYPE_STRING_ARRAY: Array of strings. Rejected in write
+        operations.
+
+        - RESERVED_FIELD_TYPE_BOOLEAN_ARRAY: Array of booleans. Rejected in
+        write operations.
+
+        - RESERVED_FIELD_TYPE_ARRAY_ARRAY: Array of arrays. Rejected in write
+        operations.
+
+        - RESERVED_FIELD_TYPE_OBJECT_ARRAY: Array of objects. Rejected in write
+        operations.
+
+        - RESERVED_FIELD_TYPE_NULL: Null value. Rejected in write operations.
+
+        - RESERVED_FIELD_TYPE_NULL_ARRAY: Array of null values. Rejected in
+        write operations.
+
+        - RESERVED_FIELD_TYPE_EMPTY_ARRAY: Empty array. Rejected in write
+        operations.
     ReservedFields:
       required:
         - dataspace
@@ -58620,7 +58832,7 @@ components:
           minLength: 1
           pattern: ^[^/]+$
           type: string
-          description: The dataset name inside its dataspace.
+          description: Dataset name inside its dataspace.
           examples:
             - logs
         dataspace:
@@ -58628,20 +58840,19 @@ components:
           minLength: 1
           pattern: ^[^/]+$
           type: string
-          description: The dataspace of the dataset.
+          description: Dataspace that holds the dataset.
           examples:
             - default
         fields:
           description: >-
-            The reserved fields of the dataset. Order has no meaning. Empty when
-            the dataset has no reserved fields.
+            Reserved fields of the dataset, in any order. Empty when the dataset
+            has no reserved fields.
           items:
             $ref: '#/components/schemas/ReservedField'
           maxItems: 10000
           minItems: 0
           type: array
           x-coralogix-collection: set
-      description: The reserved fields of one dataset.
     ResolutionCode:
       title: Resolution code
       type: object
@@ -59890,6 +60101,11 @@ components:
           description: >-
             Name of the RUM application the funnel belongs to, as it appears in
             Coralogix.
+
+
+            The app name isn't verified against the team's apps. An app name
+            that matches none is stored as it appears in the request, and the
+            funnel doesn't match any session.
         breakdown:
           allOf:
             - $ref: '#/components/schemas/FunnelBreakdown'
@@ -59933,8 +60149,11 @@ components:
           description: Funnel display name.
         owner:
           description: >-
-            Email of the user who created the funnel. Set by Coralogix. When
-            omitted, the funnel was saved before owners were recorded.
+            User who created the funnel: their name where Coralogix has one on
+            record, and their user ID otherwise. Set by Coralogix.
+
+
+            When omitted, the funnel has no recorded owner.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -59996,6 +60215,11 @@ components:
           description: >-
             Name of the RUM application the heatmap belongs to, as it appears in
             Coralogix.
+
+
+            The app name isn't verified against the team's apps. An app name
+            that matches none is stored as it appears in the request, and the
+            heatmap doesn't match any session.
         createdAt:
           description: When the heatmap was created. Set by Coralogix.
           format: date-time
@@ -60033,8 +60257,11 @@ components:
           description: Heatmap display name.
         owner:
           description: >-
-            Email of the user who created the heatmap. Set by Coralogix. When
-            omitted, the heatmap was saved before owners were recorded.
+            User who created the heatmap: their name where Coralogix has one on
+            record, and their user ID otherwise. Set by Coralogix.
+
+
+            When omitted, the heatmap has no recorded owner.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -60043,8 +60270,13 @@ components:
           x-coralogix-presence: true
         snapshotId:
           description: >-
-            ID of the page snapshot the heatmap illustrates, as set in
-            Coralogix. When omitted, the heatmap has no snapshot.
+            ID of the page snapshot the heatmap is drawn over. Snapshots are the
+            page screenshots captured by Session Replay, as selected in
+            Coralogix. See
+            [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).
+
+
+            When omitted, the heatmap is not tied to a snapshot.
           maxLength: 256
           minLength: 1
           pattern: ^[\s\S]*$
@@ -60108,6 +60340,11 @@ components:
           description: >-
             Name of the RUM application the pathway belongs to, as it appears in
             Coralogix.
+
+
+            The app name isn't verified against the team's apps. An app name
+            that matches none is stored as it appears in the request, and the
+            pathway doesn't match any session.
         createdAt:
           description: When the pathway was created. Set by Coralogix.
           format: date-time
@@ -60148,8 +60385,11 @@ components:
           description: Pathway display name.
         owner:
           description: >-
-            Email of the user who created the pathway. Set by Coralogix. When
-            omitted, the pathway was saved before owners were recorded.
+            User who created the pathway: their name where Coralogix has one on
+            record, and their user ID otherwise. Set by Coralogix.
+
+
+            When omitted, the pathway has no recorded owner.
           maxLength: 1024
           minLength: 1
           pattern: ^[\s\S]*$
@@ -66554,7 +66794,9 @@ components:
         name:
           allOf:
             - $ref: '#/components/schemas/StringCondition'
-          description: Condition on the page name. When omitted, matches any page view.
+          description: >-
+            Condition on the page path, such as `/cart`. When omitted, matches
+            any page view.
       description: Page visit considered a funnel step.
     ViewFilter:
       type: object
@@ -66637,10 +66879,16 @@ components:
           minLength: 1
           pattern: ^[1-9][0-9]{0,18}$
           type: string
-          description: Number of minutes back from now.
+          description: >-
+            Number of minutes back from the moment the saved funnel, pathway, or
+            heatmap is opened.
       description: >-
         Time range of the saved funnel, pathway, or heatmap. Values are one of
-        the following: `fixed`, `relative_minutes`, or `calendar`.
+        the following: `fixed`, `relativeMinutes`, or `calendar`.
+
+
+        A `relativeMinutes` or `calendar` range is resolved each time the saved
+        object is opened, not when it is saved.
     ViewType:
       enum:
         - VIEW_TYPE_UNSPECIFIED

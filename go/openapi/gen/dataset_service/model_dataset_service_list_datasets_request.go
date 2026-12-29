@@ -20,9 +20,9 @@ var _ = bytes.MinRead
 // checks if the DatasetServiceListDatasetsRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DatasetServiceListDatasetsRequest{}
 
-// DatasetServiceListDatasetsRequest Request to list the team's datasets.
+// DatasetServiceListDatasetsRequest Request to list the team's datasets.  To list every dataset the caller can query, send `{}`.
 type DatasetServiceListDatasetsRequest struct {
-	// Return only the datasets that match this DataPrime Expression language (DPXL) expression. If not set, returns every dataset of the team that the caller can query.
+	// Return only the datasets that match this DataPrime Expression language (DPXL) expression.  When omitted, every dataset the caller can query is returned.
 	DpxlFilter *DpxlDatasetFilter `json:"dpxlFilter,omitempty"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

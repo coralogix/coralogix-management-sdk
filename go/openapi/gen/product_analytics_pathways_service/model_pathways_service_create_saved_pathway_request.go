@@ -23,7 +23,7 @@ var _ MappedNullable = &PathwaysServiceCreateSavedPathwayRequest{}
 
 // PathwaysServiceCreateSavedPathwayRequest Pathway to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.
 type PathwaysServiceCreateSavedPathwayRequest struct {
-	// Name of the RUM application the pathway belongs to, as it appears in Coralogix. This can't be changed after the pathway is created.
+	// Name of the RUM application the pathway belongs to, as it appears in Coralogix. This can't be changed after the pathway is created.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the pathway doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// Whether the paths show the pages after or before `view`. When empty or `PATHWAY_DIRECTION_UNSPECIFIED`, `PATHWAY_DIRECTION_AFTER` is used.
 	Direction *PathwayDirection `json:"direction,omitempty"`

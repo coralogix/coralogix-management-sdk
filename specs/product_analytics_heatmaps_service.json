@@ -144,12 +144,12 @@
         "operationId": "HeatmapsService_CreateSavedHeatmap",
         "parameters": [
           {
-            "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create; id is empty.",
+            "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create, with its `id` field empty.",
             "in": "query",
             "name": "validate_only",
             "required": false,
             "schema": {
-              "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create; id is empty.",
+              "description": "When true, the server runs every check of the request, including permissions, and stores nothing. Returns the heatmap that the request would create, with its `id` field empty.",
               "type": "boolean"
             }
           }
@@ -170,7 +170,7 @@
                     "description": "Which clicks the heatmap includes. When empty or `ACTION_NAME_FILTER_UNSPECIFIED`, `ACTION_NAME_FILTER_ALL_CLICKS` is used."
                   },
                   "appName": {
-                    "description": "Name of the RUM application the heatmap belongs to, as it appears in Coralogix. This can't be changed after the heatmap is created.",
+                    "description": "Name of the RUM application the heatmap belongs to, as it appears in Coralogix. This can't be changed after the heatmap is created.\n\nThe app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the heatmap doesn't match any session.",
                     "maxLength": 1024,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -202,7 +202,7 @@
                     "type": "string"
                   },
                   "snapshotId": {
-                    "description": "ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.",
+                    "description": "ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).\n\nWhen omitted, the heatmap is not tied to a snapshot.",
                     "maxLength": 256,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -279,7 +279,7 @@
                 }
               }
             },
-            "description": "Bad Request.\n\nBody is missing a required field, sets an enum field to its `_UNSPECIFIED` value, or contains a value outside its valid range."
+            "description": "Bad Request.\n\nBody is missing a required field, sets a required enum to its `_UNSPECIFIED` value, or carries a value outside its valid range.\n\nAlso returned when `fromTimestampMs` is at or after `toTimestampMs`, or when a numeric range has a `lower` value greater than its `upper` value."
           },
           "401": {
             "content": {
@@ -492,7 +492,7 @@
         ]
       },
       "patch": {
-        "description": "Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-heatmaps-service/update-heatmap/#query-parameters-update-mask). Other fields remain unchanged.\n\nWhen a listed field is empty, it is cleared or reset to its default. Increments `version` by 1.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
+        "description": "Updates the fields listed in [`update_mask`](https://coralogix.com/docs/api-reference/v5/product-analytics-heatmaps-service/update-heatmap/#query-parameters-update-mask). Other fields remain unchanged.\n\nA listed field that is empty in the body is cleared or reset to its default, except `name`, `viewName`, `timeRange`, and `mode`, which can't be cleared. Increments `version` by 1.\n\nWhen Product Analytics is not enabled for the team, returns a 412 response with a `FAILED_PRECONDITION` error code. You can enable it by calling [Update product analytics settings](https://coralogix.com/docs/api-reference/v5/product-analytics-settings-service/update-product-analytics-settings/).\n\nRequires the following permissions:\n- `product-analytics:Manage`",
         "operationId": "HeatmapsService_UpdateSavedHeatmap",
         "parameters": [
           {
@@ -561,7 +561,7 @@
                     "type": "string"
                   },
                   "snapshotId": {
-                    "description": "ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the snapshot is removed.",
+                    "description": "ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).\n\nWhen omitted, the heatmap is no longer tied to a snapshot.",
                     "maxLength": 256,
                     "minLength": 1,
                     "pattern": "^[\\s\\S]*$",
@@ -630,7 +630,7 @@
                 }
               }
             },
-            "description": "Bad Request.\n\n`update_mask` is omitted, specifies an unknown, nested, immutable, or server-generated path, or specifies `name`, `viewName`, `timeRange`, or `mode` while the request omits that field. You can't clear these four fields. Also returned when the request specifies a value outside its valid range."
+            "description": "Bad Request.\n\n`update_mask` is omitted, specifies an unknown, nested, immutable, or server-generated path, or specifies `name`, `viewName`, `timeRange`, or `mode` while the request omits that field. You can't clear these four fields.\n\nAlso returned when the body carries a value outside its valid range, when `fromTimestampMs` is at or after `toTimestampMs`, or when a numeric range has a `lower` value greater than its `upper` value."
           },
           "401": {
             "content": {
@@ -729,7 +729,7 @@
             ]
           },
           "value": {
-            "description": "Value of `field` by which to filter.",
+            "description": "Value that `field` must have to match.",
             "type": "boolean",
             "x-coralogix-presence": true
           }
@@ -754,7 +754,7 @@
           "CALENDAR_WINDOW_YESTERDAY"
         ],
         "type": "string",
-        "description": "Named calendar window. `TODAY` runs from local midnight to now, `YESTERDAY` covers the whole previous local day.\n\n- CALENDAR_WINDOW_UNSPECIFIED: not set\n- CALENDAR_WINDOW_TODAY: from local midnight to now\n- CALENDAR_WINDOW_YESTERDAY: the whole previous local day"
+        "description": "Named calendar window. `TODAY` runs from local midnight to now, while `YESTERDAY` covers the whole previous local day.\n\nThe window is stored as a label and resolved each time the saved funnel, pathway, or heatmap is opened, in the time zone of the client that opens it.\n\n- CALENDAR_WINDOW_UNSPECIFIED: not set\n- CALENDAR_WINDOW_TODAY: from local midnight to now\n- CALENDAR_WINDOW_YESTERDAY: the whole previous local day"
       },
       "DeleteSavedHeatmapResponse": {
         "type": "object",
@@ -863,7 +863,7 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
+            "description": "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.",
             "examples": [
               "1763251200000"
             ]
@@ -1097,7 +1097,7 @@
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
             "type": "string",
-            "description": "Name of the RUM application the heatmap belongs to, as it appears in Coralogix."
+            "description": "Name of the RUM application the heatmap belongs to, as it appears in Coralogix.\n\nThe app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the heatmap doesn't match any session."
           },
           "createdAt": {
             "description": "When the heatmap was created. Set by Coralogix.",
@@ -1142,7 +1142,7 @@
             "description": "Heatmap display name."
           },
           "owner": {
-            "description": "Email of the user who created the heatmap. Set by Coralogix. When omitted, the heatmap was saved before owners were recorded.",
+            "description": "User who created the heatmap: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.\n\nWhen omitted, the heatmap has no recorded owner.",
             "maxLength": 1024,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
@@ -1151,7 +1151,7 @@
             "x-coralogix-presence": true
           },
           "snapshotId": {
-            "description": "ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.",
+            "description": "ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).\n\nWhen omitted, the heatmap is not tied to a snapshot.",
             "maxLength": 256,
             "minLength": 1,
             "pattern": "^[\\s\\S]*$",
@@ -1411,10 +1411,10 @@
             "minLength": 1,
             "pattern": "^[1-9][0-9]{0,18}$",
             "type": "string",
-            "description": "Number of minutes back from now."
+            "description": "Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened."
           }
         },
-        "description": "Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relative_minutes`, or `calendar`."
+        "description": "Time range of the saved funnel, pathway, or heatmap. Values are one of the following: `fixed`, `relativeMinutes`, or `calendar`.\n\nA `relativeMinutes` or `calendar` range is resolved each time the saved object is opened, not when it is saved."
       },
       "events.v3.FilterMatcher": {
         "enum": [

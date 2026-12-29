@@ -18,7 +18,7 @@ import (
 
 var _ = bytes.MinRead
 
-// CalendarWindow Named calendar window. `TODAY` runs from local midnight to now, `YESTERDAY` covers the whole previous local day.  - CALENDAR_WINDOW_UNSPECIFIED: not set - CALENDAR_WINDOW_TODAY: from local midnight to now - CALENDAR_WINDOW_YESTERDAY: the whole previous local day
+// CalendarWindow Named calendar window. `TODAY` runs from local midnight to now, while `YESTERDAY` covers the whole previous local day.  The window is stored as a label and resolved each time the saved funnel, pathway, or heatmap is opened, in the time zone of the client that opens it.  - CALENDAR_WINDOW_UNSPECIFIED: not set - CALENDAR_WINDOW_TODAY: from local midnight to now - CALENDAR_WINDOW_YESTERDAY: the whole previous local day
 type CalendarWindow string
 
 // List of CalendarWindow

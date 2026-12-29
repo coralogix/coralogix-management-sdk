@@ -23,7 +23,7 @@ var _ MappedNullable = &FunnelsServiceCreateSavedFunnelRequest{}
 
 // FunnelsServiceCreateSavedFunnelRequest Funnel to create. Coralogix sets `id`, `createdAt`, `updatedAt`, `owner`, and `version`.
 type FunnelsServiceCreateSavedFunnelRequest struct {
-	// Name of the RUM application the funnel belongs to, as it appears in Coralogix. This can't be changed after the funnel is created.
+	// Name of the RUM application the funnel belongs to, as it appears in Coralogix. This can't be changed after the funnel is created.  The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the funnel doesn't match any session.
 	AppName string `json:"appName" validate:"regexp=^[\\s\\S]*$"`
 	// Funnel breakdown by session dimension. When omitted, the funnel has no breakdown.
 	Breakdown *FunnelBreakdown `json:"breakdown,omitempty"`

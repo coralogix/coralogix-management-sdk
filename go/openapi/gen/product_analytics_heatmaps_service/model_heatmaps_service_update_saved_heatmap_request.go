@@ -30,7 +30,7 @@ type HeatmapsServiceUpdateSavedHeatmapRequest struct {
 	Mode *HeatmapMode `json:"mode,omitempty"`
 	// Heatmap display name. This can't be cleared.
 	Name *string `json:"name,omitempty" validate:"regexp=^[\\s\\S]*$"`
-	// ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the snapshot is removed.
+	// ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).  When omitted, the heatmap is no longer tied to a snapshot.
 	SnapshotId *string `json:"snapshotId,omitempty" validate:"regexp=^[\\s\\S]*$"`
 	// Heatmap time range. This can't be cleared.
 	TimeRange *ViewTimeRange `json:"timeRange,omitempty"`

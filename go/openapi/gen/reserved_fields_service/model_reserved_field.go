@@ -21,11 +21,11 @@ var _ = bytes.MinRead
 // checks if the ReservedField type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReservedField{}
 
-// ReservedField One reserved field: where it is in the event and the type its values are stored as.
+// ReservedField One reserved field, giving its location in the event and the type its values are stored as.
 type ReservedField struct {
-	// The path of the field, one item per nesting level. The field `user.email` is `[\"user\", \"email\"]`.
+	// Field path.  Each included item represents one nesting level. For example, sending `[\"user\", \"email\"]` represents the field `user.email`.  This field must contain at least one item.
 	Path []string `json:"path"`
-	// The type the values of the field are stored as. Update accepts only RESERVED_FIELD_TYPE_NUMBER, RESERVED_FIELD_TYPE_STRING and RESERVED_FIELD_TYPE_BOOLEAN, and returns 400 for any other type.
+	// Type the values of the field are stored as.  Update accepts only `RESERVED_FIELD_TYPE_NUMBER`, `RESERVED_FIELD_TYPE_STRING` and `RESERVED_FIELD_TYPE_BOOLEAN`, and returns 400 for any other value. A read returns the type the field is reserved as.
 	Type ReservedFieldType `json:"type"`
 	AdditionalProperties map[string]interface{}
 	additionalPropertiesFromUnmarshal bool

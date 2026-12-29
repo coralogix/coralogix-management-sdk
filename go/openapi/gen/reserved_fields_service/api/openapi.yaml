@@ -7,7 +7,7 @@
   "paths": {
     "/dataengine/reserved-fields/v1/dataspaces/{dataspace}/datasets/{dataset}": {
       "get": {
-        "description": "Returns the reserved fields of one dataset of the team. A dataset with no reserved fields returns an empty list. The caller needs `logs.reserved-fields:Read` or `logs.reserved-fields:Manage`.\n\nRequires the following permissions:\n- `logs.reserved-fields:Read`\n- `logs.reserved-fields:Manage`",
+        "description": "Returns the reserved fields of one dataset.\n\nA dataset with no reserved fields returns an empty `fields` list. To call this endpoint, you need the `logs.reserved-fields:Read` or `logs.reserved-fields:Manage` permission. Learn more about [reserved fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).\n\nRequires the following permissions:\n- `logs.reserved-fields:Read`\n- `logs.reserved-fields:Manage`",
         "operationId": "ReservedFieldsService_GetReservedFields",
         "responses": {
           "200": {
@@ -39,7 +39,7 @@
                       "$ref": "#/components/schemas/ReservedFields"
                     }
                   ],
-                  "description": "The reserved fields of the dataset."
+                  "description": "Reserved fields of the dataset."
                 }
               }
             },
@@ -53,7 +53,7 @@
                 }
               }
             },
-            "description": "The dataspace or the dataset is malformed."
+            "description": "`dataspace` or `dataset` in the path is malformed."
           },
           "401": {
             "content": {
@@ -63,7 +63,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -73,7 +73,7 @@
                 }
               }
             },
-            "description": "The dataset does not exist."
+            "description": "No dataset with this name exists in this dataspace for the team."
           },
           "500": {
             "content": {
@@ -83,7 +83,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Get reserved fields",
@@ -96,16 +96,16 @@
         ]
       },
       "patch": {
-        "description": "Replaces the reserved fields of one dataset of the team with the list in the body, and returns the stored list. To add a field, send the current list plus the new field. To remove a field, send the current list without it. An empty list removes every reserved field. The team's reserved-fields limit applies. The caller needs `logs.reserved-fields:Manage`.\n\nRequires the following permissions:\n- `logs.reserved-fields:Manage`",
+        "description": "Replaces the reserved fields of the specified dataset with the list in the request, and returns the stored result.\n\nTo add a new reserved field, send the current list with the new field. Similarly, to remove an existing field, send the current list without it. You can retrieve the current list by calling [Get reserved fields](https://www.coralogix.com/docs/api-reference/v5/reserved-fields-service/get-reserved-fields/). Sending an empty list removes every reserved field.\n\nTo call this endpoint, you need the `logs.reserved-fields:Manage` permission. Learn more about [reserved fields](https://www.coralogix.com/docs/user-guides/data-layer/schema-management/reserved-fields/).\n\nRequires the following permissions:\n- `logs.reserved-fields:Manage`",
         "operationId": "ReservedFieldsService_UpdateReservedFields",
         "parameters": [
           {
-            "description": "Comma-separated JSON paths of the fields to update. The only path is fields. With fields in the mask, the list in the body replaces the stored list, and a missing or empty list removes every reserved field. Unknown paths and * return 400.",
+            "description": "Comma-separated JSON paths of the fields to update.\n\nThe mask must be exactly `fields`; any other value returns 400, including `*`, an unknown path, and `fields` alongside another path. The list in the body then replaces the stored list, and a body that omits the list or carries an empty one removes every reserved field.",
             "in": "query",
             "name": "update_mask",
             "required": true,
             "schema": {
-              "description": "Comma-separated JSON paths of the fields to update. The only path is fields. With fields in the mask, the list in the body replaces the stored list, and a missing or empty list removes every reserved field. Unknown paths and * return 400.",
+              "description": "Comma-separated JSON paths of the fields to update.\n\nThe mask must be exactly `fields`; any other value returns 400, including `*`, an unknown path, and `fields` alongside another path. The list in the body then replaces the stored list, and a body that omits the list or carries an empty one removes every reserved field.",
               "examples": [
                 "fields"
               ],
@@ -117,12 +117,12 @@
             }
           },
           {
-            "description": "When true, the server runs every check of the request and stores nothing. Returns the reserved fields that the request would store.",
+            "description": "When `true`, every check of the request runs and nothing is stored, and the response holds the list the request would have stored.\n\nWhen omitted or `false`, the update is stored.",
             "in": "query",
             "name": "validate_only",
             "required": false,
             "schema": {
-              "description": "When true, the server runs every check of the request and stores nothing. Returns the reserved fields that the request would store.",
+              "description": "When `true`, every check of the request runs and nothing is stored, and the response holds the list the request would have stored.\n\nWhen omitted or `false`, the update is stored.",
               "type": "boolean"
             }
           }
@@ -131,10 +131,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "description": "Reserved fields for an update. Only fields listed in update_mask are applied.",
+                "description": "New reserved fields of the dataset. Only the fields specified in `update_mask` take effect.",
                 "properties": {
                   "fields": {
-                    "description": "The reserved fields of the dataset. Order has no meaning. Replaces the whole list.",
+                    "description": "Reserved fields of the dataset, in any order.\n\nThe list replaces the stored list as a whole:\n\n- Omitted or empty: every reserved field is removed.\n- Two entries with the same path and type: stored as one.\n- The team's reserved-fields limit caps how many entries the list can hold.\n- A path and each of its parents must have one type across the whole dataset, including fields that Coralogix detected from your data and that are not in this list. When the dataset has `user.email`, reserving `user` as a string returns 400.",
+                    "examples": [
+                      [
+                        {
+                          "path": [
+                            "user",
+                            "email"
+                          ],
+                          "type": "RESERVED_FIELD_TYPE_STRING"
+                        }
+                      ]
+                    ],
                     "items": {
                       "$ref": "#/components/schemas/ReservedField"
                     },
@@ -179,7 +190,7 @@
                       "$ref": "#/components/schemas/ReservedFields"
                     }
                   ],
-                  "description": "The stored reserved fields of the dataset."
+                  "description": "Reserved fields as stored by the request, or, with `validate_only`, as they would be stored."
                 }
               }
             },
@@ -193,7 +204,7 @@
                 }
               }
             },
-            "description": "The update mask or a field is invalid, a field has a type other than RESERVED_FIELD_TYPE_NUMBER, RESERVED_FIELD_TYPE_STRING or RESERVED_FIELD_TYPE_BOOLEAN, two fields give one path different types, or the list is over the team's reserved-fields limit."
+            "description": "`update_mask` is not exactly `fields`, a field entry is malformed, a field has a type other than `RESERVED_FIELD_TYPE_NUMBER`, `RESERVED_FIELD_TYPE_STRING` or `RESERVED_FIELD_TYPE_BOOLEAN`, two fields disagree on the type of a path or of one of its parents, or the list is over the team's reserved-fields limit."
           },
           "401": {
             "content": {
@@ -203,7 +214,7 @@
                 }
               }
             },
-            "description": "Unauthorized request"
+            "description": "Unauthorized request."
           },
           "404": {
             "content": {
@@ -213,7 +224,7 @@
                 }
               }
             },
-            "description": "The dataset does not exist."
+            "description": "No dataset with this name exists in this dataspace for the team."
           },
           "500": {
             "content": {
@@ -223,7 +234,7 @@
                 }
               }
             },
-            "description": "Internal server error"
+            "description": "Internal server error."
           }
         },
         "summary": "Update reserved fields",
@@ -238,14 +249,14 @@
         {
           "name": "dataspace",
           "in": "path",
-          "description": "The dataspace of the dataset.",
+          "description": "Dataspace that holds the dataset.\n\nThe dataspaces and datasets of your team are listed in [Dataset Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/) and returned by [List datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).",
           "required": true,
           "schema": {
             "maxLength": 300,
             "minLength": 1,
             "pattern": "^[^/]+$",
             "type": "string",
-            "description": "The dataspace of the dataset.",
+            "description": "Dataspace that holds the dataset.\n\nThe dataspaces and datasets of your team are listed in [Dataset Management](https://www.coralogix.com/docs/user-guides/data-layer/dataset-management/) and returned by [List datasets](https://www.coralogix.com/docs/api-reference/v5/dataset-service/list-datasets/).",
             "examples": [
               "default"
             ]
@@ -254,14 +265,14 @@
         {
           "name": "dataset",
           "in": "path",
-          "description": "The dataset name inside its dataspace.",
+          "description": "Dataset name inside its dataspace.",
           "required": true,
           "schema": {
             "maxLength": 300,
             "minLength": 1,
             "pattern": "^[^/]+$",
             "type": "string",
-            "description": "The dataset name inside its dataspace.",
+            "description": "Dataset name inside its dataspace.",
             "examples": [
               "logs"
             ]
@@ -394,9 +405,9 @@
               "minLength": 1,
               "pattern": "^[\\s\\S]+$",
               "type": "string",
-              "description": "The path of the field, one item per nesting level. The field `user.email` is `[\"user\", \"email\"]`."
+              "description": "Field path.\n\nEach included item represents one nesting level. For example, sending `[\"user\", \"email\"]` represents the field `user.email`.\n\nThis field must contain at least one item."
             },
-            "description": "The path of the field, one item per nesting level. The field `user.email` is `[\"user\", \"email\"]`.",
+            "description": "Field path.\n\nEach included item represents one nesting level. For example, sending `[\"user\", \"email\"]` represents the field `user.email`.\n\nThis field must contain at least one item.",
             "examples": [
               [
                 "user",
@@ -410,13 +421,13 @@
                 "$ref": "#/components/schemas/ReservedFieldType"
               }
             ],
-            "description": "The type the values of the field are stored as. Update accepts only RESERVED_FIELD_TYPE_NUMBER, RESERVED_FIELD_TYPE_STRING and RESERVED_FIELD_TYPE_BOOLEAN, and returns 400 for any other type.",
+            "description": "Type the values of the field are stored as.\n\nUpdate accepts only `RESERVED_FIELD_TYPE_NUMBER`, `RESERVED_FIELD_TYPE_STRING` and `RESERVED_FIELD_TYPE_BOOLEAN`, and returns 400 for any other value. A read returns the type the field is reserved as.",
             "examples": [
               "RESERVED_FIELD_TYPE_STRING"
             ]
           }
         },
-        "description": "One reserved field: where it is in the event and the type its values are stored as."
+        "description": "One reserved field, giving its location in the event and the type its values are stored as."
       },
       "ReservedFieldType": {
         "enum": [
@@ -436,7 +447,7 @@
           "RESERVED_FIELD_TYPE_EMPTY_ARRAY"
         ],
         "type": "string",
-        "description": "The type the values of a reserved field are stored as.\n - RESERVED_FIELD_TYPE_UNSPECIFIED: Update returns 400.\n - RESERVED_FIELD_TYPE_NUMBER: A number.\n - RESERVED_FIELD_TYPE_STRING: A string.\n - RESERVED_FIELD_TYPE_BOOLEAN: A boolean.\n - RESERVED_FIELD_TYPE_UNTRACKED_ARRAY: An array whose item type is not known. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_OBJECT: An object. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_NUMBER_ARRAY: An array of numbers. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_STRING_ARRAY: An array of strings. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_BOOLEAN_ARRAY: An array of booleans. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_ARRAY_ARRAY: An array of arrays. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_OBJECT_ARRAY: An array of objects. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_NULL: The value null. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_NULL_ARRAY: An array of null values. Update returns 400 for it.\n - RESERVED_FIELD_TYPE_EMPTY_ARRAY: An empty array. Update returns 400 for it."
+        "description": "Type of reserved field values. Values marked below are returned by read operations and rejected in write operations.\n\n- RESERVED_FIELD_TYPE_UNSPECIFIED: Not set. Rejected in write operations.\n- RESERVED_FIELD_TYPE_NUMBER: Number value.\n- RESERVED_FIELD_TYPE_STRING: String value.\n- RESERVED_FIELD_TYPE_BOOLEAN: Boolean value.\n- RESERVED_FIELD_TYPE_UNTRACKED_ARRAY: Array whose item type is unknown. Rejected in write operations.\n- RESERVED_FIELD_TYPE_OBJECT: Object. Rejected in write operations.\n- RESERVED_FIELD_TYPE_NUMBER_ARRAY: Array of numbers. Rejected in write operations.\n- RESERVED_FIELD_TYPE_STRING_ARRAY: Array of strings. Rejected in write operations.\n- RESERVED_FIELD_TYPE_BOOLEAN_ARRAY: Array of booleans. Rejected in write operations.\n- RESERVED_FIELD_TYPE_ARRAY_ARRAY: Array of arrays. Rejected in write operations.\n- RESERVED_FIELD_TYPE_OBJECT_ARRAY: Array of objects. Rejected in write operations.\n- RESERVED_FIELD_TYPE_NULL: Null value. Rejected in write operations.\n- RESERVED_FIELD_TYPE_NULL_ARRAY: Array of null values. Rejected in write operations.\n- RESERVED_FIELD_TYPE_EMPTY_ARRAY: Empty array. Rejected in write operations."
       },
       "ReservedFields": {
         "required": [
@@ -450,7 +461,7 @@
             "minLength": 1,
             "pattern": "^[^/]+$",
             "type": "string",
-            "description": "The dataset name inside its dataspace.",
+            "description": "Dataset name inside its dataspace.",
             "examples": [
               "logs"
             ]
@@ -460,13 +471,13 @@
             "minLength": 1,
             "pattern": "^[^/]+$",
             "type": "string",
-            "description": "The dataspace of the dataset.",
+            "description": "Dataspace that holds the dataset.",
             "examples": [
               "default"
             ]
           },
           "fields": {
-            "description": "The reserved fields of the dataset. Order has no meaning. Empty when the dataset has no reserved fields.",
+            "description": "Reserved fields of the dataset, in any order. Empty when the dataset has no reserved fields.",
             "items": {
               "$ref": "#/components/schemas/ReservedField"
             },
@@ -475,8 +486,7 @@
             "type": "array",
             "x-coralogix-collection": "set"
           }
-        },
-        "description": "The reserved fields of one dataset."
+        }
       },
       "events.v3.FilterMatcher": {
         "enum": [
